@@ -931,6 +931,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routeNotFound => '找不到這條路線。';
 
   @override
+  String get routeSpotsNotCopied => '只有機位的 frame 不會複製到行程裡。';
+
+  @override
   String get routeNoPicture => '只有機位';
 
   @override
@@ -1872,6 +1875,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get routeNotFound => '找不到這條路線。';
+
+  @override
+  String get routeSpotsNotCopied => '只有機位的 frame 不會複製到行程裡。';
 
   @override
   String get routeNoPicture => '只有機位';

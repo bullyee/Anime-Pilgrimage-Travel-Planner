@@ -22,6 +22,16 @@ Uri exampleRoutesBase() {
 /// opens in the app.
 String exampleRouteLink(String id) => Uri.https(inviteLinkHosts.first, '/t/$id').toString();
 
+/// There's no route file at [url].
+class ExampleRouteNotFoundException implements Exception {
+  final Uri url;
+
+  const ExampleRouteNotFoundException(this.url);
+
+  @override
+  String toString() => 'No route file at $url';
+}
+
 /// Reads the route files.
 class ExampleRoutesSource {
   final http.Client _client;
@@ -29,10 +39,20 @@ class ExampleRoutesSource {
 
   ExampleRoutesSource(this._client, this._base);
 
+  /// Throws [ExampleRouteNotFoundException] when there's no such file: a 404,
+  /// or Hosting's answer for any unknown path, the web app's own page.
   Future<Map<String, dynamic>> _get(String path) async {
-    final res = await _client.get(_base.resolve(path)).timeout(const Duration(seconds: 20));
-    if (res.statusCode != 200) throw http.ClientException('HTTP ${res.statusCode}', _base.resolve(path));
-    final body = jsonDecode(utf8.decode(res.bodyBytes));
+    final url = _base.resolve(path);
+    final res = await _client.get(url).timeout(const Duration(seconds: 20));
+    if (res.statusCode == 404 || res.statusCode == 410) throw ExampleRouteNotFoundException(url);
+    if (res.statusCode != 200) throw http.ClientException('HTTP ${res.statusCode}', url);
+    final Object? body;
+    try {
+      body = jsonDecode(utf8.decode(res.bodyBytes));
+    } on FormatException {
+      if ((res.headers['content-type'] ?? '').startsWith('text/html')) throw ExampleRouteNotFoundException(url);
+      throw const ExampleRouteFormatException('not JSON');
+    }
     if (body is! Map<String, dynamic>) throw const ExampleRouteFormatException('not an object');
     return body;
   }

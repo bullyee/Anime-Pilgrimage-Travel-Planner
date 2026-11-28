@@ -264,6 +264,7 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
   /// Saves the trip as an example route file, to put in `web/routes/`.
   Future<void> _exportExample(BuildContext context, Trip trip) async {
     final messenger = ScaffoldMessenger.of(context);
+    final share = ref.read(shareRouteFileProvider);
     final view = ref.read(plannerViewProvider(trip.id)).valueOrNull;
     if (view == null) {
       messenger.showSnackBar(const SnackBar(content: Text('Trip details are still loading.')));
@@ -274,11 +275,12 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
     final frames = await (db.select(db.newReferenceImages)..where((f) => f.stopId.isIn(stopIds))).get();
     final labels = await (db.select(db.labels)..where((l) => l.kind.equals('anime'))).get();
     final anime = {for (final l in labels) l.id: l.name};
+    if (!mounted) return;
     final used = <String>{for (final f in frames) if (anime[f.animeLabelId] case final a?) a};
     final export = exportExampleRoute(trip: trip, view: view, frames: frames, animeOfLabel: anime, anime: used.toList());
     final route = export.route;
     try {
-      await ref.read(shareRouteFileProvider)(TripRouteExportResult(
+      await share(TripRouteExportResult(
         content: '${const JsonEncoder.withIndent('  ').convert(route.toJson())}\n',
         fileName: '${route.id}.json',
         mimeType: 'application/json',

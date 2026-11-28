@@ -985,6 +985,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeNotFound => 'This route isn\'t available.';
 
   @override
+  String get routeSpotsNotCopied =>
+      'Frames shown by their spot only aren\'t copied into the trip.';
+
+  @override
   String get routeNoPicture => 'Spot only';
 
   @override

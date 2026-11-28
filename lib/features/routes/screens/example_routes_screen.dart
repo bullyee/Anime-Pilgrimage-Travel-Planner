@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -151,6 +152,17 @@ class _ExampleRouteScreenState extends ConsumerState<ExampleRouteScreen> {
   bool _copying = false;
   String? _picked;
 
+  /// Each place tile's key, by pin id, to scroll to a tapped pin's place.
+  final _placeKeys = <String, GlobalKey>{};
+
+  GlobalKey _placeKey(String id) => _placeKeys.putIfAbsent(id, GlobalKey.new);
+
+  void _pick(String id) {
+    setState(() => _picked = id);
+    final place = _placeKeys[id]?.currentContext;
+    if (place != null) Scrollable.ensureVisible(place, alignment: 0.1, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+  }
+
   Future<void> _copy(ExampleRoute route) async {
     setState(() => _copying = true);
     final l10n = context.l10n;
@@ -174,8 +186,15 @@ class _ExampleRouteScreenState extends ConsumerState<ExampleRouteScreen> {
   Future<void> _copyLink() async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    await Clipboard.setData(ClipboardData(text: exampleRouteLink(widget.routeId)));
-    messenger.showSnackBar(SnackBar(content: Text(l10n.routeLinkCopied)));
+    final link = exampleRouteLink(widget.routeId);
+    try {
+      await Clipboard.setData(ClipboardData(text: link));
+    } catch (_) {
+      // A browser can refuse the clipboard; the link is then shown instead.
+      if (mounted) messenger.showSnackBar(SnackBar(content: SelectableText(link)));
+      return;
+    }
+    if (mounted) messenger.showSnackBar(SnackBar(content: Text(l10n.routeLinkCopied)));
   }
 
   @override
@@ -192,10 +211,11 @@ class _ExampleRouteScreenState extends ConsumerState<ExampleRouteScreen> {
       ),
       body: route.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => _Problem(
-          text: e is ExampleRouteFormatException ? l10n.routeNotFound : l10n.routesLoadFailed,
-          onRetry: () => ref.invalidate(exampleRouteProvider(widget.routeId)),
-        ),
+        // A missing or broken route stays so; only a failed connection can
+        // be retried.
+        error: (e, _) => e is ExampleRouteNotFoundException || e is ExampleRouteFormatException
+            ? _Problem(text: l10n.routeNotFound)
+            : _Problem(text: l10n.routesLoadFailed, onRetry: () => ref.invalidate(exampleRouteProvider(widget.routeId))),
         data: (r) => _body(context, r),
       ),
       bottomNavigationBar: route.valueOrNull == null
@@ -237,10 +257,14 @@ class _ExampleRouteScreenState extends ConsumerState<ExampleRouteScreen> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
-        child: ListView(
+        // Not a lazy list: a tapped pin scrolls to its place, which must be
+        // built (a route has some tens of places).
+        child: SingleChildScrollView(
           key: const Key('exampleRoute'),
           padding: const EdgeInsets.only(bottom: 24),
-          children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Column(
@@ -250,6 +274,8 @@ class _ExampleRouteScreenState extends ConsumerState<ExampleRouteScreen> {
                   if (line.isNotEmpty) Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 4),
                   Text(l10n.routeCounts(route.placeCount, route.frameCount), style: theme.textTheme.bodySmall),
+                  if (route.groups.any((g) => g.places.any((p) => p.frames.any((f) => f.image == null))))
+                    Text(l10n.routeSpotsNotCopied, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   if (route.description case final d?) ...[
                     const SizedBox(height: 10),
                     Text(d, style: theme.textTheme.bodyMedium),
@@ -268,7 +294,7 @@ class _ExampleRouteScreenState extends ConsumerState<ExampleRouteScreen> {
                       key: const Key('routeMap'),
                       pins: pins,
                       fitKey: route.id,
-                      onPinTap: (pin) => setState(() => _picked = pin.id),
+                      onPinTap: (pin) => _pick(pin.id),
                     ),
                   ),
                 ),
@@ -276,7 +302,16 @@ class _ExampleRouteScreenState extends ConsumerState<ExampleRouteScreen> {
             for (var gi = 0; gi < groups.length; gi++) ...[
               _GroupHeader(title: groups[gi].title ?? l10n.placeDayN(gi + 1), color: palette[gi % palette.length], count: groups[gi].places.length),
               for (var pi = 0; pi < groups[gi].places.length; pi++)
-                _PlaceTile(keyId: 'g$gi-p$pi', index: pi + 1, place: groups[gi].places[pi], color: palette[gi % palette.length]),
+                KeyedSubtree(
+                  key: _placeKey('g$gi-p$pi'),
+                  child: _PlaceTile(
+                    keyId: 'g$gi-p$pi',
+                    index: pi + 1,
+                    place: groups[gi].places[pi],
+                    color: palette[gi % palette.length],
+                    picked: _picked == 'g$gi-p$pi',
+                  ),
+                ),
             ],
             if (route.credits.isNotEmpty)
               Padding(
@@ -287,6 +322,7 @@ class _ExampleRouteScreenState extends ConsumerState<ExampleRouteScreen> {
                 ),
               ),
           ],
+          ),
         ),
       ),
     );
@@ -323,7 +359,13 @@ class _PlaceTile extends StatelessWidget {
   final RoutePlace place;
   final Color color;
 
-  const _PlaceTile({required this.keyId, required this.index, required this.place, required this.color});
+  /// Its pin was tapped on the map.
+  final bool picked;
+
+  const _PlaceTile({required this.keyId, required this.index, required this.place, required this.color, this.picked = false});
+
+  static const _thumbWidth = 176.0;
+  static const _thumbHeight = 99.0;
 
   @override
   Widget build(BuildContext context) {
@@ -331,8 +373,15 @@ class _PlaceTile extends StatelessWidget {
     final p = theme.trip;
     // The frames with a picture first, then the ones shown by their spot.
     final frames = [...place.pictured, ...place.frames.where((f) => f.image == null)];
-    return Padding(
+    final captionStyle = theme.textTheme.bodySmall;
+    // The picture, the gap and one line of caption, at the user's text size.
+    final stripHeight =
+        _thumbHeight + 4 + MediaQuery.textScalerOf(context).scale(captionStyle?.fontSize ?? 12) * (captionStyle?.height ?? 1.4) + 2;
+    final scroll = ScrollConfiguration.of(context);
+    return AnimatedContainer(
       key: ValueKey('routePlace:$keyId'),
+      duration: const Duration(milliseconds: 200),
+      color: picked ? theme.colorScheme.secondaryContainer.withValues(alpha: 0.5) : Colors.transparent,
       padding: const EdgeInsets.fromLTRB(16, 6, 0, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,8 +408,10 @@ class _PlaceTile extends StatelessWidget {
           if (frames.isNotEmpty) ...[
             const SizedBox(height: 8),
             SizedBox(
-              height: 132,
-              child: ListView.separated(
+              height: stripHeight,
+              child: ScrollConfiguration(
+                behavior: scroll.copyWith(dragDevices: {...scroll.dragDevices, PointerDeviceKind.mouse}),
+                child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.only(right: 16),
                 itemCount: frames.length,
@@ -369,15 +420,15 @@ class _PlaceTile extends StatelessWidget {
                   final f = frames[i];
                   final caption = [?f.shot?.note, if (f.episode != null) context.l10n.routeEpisode(f.episode!)].join(' · ');
                   return SizedBox(
-                    width: 176,
+                    width: _thumbWidth,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: SizedBox(
-                            width: 176,
-                            height: 99,
+                            width: _thumbWidth,
+                            height: _thumbHeight,
                             child: f.image == null
                                 ? ColoredBox(
                                     color: p.wisteriaSoft,
@@ -396,11 +447,12 @@ class _PlaceTile extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         if (caption.isNotEmpty)
-                          Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),
+                          Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: captionStyle),
                       ],
                     ),
                   );
                 },
+                ),
               ),
             ),
           ],

@@ -1547,6 +1547,12 @@ abstract class AppLocalizations {
   /// **'This route isn\'t available.'**
   String get routeNotFound;
 
+  /// On an example route's page, when some frames have no picture: copying the route leaves them out.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames shown by their spot only aren\'t copied into the trip.'**
+  String get routeSpotsNotCopied;
+
   /// No description provided for @routeNoPicture.
   ///
   /// In en, this message translates to:

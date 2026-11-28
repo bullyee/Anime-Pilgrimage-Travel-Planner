@@ -670,6 +670,8 @@
   "routeCopyLink": "Copy link",
   "routeLinkCopied": "Link copied.",
   "routeNotFound": "This route isn't available.",
+  "routeSpotsNotCopied": "Frames shown by their spot only aren't copied into the trip.",
+  "@routeSpotsNotCopied": {"description": "On an example route's page, when some frames have no picture: copying the route leaves them out."},
   "routeNoPicture": "Spot only",
   "routeEpisode": "Ep. {episode}",
   "@routeEpisode": {

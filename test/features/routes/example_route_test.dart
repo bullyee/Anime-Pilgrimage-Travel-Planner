@@ -144,7 +144,7 @@ void main() {
       expect(json, isNot(contains('drive.google.com')));
     });
 
-    test('copying a route makes a private trip: a day per group, the places on them, frames with their spots', () async {
+    test('copying a route makes a private trip: a day per group, the places on them, pictured frames with their spots', () async {
       final repo = DriftTripRepository(db, null, 'u1');
       final trip = await copyExampleRoute(db: db, repo: repo, route: sample(), ownerId: 'u1');
       expect(trip.title, '宇治：吹響吧！上低音號');
@@ -165,13 +165,42 @@ void main() {
       final bridge = view.days.first.items.first.stop;
       expect(bridge.accessTips, '橋上車多，靠西側拍。');
       final frames = await repo.getReferenceImagesForStop(bridge.id);
-      expect(frames.map((f) => f.remoteUrl), unorderedEquals([ujiImage, null]));
+      expect(frames.map((f) => f.remoteUrl), [ujiImage], reason: 'a trip shows no frame without a picture, so a spot-only one stays out');
       final pictured = frames.firstWhere((f) => f.remoteUrl != null);
       expect((pictured.note, pictured.heading, pictured.episode, pictured.timestampS), ('三の間', 270, '1', 754));
       expect(pictured.lat, 34.8920);
       final places = await db.select(db.places).get();
       expect(places, hasLength(3), reason: 'trip-only places');
       expect(places.every((p) => p.visibility == 'trip_only'), isTrue);
+    });
+
+    test('a copy cuts names and notes to what the rules take, and a heading reads as 0..360', () async {
+      final long = ExampleRoute.fromJson(
+        ExampleRoute(
+          id: 'long',
+          title: 'T' * 299 + '😀',
+          description: 'd' * 600,
+          groups: [
+            RouteGroup(title: 'g' * 120, places: [
+              RoutePlace(name: 'n' * 320, lat: 34.89, lng: 135.80, frames: [
+                RouteFrame(image: ujiImage, shot: RouteShot(lat: 34.89, lng: 135.80, heading: -90, note: 'x' * 150)),
+              ]),
+            ]),
+          ],
+        ).toJson(),
+      );
+      expect(long.groups.single.places.single.frames.single.shot!.heading, 270);
+      final repo = DriftTripRepository(db, null, 'u1');
+      final trip = await copyExampleRoute(db: db, repo: repo, route: long, ownerId: 'u1');
+      expect(trip.title, 'T' * 299, reason: 'without half of the emoji');
+      expect(trip.description, hasLength(500));
+      final day = (await repo.getDaysForTrip(trip.id)).single;
+      expect(day.title, hasLength(100));
+      final stop = (await repo.getStopsForTrip(trip.id)).single;
+      expect(stop.name, hasLength(300));
+      final frame = (await repo.getReferenceImagesForStop(stop.id)).single;
+      expect(frame.note, hasLength(100));
+      expect(frame.heading, 270);
     });
   });
 

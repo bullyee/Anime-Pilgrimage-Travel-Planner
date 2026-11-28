@@ -935,6 +935,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routeNotFound => 'このルートは見つかりません。';
 
   @override
+  String get routeSpotsNotCopied => '撮影位置だけのフレームは旅程にコピーされません。';
+
+  @override
   String get routeNoPicture => '撮影位置のみ';
 
   @override

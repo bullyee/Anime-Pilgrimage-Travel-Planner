@@ -241,6 +241,7 @@
   "routeCopyLink": "リンクをコピー",
   "routeLinkCopied": "リンクをコピーしました。",
   "routeNotFound": "このルートは見つかりません。",
+  "routeSpotsNotCopied": "撮影位置だけのフレームは旅程にコピーされません。",
   "routeNoPicture": "撮影位置のみ",
   "routeEpisode": "第{episode}話",
   "routeCredit": "スポットと比較画像：{credit}",

@@ -44,7 +44,10 @@ class RouteShot {
   factory RouteShot.fromJson(Map<String, dynamic> json) => RouteShot(
         lat: _double(json, 'lat'),
         lng: _double(json, 'lng'),
-        heading: _doubleOrNull(json, 'heading'),
+        heading: switch (_doubleOrNull(json, 'heading')) {
+          final h? => (h % 360 + 360) % 360,
+          null => null,
+        },
         note: _stringOrNull(json, 'note'),
       );
 

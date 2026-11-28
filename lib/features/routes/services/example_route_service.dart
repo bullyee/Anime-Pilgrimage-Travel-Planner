@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/database/database.dart';
 import '../../planner/models/planner_view.dart';
+import '../../trip/models/stop_group.dart' show clampText, maxFrameNoteLength, maxGroupNameLength;
 import '../../trip/models/trip_places_view.dart';
 import '../../trip/repositories/trip_repository.dart';
 import '../models/example_route.dart';
@@ -11,6 +12,13 @@ import '../models/example_route.dart';
 /// anyone share with the credit. Any other picture (a user's own frame, a
 /// Google Drive link) stays off a route, and the frame keeps only its spot.
 const routeImageHosts = {'image.anitabi.cn', 'img-tc.anitabi.cn'};
+
+/// The longest trip title and place name the Firestore rules take, in
+/// UTF-16 code units.
+const maxRouteTitleLength = 300;
+
+/// The longest trip description a copy keeps.
+const maxRouteDescriptionLength = 500;
 
 bool isRouteImage(String? url) {
   final uri = url == null ? null : Uri.tryParse(url);
@@ -61,7 +69,7 @@ ExampleRouteExport exportExampleRoute({
         final image = isRouteImage(f.remoteUrl) ? f.remoteUrl : null;
         final placed = f.lat != null && f.lng != null;
         final shot = placed || f.note != null
-            ? RouteShot(lat: f.lat ?? s.lat, lng: f.lng ?? s.lng, heading: f.heading, note: f.note)
+            ? RouteShot(lat: placed ? f.lat! : s.lat, lng: placed ? f.lng! : s.lng, heading: f.heading, note: f.note)
             : null;
         if (image == null && shot == null) {
           skipped++;
@@ -113,7 +121,13 @@ String exampleRouteIdOf(String title) {
 
 /// Copies [route] into a new private trip of [ownerId]'s: a day per group,
 /// named like it and without a date, each place a trip-only spot on its
-/// day, with its frames and where they're shot from. Returns the new trip.
+/// day, with its pictured frames and where they're shot from. Returns the
+/// new trip.
+///
+/// A frame without a picture (spot only) isn't copied: a trip shows only
+/// frames with a picture, so it would be a hidden row. Its place keeps its
+/// own position. Names and notes are cut to what the Firestore rules take,
+/// so the trip can still be shared later.
 ///
 /// The places aren't added to the library; the trip's place pages offer
 /// that, as for any trip-only spot.
@@ -128,25 +142,29 @@ Future<Trip> copyExampleRoute({
     final groups = route.groups.where((g) => g.places.isNotEmpty).toList();
     final description = route.description;
     final trip = await repo.createTrip(
-      title: route.title,
-      description: description != null && description.length > 500 ? description.substring(0, 500) : description,
+      title: clampText(route.title, maxRouteTitleLength),
+      description: description == null ? null : clampText(description, maxRouteDescriptionLength),
       ownerId: ownerId,
       dayCount: groups.isEmpty ? 1 : groups.length,
     );
     final days = await repo.getDaysForTrip(trip.id);
     for (var i = 0; i < groups.length && i < days.length; i++) {
       final group = groups[i];
-      if (group.title != null) await repo.updateDayBlock(TripDaysCompanion(id: Value(days[i].id), title: Value(group.title)));
+      if (group.title case final title?) {
+        await repo.updateDayBlock(TripDaysCompanion(id: Value(days[i].id), title: Value(clampText(title, maxGroupNameLength))));
+      }
       for (final place in group.places) {
         final stop = await repo.createTripOnlySpot(
           tripId: trip.id,
-          name: place.name,
+          name: clampText(place.name, maxRouteTitleLength),
           lat: place.lat,
           lng: place.lng,
           addedBy: ownerId,
           accessTips: place.about,
         );
         for (final f in place.frames) {
+          if (f.image == null) continue;
+          final note = f.shot?.note;
           await db.into(db.newReferenceImages).insert(NewReferenceImagesCompanion.insert(
                 id: uuid.v4(),
                 stopId: Value(stop.id),
@@ -157,7 +175,7 @@ Future<Trip> copyExampleRoute({
                 sourceUrl: Value(f.sourceUrl),
                 lat: Value(f.shot?.lat),
                 lng: Value(f.shot?.lng),
-                note: Value(f.shot?.note),
+                note: Value(note == null || note.isEmpty ? null : clampText(note, maxFrameNoteLength)),
                 heading: Value(f.shot?.heading),
               ));
         }

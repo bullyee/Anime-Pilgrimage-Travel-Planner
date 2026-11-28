@@ -49,6 +49,8 @@ void main() {
       return switch (req.url.path) {
         '/routes/index.json' => http.Response.bytes(utf8.encode(jsonEncode(exampleRouteIndexToJson([route.summary]))), 200),
         '/routes/kansai-uji.json' => http.Response.bytes(utf8.encode(jsonEncode(route.toJson())), 200),
+        // Hosting answers an unknown path with the web app's page.
+        '/routes/gone.json' => http.Response('<!DOCTYPE html><html></html>', 200, headers: {'content-type': 'text/html; charset=utf-8'}),
         _ => http.Response('missing', 404),
       };
     });
@@ -95,6 +97,7 @@ void main() {
     expect(find.text('宇治橋'), findsWidgets);
     expect(find.text('平等院表参道'), findsWidgets);
     expect(find.text('Spot only'), findsOneWidget, reason: 'a frame without a picture shows its spot');
+    expect(find.text("Frames shown by their spot only aren't copied into the trip."), findsOneWidget);
     expect(find.text('三の間 · Ep. 1'), findsOneWidget);
     await tester.scrollUntilVisible(find.textContaining('Anitabi (CC BY-NC-SA 4.0)'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('Anitabi (CC BY-NC-SA 4.0)'), findsOneWidget);
@@ -105,6 +108,26 @@ void main() {
     final trips = await tester.runAsync(() => db.select(db.trips).get());
     expect(trips!.single.title, '宇治：吹響吧！上低音號');
     expect(find.text('trip ${trips.single.id}'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets("a route that isn't there says so, without offering to try again", (tester) async {
+    for (final id in ['gone', 'missing']) {
+      await open(tester, '/t/$id');
+      expect(find.text("This route isn't available."), findsOneWidget, reason: id);
+      expect(find.text('Try again'), findsNothing, reason: id);
+      await close(tester);
+    }
+  });
+
+  testWidgets('at twice the text size on a narrow phone, nothing overflows', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await open(tester, '/t/kansai-uji');
+    tester.view.physicalSize = const Size(960, 2400);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Spot only'), findsOneWidget);
     await close(tester);
   });
 
