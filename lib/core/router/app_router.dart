@@ -19,6 +19,7 @@ import '../../features/library/screens/anitabi_import_screen.dart';
 import '../../features/library/screens/labels_screen.dart';
 import '../../features/library/screens/library_screen.dart';
 import '../../features/library/screens/place_screen.dart';
+import '../../features/routes/models/example_route.dart' show exampleRouteRedirect;
 import '../../features/routes/screens/example_routes_screen.dart';
 import '../../features/sharing/invite_links.dart';
 import '../../features/sharing/screens/join_trip_screen.dart';
@@ -199,6 +200,7 @@ GoRouter router(RouterRef ref) {
       GoRoute(path: '/t', builder: (context, state) => const ExampleRoutesScreen()),
       GoRoute(
         path: '/t/:routeId',
+        redirect: (context, state) => exampleRouteRedirect(state.pathParameters['routeId']),
         builder: (context, state) => ExampleRouteScreen(routeId: state.pathParameters['routeId']!),
       ),
       GoRoute(

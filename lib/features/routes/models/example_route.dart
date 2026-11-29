@@ -20,6 +20,14 @@ final _routeId = RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$');
 /// hyphens, at most [maxExampleRouteIdLength] long.
 bool isExampleRouteId(String id) => id.length <= maxExampleRouteIdLength && _routeId.hasMatch(id);
 
+/// Routes that were split up or taken down, whose links (already shared)
+/// open the list of routes instead of "This route isn't available.".
+/// `kansai-uji` became five routes, a day or half a day each (2026-11-29).
+const retiredExampleRouteIds = {'kansai-uji'};
+
+/// Where `/t/<id>` goes instead, for a retired route: the list.
+String? exampleRouteRedirect(String? id) => retiredExampleRouteIds.contains(id) ? '/t' : null;
+
 /// A route file that can't be read.
 class ExampleRouteFormatException implements Exception {
   final String message;
