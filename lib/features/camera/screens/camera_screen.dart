@@ -14,6 +14,7 @@ import '../../../core/utils/platform_media.dart';
 import '../../library/providers/place_providers.dart' show placeRepositoryProvider;
 import '../../library/widgets/place_page_parts.dart' show framePath, framePathOnDevice;
 import '../providers/camera_provider.dart';
+import '../widgets/camera_preview_frame.dart';
 import '../widgets/capture_sheets.dart';
 
 enum _CameraFrameMode { native, screenFill }
@@ -598,25 +599,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
               : (previewSize == null
                   ? controller.value.aspectRatio
                   : previewSize.height / previewSize.width);
-          final previewAspectRatio = rawAspect > 0 ? rawAspect : 1.0;
-          final preview = AspectRatio(
-            aspectRatio: previewAspectRatio,
+          return CameraPreviewFrame(
+            aspectRatio: rawAspect > 0 ? rawAspect : 1.0,
+            fill: _frameMode == _CameraFrameMode.screenFill,
+            width: constraints.maxWidth,
             child: CameraPreview(controller),
-          );
-
-          if (_frameMode == _CameraFrameMode.native) {
-            return Center(child: preview);
-          }
-
-          return ClipRect(
-            child: FittedBox(
-              fit: BoxFit.cover,
-              child: SizedBox(
-                width: constraints.maxWidth,
-                height: constraints.maxWidth / previewAspectRatio,
-                child: preview,
-              ),
-            ),
           );
         },
       ),
