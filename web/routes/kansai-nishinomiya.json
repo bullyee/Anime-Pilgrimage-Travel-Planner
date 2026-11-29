@@ -7,405 +7,697 @@
     "涼宮ハルヒの憂鬱"
   ],
   "area": "兵庫縣西宮市",
-  "updated": "2026-11-27",
+  "updated": "2026-11-29",
   "groups": [
     {
-      "title": "甲陽園到西宮北口",
+      "title": "苦樂元to甲陽園",
       "places": [
         {
-          "name": "苦樂元to甲陽園",
+          "name": "OP畫面 鐵道與樹叢",
           "lat": 34.757209,
           "lng": 135.332558,
           "frames": [
-            {
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "1",
-              "seconds": 175,
-              "shot": {
-                "lat": 34.757209,
-                "lng": 135.332558,
-                "note": "OP畫面 鐵道與樹叢"
-              }
-            },
             {
               "image": "https://image.anitabi.cn/points/485/e59844ea_1742908244568.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
               "episode": "1",
               "seconds": 175,
+              "source": "凉宫春日系列圣地巡礼副本",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=e59844ea",
               "shot": {
                 "lat": 34.757209,
                 "lng": 135.332558,
                 "note": "OP畫面 鐵道與樹叢"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=e59844ea"
-            },
+              }
+            }
+          ]
+        },
+        {
+          "name": "平交道",
+          "lat": 34.757464,
+          "lng": 135.332579,
+          "frames": [
             {
               "image": "https://image.anitabi.cn/user/2176/bangumi/485/points/13khymf-1749402986824.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
               "episode": "13",
               "seconds": 404,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=13khymf",
               "shot": {
                 "lat": 34.757464,
                 "lng": 135.332579,
                 "note": "平交道"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=13khymf"
+              }
             }
           ]
         },
         {
-          "name": "甲陽園車站周邊",
+          "name": "東中 涼宮翻越的圍籬",
+          "lat": 34.756111,
+          "lng": 135.331944,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/485/592174d7_1742908335343.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 652,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=592174d7",
+              "shot": {
+                "lat": 34.756111,
+                "lng": 135.331944,
+                "note": "東中 涼宮翻越的圍籬"
+              }
+            }
+          ]
+        },
+        {
+          "name": "背朝比奈的道路",
+          "lat": 34.759211,
+          "lng": 135.331676,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/485/39e74ee8_1742908332837.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 642,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=39e74ee8",
+              "shot": {
+                "lat": 34.759211,
+                "lng": 135.331676,
+                "note": "背朝比奈的道路右側"
+              }
+            }
+          ]
+        },
+        {
+          "name": "阿虛狂奔的道路",
+          "lat": 34.757209,
+          "lng": 135.332558,
+          "frames": [
+            {
+              "shot": {
+                "note": "阿虛狂奔的道路",
+                "lat": 34.757209,
+                "lng": 135.332558
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "甲陽園車站周邊",
+      "places": [
+        {
+          "name": "甲陽園車站 涼宮春日的故事由此開始",
           "lat": 34.761056,
           "lng": 135.333153,
           "frames": [
-            {
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "1",
-              "seconds": 1,
-              "shot": {
-                "lat": 34.761056,
-                "lng": 135.333153,
-                "note": "甲陽園車站 涼宮春日的故事由此開始"
-              }
-            },
-            {
-              "image": "https://image.anitabi.cn/user/0/bangumi/1606/points/p52ppjg4e-1729068870393.jpg?plan=h360",
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "1",
-              "seconds": 20,
-              "shot": {
-                "lat": 34.761175,
-                "lng": 135.329802,
-                "note": "甲陽園車站 售票機"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=p52ppjg4e"
-            },
             {
               "image": "https://image.anitabi.cn/points/485/d8f114c1_1742908786122.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
               "episode": "1",
               "seconds": 1,
+              "source": "凉宫春日系列圣地巡礼副本",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=d8f114c1",
               "shot": {
                 "lat": 34.761056,
                 "lng": 135.333153,
-                "note": "甲陽園車站 涼宮春日的故事由此開始"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=d8f114c1"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/2176/bangumi/485/points/171vxs6-1749613567144.jpg?plan=h360",
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "9",
-              "seconds": 901,
-              "shot": {
-                "lat": 34.761175,
-                "lng": 135.329802,
-                "note": "甲陽園車站 售票機"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=171vxs6"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/485/2a17aa4c_1742908257690.jpg?plan=h360",
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "1",
-              "seconds": 20,
-              "shot": {
-                "lat": 34.761175,
-                "lng": 135.329802,
-                "note": "甲陽園車站 售票機"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=2a17aa4c"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/485/926b9074_1742908692616.jpg?plan=h360",
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "9",
-              "seconds": 549,
-              "shot": {
-                "lat": 34.761175,
-                "lng": 135.329802,
-                "note": "甲陽園車站 售票機"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=926b9074"
+                "note": "涼宮春日的故事由此開始"
+              }
             }
           ]
         },
         {
-          "name": "甲陽園to第二座橋",
+          "name": "甲陽園車站 售票機",
+          "lat": 34.761015,
+          "lng": 135.329861,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/1606/awctvj4_1770736045321.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 696,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=awctvj4",
+              "shot": {
+                "lat": 34.761015,
+                "lng": 135.329861,
+                "note": "甲陽園車站 售票機"
+              }
+            }
+          ]
+        },
+        {
+          "name": "甲陽園車站 岔路",
+          "lat": 34.761056,
+          "lng": 135.333153,
+          "frames": [
+            {
+              "shot": {
+                "note": "甲陽園車站 岔路",
+                "lat": 34.761056,
+                "lng": 135.333153
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "甲陽園to第二座橋",
+      "places": [
+        {
+          "name": "上學路的階梯",
           "lat": 34.760487,
           "lng": 135.329342,
           "frames": [
-            {
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "1",
-              "seconds": 28,
-              "shot": {
-                "lat": 34.760487,
-                "lng": 135.329342,
-                "note": "上學路的階梯"
-              }
-            },
             {
               "image": "https://image.anitabi.cn/user/0/bangumi/1606/points/p611wwhqb-1729143512078.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
               "episode": "1",
               "seconds": 28,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=p611wwhqb",
               "shot": {
                 "lat": 34.760487,
                 "lng": 135.329342,
                 "note": "上學路的階梯"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=p611wwhqb"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/485/ac13367b_1742908289081.jpg?plan=h360",
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "1",
-              "seconds": 530,
-              "shot": {
-                "lat": 34.760111,
-                "lng": 135.325882,
-                "note": "馬路上的減速標誌"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=ac13367b"
-            },
+              }
+            }
+          ]
+        },
+        {
+          "name": "通學路 小橋",
+          "lat": 34.760682,
+          "lng": 135.324476,
+          "frames": [
             {
               "image": "https://image.anitabi.cn/points/485/suxyix3l7_1770632075156.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
               "episode": "13",
               "seconds": 4,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=suxyix3l7",
               "shot": {
                 "lat": 34.760682,
                 "lng": 135.324476,
-                "note": "通學路 小橋"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=suxyix3l7"
+                "note": "通學路 小橋拍攝點"
+              }
             },
+            {
+              "shot": {
+                "note": "小橋(由下方溝渠拍攝",
+                "lat": 34.760682,
+                "lng": 135.324476
+              }
+            }
+          ]
+        },
+        {
+          "name": "上學路旁的溝渠",
+          "lat": 34.760487,
+          "lng": 135.329342,
+          "frames": [
+            {
+              "shot": {
+                "note": "上學路旁的溝渠",
+                "lat": 34.760487,
+                "lng": 135.329342
+              }
+            }
+          ]
+        },
+        {
+          "name": "阿虛等紅燈",
+          "lat": 34.760487,
+          "lng": 135.329342,
+          "frames": [
+            {
+              "shot": {
+                "note": "阿虛等紅燈 劇場版",
+                "lat": 34.760487,
+                "lng": 135.329342
+              }
+            }
+          ]
+        },
+        {
+          "name": "通學路 向下鏡頭",
+          "lat": 34.760487,
+          "lng": 135.329342,
+          "frames": [
+            {
+              "shot": {
+                "note": "通學路 向下鏡頭",
+                "lat": 34.760487,
+                "lng": 135.329342
+              }
+            }
+          ]
+        },
+        {
+          "name": "通學路上坡",
+          "lat": 34.760278,
+          "lng": 135.3225,
+          "frames": [
             {
               "image": "https://image.anitabi.cn/points/485/fbb799c4_1742908271624.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
               "episode": "2",
               "seconds": 52,
+              "source": "凉宫春日系列圣地巡礼副本",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=fbb799c4",
               "shot": {
                 "lat": 34.760278,
                 "lng": 135.3225,
                 "note": "通學路上坡"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=fbb799c4"
+              }
             }
           ]
         },
         {
-          "name": "第二座橋to學校",
+          "name": "馬路上的減速標誌",
+          "lat": 34.760111,
+          "lng": 135.325882,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/485/ac13367b_1742908289081.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "episode": "1",
+              "seconds": 530,
+              "source": "凉宫春日系列圣地巡礼副本",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=ac13367b",
+              "shot": {
+                "lat": 34.760111,
+                "lng": 135.325882,
+                "note": "馬路上的減速標誌"
+              }
+            },
+            {
+              "shot": {
+                "note": "按鈕切換的紅綠燈",
+                "lat": 34.760111,
+                "lng": 135.325882
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "第二座橋to學校",
+      "places": [
+        {
+          "name": "北高正門附近",
           "lat": 34.761882,
           "lng": 135.313177,
           "frames": [
             {
-              "anime": "涼宮ハルヒの憂鬱",
               "shot": {
+                "note": "北高正門附近1",
                 "lat": 34.761882,
-                "lng": 135.313177,
-                "note": "北高正門附近"
+                "lng": 135.313177
               }
             },
             {
-              "anime": "涼宮ハルヒの憂鬱",
               "shot": {
+                "note": "北高正門附近2",
                 "lat": 34.761882,
-                "lng": 135.313177,
-                "note": "北高正門附近"
+                "lng": 135.313177
               }
             },
             {
-              "anime": "涼宮ハルヒの憂鬱",
               "shot": {
+                "note": "北高正門附近2",
                 "lat": 34.761882,
-                "lng": 135.313177,
-                "note": "北高正門附近"
+                "lng": 135.313177
               }
             },
             {
-              "anime": "涼宮ハルヒの憂鬱",
               "shot": {
+                "note": "北高正門附近3",
                 "lat": 34.761882,
-                "lng": 135.313177,
-                "note": "北高正門附近"
+                "lng": 135.313177
               }
-            },
+            }
+          ]
+        },
+        {
+          "name": "北高正門",
+          "lat": 34.761359,
+          "lng": 135.312655,
+          "frames": [
             {
-              "image": "https://image.anitabi.cn/user/0/bangumi/485/points/kgnm8d0oi-1741450016067.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/485/0b13c8c4_1742908216479.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
               "episode": "1",
-              "seconds": 73,
+              "seconds": 77,
+              "source": "凉宫春日系列圣地巡礼副本",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=0b13c8c4",
               "shot": {
-                "lat": 34.761882,
-                "lng": 135.313177,
-                "note": "北高正門附近"
-              },
+                "lat": 34.7613,
+                "lng": 135.312132,
+                "note": "北高正門1"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/485/029c054f_1742908316879.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 506,
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=kgnm8d0oi"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/485/e073cbaf_1742908218185.jpg?plan=h360",
-              "anime": "涼宮ハルヒの憂鬱",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=029c054f",
               "shot": {
-                "lat": 34.761882,
-                "lng": 135.313177,
-                "note": "北高正門附近"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=e073cbaf"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/485/f89f7fc9_1742908248938.jpg?plan=h360",
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "1",
-              "seconds": 210,
-              "shot": {
-                "lat": 34.762222,
-                "lng": 135.3125,
-                "note": "OP影像 涼宮 斑馬線"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=f89f7fc9"
+                "lat": 34.761389,
+                "lng": 135.313889,
+                "note": "北高正門2"
+              }
             },
             {
               "image": "https://image.anitabi.cn/points/485/1ba1cd3e_1742908220257.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
               "episode": "1",
               "seconds": 73,
-              "shot": {
-                "lat": 34.761882,
-                "lng": 135.313177,
-                "note": "北高正門附近"
-              },
               "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=1ba1cd3e"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/485/0b13c8c4_1742908216479.jpg?plan=h360",
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "1",
-              "seconds": 77,
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=1ba1cd3e",
               "shot": {
-                "lat": 34.761882,
-                "lng": 135.313177,
-                "note": "北高正門附近"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=0b13c8c4"
+                "lat": 34.761389,
+                "lng": 135.311944,
+                "note": "北高正門3"
+              }
             }
           ]
         },
         {
-          "name": "前往廣田神社的路上",
+          "name": "OP影像 涼宮 斑馬線",
+          "lat": 34.762222,
+          "lng": 135.3125,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/485/f89f7fc9_1742908248938.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "episode": "1",
+              "seconds": 210,
+              "source": "凉宫春日系列圣地巡礼副本",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=f89f7fc9",
+              "shot": {
+                "lat": 34.762222,
+                "lng": 135.3125,
+                "note": "OP影像 涼宮 斑馬線"
+              }
+            }
+          ]
+        },
+        {
+          "name": "OP影像 涼宮",
+          "lat": 34.760833,
+          "lng": 135.314444,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/485/81c41460_1742908252551.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 114,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=81c41460",
+              "shot": {
+                "lat": 34.760833,
+                "lng": 135.314444,
+                "note": "OP影像 涼宮"
+              }
+            }
+          ]
+        },
+        {
+          "name": "到校前的最終岔路",
+          "lat": 34.761882,
+          "lng": 135.313177,
+          "frames": [
+            {
+              "shot": {
+                "note": "到校前的最終岔路",
+                "lat": 34.761882,
+                "lng": 135.313177
+              }
+            }
+          ]
+        },
+        {
+          "name": "有指引路牌的橋",
+          "lat": 34.761882,
+          "lng": 135.313177,
+          "frames": [
+            {
+              "shot": {
+                "note": "有指引路牌的橋",
+                "lat": 34.761882,
+                "lng": 135.313177
+              }
+            }
+          ]
+        },
+        {
+          "name": "阿虛狂奔的地方",
+          "lat": 34.761882,
+          "lng": 135.313177,
+          "frames": [
+            {
+              "shot": {
+                "note": "阿虛狂奔的地方",
+                "lat": 34.761882,
+                "lng": 135.313177
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "前往廣田神社的路上",
+      "places": [
+        {
+          "name": "涼宮消失的世界線 橋",
           "lat": 34.755258,
           "lng": 135.339336,
           "frames": [
-            {
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "14",
-              "seconds": 56,
-              "shot": {
-                "lat": 34.755258,
-                "lng": 135.339336,
-                "note": "涼宮消失的世界線 橋"
-              }
-            },
             {
               "image": "https://image.anitabi.cn/user/0/bangumi/485/points/e6d2bd02-1767194845656.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
               "episode": "14",
               "seconds": 56,
+              "source": "凉宫春日系列圣地巡礼副本",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=e6d2bd02",
               "shot": {
                 "lat": 34.755258,
                 "lng": 135.339336,
                 "note": "涼宮消失的世界線 橋"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=e6d2bd02"
+              }
             }
           ]
         },
         {
-          "name": "廣田神社",
-          "lat": 34.752899,
-          "lng": 135.340028,
+          "name": "拍電影取景地",
+          "lat": 34.755004,
+          "lng": 135.340949,
           "frames": [
             {
+              "image": "https://image.anitabi.cn/points/485/f3cc2412_1742908619616.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 1045,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=f3cc2412",
               "shot": {
-                "lat": 34.752899,
-                "lng": 135.340028,
-                "note": "參道"
+                "lat": 34.755004,
+                "lng": 135.340949,
+                "note": "拍電影取景地"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "廣田神社",
+      "places": [
+        {
+          "name": "廣田神社 參道",
+          "lat": 34.752816,
+          "lng": 135.340052,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/1606/awcc2ty_1770733997817.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 750,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=awcc2ty",
+              "shot": {
+                "lat": 34.752816,
+                "lng": 135.340052,
+                "note": "參道台階"
               }
             },
             {
               "shot": {
-                "lat": 34.752899,
-                "lng": 135.340028,
-                "note": "參道"
+                "note": "參道",
+                "lat": 34.752816,
+                "lng": 135.340052
               }
             }
           ]
         },
+        {
+          "name": "廣田神社 門口台階",
+          "lat": 34.752795,
+          "lng": 135.340022,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/1606/clbp1nd2x_1770629324084.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 170,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=clbp1nd2x",
+              "shot": {
+                "lat": 34.752795,
+                "lng": 135.340022,
+                "note": "門口台階"
+              }
+            }
+          ]
+        },
+        {
+          "name": "廣田神社 往右側拍攝",
+          "lat": 34.75276,
+          "lng": 135.340003,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/1606/awc6mjq_1770733567667.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 174,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=awc6mjq",
+              "shot": {
+                "lat": 34.75276,
+                "lng": 135.340003,
+                "note": "往右側拍攝"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "新池",
+      "places": [
         {
           "name": "新池",
-          "lat": 34.754047,
-          "lng": 135.343324,
-          "frames": []
-        },
-        {
-          "name": "西宮北口",
-          "lat": 34.746389,
-          "lng": 135.356111,
+          "lat": 34.754105,
+          "lng": 135.343483,
           "frames": [
             {
+              "image": "https://image.anitabi.cn/points/485/b6e1e150_1742908639613.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 11,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=b6e1e150",
               "shot": {
-                "lat": 34.746389,
-                "lng": 135.356111,
-                "note": "SOS團聚會公園"
+                "lat": 34.754199,
+                "lng": 135.343787,
+                "note": "劇組"
               }
             },
+            {
+              "image": "https://image.anitabi.cn/user/0/bangumi/485/points/kgo9otg0g-1734242567814.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 453,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=kgo9otg0g",
+              "shot": {
+                "lat": 34.754068,
+                "lng": 135.343339,
+                "note": "朝比奈的泳池"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/user/0/bangumi/1606/points/p60qmcc0o-1729142955526.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 97,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=p60qmcc0o",
+              "shot": {
+                "lat": 34.754047,
+                "lng": 135.343324,
+                "note": "遠景"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "西宮北口",
+      "places": [
+        {
+          "name": "SOS團聚會公園",
+          "lat": 34.746594,
+          "lng": 135.35626,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/485/1d2db1aa_1742908364399.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 806,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=1d2db1aa",
+              "shot": {
+                "lat": 34.746594,
+                "lng": 135.35626,
+                "note": "SOS團聚會公園 夜晚"
+              }
+            }
+          ]
+        },
+        {
+          "name": "把長門叫住的交叉路口",
+          "lat": 34.747972,
+          "lng": 135.356076,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/485/ce3c932b_1742908723252.jpg?plan=h360",
+              "anime": "涼宮ハルヒの憂鬱",
+              "seconds": 427,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1606&pid=ce3c932b",
+              "shot": {
+                "lat": 34.747972,
+                "lng": 135.356076,
+                "note": "把長門叫住的交叉路口"
+              }
+            }
+          ]
+        },
+        {
+          "name": "阿虛非法停車處",
+          "lat": 34.746697,
+          "lng": 135.35619,
+          "frames": [
             {
               "image": "https://image.anitabi.cn/points/485/kgnri41s9_1729064622993.jpg?plan=h360",
               "anime": "涼宮ハルヒの憂鬱",
               "episode": "3",
               "seconds": 672,
-              "shot": {
-                "lat": 34.746674,
-                "lng": 135.356023,
-                "note": "阿虛非法停車處"
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=umk0cb4s9"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/485/32208ee2_1742908344129.jpg?plan=h360",
-              "anime": "涼宮ハルヒの憂鬱",
-              "episode": "3",
-              "seconds": 670,
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=umk0cb4s9",
               "shot": {
-                "lat": 34.746389,
-                "lng": 135.356111,
-                "note": "SOS團聚會公園"
-              },
-              "source": "凉宫春日系列圣地巡礼副本",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=485&pid=32208ee2"
+                "lat": 34.746697,
+                "lng": 135.35619,
+                "note": "阿虛非法停車處"
+              }
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "title": "Create Nishinomiya",
+      "places": [
         {
           "name": "Create Nishinomiya",
           "lat": 34.7185166,

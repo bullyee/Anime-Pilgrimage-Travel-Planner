@@ -1,0 +1,557 @@
+{
+  "format": 1,
+  "id": "kansai-uji-rokujizo",
+  "title": "宇治 Day 1：木幡・六地藏",
+  "description": "第一天的後半：京都動畫本社所在的木幡，和久美子他們上下學的六地藏站與周圍。",
+  "anime": [
+    "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+    "響け！ユーフォニアム",
+    "響け！ユーフォニアム2",
+    "響け！ユーフォニアム 3"
+  ],
+  "area": "京都府宇治市・京都市伏見區",
+  "updated": "2026-11-29",
+  "groups": [
+    {
+      "title": "木幡周圍一帶",
+      "places": [
+        {
+          "name": "京都動畫本社",
+          "lat": 34.924749,
+          "lng": 135.798614,
+          "frames": [
+            {
+              "shot": {
+                "note": "京都動畫本社",
+                "lat": 34.924749,
+                "lng": 135.798614
+              }
+            },
+            {
+              "shot": {
+                "note": "京都動畫本社2",
+                "lat": 34.924749,
+                "lng": 135.798614
+              }
+            }
+          ]
+        },
+        {
+          "name": "京都動畫第二工作室",
+          "lat": 34.924749,
+          "lng": 135.798614,
+          "frames": [
+            {
+              "shot": {
+                "note": "經度動畫第二工作室",
+                "lat": 34.924749,
+                "lng": 135.798614
+              }
+            }
+          ]
+        },
+        {
+          "name": "木幡",
+          "lat": 34.924749,
+          "lng": 135.798614,
+          "frames": [
+            {
+              "shot": {
+                "note": "木幡 消防活動用地",
+                "lat": 34.924749,
+                "lng": 135.798614
+              }
+            },
+            {
+              "shot": {
+                "note": "木幡 溜滑梯",
+                "lat": 34.924749,
+                "lng": 135.798614
+              }
+            },
+            {
+              "shot": {
+                "note": "木幡",
+                "lat": 34.924749,
+                "lng": 135.798614
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "六地藏站",
+      "places": [
+        {
+          "name": "六地藏站前",
+          "lat": 34.931895,
+          "lng": 135.793972,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqht81iqf_1716641675357.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 2746,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqht81iqf",
+              "shot": {
+                "lat": 34.931894,
+                "lng": 135.793977,
+                "note": "六地藏前 3"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqht9sda1_1716641678104.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 2748,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqht9sda1",
+              "shot": {
+                "lat": 34.931887,
+                "lng": 135.793969,
+                "note": "六地藏前"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqht5n1ig_1716641671543.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 2743,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqht5n1ig",
+              "shot": {
+                "lat": 34.931904,
+                "lng": 135.793969,
+                "note": "六地藏前2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7jcukxci.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "5",
+              "seconds": 592,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7jcukxci",
+              "shot": {
+                "lat": 34.932124,
+                "lng": 135.793517,
+                "note": "車站全景"
+              }
+            }
+          ]
+        },
+        {
+          "name": "六地藏站 車站前十字路口",
+          "lat": 34.932124,
+          "lng": 135.793517,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7fi3vpl3.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "1",
+              "seconds": 746,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7fi3vpl3",
+              "shot": {
+                "lat": 34.932124,
+                "lng": 135.793517,
+                "note": "車站前十字路口 側向"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7fil0uaw.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "1",
+              "seconds": 756,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7fil0uaw",
+              "shot": {
+                "lat": 34.932124,
+                "lng": 135.793517,
+                "note": "車站前十字路口 近景"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/qys7j5.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "1",
+              "seconds": 742,
+              "source": "日々是妄想",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7j5",
+              "shot": {
+                "lat": 34.932124,
+                "lng": 135.793517,
+                "note": "車站前十字路口"
+              }
+            }
+          ]
+        },
+        {
+          "name": "六地藏站 驗票口",
+          "lat": 34.93203,
+          "lng": 135.793434,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7frzk0tk.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "1",
+              "seconds": 854,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7frzk0tk",
+              "shot": {
+                "lat": 34.932124,
+                "lng": 135.793517,
+                "note": "驗票口"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/user/0/bangumi/115908/points/j2s7fwl5b-1711962527431.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "5",
+              "seconds": 261,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=j2s7fwl5b",
+              "shot": {
+                "lat": 34.93203,
+                "lng": 135.793434,
+                "note": "驗票口2"
+              }
+            }
+          ]
+        },
+        {
+          "name": "六地藏站 月台椅子",
+          "lat": 34.931935,
+          "lng": 135.793479,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqh9x9s5u_1716640509767.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 1060,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqh9x9s5u",
+              "shot": {
+                "lat": 34.931959,
+                "lng": 135.793431,
+                "note": "六地藏月台椅子 4"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqha9xzik_1716640530499.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 1093,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqha9xzik",
+              "shot": {
+                "lat": 34.931912,
+                "lng": 135.793527,
+                "note": "六地藏月台椅子2"
+              }
+            },
+            {
+              "shot": {
+                "note": "六地藏月台椅子 3",
+                "lat": 34.931935,
+                "lng": 135.793479
+              }
+            },
+            {
+              "shot": {
+                "note": "六地藏月台椅子",
+                "lat": 34.931935,
+                "lng": 135.793479
+              }
+            }
+          ]
+        },
+        {
+          "name": "六地藏站 椅子對面月台 1",
+          "lat": 34.93192,
+          "lng": 135.793391,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqha3d6fn_1716640518469.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 1080,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqha3d6fn",
+              "shot": {
+                "lat": 34.9319,
+                "lng": 135.793398,
+                "note": "六地藏椅子對面月台3"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqh8kway4_1716640435737.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 1056,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqh8kway4",
+              "shot": {
+                "lat": 34.931902,
+                "lng": 135.79339,
+                "note": "六地藏椅子對面月台4"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/152091/kq4zwsbni_1716613785055.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "episode": "1",
+              "seconds": 623,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq4zwsbni",
+              "shot": {
+                "lat": 34.931919,
+                "lng": 135.79335,
+                "note": "六地藏椅子對面月台5"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/152091/kq4ygav9u_1716613693417.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "episode": "1",
+              "seconds": 609,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq4ygav9u",
+              "shot": {
+                "lat": 34.931959,
+                "lng": 135.793425,
+                "note": "六地藏椅子對面月台6"
+              }
+            },
+            {
+              "shot": {
+                "note": "六地藏椅子對面月台",
+                "lat": 34.93192,
+                "lng": 135.793391
+              }
+            }
+          ]
+        },
+        {
+          "name": "六地藏站 椅子對面月台 2",
+          "lat": 34.93192,
+          "lng": 135.793391,
+          "frames": [
+            {
+              "shot": {
+                "note": "六地藏椅子對面月台2",
+                "lat": 34.93192,
+                "lng": 135.793391
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "六地藏周圍",
+      "places": [
+        {
+          "name": "六地藏 Daily Yamazaki",
+          "lat": 34.932823,
+          "lng": 135.798251,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/qhz1qqxmp_1732900590332.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "SP6",
+              "seconds": 215,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=qhz1qqxmp",
+              "shot": {
+                "lat": 34.932749,
+                "lng": 135.798241,
+                "note": "daily ymzk 廣場"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/qhz2f2egz_1732900629176.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "SP6",
+              "seconds": 236,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=qhz2f2egz",
+              "shot": {
+                "lat": 34.932683,
+                "lng": 135.798131,
+                "note": "daily ymzk 橋下"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/qhz20haoq_1732900597712.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "SP6",
+              "seconds": 220,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=qhz20haoq",
+              "shot": {
+                "lat": 34.93286,
+                "lng": 135.798258,
+                "note": "daily ymzk 路口近景"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/qhz1f6rzn_1732900566297.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "SP6",
+              "seconds": 149,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=qhz1f6rzn",
+              "shot": {
+                "lat": 34.932893,
+                "lng": 135.798293,
+                "note": "daily ymzk 路口遠景"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/qhz41u4fw_1732900731811.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "SP6",
+              "seconds": 198,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=qhz41u4fw",
+              "shot": {
+                "lat": 34.932932,
+                "lng": 135.798334,
+                "note": "daily ymzk 風景"
+              }
+            }
+          ]
+        },
+        {
+          "name": "六地藏 Nomura",
+          "lat": 34.933319,
+          "lng": 135.80005,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/ul4lvg2i8_1744432260825.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "SP6",
+              "seconds": 147,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=ul4lvg2i8",
+              "shot": {
+                "lat": 34.933319,
+                "lng": 135.80005,
+                "note": "Nomura"
+              }
+            }
+          ]
+        },
+        {
+          "name": "六地藏 橋上",
+          "lat": 34.932133,
+          "lng": 135.794637,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/jywnezv0o_1714479782823.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "1",
+              "seconds": 753,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jywnezv0o",
+              "shot": {
+                "lat": 34.932133,
+                "lng": 135.794637,
+                "note": "橋上"
+              }
+            }
+          ]
+        },
+        {
+          "name": "六地藏 藥局",
+          "lat": 34.932749,
+          "lng": 135.798241,
+          "frames": [
+            {
+              "shot": {
+                "note": "藥局",
+                "lat": 34.932749,
+                "lng": 135.798241
+              }
+            }
+          ]
+        },
+        {
+          "name": "六地藏 茶園",
+          "lat": 34.932749,
+          "lng": 135.798241,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7hjiux68.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "3",
+              "seconds": 505,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7hjiux68",
+              "shot": {
+                "lat": 34.932607,
+                "lng": 135.803741,
+                "note": "茶園景色"
+              }
+            }
+          ]
+        },
+        {
+          "name": "六地藏 郵局附近",
+          "lat": 34.932619,
+          "lng": 135.803526,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/jyxwfbhzy_1714482535671.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jyxwfbhzy",
+              "shot": {
+                "lat": 34.932575,
+                "lng": 135.803688,
+                "note": "封面圖"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/qhyyw4ad6_1732900417764.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "SP6",
+              "seconds": 96,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=qhyyw4ad6",
+              "shot": {
+                "lat": 34.932662,
+                "lng": 135.803364,
+                "note": "郵局附近近景"
+              }
+            },
+            {
+              "shot": {
+                "note": "郵局附近下坡視角",
+                "lat": 34.932619,
+                "lng": 135.803526
+              }
+            },
+            {
+              "shot": {
+                "note": "郵局附近道路",
+                "lat": 34.932619,
+                "lng": 135.803526
+              }
+            },
+            {
+              "shot": {
+                "note": "郵局附近道路2",
+                "lat": 34.932619,
+                "lng": 135.803526
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "name": "Anitabi",
+      "url": "https://www.anitabi.cn",
+      "license": "CC BY-NC-SA 4.0"
+    }
+  ]
+}

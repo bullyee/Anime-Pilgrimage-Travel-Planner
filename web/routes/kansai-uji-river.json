@@ -1,0 +1,1325 @@
+{
+  "format": 1,
+  "id": "kansai-uji-river",
+  "title": "宇治 Day 3：宇治川兩岸・京阪宇治站",
+  "description": "第三天的後半：沿宇治川走宇治公園、喜撰橋、宇治神社和縣神社，最後到京阪宇治站。",
+  "anime": [
+    "響け！ユーフォニアム 3",
+    "響け！ユーフォニアム",
+    "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+    "響け！ユーフォニアム2"
+  ],
+  "area": "京都府宇治市",
+  "updated": "2026-11-29",
+  "groups": [
+    {
+      "title": "宇治公園",
+      "places": [
+        {
+          "name": "宇治公園 遠眺長椅",
+          "lat": 34.889756,
+          "lng": 135.80883,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/khsa8klqo_1715959199859.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "3",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=khsa8klqo",
+              "shot": {
+                "lat": 34.889822,
+                "lng": 135.808802,
+                "note": "遠眺長椅"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7h0rape2.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 1124,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7h0rape2",
+              "shot": {
+                "lat": 34.889822,
+                "lng": 135.808802,
+                "note": "遠眺長椅2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/kq1ts7nrp_1716606883857.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 404,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=kq1ts7nrp",
+              "shot": {
+                "lat": 34.88969,
+                "lng": 135.808859,
+                "note": "遠眺長椅3"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治公園的兩人",
+          "lat": 34.889498,
+          "lng": 135.809182,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/jywdnz1ne_1714479195734.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "seconds": 78,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jywdnz1ne",
+              "shot": {
+                "lat": 34.889481,
+                "lng": 135.809215,
+                "note": "的兩人"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/kcajwxlg2_1715528797150.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "seconds": 1290,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=kcajwxlg2",
+              "shot": {
+                "lat": 34.889527,
+                "lng": 135.809174,
+                "note": "的兩人2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/kcakkf6iv_1715528819702.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "seconds": 1295,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=kcakkf6iv",
+              "shot": {
+                "lat": 34.889485,
+                "lng": 135.809157,
+                "note": "的兩人3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "宇治河岸南",
+      "places": [
+        {
+          "name": "宇治河岸南 椅子旁道路",
+          "lat": 34.889762,
+          "lng": 135.808155,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/kq1xopg1n_1716607125858.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "12",
+              "seconds": 445,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=kq1xopg1n",
+              "shot": {
+                "lat": 34.889775,
+                "lng": 135.808147,
+                "note": "椅子旁道路"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/kq1zny6ge_1716607238543.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 460,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=kq1zny6ge",
+              "shot": {
+                "lat": 34.889761,
+                "lng": 135.808155,
+                "note": "椅子旁道路2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/kq204knv8_1716607266675.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 478,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=kq204knv8",
+              "shot": {
+                "lat": 34.889749,
+                "lng": 135.808162,
+                "note": "椅子旁道路3"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治河岸南 椅子 1",
+          "lat": 34.889645,
+          "lng": 135.808276,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7g2b3jgq.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "1",
+              "seconds": 907,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7g2b3jgq",
+              "shot": {
+                "lat": 34.889691,
+                "lng": 135.808295,
+                "note": "椅子 側面"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7g50b421.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 936,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7g50b421",
+              "shot": {
+                "lat": 34.889775,
+                "lng": 135.808147,
+                "note": "椅子 後方"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/jyx9mif2k_1714481128481.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "seconds": 1142,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jyx9mif2k",
+              "shot": {
+                "lat": 34.889645,
+                "lng": 135.808273,
+                "note": "椅子 後方2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/khsez14xa_1715959491328.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "seconds": 528,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=khsez14xa",
+              "shot": {
+                "lat": 34.889631,
+                "lng": 135.80828,
+                "note": "椅子 後方3"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/lxjqykxbf_1720015554214.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "seconds": 1385,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lxjqykxbf",
+              "shot": {
+                "lat": 34.889668,
+                "lng": 135.808265,
+                "note": "椅子 斜後方"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治河岸南 椅子 2",
+          "lat": 34.889645,
+          "lng": 135.808276,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqhus0a0j_1716641768952.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 2782,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqhus0a0j",
+              "shot": {
+                "lat": 34.889636,
+                "lng": 135.808285,
+                "note": "椅子 斜後方2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7hb4d54n.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 1267,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7hb4d54n",
+              "shot": {
+                "lat": 34.889775,
+                "lng": 135.808147,
+                "note": "椅子 斜後方3"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7o0tlnrb.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 1299,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7o0tlnrb",
+              "shot": {
+                "lat": 34.889775,
+                "lng": 135.808147,
+                "note": "椅子遠拍"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7h2bwofw.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 1144,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7h2bwofw",
+              "shot": {
+                "lat": 34.889775,
+                "lng": 135.808147,
+                "note": "椅子遠拍2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7o15rboe.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 1307,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7o15rboe",
+              "shot": {
+                "lat": 34.889775,
+                "lng": 135.808147,
+                "note": "椅子遠拍3"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治河岸南 河邊步道",
+          "lat": 34.889775,
+          "lng": 135.808147,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7evkbmy2.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "1",
+              "seconds": 128,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7evkbmy2",
+              "shot": {
+                "lat": 34.889973,
+                "lng": 135.808112,
+                "note": "河邊步道"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治河岸南 菊橋附近",
+          "lat": 34.890332,
+          "lng": 135.807912,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/user/0/bangumi/283643/points/jyqvkgkps-1731554473755.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "PV1",
+              "seconds": 54,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jyqvkgkps",
+              "shot": {
+                "lat": 34.890332,
+                "lng": 135.807912,
+                "note": "菊橋附近"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "喜撰橋附近",
+      "places": [
+        {
+          "name": "喜撰橋 久美子秀一私會",
+          "lat": 34.888008,
+          "lng": 135.809626,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqhxhjlkq_1716641933248.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 2893,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqhxhjlkq",
+              "shot": {
+                "lat": 34.88801,
+                "lng": 135.809625,
+                "note": "久美子秀一私會"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqhxk42n1_1716641937346.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 2902,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqhxk42n1",
+              "shot": {
+                "lat": 34.888007,
+                "lng": 135.809626,
+                "note": "久美子秀一私會2"
+              }
+            },
+            {
+              "shot": {
+                "note": "久美子秀一私會3",
+                "lat": 34.888008,
+                "lng": 135.809626
+              }
+            }
+          ]
+        },
+        {
+          "name": "喜撰橋 久美子與秀一",
+          "lat": 34.888144,
+          "lng": 135.809868,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqg7oelyf_1716638196210.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 71,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqg7oelyf",
+              "shot": {
+                "lat": 34.888144,
+                "lng": 135.809871,
+                "note": "久美子與秀一"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/152091/kq7gvtkoq_1716619161017.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "seconds": 2554,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq7gvtkoq",
+              "shot": {
+                "lat": 34.888144,
+                "lng": 135.809865,
+                "note": "久美子與秀一2 (點位相同而已)"
+              }
+            }
+          ]
+        },
+        {
+          "name": "喜撰橋 旁邊道路",
+          "lat": 34.888118,
+          "lng": 135.809715,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/kcamzrni7_1715528965635.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "5",
+              "seconds": 992,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=kcamzrni7",
+              "shot": {
+                "lat": 34.888121,
+                "lng": 135.809711,
+                "note": "喜撰橋 旁邊道路"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/kcalmn89s_1715528887084.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "seconds": 988,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=kcalmn89s",
+              "shot": {
+                "lat": 34.888116,
+                "lng": 135.809719,
+                "note": "喜撰橋 旁邊道路2"
+              }
+            }
+          ]
+        },
+        {
+          "name": "喜撰橋 河邊",
+          "lat": 34.88811,
+          "lng": 135.80982,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/152091/htlxu354d_1716619239456.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "episode": "1",
+              "seconds": 2656,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=htlxu354d",
+              "shot": {
+                "lat": 34.88811,
+                "lng": 135.80982,
+                "note": "喜撰橋 河邊 俯瞰視角"
+              }
+            },
+            {
+              "shot": {
+                "note": "喜撰橋 河邊",
+                "lat": 34.88811,
+                "lng": 135.80982
+              }
+            }
+          ]
+        },
+        {
+          "name": "喜撰橋 上橋前",
+          "lat": 34.888053,
+          "lng": 135.809792,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/kcal3cwbp_1715528851759.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "5",
+              "seconds": 999,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=kcal3cwbp",
+              "shot": {
+                "lat": 34.888053,
+                "lng": 135.809792,
+                "note": "上橋前"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "宇治神社周邊",
+      "places": [
+        {
+          "name": "宇治神社 神社前河堤",
+          "lat": 34.890724,
+          "lng": 135.809576,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/l97ooklsl_1718108558036.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "10",
+              "seconds": 542,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=l97ooklsl",
+              "shot": {
+                "lat": 34.890722,
+                "lng": 135.80958,
+                "note": "神社前河堤"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/jywf901eo_1714479290200.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "seconds": 51,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jywf901eo",
+              "shot": {
+                "lat": 34.890727,
+                "lng": 135.809572,
+                "note": "神社前河堤2"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治神社 第一鳥居會面處",
+          "lat": 34.89044,
+          "lng": 135.809858,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/152091/kq78ekx78_1716618648758.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "episode": "1",
+              "seconds": 2416,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq78ekx78",
+              "shot": {
+                "lat": 34.89044,
+                "lng": 135.809852,
+                "note": "第一鳥居會面處"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/152091/kq78jzm43_1716618657708.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "seconds": 2423,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq78jzm43",
+              "shot": {
+                "lat": 34.890443,
+                "lng": 135.809861,
+                "note": "第一鳥居會面處2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/152091/kq78hf12y_1716618653647.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "seconds": 2421,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq78hf12y",
+              "shot": {
+                "lat": 34.890438,
+                "lng": 135.80986,
+                "note": "第一鳥居會面處3"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治神社 第一鳥居",
+          "lat": 34.890431,
+          "lng": 135.809831,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/152091/kq72ewk7h_1716618539445.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "episode": "1",
+              "seconds": 2400,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq72ewk7h",
+              "shot": {
+                "lat": 34.890428,
+                "lng": 135.809825,
+                "note": "第一鳥居"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/152091/kq77z83lw_1716618623871.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "seconds": 2405,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq77z83lw",
+              "shot": {
+                "lat": 34.890434,
+                "lng": 135.809837,
+                "note": "第一鳥居2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/qys7ii.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 1076,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7ii",
+              "shot": {
+                "lat": 34.890722,
+                "lng": 135.80958,
+                "note": "第一鳥居3"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治神社 著船場 1",
+          "lat": 34.890684,
+          "lng": 135.809861,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7ir4s726.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "4",
+              "seconds": 696,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7ir4s726",
+              "shot": {
+                "lat": 34.890605,
+                "lng": 135.809682,
+                "note": "著船場 遠景(橋上拍的"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7iry0ahs.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 724,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7iry0ahs",
+              "shot": {
+                "lat": 34.890722,
+                "lng": 135.80958,
+                "note": "著船場"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/kq0xuzm9n_1716604954815.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 538,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=kq0xuzm9n",
+              "shot": {
+                "lat": 34.890684,
+                "lng": 135.809861,
+                "note": "著船場2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7it2tujw.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 745,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7it2tujw",
+              "shot": {
+                "lat": 34.890722,
+                "lng": 135.80958,
+                "note": "著船場3"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7it713rf.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 746,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7it713rf",
+              "shot": {
+                "lat": 34.890722,
+                "lng": 135.80958,
+                "note": "著船場4"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治神社 著船場 2",
+          "lat": 34.890684,
+          "lng": 135.809861,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7itclses.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 751,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7itclses",
+              "shot": {
+                "lat": 34.890722,
+                "lng": 135.80958,
+                "note": "著船場5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "宇治神社",
+      "places": [
+        {
+          "name": "宇治神社 本體",
+          "lat": 34.891046,
+          "lng": 135.810632,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7gaq1udd.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "1",
+              "seconds": 1081,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7gaq1udd",
+              "shot": {
+                "lat": 34.891046,
+                "lng": 135.810632,
+                "note": "神社本體"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7gbn4zyv.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 1097,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7gbn4zyv",
+              "shot": {
+                "lat": 34.891046,
+                "lng": 135.810632,
+                "note": "神社鳥居"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治神社 桐原水",
+          "lat": 34.891046,
+          "lng": 135.810632,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7o7wt12o.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "7",
+              "seconds": 317,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7o7wt12o",
+              "shot": {
+                "lat": 34.890748,
+                "lng": 135.810118,
+                "note": "桐原水"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7o8nxlwu.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 351,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7o8nxlwu",
+              "shot": {
+                "lat": 34.891046,
+                "lng": 135.810632,
+                "note": "桐原水2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7o87w23j.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 326,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7o87w23j",
+              "shot": {
+                "lat": 34.891046,
+                "lng": 135.810632,
+                "note": "桐原水3"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7o93c170.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 378,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7o93c170",
+              "shot": {
+                "lat": 34.891046,
+                "lng": 135.810632,
+                "note": "桐原水4"
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治上神社 過道",
+          "lat": 34.891642,
+          "lng": 135.811012,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/user/0/bangumi/115908/points/qys7k2-1697124629986.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "8",
+              "seconds": 808,
+              "source": "日々是妄想",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7k2",
+              "shot": {
+                "lat": 34.891642,
+                "lng": 135.811012,
+                "note": "宇治上神社 過道"
+              }
+            }
+          ]
+        },
+        {
+          "name": "平等院前宇治停車場 1",
+          "lat": 34.887972,
+          "lng": 135.808805,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/jywiof0xv_1714479498110.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "PV1",
+              "seconds": 16,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jywiof0xv",
+              "shot": {
+                "lat": 34.887972,
+                "lng": 135.808805,
+                "note": "平等院前宇治停車場"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "往縣神社",
+      "places": [
+        {
+          "name": "縣神社",
+          "lat": 34.888488,
+          "lng": 135.80587,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/75cc58c61b40fdd8a8e64bd8b9bacd0c.png?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "8",
+              "seconds": 919,
+              "source": "日々是妄想",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7ix",
+              "shot": {
+                "lat": 34.888488,
+                "lng": 135.80587,
+                "note": "縣神社"
+              }
+            }
+          ]
+        },
+        {
+          "name": "平等院前宇治停車場 2",
+          "lat": 34.887972,
+          "lng": 135.808805,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/jywiof0xv_1714479498110.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "PV1",
+              "seconds": 16,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jywiof0xv",
+              "shot": {
+                "lat": 34.887972,
+                "lng": 135.808805,
+                "note": "平等院前宇治停車場"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "お肉ダイニングきく",
+      "places": [
+        {
+          "name": "飛び出し注意看板（傘木希美）",
+          "lat": 34.891512,
+          "lng": 135.805654,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/user/0/bangumi/152091/points/s8on30c2x-1753927880893.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "episode": "巡礼地标",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=s8on30c2x",
+              "shot": {
+                "lat": 34.891512,
+                "lng": 135.805654
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Bar Kaguya",
+      "places": [
+        {
+          "name": "​Bar Kaguya",
+          "lat": 34.890659,
+          "lng": 135.804202,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/user/0/bangumi/283643/points/s8pk5gwap-1767670222984.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "source": "@甜食伯爵",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=s8pk5gwap",
+              "shot": {
+                "lat": 34.890659,
+                "lng": 135.804202
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "京阪宇治駅 駅前",
+      "places": [
+        {
+          "name": "京阪宇治ビル 1",
+          "lat": 34.894075,
+          "lng": 135.806607,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/k6liusqx8_1715082478093.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "4",
+              "seconds": 1303,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=k6liusqx8",
+              "shot": {
+                "lat": 34.894117,
+                "lng": 135.806543
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/l97pi4meh_1718108605495.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "10",
+              "seconds": 448,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=l97pi4meh",
+              "shot": {
+                "lat": 34.894206,
+                "lng": 135.806679,
+                "note": "京阪電車 宇治駅"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/jyx68ib21_1714480920065.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "2",
+              "seconds": 683,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jyx68ib21",
+              "shot": {
+                "lat": 34.894189,
+                "lng": 135.806647
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/152091/kq5gkb5y5_1716614800422.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "episode": "1",
+              "seconds": 742,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq5gkb5y5",
+              "shot": {
+                "lat": 34.893985,
+                "lng": 135.806551,
+                "note": "京阪宇治站 前"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/jyx4t6q2n_1714480837741.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "2",
+              "seconds": 706,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jyx4t6q2n",
+              "shot": {
+                "lat": 34.89388,
+                "lng": 135.806614,
+                "note": "京阪電車 宇治駅"
+              }
+            }
+          ]
+        },
+        {
+          "name": "京阪宇治ビル 2",
+          "lat": 34.894227,
+          "lng": 135.806759,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/jyx5p7f9g_1714480889711.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "2",
+              "seconds": 698,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jyx5p7f9g",
+              "shot": {
+                "lat": 34.894183,
+                "lng": 135.80679,
+                "note": "京阪電車 宇治駅"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/jyx8x3dzy_1714481085646.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "2",
+              "seconds": 645,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jyx8x3dzy",
+              "shot": {
+                "lat": 34.894212,
+                "lng": 135.806728
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/kq2zn2110_1716609420491.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "12",
+              "seconds": 1295,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=kq2zn2110",
+              "shot": {
+                "lat": 34.894266,
+                "lng": 135.806787,
+                "note": "京阪宇治外 现案内所前"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/kq3008bqx_1716609433600.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "12",
+              "seconds": 1300,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=kq3008bqx",
+              "shot": {
+                "lat": 34.894283,
+                "lng": 135.806736,
+                "note": "京阪宇治外 现案内所前"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/jyx7hrzn6_1714480999198.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "2",
+              "seconds": 669,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=jyx7hrzn6",
+              "shot": {
+                "lat": 34.89419,
+                "lng": 135.806753
+              }
+            }
+          ]
+        },
+        {
+          "name": "京阪宇治站西侧",
+          "lat": 34.894437,
+          "lng": 135.806065,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/user/2168/bangumi/152091/points/s8mi4z9jp-1737810221567.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=s8mi4z9jp",
+              "shot": {
+                "lat": 34.894437,
+                "lng": 135.806065
+              }
+            }
+          ]
+        },
+        {
+          "name": "京阪宇治",
+          "lat": 34.893852,
+          "lng": 135.807055,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/kq2hwnzvq_1716608339626.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "12",
+              "seconds": 960,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=kq2hwnzvq",
+              "shot": {
+                "lat": 34.893792,
+                "lng": 135.807152,
+                "note": "京阪宇治外"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/k97znz3w_1673372490534.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "12",
+              "seconds": 1283,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=k97znz3w",
+              "shot": {
+                "lat": 34.893913,
+                "lng": 135.806959
+              }
+            }
+          ]
+        },
+        {
+          "name": "京阪宇治駅 駅前",
+          "lat": 34.894147,
+          "lng": 135.806767,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7jhnw9ev.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "5",
+              "seconds": 649,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7jhnw9ev"
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7jijljyl.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "5",
+              "seconds": 662,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7jijljyl"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "京阪宇治駅 改札・ホーム",
+      "places": [
+        {
+          "name": "宇治駅 1",
+          "lat": 34.894686,
+          "lng": 135.806284,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/kspwqmxr9_1716816036246.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "3",
+              "seconds": 1093,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=kspwqmxr9",
+              "shot": {
+                "lat": 34.894682,
+                "lng": 135.806319
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/li3w91qtb_1718805585797.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "11",
+              "seconds": 566,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=li3w91qtb",
+              "shot": {
+                "lat": 34.894689,
+                "lng": 135.806238
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/kspvwmlhl_1716816006581.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "3",
+              "seconds": 1086,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=kspvwmlhl",
+              "shot": {
+                "lat": 34.894696,
+                "lng": 135.806315
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/lptcw0845_1719409557553.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "12",
+              "seconds": 307,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lptcw0845",
+              "shot": {
+                "lat": 34.894673,
+                "lng": 135.806293
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/li3w1eleo_1718805572569.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "11",
+              "seconds": 563,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=li3w1eleo",
+              "shot": {
+                "lat": 34.894692,
+                "lng": 135.806257
+              }
+            }
+          ]
+        },
+        {
+          "name": "宇治駅 2",
+          "lat": 34.894367,
+          "lng": 135.806431,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/li3vpw5fn_1718805553700.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "11",
+              "seconds": 609,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=li3vpw5fn",
+              "shot": {
+                "lat": 34.89443,
+                "lng": 135.806309
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/kfffgxb2x_1715774507598.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "5",
+              "seconds": 229,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=kfffgxb2x",
+              "shot": {
+                "lat": 34.894304,
+                "lng": 135.806553,
+                "note": "京阪宇治ビル"
+              }
+            }
+          ]
+        },
+        {
+          "name": "京阪宇治駅 改札・ホーム 1",
+          "lat": 34.894215,
+          "lng": 135.806607,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7jgaaolz.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "5",
+              "seconds": 645,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7jgaaolz"
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7ipo0s0t.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "4",
+              "seconds": 672,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7ipo0s0t"
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7ipvee45.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "4",
+              "seconds": 677,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7ipvee45"
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7jfze4bl.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "5",
+              "seconds": 641,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7jfze4bl"
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7giv34em.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "1",
+              "seconds": 1214,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7giv34em"
+            }
+          ]
+        },
+        {
+          "name": "京阪宇治駅 改札・ホーム 2",
+          "lat": 34.894215,
+          "lng": 135.806607,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/7jfnn484.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "5",
+              "seconds": 635,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7jfnn484"
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7jg7kxj7.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "5",
+              "seconds": 644,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7jg7kxj7"
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/7iq1gpte.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "4",
+              "seconds": 684,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7iq1gpte"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "name": "Anitabi",
+      "url": "https://www.anitabi.cn",
+      "license": "CC BY-NC-SA 4.0"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ void main() {
   tearDown(() => db.close());
 
   const route = ExampleRoute(
-    id: 'kansai-uji',
+    id: 'kansai-uji-obaku',
     title: '宇治：吹響吧！上低音號',
     description: '京阪宇治站出發，走宇治川兩岸。',
     anime: ['響け！ユーフォニアム'],
@@ -48,7 +48,7 @@ void main() {
       if (failing) return http.Response('nope', 503);
       return switch (req.url.path) {
         '/routes/index.json' => http.Response.bytes(utf8.encode(jsonEncode(exampleRouteIndexToJson([route.summary]))), 200),
-        '/routes/kansai-uji.json' => http.Response.bytes(utf8.encode(jsonEncode(route.toJson())), 200),
+        '/routes/kansai-uji-obaku.json' => http.Response.bytes(utf8.encode(jsonEncode(route.toJson())), 200),
         // Hosting answers an unknown path with the web app's page.
         '/routes/gone.json' => http.Response('<!DOCTYPE html><html></html>', 200, headers: {'content-type': 'text/html; charset=utf-8'}),
         _ => http.Response('missing', 404),
@@ -56,7 +56,11 @@ void main() {
     });
     final router = GoRouter(initialLocation: location, routes: [
       GoRoute(path: '/t', builder: (_, _) => const ExampleRoutesScreen()),
-      GoRoute(path: '/t/:id', builder: (_, s) => ExampleRouteScreen(routeId: s.pathParameters['id']!)),
+      GoRoute(
+        path: '/t/:id',
+        redirect: (_, s) => exampleRouteRedirect(s.pathParameters['id']),
+        builder: (_, s) => ExampleRouteScreen(routeId: s.pathParameters['id']!),
+      ),
       GoRoute(path: '/trips/:id', builder: (_, s) => Scaffold(body: Text('trip ${s.pathParameters['id']}'))),
     ]);
     await tester.pumpWidget(ProviderScope(
@@ -83,15 +87,15 @@ void main() {
     expect(find.text('宇治：吹響吧！上低音號'), findsOneWidget);
     expect(find.text('響け！ユーフォニアム · 京都府宇治市'), findsOneWidget);
     expect(find.text('2 places · 1 frame'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('route:kansai-uji')));
+    await tester.tap(find.byKey(const ValueKey('route:kansai-uji-obaku')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('exampleRoute')), findsOneWidget);
-    expect(requested, containsAll(['/routes/index.json', '/routes/kansai-uji.json']));
+    expect(requested, containsAll(['/routes/index.json', '/routes/kansai-uji-obaku.json']));
     await close(tester);
   });
 
   testWidgets("a route's page: map, groups, places and spots; Copy this route makes a trip and opens it", (tester) async {
-    await open(tester, '/t/kansai-uji');
+    await open(tester, '/t/kansai-uji-obaku');
     expect(find.byKey(const Key('routeMap')), findsOneWidget);
     expect(find.text('宇治川'), findsOneWidget);
     expect(find.text('宇治橋'), findsWidgets);
@@ -120,10 +124,18 @@ void main() {
     }
   });
 
+  testWidgets('a link to a route that was split up opens the list of routes', (tester) async {
+    final router = await open(tester, '/t/kansai-uji');
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/t');
+    expect(find.byKey(const ValueKey('route:kansai-uji-obaku')), findsOneWidget);
+    expect(find.text("This route isn't available."), findsNothing);
+    await close(tester);
+  });
+
   testWidgets('at twice the text size on a narrow phone, nothing overflows', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await open(tester, '/t/kansai-uji');
+    await open(tester, '/t/kansai-uji-obaku');
     tester.view.physicalSize = const Size(960, 2400);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
