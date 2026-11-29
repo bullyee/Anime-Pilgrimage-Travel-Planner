@@ -4,9 +4,9 @@
   "title": "宇治 Day 2：宇治郊外",
   "description": "宇治郊外：天瀨水壩的白虹橋、觀流橋、三室戶寺，和看得到宇治市區夜景的大吉山展望台。",
   "anime": [
-    "響け！ユーフォニアム2",
-    "響け！ユーフォニアム",
     "響け！ユーフォニアム 3",
+    "響け！ユーフォニアム",
+    "響け！ユーフォニアム2",
     "劇場版 響け！ユーフォニアム～誓いのフィナーレ～"
   ],
   "area": "京都府宇治市",
@@ -17,9 +17,33 @@
       "places": [
         {
           "name": "JR宇治",
-          "lat": 34.890327,
-          "lng": 135.801118,
-          "frames": []
+          "lat": 34.890349,
+          "lng": 135.801053,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/ndgomevp8_1724083829797.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=ndgomevp8",
+              "shot": {
+                "lat": 34.890327,
+                "lng": 135.801118,
+                "note": "站前大合照"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/user/0/bangumi/115908/points/3plnxvy-1755088794974.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "seconds": 713,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=3plnxvy",
+              "shot": {
+                "lat": 34.89037,
+                "lng": 135.800988,
+                "note": "站前郵筒"
+              }
+            }
+          ]
         }
       ]
     },
@@ -27,68 +51,61 @@
       "title": "天瀨水壩 白虹橋",
       "places": [
         {
-          "name": "白虹橋",
-          "lat": 34.882484,
-          "lng": 135.824036,
+          "name": "白虹橋 西側",
+          "lat": 34.882455,
+          "lng": 135.824026,
           "frames": [
             {
               "image": "https://image.anitabi.cn/points/152091/u5y0rmib3_1743242429357.jpg?plan=h360",
               "anime": "響け！ユーフォニアム2",
               "episode": "11",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=u5y0rmib3",
               "shot": {
                 "lat": 34.882484,
-                "lng": 135.824036
-              },
+                "lng": 135.824036,
+                "note": "橋上西側 reina"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/152091/u5y18r10u_1743242441615.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=u5y0rmib3"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=u5y18r10u",
+              "shot": {
+                "lat": 34.882425,
+                "lng": 135.824016,
+                "note": "橋上西側"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/152091/u5y1d8xlj_1743242453152.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=u5y1d8xlj",
+              "shot": {
+                "lat": 34.882457,
+                "lng": 135.824027,
+                "note": "西側"
+              }
             }
           ]
         },
         {
           "name": "天瀨水壩",
-          "lat": 34.880897,
-          "lng": 135.828052,
+          "lat": 34.882484,
+          "lng": 135.824036,
           "frames": [
             {
               "image": "https://image.anitabi.cn/points/115908/b12c5b957b4d9f32d8ec1cfab25bc650.png?plan=h360",
               "anime": "響け！ユーフォニアム",
               "episode": "OST",
+              "source": "日々是妄想",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7j2",
               "shot": {
                 "lat": 34.880897,
-                "lng": 135.828052
-              },
-              "source": "日々是妄想",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7j2"
-            }
-          ]
-        },
-        {
-          "name": "天瀨水壩 白虹橋 白虹橋 西側",
-          "lat": 34.882484,
-          "lng": 135.824036,
-          "frames": [
-            {
-              "anime": "響け！ユーフォニアム2",
-              "episode": "11",
-              "shot": {
-                "lat": 34.882484,
-                "lng": 135.824036
-              }
-            },
-            {
-              "anime": "響け！ユーフォニアム2",
-              "episode": "11",
-              "shot": {
-                "lat": 34.882484,
-                "lng": 135.824036
-              }
-            },
-            {
-              "anime": "響け！ユーフォニアム2",
-              "episode": "11",
-              "shot": {
-                "lat": 34.882484,
-                "lng": 135.824036
+                "lng": 135.828052,
+                "note": "水壩"
               }
             }
           ]
@@ -100,16 +117,54 @@
       "places": [
         {
           "name": "觀流橋",
-          "lat": 34.888853,
+          "lat": 34.888854,
           "lng": 135.811363,
           "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/115908/1xj5ycy_1751214708285.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=1xj5ycy",
+              "shot": {
+                "lat": 34.888853,
+                "lng": 135.811363,
+                "note": "reina"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/1xj5115_1751214666190.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=1xj5115",
+              "shot": {
+                "lat": 34.888844,
+                "lng": 135.811375,
+                "note": "依序從東邊上橋"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/115908/1xj57pt_1751214673947.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=1xj57pt",
+              "shot": {
+                "lat": 34.888865,
+                "lng": 135.811351,
+                "note": "望向地平線"
+              }
+            },
             {
               "image": "https://image.anitabi.cn/points/115908/e6aaf61c11de9ca6ed2ba772c48c1708.png?plan=h360",
               "anime": "響け！ユーフォニアム",
               "episode": "11",
               "seconds": 797,
               "source": "日々是妄想",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7ih"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7ih",
+              "shot": {
+                "lat": 34.888853,
+                "lng": 135.811363,
+                "note": "橋景"
+              }
             }
           ]
         }
@@ -154,496 +209,283 @@
       "title": "大吉山展望台",
       "places": [
         {
-          "name": "大吉山风致公园 1",
-          "lat": 34.892735,
-          "lng": 135.810994,
+          "name": "大吉山 登山口",
+          "lat": 34.892848,
+          "lng": 135.810794,
           "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/283643/qisnxbgbj_1732965055522.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム 3",
-              "seconds": 124,
-              "shot": {
-                "lat": 34.892699,
-                "lng": 135.811157
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=qisnxbgbj"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/2099/bangumi/115908/points/nzeab4tc8-1725802610330.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム",
-              "episode": "8",
-              "seconds": 857,
-              "shot": {
-                "lat": 34.8926,
-                "lng": 135.810877,
-                "note": "さわらびの道"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=nzeab4tc8"
-            },
             {
               "image": "https://image.anitabi.cn/user/0/bangumi/115908/points/qys7ia-1697123425329.jpg?plan=h360",
               "anime": "響け！ユーフォニアム",
               "episode": "8",
               "seconds": 863,
+              "source": "日々是妄想",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7ia",
               "shot": {
                 "lat": 34.892848,
                 "lng": 135.810794,
-                "note": "大吉山（仏徳山）登山口"
-              },
-              "source": "日々是妄想",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7ia"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/283643/lxjqdurto_1720015519838.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム 3",
-              "episode": "13",
-              "seconds": 199,
-              "shot": {
-                "lat": 34.892794,
-                "lng": 135.811148
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lxjqdurto"
+                "note": "登山口"
+              }
             }
           ]
         },
         {
-          "name": "大吉山风致公园 2",
-          "lat": 34.892746,
-          "lng": 135.811933,
+          "name": "大吉山 夜間道路",
+          "lat": 34.8926,
+          "lng": 135.810877,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/user/0/bangumi/115908/points/7mt52rr-1763627079224.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/user/2099/bangumi/115908/points/nzeab4tc8-1725802610330.jpg?plan=h360",
               "anime": "響け！ユーフォニアム",
               "episode": "8",
-              "seconds": 1197,
-              "shot": {
-                "lat": 34.892738,
-                "lng": 135.812061,
-                "note": "大吉山展望台"
-              },
+              "seconds": 857,
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7mt52rr"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/283643/lxjpxbimq_1720015492188.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム 3",
-              "episode": "13",
-              "seconds": 205,
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=nzeab4tc8",
               "shot": {
-                "lat": 34.892752,
-                "lng": 135.811834
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lxjpxbimq"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/283643/lorqogaxr_1719327674601.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム 3",
-              "episode": "12",
-              "seconds": 1478,
-              "shot": {
-                "lat": 34.892762,
-                "lng": 135.811889
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lorqogaxr"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/283643/lorkw4bmm_1719327324147.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム 3",
-              "episode": "12",
-              "seconds": 1303,
-              "shot": {
-                "lat": 34.892752,
-                "lng": 135.811814
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lorkw4bmm"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/0/bangumi/115908/points/7mtl0jh-1763627783332.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム",
-              "episode": "8",
-              "seconds": 1222,
-              "shot": {
-                "lat": 34.892724,
-                "lng": 135.812068,
-                "note": "大吉山展望台"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7mtl0jh"
+                "lat": 34.8926,
+                "lng": 135.810877,
+                "note": "夜間道路"
+              }
             }
           ]
         },
         {
-          "name": "大吉山展望台 1",
-          "lat": 34.892503,
-          "lng": 135.812109,
+          "name": "大吉山 川東公園",
+          "lat": 34.89396,
+          "lng": 135.810656,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/points/216372/kqhzx9c4b_1716642080401.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/216372/kqh47tqkq_1716640163600.jpg?plan=h360",
               "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3007,
-              "shot": {
-                "lat": 34.892506,
-                "lng": 135.812118
-              },
+              "seconds": 476,
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqhzx9c4b"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi06wpdm_1716642096526.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3018,
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqh47tqkq",
               "shot": {
-                "lat": 34.892498,
-                "lng": 135.812095,
-                "note": "大吉山展望台 远眺宇治"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi06wpdm"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi0cz88i_1716642106765.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3022,
-              "shot": {
-                "lat": 34.892496,
-                "lng": 135.812098,
-                "note": "大吉山展望台 远眺宇治"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0cz88i"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi01y3i2_1716642088796.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3015,
-              "shot": {
-                "lat": 34.892505,
-                "lng": 135.812119
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi01y3i2"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqhzse3sf_1716642072351.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 2994,
-              "shot": {
-                "lat": 34.892508,
-                "lng": 135.812116
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqhzse3sf"
+                "lat": 34.89396,
+                "lng": 135.810656,
+                "note": "川東公園"
+              }
             }
           ]
         },
         {
-          "name": "大吉山展望台 远眺宇治 1",
-          "lat": 34.892478,
-          "lng": 135.812156,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi1096to_1716642145823.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3083,
-              "shot": {
-                "lat": 34.892489,
-                "lng": 135.812101
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi1096to"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi0wuv0g_1716642141025.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3076,
-              "shot": {
-                "lat": 34.892491,
-                "lng": 135.812103
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0wuv0g"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/152091/kq6xzysxl_1716618019142.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム2",
-              "episode": "1",
-              "seconds": 2393,
-              "shot": {
-                "lat": 34.892431,
-                "lng": 135.812368,
-                "note": "大吉山展望台 远眺宇治 黄昏"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq6xzysxl"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi0t50qh_1716642134619.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3074,
-              "shot": {
-                "lat": 34.892492,
-                "lng": 135.812102
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0t50qh"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi1dsxv4_1716642169294.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3104,
-              "shot": {
-                "lat": 34.892489,
-                "lng": 135.812106
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi1dsxv4"
-            }
-          ]
-        },
-        {
-          "name": "大吉山风致公园 3",
-          "lat": 34.892702,
-          "lng": 135.811781,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/283643/lorm29tpm_1719327394195.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム 3",
-              "episode": "12",
-              "seconds": 1318,
-              "shot": {
-                "lat": 34.892717,
-                "lng": 135.811774
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lorm29tpm"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/283643/lormlqjx5_1719327426793.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム 3",
-              "episode": "12",
-              "seconds": 1330,
-              "shot": {
-                "lat": 34.892677,
-                "lng": 135.811795
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lormlqjx5"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/283643/loro6pmzy_1719327522802.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム 3",
-              "episode": "12",
-              "seconds": 1390,
-              "shot": {
-                "lat": 34.892705,
-                "lng": 135.811791
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=loro6pmzy"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/283643/lxjsdpori_1720015641575.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム 3",
-              "episode": "13",
-              "seconds": 233,
-              "shot": {
-                "lat": 34.892709,
-                "lng": 135.811765
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lxjsdpori"
-            }
-          ]
-        },
-        {
-          "name": "大吉山展望台 远眺宇治 2",
-          "lat": 34.892495,
-          "lng": 135.812103,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi0fqfcj_1716642111309.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3042,
-              "shot": {
-                "lat": 34.892494,
-                "lng": 135.8121
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0fqfcj"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi0oj0qx_1716642126003.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3031,
-              "shot": {
-                "lat": 34.892496,
-                "lng": 135.812104
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0oj0qx"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi0q6ybw_1716642128780.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3040,
-              "shot": {
-                "lat": 34.892497,
-                "lng": 135.812106
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0q6ybw"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqi0kfzge_1716642119211.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 3054,
-              "shot": {
-                "lat": 34.892495,
-                "lng": 135.812102
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0kfzge"
-            }
-          ]
-        },
-        {
-          "name": "宇治市源氏物语博物馆",
-          "lat": 34.894094,
-          "lng": 135.810772,
+          "name": "源氏物語博物館後門",
+          "lat": 34.894228,
+          "lng": 135.810888,
           "frames": [
             {
               "image": "https://image.anitabi.cn/user/0/bangumi/283643/points/kc5fvh7sk-1715517820209.jpg?plan=h360",
               "anime": "響け！ユーフォニアム 3",
               "episode": "5",
               "seconds": 948,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=kc5fvh7sk",
               "shot": {
                 "lat": 34.894228,
+                "lng": 135.810888,
+                "note": "源氏物語博物館後門出來"
+              }
+            },
+            {
+              "shot": {
+                "note": "源氏物語博物館後門出來2",
+                "lat": 34.894228,
                 "lng": 135.810888
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=kc5fvh7sk"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqh47tqkq_1716640163600.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 476,
-              "shot": {
-                "lat": 34.89396,
-                "lng": 135.810656,
-                "note": "川东公园"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqh47tqkq"
-            }
-          ]
-        },
-        {
-          "name": "大吉山展望台 2",
-          "lat": 34.892534,
-          "lng": 135.812144,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqhzl2ag1_1716642062390.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 2988,
-              "shot": {
-                "lat": 34.892519,
-                "lng": 135.812107
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqhzl2ag1"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqhze6nel_1716642048709.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 2984,
-              "shot": {
-                "lat": 34.892521,
-                "lng": 135.812105
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqhze6nel"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/216372/kqhz650z3_1716642041909.jpg?plan=h360",
-              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-              "seconds": 2982,
-              "shot": {
-                "lat": 34.892523,
-                "lng": 135.812102
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqhz650z3"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/152091/kq46fn70z_1716612028332.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム2",
-              "episode": "1",
-              "shot": {
-                "lat": 34.892572,
-                "lng": 135.812263
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq46fn70z"
-            }
-          ]
-        },
-        {
-          "name": "大吉山展望台 蓝调",
-          "lat": 34.892674,
-          "lng": 135.81259,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/user/0/bangumi/115908/points/qys7k4-1715518655607.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム",
-              "episode": "8",
-              "seconds": 1131,
-              "shot": {
-                "lat": 34.892674,
-                "lng": 135.81259
-              },
-              "source": "日々是妄想",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=qys7k4"
+              }
             }
           ]
         },
         {
           "name": "大吉山展望台 遠涼亭",
-          "lat": 34.892738,
-          "lng": 135.812061,
+          "lat": 34.892618,
+          "lng": 135.81204,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/points/115908/7eumiie0.jpg?plan=h360",
-              "anime": "響け！ユーフォニアム",
-              "episode": "1",
-              "seconds": 126,
-              "shot": {
-                "lat": 34.892738,
-                "lng": 135.812061
-              },
+              "image": "https://image.anitabi.cn/points/283643/lxjpxbimq_1720015492188.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "13",
+              "seconds": 205,
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7eumiie0"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lxjpxbimq",
+              "shot": {
+                "lat": 34.892752,
+                "lng": 135.811834,
+                "note": "遠涼亭"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/lorqogaxr_1719327674601.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "12",
+              "seconds": 1478,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lorqogaxr",
+              "shot": {
+                "lat": 34.892762,
+                "lng": 135.811889,
+                "note": "遠涼亭2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/152091/kq46fn70z_1716612028332.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム2",
+              "episode": "1",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=152091&pid=kq46fn70z",
+              "shot": {
+                "lat": 34.892572,
+                "lng": 135.812263,
+                "note": "遠涼亭3"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqhzse3sf_1716642072351.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 2994,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqhzse3sf",
+              "shot": {
+                "lat": 34.892508,
+                "lng": 135.812116,
+                "note": "遠涼亭4"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqi0cz88i_1716642106765.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 3022,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0cz88i",
+              "shot": {
+                "lat": 34.892496,
+                "lng": 135.812098,
+                "note": "遠涼亭5"
+              }
             }
           ]
         },
         {
-          "name": "大吉山展望台 大吉山 登山口",
-          "lat": 34.892848,
-          "lng": 135.810794,
+          "name": "大吉山展望台 近涼亭 1",
+          "lat": 34.892613,
+          "lng": 135.811988,
           "frames": [
             {
+              "image": "https://image.anitabi.cn/points/216372/kqi0fqfcj_1716642111309.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 3042,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0fqfcj",
+              "shot": {
+                "lat": 34.892494,
+                "lng": 135.8121,
+                "note": "必拍必拍必拍必拍必拍近涼亭"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/user/0/bangumi/115908/points/7mt52rr-1763627079224.jpg?plan=h360",
               "anime": "響け！ユーフォニアム",
               "episode": "8",
-              "seconds": 863,
+              "seconds": 1197,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7mt52rr",
               "shot": {
-                "lat": 34.892848,
-                "lng": 135.810794
+                "lat": 34.892738,
+                "lng": 135.812061,
+                "note": "近涼亭 宇治夜景 獨照"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqi1dsxv4_1716642169294.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 3104,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi1dsxv4",
+              "shot": {
+                "lat": 34.892489,
+                "lng": 135.812106,
+                "note": "近涼亭 宇治夜景 雙人"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqi0fqfcj_1716642111309.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 3042,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0fqfcj",
+              "shot": {
+                "lat": 34.892494,
+                "lng": 135.8121,
+                "note": "近涼亭 宇治夜景"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/lormlqjx5_1719327426793.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "12",
+              "seconds": 1330,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lormlqjx5",
+              "shot": {
+                "lat": 34.892677,
+                "lng": 135.811795,
+                "note": "近涼亭"
+              }
+            }
+          ]
+        },
+        {
+          "name": "大吉山展望台 近涼亭 2",
+          "lat": 34.892613,
+          "lng": 135.811988,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/283643/loro6pmzy_1719327522802.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "12",
+              "seconds": 1390,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=loro6pmzy",
+              "shot": {
+                "lat": 34.892705,
+                "lng": 135.811791,
+                "note": "近涼亭2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/user/0/bangumi/115908/points/7mtl0jh-1763627783332.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム",
+              "episode": "8",
+              "seconds": 1222,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=115908&pid=7mtl0jh",
+              "shot": {
+                "lat": 34.892724,
+                "lng": 135.812068,
+                "note": "近涼亭3"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/283643/lxjsdpori_1720015641575.jpg?plan=h360",
+              "anime": "響け！ユーフォニアム 3",
+              "episode": "13",
+              "seconds": 233,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=283643&pid=lxjsdpori",
+              "shot": {
+                "lat": 34.892709,
+                "lng": 135.811765,
+                "note": "近涼亭4"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/216372/kqi0wuv0g_1716642141025.jpg?plan=h360",
+              "anime": "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+              "seconds": 3076,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=216372&pid=kqi0wuv0g",
+              "shot": {
+                "lat": 34.892491,
+                "lng": 135.812103,
+                "note": "近涼亭5"
               }
             }
           ]

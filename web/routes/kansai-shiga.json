@@ -14,324 +14,190 @@
       "title": "旧鎌掛小学校 室內",
       "places": [
         {
-          "name": "旧町立鎌掛小学校 中庭 1",
-          "lat": 34.988739,
-          "lng": 136.260031,
+          "name": "旧鎌掛小学校 正門",
+          "lat": 34.988927,
+          "lng": 136.260194,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/j0vkyv36l-1729747584465.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnmxpcrit-1730523325357.jpg?plan=h360",
               "anime": "中二病でも恋がしたい！戀",
-              "episode": "第一季EP01",
-              "seconds": 342,
-              "shot": {
-                "lat": 34.988649,
-                "lng": 136.259959,
-                "note": "旧鎌掛小学校"
-              },
+              "episode": "1",
+              "seconds": 434,
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=j0vkyv36l"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q217g2yvv-1731651452640.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "12",
-              "seconds": 694,
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnmxpcrit",
               "shot": {
-                "lat": 34.988777,
-                "lng": 136.260063
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q217g2yvv"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pwvs1g6l8-1731247831648.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "8",
-              "seconds": 911,
-              "shot": {
-                "lat": 34.988771,
-                "lng": 136.260055
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pwvs1g6l8"
-            },
+                "lat": 34.988927,
+                "lng": 136.260194,
+                "note": "正門"
+              }
+            }
+          ]
+        },
+        {
+          "name": "旧鎌掛小学校 中庭 1",
+          "lat": 34.98878,
+          "lng": 136.260066,
+          "frames": [
             {
               "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pqptyv229-1730764692221.jpg?plan=h360",
               "anime": "中二病でも恋がしたい！戀",
               "episode": "5",
               "seconds": 1064,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqptyv229",
               "shot": {
                 "lat": 34.98876,
-                "lng": 136.260047
-              },
+                "lng": 136.260047,
+                "note": "中庭4"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pwvq9ycsr-1731247709583.jpg?plan=h360",
+              "anime": "中二病でも恋がしたい！戀",
+              "episode": "8",
+              "seconds": 740,
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqptyv229"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pwvq9ycsr",
+              "shot": {
+                "lat": 34.9888,
+                "lng": 136.260085,
+                "note": "中庭5"
+              }
+            },
+            {
+              "shot": {
+                "note": "中庭",
+                "lat": 34.98878,
+                "lng": 136.260066
+              }
+            },
+            {
+              "shot": {
+                "note": "中庭2",
+                "lat": 34.98878,
+                "lng": 136.260066
+              }
+            },
+            {
+              "shot": {
+                "note": "中庭3",
+                "lat": 34.98878,
+                "lng": 136.260066
+              }
             }
           ]
         },
         {
-          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 窗户",
-          "lat": 34.988457,
-          "lng": 136.260024,
+          "name": "旧鎌掛小学校 中庭 2",
+          "lat": 34.98878,
+          "lng": 136.260066,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pqpvyccsa-1730764807855.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "5",
-              "seconds": 1278,
               "shot": {
-                "lat": 34.988486,
+                "note": "中庭6",
+                "lat": 34.98878,
                 "lng": 136.260066
-              },
+              }
+            }
+          ]
+        },
+        {
+          "name": "旧鎌掛小学校 日晷",
+          "lat": 34.988473,
+          "lng": 136.259946,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnpa1bol1-1730528393041.jpg?plan=h360",
+              "anime": "中二病でも恋がしたい！戀",
+              "episode": "2",
+              "seconds": 537,
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqpvyccsa"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnpa1bol1",
+              "shot": {
+                "lat": 34.988465,
+                "lng": 136.259951,
+                "note": "日晷 近"
+              }
             },
             {
               "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnp9ck0r2-1730528353526.jpg?plan=h360",
               "anime": "中二病でも恋がしたい！戀",
               "episode": "2",
               "seconds": 534,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnp9ck0r2",
               "shot": {
                 "lat": 34.98848,
                 "lng": 136.259941,
-                "note": "旧町立鎌掛小学校 日晷"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnp9ck0r2"
+                "note": "日晷 遠"
+              }
             },
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pqpsr5svw-1730764614815.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "5",
-              "seconds": 794,
               "shot": {
-                "lat": 34.988396,
-                "lng": 136.260137,
-                "note": "旧鎌掛​小学校 游泳池"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqpsr5svw"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnpa1bol1-1730528393041.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "2",
-              "seconds": 537,
-              "shot": {
-                "lat": 34.988465,
-                "lng": 136.259951,
-                "note": "旧町立鎌掛小学校 日晷"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnpa1bol1"
+                "note": "日晷 中",
+                "lat": 34.988473,
+                "lng": 136.259946
+              }
             }
           ]
         },
         {
-          "name": "旧町立鎌掛小学校 中庭 2",
-          "lat": 34.988446,
-          "lng": 136.259826,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q22aqqez4-1731653839382.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "13",
-              "seconds": 453,
-              "shot": {
-                "lat": 34.98858,
-                "lng": 136.259798
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q22aqqez4"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnmwesq4m-1730523231555.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "1",
-              "seconds": 302,
-              "shot": {
-                "lat": 34.988326,
-                "lng": 136.259865,
-                "note": "旧鎌掛小学校大门"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnmwesq4m"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pwvokwzq2-1731247607052.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "8",
-              "seconds": 653,
-              "shot": {
-                "lat": 34.98832,
-                "lng": 136.259864,
-                "note": "旧鎌掛小学校大门"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pwvokwzq2"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q22a8hcir-1731653810133.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "13",
-              "seconds": 428,
-              "shot": {
-                "lat": 34.988559,
-                "lng": 136.259777
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q22a8hcir"
-            }
-          ]
-        },
-        {
-          "name": "旧町立鎌掛小学校 运动场 1",
-          "lat": 34.989565,
-          "lng": 136.259743,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pqps5z1ed-1730764587894.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "5",
-              "seconds": 771,
-              "shot": {
-                "lat": 34.989565,
-                "lng": 136.259743
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqps5z1ed"
-            }
-          ]
-        },
-        {
-          "name": "旧町立鎌掛小学校 雕像",
-          "lat": 34.98884,
-          "lng": 136.26012,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pwvq9ycsr-1731247709583.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "8",
-              "seconds": 740,
-              "shot": {
-                "lat": 34.9888,
-                "lng": 136.260085,
-                "note": "旧町立鎌掛小学校 中庭"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pwvq9ycsr"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/ppuylbj70-1730697490748.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "4",
-              "seconds": 750,
-              "shot": {
-                "lat": 34.988813,
-                "lng": 136.260097
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=ppuylbj70"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pwvpszbmf-1731247680658.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "8",
-              "seconds": 688,
-              "shot": {
-                "lat": 34.98882,
-                "lng": 136.260104
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pwvpszbmf"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnmxpcrit-1730523325357.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "1",
-              "seconds": 434,
-              "shot": {
-                "lat": 34.988927,
-                "lng": 136.260194,
-                "note": "旧鎌掛小学校 房屋正门"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnmxpcrit"
-            }
-          ]
-        },
-        {
-          "name": "旧町立鎌掛小学校 运动场 2",
-          "lat": 34.988851,
-          "lng": 136.259682,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/ppureojh8-1730697053908.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "4",
-              "seconds": 23,
-              "shot": {
-                "lat": 34.988835,
-                "lng": 136.259778
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=ppureojh8"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pqqrnjc35-1730766724828.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "6",
-              "seconds": 174,
-              "shot": {
-                "lat": 34.988867,
-                "lng": 136.259586
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqqrnjc35"
-            }
-          ]
-        },
-        {
-          "name": "旧町立鎌掛小学校 运动场一侧",
-          "lat": 34.989246,
-          "lng": 136.26004,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnn0sf47v-1730523487934.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "1",
-              "seconds": 527,
-              "shot": {
-                "lat": 34.989253,
-                "lng": 136.260041
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnn0sf47v"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pqpthh258-1730764661356.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "5",
-              "seconds": 1004,
-              "shot": {
-                "lat": 34.989239,
-                "lng": 136.260039
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqpthh258"
-            }
-          ]
-        },
-        {
-          "name": "旧鎌掛小学校 正門",
+          "name": "旧鎌掛小学校 泳池邊",
           "lat": 34.988649,
           "lng": 136.259959,
           "frames": [
             {
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "1",
-              "seconds": 434,
               "shot": {
+                "note": "泳池邊",
+                "lat": 34.988649,
+                "lng": 136.259959
+              }
+            },
+            {
+              "shot": {
+                "note": "泳池邊2",
+                "lat": 34.988649,
+                "lng": 136.259959
+              }
+            }
+          ]
+        },
+        {
+          "name": "旧鎌掛小学校 運動場",
+          "lat": 34.988649,
+          "lng": 136.259959,
+          "frames": [
+            {
+              "shot": {
+                "note": "OP鏡頭",
+                "lat": 34.988649,
+                "lng": 136.259959
+              }
+            },
+            {
+              "shot": {
+                "note": "運動場1",
+                "lat": 34.988649,
+                "lng": 136.259959
+              }
+            },
+            {
+              "shot": {
+                "note": "運動場2",
+                "lat": 34.988649,
+                "lng": 136.259959
+              }
+            }
+          ]
+        },
+        {
+          "name": "旧鎌掛小学校 外牆",
+          "lat": 34.988649,
+          "lng": 136.259959,
+          "frames": [
+            {
+              "shot": {
+                "note": "外牆",
                 "lat": 34.988649,
                 "lng": 136.259959
               }
@@ -344,577 +210,197 @@
       "title": "旧鎌掛小学校 室外",
       "places": [
         {
-          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 1",
-          "lat": 34.98851,
-          "lng": 136.260017,
+          "name": "旧鎌掛小学校 一樓走廊",
+          "lat": 34.988637,
+          "lng": 136.259836,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pomm4lu0x-1730600957250.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "3",
-              "seconds": 874,
               "shot": {
-                "lat": 34.988514,
-                "lng": 136.260015
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pomm4lu0x"
+                "note": "一樓走廊",
+                "lat": 34.988637,
+                "lng": 136.259836
+              }
             },
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/ppus0qr1m-1730697091532.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "4",
-              "seconds": 415,
               "shot": {
-                "lat": 34.988512,
-                "lng": 136.260015
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=ppus0qr1m"
+                "note": "一樓走廊2",
+                "lat": 34.988637,
+                "lng": 136.259836
+              }
             },
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q22cu2mpq-1731653958562.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "13",
-              "seconds": 773,
               "shot": {
-                "lat": 34.988502,
-                "lng": 136.260022
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q22cu2mpq"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pqpnwfymj-1730764330310.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "5",
-              "seconds": 380,
-              "shot": {
-                "lat": 34.988513,
-                "lng": 136.260017
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqpnwfymj"
+                "note": "一樓走廊3",
+                "lat": 34.988637,
+                "lng": 136.259836
+              }
             }
           ]
         },
         {
-          "name": "旧町立鎌掛小学校 走廊处洗手池",
-          "lat": 34.988833,
-          "lng": 136.259879,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pwvo2om5l-1731247579616.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "8",
-              "seconds": 593,
-              "shot": {
-                "lat": 34.988835,
-                "lng": 136.259874
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pwvo2om5l"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pputgawqu-1730697180301.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "4",
-              "seconds": 442,
-              "shot": {
-                "lat": 34.988836,
-                "lng": 136.259905,
-                "note": "旧鎌掛小学校 教室走廊"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pputgawqu"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q22bdvi9f-1731653868526.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "13",
-              "seconds": 722,
-              "shot": {
-                "lat": 34.988825,
-                "lng": 136.259866
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q22bdvi9f"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pwvnnlivc-1731247555256.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "8",
-              "seconds": 619,
-              "shot": {
-                "lat": 34.988841,
-                "lng": 136.259878
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pwvnnlivc"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnn2t0290-1730523625745.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "1",
-              "seconds": 588,
-              "shot": {
-                "lat": 34.98883,
-                "lng": 136.259871
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnn2t0290"
-            }
-          ]
-        },
-        {
-          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 2",
-          "lat": 34.988513,
-          "lng": 136.260007,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pwvp281kj-1731247646236.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "8",
-              "seconds": 656,
-              "shot": {
-                "lat": 34.988511,
-                "lng": 136.260003
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pwvp281kj"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnp8oayaw-1730528313315.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "2",
-              "seconds": 504,
-              "shot": {
-                "lat": 34.988518,
-                "lng": 136.260005
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnp8oayaw"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/ppv4oubqu-1730697861991.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "4",
-              "seconds": 1301,
-              "shot": {
-                "lat": 34.988515,
-                "lng": 136.26001
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=ppv4oubqu"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q228p1ia0-1731653705561.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "13",
-              "seconds": 15,
-              "shot": {
-                "lat": 34.988508,
-                "lng": 136.26001
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q228p1ia0"
-            }
-          ]
-        },
-        {
-          "name": "旧鎌掛小学校 二楼走廊",
-          "lat": 34.988561,
-          "lng": 136.260034,
+          "name": "旧鎌掛小学校 二樓走廊",
+          "lat": 34.988597,
+          "lng": 136.260036,
           "frames": [
             {
               "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnpb4dbog-1730528459573.jpg?plan=h360",
               "anime": "中二病でも恋がしたい！戀",
               "episode": "2",
               "seconds": 606,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnpb4dbog",
               "shot": {
                 "lat": 34.988591,
-                "lng": 136.260031
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnpb4dbog"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pomqdl7d2-1730601212756.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "3",
-              "seconds": 734,
-              "shot": {
-                "lat": 34.988518,
-                "lng": 136.260039,
-                "note": "旧鎌掛小学校 極東魔術昼寝結社の夏"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pomqdl7d2"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q22lh70bd-1731654478584.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "13",
-              "seconds": 1298,
-              "shot": {
-                "lat": 34.98851,
-                "lng": 136.260036,
-                "note": "旧鎌掛小学校 極東魔術昼寝結社の夏"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q22lh70bd"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/ppusk2jey-1730697125037.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "4",
-              "seconds": 435,
-              "shot": {
-                "lat": 34.988582,
-                "lng": 136.260026
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=ppusk2jey"
+                "lng": 136.260031,
+                "note": "二樓走廊3"
+              }
             },
             {
               "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pomfwivgb-1730600579124.jpg?plan=h360",
               "anime": "中二病でも恋がしたい！戀",
               "episode": "3",
               "seconds": 496,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pomfwivgb",
               "shot": {
                 "lat": 34.988604,
-                "lng": 136.26004
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pomfwivgb"
-            }
-          ]
-        },
-        {
-          "name": "旧鎌掛小学校 职员室",
-          "lat": 34.988638,
-          "lng": 136.260137,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/72942/q4lqzce7m_1731852897814.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "3",
-              "seconds": 700,
-              "shot": {
-                "lat": 34.988649,
-                "lng": 136.260138
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q4lqzce7m"
+                "lng": 136.26004,
+                "note": "二樓走廊4"
+              }
             },
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q22bu4zsf-1731653904891.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "13",
-              "seconds": 744,
               "shot": {
-                "lat": 34.988605,
-                "lng": 136.260134,
-                "note": "旧鎌掛小学校 楼梯"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q22bu4zsf"
+                "note": "二樓走廊",
+                "lat": 34.988597,
+                "lng": 136.260036
+              }
             },
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnndm64ae-1730524255334.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "1",
-              "seconds": 686,
               "shot": {
-                "lat": 34.988652,
-                "lng": 136.26014
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnndm64ae"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pqpm458cr-1730764216283.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "5",
-              "seconds": 9,
-              "shot": {
-                "lat": 34.988646,
-                "lng": 136.260135
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqpm458cr"
-            }
-          ]
-        },
-        {
-          "name": "旧鎌掛小学校 教室",
-          "lat": 34.988637,
-          "lng": 136.259813,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnpcks5fd-1730528546415.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "2",
-              "seconds": 687,
-              "shot": {
-                "lat": 34.988637,
-                "lng": 136.259836
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnpcks5fd"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q22cet9lk-1731653931377.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "13",
-              "seconds": 752,
-              "shot": {
-                "lat": 34.988629,
-                "lng": 136.259808
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q22cet9lk"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pqpmpzubl-1730764255976.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "5",
-              "seconds": 238,
-              "shot": {
-                "lat": 34.988643,
-                "lng": 136.259803
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqpmpzubl"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnpbv9yht-1730528504396.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "2",
-              "seconds": 645,
-              "shot": {
-                "lat": 34.988645,
-                "lng": 136.259821
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnpbv9yht"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/ppuu0f5ou-1730697216960.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "4",
-              "seconds": 452,
-              "shot": {
-                "lat": 34.988633,
-                "lng": 136.259796
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=ppuu0f5ou"
+                "note": "二樓走廊2",
+                "lat": 34.988597,
+                "lng": 136.260036
+              }
             }
           ]
         },
         {
           "name": "旧鎌掛小学校 教室走廊",
-          "lat": 34.988995,
-          "lng": 136.260042,
+          "lat": 34.988929,
+          "lng": 136.259964,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pqpvdxwgo-1730764776005.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "5",
-              "seconds": 1250,
-              "shot": {
-                "lat": 34.989101,
-                "lng": 136.260077,
-                "note": "旧鎌掛小学校 体育馆"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pqpvdxwgo"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pwvsvsv60-1731247881446.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "8",
-              "seconds": 913,
-              "shot": {
-                "lat": 34.988883,
-                "lng": 136.259949
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pwvsvsv60"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q213nzrwh-1731651225863.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "12",
-              "seconds": 203,
-              "shot": {
-                "lat": 34.988911,
-                "lng": 136.259973
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q213nzrwh"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnmyxrtem-1730523371251.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnn2t0290-1730523625745.jpg?plan=h360",
               "anime": "中二病でも恋がしたい！戀",
               "episode": "1",
-              "seconds": 476,
-              "shot": {
-                "lat": 34.989053,
-                "lng": 136.260155,
-                "note": "旧鎌掛小学校 体育馆"
-              },
+              "seconds": 588,
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnmyxrtem"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnn2t0290",
+              "shot": {
+                "lat": 34.98883,
+                "lng": 136.259871,
+                "note": "教室走廊 洗手台"
+              }
             },
             {
               "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q217va2xg-1731651477748.jpg?plan=h360",
               "anime": "中二病でも恋がしたい！戀",
               "episode": "12",
               "seconds": 728,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q217va2xg",
               "shot": {
                 "lat": 34.989027,
-                "lng": 136.260058
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q217va2xg"
+                "lng": 136.260058,
+                "note": "教室走廊"
+              }
+            },
+            {
+              "shot": {
+                "note": "教室走廊2",
+                "lat": 34.988929,
+                "lng": 136.259964
+              }
+            },
+            {
+              "shot": {
+                "note": "教室走廊3",
+                "lat": 34.988929,
+                "lng": 136.259964
+              }
             }
           ]
         },
         {
-          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 3",
-          "lat": 34.988523,
-          "lng": 136.26,
+          "name": "旧鎌掛小学校 樓梯 1",
+          "lat": 34.988605,
+          "lng": 136.260134,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pomq0w2qe-1730601192466.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/q22bu4zsf-1731653904891.jpg?plan=h360",
               "anime": "中二病でも恋がしたい！戀",
-              "episode": "3",
-              "seconds": 732,
-              "shot": {
-                "lat": 34.988527,
-                "lng": 136.260005
-              },
+              "episode": "13",
+              "seconds": 744,
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pomq0w2qe"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=q22bu4zsf",
+              "shot": {
+                "lat": 34.988605,
+                "lng": 136.260134,
+                "note": "樓梯2"
+              }
             },
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pommygyku-1730601006649.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "3",
-              "seconds": 918,
               "shot": {
-                "lat": 34.988516,
-                "lng": 136.259992
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pommygyku"
+                "note": "樓梯",
+                "lat": 34.988605,
+                "lng": 136.260134
+              }
             },
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pwvbvf6x5-1731246863683.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "8",
-              "seconds": 1,
               "shot": {
-                "lat": 34.988525,
-                "lng": 136.259994
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pwvbvf6x5"
+                "note": "樓梯3",
+                "lat": 34.988605,
+                "lng": 136.260134
+              }
             },
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pommjrhm3-1730600981977.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "3",
-              "seconds": 894,
               "shot": {
-                "lat": 34.988521,
-                "lng": 136.259997
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pommjrhm3"
+                "note": "樓梯4",
+                "lat": 34.988605,
+                "lng": 136.260134
+              }
             },
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pomphxmzi-1730601163858.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "3",
-              "seconds": 352,
               "shot": {
-                "lat": 34.988525,
-                "lng": 136.260011
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pomphxmzi"
+                "note": "樓梯5",
+                "lat": 34.988605,
+                "lng": 136.260134
+              }
             }
           ]
         },
         {
-          "name": "旧鎌掛小学校 体育馆",
-          "lat": 34.988993,
-          "lng": 136.26022,
+          "name": "旧鎌掛小学校 樓梯 2",
+          "lat": 34.988605,
+          "lng": 136.260134,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/ppv429m4u-1730697817676.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "4",
-              "seconds": 1229,
               "shot": {
-                "lat": 34.98903,
-                "lng": 136.26021
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=ppv429m4u"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnmsf9bue-1730523102729.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "1",
-              "seconds": 365,
-              "shot": {
-                "lat": 34.988943,
-                "lng": 136.260195,
-                "note": "旧町立鎌掛小学校 换鞋处"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=pnmsf9bue"
-            },
-            {
-              "image": "https://image.anitabi.cn/user/1065/bangumi/72942/points/ppv3miehb-1730697793747.jpg?plan=h360",
-              "anime": "中二病でも恋がしたい！戀",
-              "episode": "4",
-              "seconds": 1185,
-              "shot": {
-                "lat": 34.989006,
-                "lng": 136.260254
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=72942&pid=ppv3miehb"
+                "note": "樓梯6",
+                "lat": 34.988605,
+                "lng": 136.260134
+              }
             }
           ]
         },
         {
-          "name": "旧鎌掛小学校 一樓走廊",
+          "name": "旧鎌掛小学校 理科教室",
           "lat": 34.988637,
           "lng": 136.259836,
           "frames": [
             {
-              "anime": "中二病でも恋がしたい！戀",
               "shot": {
-                "lat": 34.988637,
-                "lng": 136.259836
-              }
-            },
-            {
-              "anime": "中二病でも恋がしたい！戀",
-              "shot": {
-                "lat": 34.988637,
-                "lng": 136.259836
-              }
-            },
-            {
-              "anime": "中二病でも恋がしたい！戀",
-              "shot": {
+                "note": "理科教室",
                 "lat": 34.988637,
                 "lng": 136.259836
               }
@@ -927,7 +413,7 @@
       "title": "旧鎌掛小学校 部室（極東魔術昼寝結社の夏）",
       "places": [
         {
-          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 4",
+          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 1",
           "lat": 34.988513,
           "lng": 136.260007,
           "frames": [
@@ -982,7 +468,7 @@
           ]
         },
         {
-          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 5",
+          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 2",
           "lat": 34.98851,
           "lng": 136.260017,
           "frames": [
@@ -1037,7 +523,7 @@
           ]
         },
         {
-          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 6",
+          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 3",
           "lat": 34.988523,
           "lng": 136.26,
           "frames": [
@@ -1104,7 +590,7 @@
           ]
         },
         {
-          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 7",
+          "name": "旧鎌掛小学校 極東魔術昼寝結社の夏 4",
           "lat": 34.988514,
           "lng": 136.260038,
           "frames": [
@@ -1143,7 +629,36 @@
           "name": "旧鎌掛小学校 旁邊公園",
           "lat": 34.988649,
           "lng": 136.259959,
-          "frames": []
+          "frames": [
+            {
+              "shot": {
+                "note": "1",
+                "lat": 34.988649,
+                "lng": 136.259959
+              }
+            },
+            {
+              "shot": {
+                "note": "2",
+                "lat": 34.988649,
+                "lng": 136.259959
+              }
+            },
+            {
+              "shot": {
+                "note": "3",
+                "lat": 34.988649,
+                "lng": 136.259959
+              }
+            },
+            {
+              "shot": {
+                "note": "4",
+                "lat": 34.988649,
+                "lng": 136.259959
+              }
+            }
+          ]
         }
       ]
     },
@@ -1151,555 +666,198 @@
       "title": "豐鄉小學校 室外",
       "places": [
         {
-          "name": "豊郷小学校（室外） 1",
+          "name": "豐鄉小學校 正門",
           "lat": 35.203782,
-          "lng": 136.232043,
+          "lng": 136.232054,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/points/1424/s9niw9oe9_1737890799583.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9nj9bwnz_1737890821676.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203749,
-                "lng": 136.232055
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9niw9oe9"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nis39wy_1737890792952.jpg?plan=h360",
-              "anime": "けいおん！",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nj9bwnz",
               "shot": {
-                "lat": 35.20386,
-                "lng": 136.232008
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nis39wy"
+                "lat": 35.203734,
+                "lng": 136.232082,
+                "note": "正門"
+              }
             },
             {
               "image": "https://image.anitabi.cn/points/1424/s9njc67dp_1737890826657.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9njc67dp",
               "shot": {
                 "lat": 35.20372,
-                "lng": 136.232031
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9njc67dp"
+                "lng": 136.232031,
+                "note": "正門2"
+              }
             },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9njpotxu_1737890849618.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203847,
-                "lng": 136.232039
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9njpotxu"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nj9bwnz_1737890821676.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203734,
-                "lng": 136.232082
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nj9bwnz"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校（室外） 2",
-          "lat": 35.203271,
-          "lng": 136.232259,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9narzic2_1737890308716.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203327,
-                "lng": 136.232193
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9narzic2"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nbdaes6_1737890344452.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203209,
-                "lng": 136.23228
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nbdaes6"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9naput6c_1737890305346.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203246,
-                "lng": 136.232308
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9naput6c"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nb38pp6_1737890327994.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203332,
-                "lng": 136.232298
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nb38pp6"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nawjb8q_1737890317391.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.20324,
-                "lng": 136.232216
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nawjb8q"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校（室外） 3",
-          "lat": 35.203306,
-          "lng": 136.232496,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9ng95i3g_1737890640180.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203371,
-                "lng": 136.232485
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9ng95i3g"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nglumpp_1737890662543.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203266,
-                "lng": 136.232525
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nglumpp"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nbgisbe_1737890520839.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203235,
-                "lng": 136.232439
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nbgisbe"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9ckzpysi_1737866983896.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203353,
-                "lng": 136.232535
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9ckzpysi"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校（室外） 4",
-          "lat": 35.203382,
-          "lng": 136.232693,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9ni6b22h_1737890756509.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203431,
-                "lng": 136.232634
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9ni6b22h"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9na0mpiz_1737890264871.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203374,
-                "lng": 136.2327
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9na0mpiz"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9naea5f3_1737890285795.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203378,
-                "lng": 136.232728
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9naea5f3"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nal5t6b_1737890297858.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203386,
-                "lng": 136.232674
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nal5t6b"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nahsybk_1737890291582.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203342,
-                "lng": 136.232729
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nahsybk"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校（室外） 5",
-          "lat": 35.203536,
-          "lng": 136.232545,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9ngdidwl_1737890650033.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203568,
-                "lng": 136.232525
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9ngdidwl"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nhc3wtg_1737890705873.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203494,
-                "lng": 136.2325
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nhc3wtg"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nfdgn55_1737890586989.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203546,
-                "lng": 136.232565
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nfdgn55"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nf4uykb_1737890578131.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203535,
-                "lng": 136.232589
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nf4uykb"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校（室外） 6",
-          "lat": 35.203673,
-          "lng": 136.23275,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nfrwuka_1737890611000.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203702,
-                "lng": 136.232689
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nfrwuka"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nfq1pjp_1737890608046.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203674,
-                "lng": 136.232673
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nfq1pjp"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nfkdofo_1737890598482.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203617,
-                "lng": 136.23277
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nfkdofo"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nfhrbg9_1737890593817.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203634,
-                "lng": 136.232733
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nfhrbg9"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nhmokcq_1737890723162.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203739,
-                "lng": 136.232887
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nhmokcq"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校（室外） 7",
-          "lat": 35.203822,
-          "lng": 136.232146,
-          "frames": [
             {
               "image": "https://image.anitabi.cn/points/1424/s9nijut9a_1737890780649.jpg?plan=h360",
               "anime": "けいおん！",
               "episode": "1",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nijut9a",
               "shot": {
                 "lat": 35.203815,
-                "lng": 136.232094
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nijut9a"
+                "lng": 136.232094,
+                "note": "正門3"
+              }
             },
             {
-              "image": "https://image.anitabi.cn/points/1424/s9njlgdoa_1737890842309.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9nis39wy_1737890792952.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203769,
-                "lng": 136.232167
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9njlgdoa"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nj1f1ti_1737890808479.jpg?plan=h360",
-              "anime": "けいおん！",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nis39wy",
               "shot": {
-                "lat": 35.203795,
-                "lng": 136.232125
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nj1f1ti"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9njgxogq_1737890834501.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203908,
-                "lng": 136.232196
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9njgxogq"
+                "lat": 35.20386,
+                "lng": 136.232008,
+                "note": "正門4"
+              }
             }
           ]
         },
         {
-          "name": "豊郷小学校 1",
-          "lat": 35.203107,
-          "lng": 136.232397,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9n3zvvrm_1737889899353.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203085,
-                "lng": 136.23237
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9n3zvvrm"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9n38r4jb_1737889853089.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203117,
-                "lng": 136.232395
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9n38r4jb"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9n2sakw4_1737889825309.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.20313,
-                "lng": 136.232406
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9n2sakw4"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9n45o4g1_1737889908816.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203096,
-                "lng": 136.232378
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9n45o4g1"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9n48f2gl_1737889915595.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203106,
-                "lng": 136.232435
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9n48f2gl"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校（室外） 8",
-          "lat": 35.203558,
-          "lng": 136.232546,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9ney1ebi_1737890560485.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203508,
-                "lng": 136.232649
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9ney1ebi"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nfyqwxs_1737890625258.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203612,
-                "lng": 136.232438
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nfyqwxs"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nhih0on_1737890718839.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203523,
-                "lng": 136.232616
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nhih0on"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9nfw3j69_1737890618354.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203591,
-                "lng": 136.23248
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nfw3j69"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校 2",
-          "lat": 35.203116,
-          "lng": 136.233222,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mwh98te_1737889444498.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203116,
-                "lng": 136.233222
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mwh98te"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校（室外） 9",
+          "name": "豐鄉小學校 進入校門北側",
           "lat": 35.203809,
           "lng": 136.232537,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/points/1424/s9ndvf6xi_1737890495747.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203868,
-                "lng": 136.232579
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9ndvf6xi"
-            },
-            {
               "image": "https://image.anitabi.cn/points/1424/s9nj513cx_1737890814795.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nj513cx",
               "shot": {
                 "lat": 35.203749,
-                "lng": 136.232496
-              },
+                "lng": 136.232496,
+                "note": "進入校門北側(往校門拍攝)"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/1424/s9ndvf6xi_1737890495747.jpg?plan=h360",
+              "anime": "けいおん！",
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nj513cx"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9ndvf6xi",
+              "shot": {
+                "lat": 35.203868,
+                "lng": 136.232579,
+                "note": "進入校門北側"
+              }
             }
           ]
         },
         {
-          "name": "豐鄉小學校 正門",
-          "lat": 35.203494,
-          "lng": 136.2325,
+          "name": "豐鄉小學校 校舍室外",
+          "lat": 35.203555,
+          "lng": 136.232551,
           "frames": [
             {
+              "image": "https://image.anitabi.cn/points/1424/s9ng95i3g_1737890640180.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9ng95i3g",
               "shot": {
-                "lat": 35.203494,
-                "lng": 136.2325
+                "lat": 35.203371,
+                "lng": 136.232485,
+                "note": "是笨蛋姐姐吧"
               }
             },
             {
+              "image": "https://image.anitabi.cn/points/1424/s9nfw3j69_1737890618354.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nfw3j69",
               "shot": {
-                "lat": 35.203494,
-                "lng": 136.2325
+                "lat": 35.203591,
+                "lng": 136.23248,
+                "note": "校舍室外"
               }
             },
             {
+              "image": "https://image.anitabi.cn/points/1424/s9nfrwuka_1737890611000.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nfrwuka",
               "shot": {
-                "lat": 35.203494,
-                "lng": 136.2325
+                "lat": 35.203702,
+                "lng": 136.232689,
+                "note": "校舍室外2"
+              }
+            }
+          ]
+        },
+        {
+          "name": "豐鄉小學校 禮堂外",
+          "lat": 35.203261,
+          "lng": 136.23226,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/1424/s9narzic2_1737890308716.jpg?plan=h360",
+              "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9narzic2",
+              "shot": {
+                "lat": 35.203327,
+                "lng": 136.232193,
+                "note": "禮堂外"
               }
             },
             {
+              "image": "https://image.anitabi.cn/points/1424/s9naput6c_1737890305346.jpg?plan=h360",
               "anime": "けいおん！",
-              "episode": "1",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9naput6c",
               "shot": {
-                "lat": 35.203494,
-                "lng": 136.2325
+                "lat": 35.203246,
+                "lng": 136.232308,
+                "note": "禮堂外2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/1424/s9nbdaes6_1737890344452.jpg?plan=h360",
+              "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nbdaes6",
+              "shot": {
+                "lat": 35.203209,
+                "lng": 136.23228,
+                "note": "禮堂外3"
+              }
+            }
+          ]
+        },
+        {
+          "name": "豐鄉小學校 走廊兩側自動門",
+          "lat": 35.20313,
+          "lng": 136.232406,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/1424/s9n2sakw4_1737889825309.jpg?plan=h360",
+              "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9n2sakw4",
+              "shot": {
+                "lat": 35.20313,
+                "lng": 136.232406,
+                "note": "走廊兩側自動門"
+              }
+            }
+          ]
+        },
+        {
+          "name": "豐鄉小學校 銅像",
+          "lat": 35.203386,
+          "lng": 136.232674,
+          "frames": [
+            {
+              "image": "https://image.anitabi.cn/points/1424/s9nal5t6b_1737890297858.jpg?plan=h360",
+              "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9nal5t6b",
+              "shot": {
+                "lat": 35.203386,
+                "lng": 136.232674,
+                "note": "銅像"
               }
             }
           ]
@@ -1710,713 +868,265 @@
       "title": "豐鄉小學校 室內",
       "places": [
         {
-          "name": "豊郷小学校2F 1",
-          "lat": 35.203235,
-          "lng": 136.232758,
+          "name": "豐鄉小學校 樓梯",
+          "lat": 35.203324,
+          "lng": 136.23273,
           "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mh9ecnm_1737888523868.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203231,
-                "lng": 136.232749
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mh9ecnm"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9c7v1of4_1737866194238.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.20322,
-                "lng": 136.232804,
-                "note": "豊郷小学校3F"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9c7v1of4"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9msvew7r_1737889226521.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203254,
-                "lng": 136.232721,
-                "note": "豊郷小学校1F"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9msvew7r"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校3F 1",
-          "lat": 35.203413,
-          "lng": 136.232916,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9cmilnob_1737867097597.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203415,
-                "lng": 136.232885
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cmilnob"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9cjcd1q9_1737866941344.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203409,
-                "lng": 136.232891
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cjcd1q9"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9chx18my_1737866795653.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203407,
-                "lng": 136.232949
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9chx18my"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9chgmyds_1737866768439.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203413,
-                "lng": 136.232925
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9chgmyds"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9cgpkdha_1737866722615.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203419,
-                "lng": 136.23293
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cgpkdha"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校3F 2",
-          "lat": 35.203396,
-          "lng": 136.232775,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9c8nvjpa_1737866236177.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203397,
-                "lng": 136.232767
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9c8nvjpa"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mj03im0_1737888629795.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.20339,
-                "lng": 136.232799,
-                "note": "豊郷小学校2F"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mj03im0"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9cf140i3_1737866633484.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203397,
-                "lng": 136.232775
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cf140i3"
-            },
             {
               "image": "https://image.anitabi.cn/points/1424/s9cep1r89_1737866603930.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cep1r89",
               "shot": {
                 "lat": 35.203402,
-                "lng": 136.232771
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cep1r89"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9cnfzwmy_1737888593713.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203392,
-                "lng": 136.232761
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cnfzwmy"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校1F 1",
-          "lat": 35.203448,
-          "lng": 136.232785,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mpevz1x_1737889016998.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203425,
-                "lng": 136.232799
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mpevz1x"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mp7zjhx_1737889005664.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203456,
-                "lng": 136.232786
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mp7zjhx"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mp0exu4_1737888993733.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203464,
-                "lng": 136.23277
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mp0exu4"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校2F 2",
-          "lat": 35.203725,
-          "lng": 136.233101,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mmlk5qy_1737888846887.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203715,
-                "lng": 136.233106
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mmlk5qy"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mvs7lh8_1737889402870.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203732,
-                "lng": 136.233082
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mvs7lh8"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9ms0vdlr_1737889174986.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203708,
-                "lng": 136.233118,
-                "note": "豊郷小学校1F"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9ms0vdlr"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9n9pge27_1737890243982.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203745,
-                "lng": 136.233097
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9n9pge27"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校1F 2",
-          "lat": 35.203621,
-          "lng": 136.233064,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9msd1fdu_1737889199289.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203682,
-                "lng": 136.233075
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9msd1fdu"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9msl3oqd_1737889209726.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203632,
-                "lng": 136.233034
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9msl3oqd"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mfm68ka_1737888424410.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.20355,
-                "lng": 136.233084,
-                "note": "豊郷小学校2F"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mfm68ka"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校3F 3",
-          "lat": 35.203373,
-          "lng": 136.232864,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9c8aeriu_1737866213505.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203371,
-                "lng": 136.232864
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=106ft7ldz0"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9cfgtxmv_1737866648471.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203357,
-                "lng": 136.232877
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cfgtxmv"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mreb6hc_1737889139487.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203387,
-                "lng": 136.232845
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mreb6hc"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9cfqfp4y_1737866663954.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203379,
-                "lng": 136.232869
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cfqfp4y"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校2F 3",
-          "lat": 35.203114,
-          "lng": 136.232542,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mkdjsrb_1737888713646.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203087,
-                "lng": 136.232582
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mkdjsrb"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mks0q8t_1737888736795.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203122,
-                "lng": 136.232518
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mks0q8t"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mjygta8_1737888687288.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203134,
-                "lng": 136.232527
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mjygta8"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校1F 3",
-          "lat": 35.203016,
-          "lng": 136.232463,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mqcf36e_1737889075402.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203029,
-                "lng": 136.232431
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mqcf36e"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9n3ebr5b_1737889864329.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203058,
-                "lng": 136.232431,
-                "note": "豊郷小学校"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9n3ebr5b"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mt69n6i_1737889244673.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.202961,
-                "lng": 136.232527
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mt69n6i"
-            }
-          ]
-        },
-        {
-          "name": "豊郷小学校3F 4",
-          "lat": 35.203369,
-          "lng": 136.232814,
-          "frames": [
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9mioud81_1737888611715.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203364,
-                "lng": 136.232806,
-                "note": "豊郷小学校2F"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mioud81"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9ce4438z_1737866565978.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203372,
-                "lng": 136.232818
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9ce4438z"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9cljsgez_1737867015612.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203365,
-                "lng": 136.232818
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cljsgez"
+                "lng": 136.232771,
+                "note": "樓梯二樓到三樓"
+              }
             },
             {
               "image": "https://image.anitabi.cn/points/1424/s9clnuu3j_1737867029303.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9clnuu3j",
               "shot": {
                 "lat": 35.203371,
-                "lng": 136.232824
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9clnuu3j"
+                "lng": 136.232824,
+                "note": "樓梯二樓到三樓2"
+              }
             },
             {
-              "image": "https://image.anitabi.cn/points/1424/s9mr42rlm_1737889120829.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9mj03im0_1737888629795.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203373,
-                "lng": 136.232803,
-                "note": "豊郷小学校1F"
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mr42rlm"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mj03im0",
+              "shot": {
+                "lat": 35.20339,
+                "lng": 136.232799,
+                "note": "樓梯二樓到三樓3"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/1424/s9mjygta8_1737888687288.jpg?plan=h360",
+              "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mjygta8",
+              "shot": {
+                "lat": 35.203134,
+                "lng": 136.232527,
+                "note": "經典的樓梯 兔子"
+              }
             }
           ]
         },
         {
-          "name": "豊郷小学校2F 4",
-          "lat": 35.203339,
-          "lng": 136.232806,
+          "name": "豐鄉小學校 一樓 北側走廊",
+          "lat": 35.203523,
+          "lng": 136.232943,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/points/1424/s9mrjxfvv_1737889146534.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9msd1fdu_1737889199289.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203344,
-                "lng": 136.232792,
-                "note": "豊郷小学校3F"
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mrjxfvv"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9msd1fdu",
+              "shot": {
+                "lat": 35.203682,
+                "lng": 136.233075,
+                "note": "一樓 北側走廊"
+              }
             },
             {
-              "image": "https://image.anitabi.cn/points/1424/s9mhqnjmk_1737888553109.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9msl3oqd_1737889209726.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203352,
-                "lng": 136.232798
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mhqnjmk"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9msl3oqd",
+              "shot": {
+                "lat": 35.203632,
+                "lng": 136.233034,
+                "note": "一樓 北側走廊2"
+              }
             },
             {
-              "image": "https://image.anitabi.cn/points/1424/s9mnsrxg6_1737888919896.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9msvew7r_1737889226521.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203335,
-                "lng": 136.232806
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mnsrxg6"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9c6or1tt_1737866124593.jpg?plan=h360",
-              "anime": "けいおん！",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9msvew7r",
               "shot": {
-                "lat": 35.203325,
-                "lng": 136.232829,
-                "note": "豊郷小学校3F"
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=106ft7lefb"
+                "lat": 35.203254,
+                "lng": 136.232721,
+                "note": "一樓 掰掰"
+              }
             }
           ]
         },
         {
-          "name": "豊郷小学校1F 4",
+          "name": "豐鄉小學校 一樓 教職員室",
           "lat": 35.203313,
           "lng": 136.232925,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/points/1424/s9mq4xmzn_1737889062293.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203311,
-                "lng": 136.232929
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mq4xmzn"
-            },
-            {
               "image": "https://image.anitabi.cn/points/1424/s9mpnljg7_1737889031616.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mpnljg7",
               "shot": {
                 "lat": 35.203318,
-                "lng": 136.232927
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mpnljg7"
+                "lng": 136.232927,
+                "note": "一樓 教職員室"
+              }
             },
             {
               "image": "https://image.anitabi.cn/points/1424/s9mpxqfal_1737889048549.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mpxqfal",
               "shot": {
                 "lat": 35.203311,
-                "lng": 136.23292
-              },
+                "lng": 136.23292,
+                "note": "一樓 教職員室2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/1424/s9mq4xmzn_1737889062293.jpg?plan=h360",
+              "anime": "けいおん！",
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mpxqfal"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mq4xmzn",
+              "shot": {
+                "lat": 35.203311,
+                "lng": 136.232929,
+                "note": "一樓 教職員室3"
+              }
             }
           ]
         },
         {
-          "name": "豊郷小学校礼堂",
-          "lat": 35.203092,
-          "lng": 136.232147,
+          "name": "豐鄉小學校 二樓",
+          "lat": 35.203341,
+          "lng": 136.232803,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/points/1424/s9mxenmbz_1737889500139.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9mhqnjmk_1737888553109.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203152,
-                "lng": 136.232168
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mxenmbz"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mhqnjmk",
+              "shot": {
+                "lat": 35.203352,
+                "lng": 136.232798,
+                "note": "二樓 快住手呀"
+              }
             },
             {
-              "image": "https://image.anitabi.cn/points/1424/s9n2hk0as_1737889810362.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9mnsrxg6_1737888919896.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203084,
-                "lng": 136.232164
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9n2hk0as"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mnsrxg6",
+              "shot": {
+                "lat": 35.203335,
+                "lng": 136.232806,
+                "note": "二樓 我想了一下就睡著了"
+              }
             },
             {
-              "image": "https://image.anitabi.cn/points/1424/s9mxsxyyn_1737889528070.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9mnsrxg6_1737888919896.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203022,
-                "lng": 136.232127
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mxsxyyn"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9n1o04d8_1737889758126.jpg?plan=h360",
-              "anime": "けいおん！",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mnsrxg6",
               "shot": {
-                "lat": 35.203109,
-                "lng": 136.232131
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9n1o04d8"
+                "lat": 35.203335,
+                "lng": 136.232806,
+                "note": "二樓"
+              }
             }
           ]
         },
         {
-          "name": "豊郷小学校3F 5",
-          "lat": 35.203362,
-          "lng": 136.232975,
+          "name": "豐鄉小學校 三樓 音樂室 1",
+          "lat": 35.203378,
+          "lng": 136.232914,
           "frames": [
             {
-              "image": "https://image.anitabi.cn/points/1424/s9mdb1bik_1737888286009.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9mrjxfvv_1737889146534.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203346,
-                "lng": 136.232961
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mdb1bik"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mrjxfvv",
+              "shot": {
+                "lat": 35.203344,
+                "lng": 136.232792,
+                "note": "三樓 撞到了"
+              }
             },
             {
-              "image": "https://image.anitabi.cn/points/1424/s9mf2ruco_1737888392385.jpg?plan=h360",
+              "image": "https://image.anitabi.cn/points/1424/s9chgmyds_1737866768439.jpg?plan=h360",
               "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203361,
-                "lng": 136.232974
-              },
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mf2ruco"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9chgmyds",
+              "shot": {
+                "lat": 35.203413,
+                "lng": 136.232925,
+                "note": "三樓 青蛙先生"
+              }
             },
             {
               "image": "https://image.anitabi.cn/points/1424/s9mdnzoyt_1737888308382.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mdnzoyt",
               "shot": {
                 "lat": 35.20338,
-                "lng": 136.232989
-              },
+                "lng": 136.232989,
+                "note": "三樓 音樂室"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/1424/s9mf2ruco_1737888392385.jpg?plan=h360",
+              "anime": "けいおん！",
               "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mdnzoyt"
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mf2ruco",
+              "shot": {
+                "lat": 35.203361,
+                "lng": 136.232974,
+                "note": "三樓 音樂室2"
+              }
+            },
+            {
+              "image": "https://image.anitabi.cn/points/1424/s9mdb1bik_1737888286009.jpg?plan=h360",
+              "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9mdb1bik",
+              "shot": {
+                "lat": 35.203346,
+                "lng": 136.232961,
+                "note": "三樓 音樂室3"
+              }
             }
           ]
         },
         {
-          "name": "豊郷小学校3F 6",
-          "lat": 35.203433,
-          "lng": 136.23291,
+          "name": "豐鄉小學校 三樓 音樂室 2",
+          "lat": 35.203378,
+          "lng": 136.232914,
           "frames": [
             {
               "image": "https://image.anitabi.cn/points/1424/s9cnrj5kf_1737867150212.jpg?plan=h360",
               "anime": "けいおん！",
               "episode": "20",
               "seconds": 1310,
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cnrj5kf",
               "shot": {
                 "lat": 35.203429,
-                "lng": 136.232895
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cnrj5kf"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9cpwl2zx_1737867278911.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203436,
-                "lng": 136.232903
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cpwl2zx"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9cqh2evi_1737867313293.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203437,
-                "lng": 136.232924
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9cqh2evi"
-            },
-            {
-              "image": "https://image.anitabi.cn/points/1424/s9crahyef_1737867368483.jpg?plan=h360",
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.20343,
-                "lng": 136.232918
-              },
-              "source": "Anitabi",
-              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=s9crahyef"
-            }
-          ]
-        },
-        {
-          "name": "豐鄉小學校 樓梯",
-          "lat": 35.203373,
-          "lng": 136.232803,
-          "frames": [
-            {
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203373,
-                "lng": 136.232803
+                "lng": 136.232895,
+                "note": "三樓 音樂室西側"
               }
             },
             {
+              "image": "https://image.anitabi.cn/points/1424/s9c8aeriu_1737866213505.jpg?plan=h360",
               "anime": "けいおん！",
+              "source": "Anitabi",
+              "sourceUrl": "https://anitabi.cn/map?bangumiId=1424&pid=106ft7ldz0",
               "shot": {
-                "lat": 35.203373,
-                "lng": 136.232803
-              }
-            },
-            {
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203373,
-                "lng": 136.232803
-              }
-            },
-            {
-              "anime": "けいおん！",
-              "shot": {
-                "lat": 35.203373,
-                "lng": 136.232803
+                "lat": 35.203371,
+                "lng": 136.232864,
+                "note": "三樓 音樂室門前"
               }
             }
           ]

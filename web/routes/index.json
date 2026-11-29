@@ -12,9 +12,9 @@
         "劇場版 響け！ユーフォニアム～誓いのフィナーレ～"
       ],
       "area": "京都府宇治市",
-      "places": 47,
-      "frames": 134,
-      "cover": "https://image.anitabi.cn/points/115908/kq0uirvw2_1716604752074.jpg?plan=h360"
+      "places": 32,
+      "frames": 72,
+      "cover": "https://image.anitabi.cn/points/115908/7oscfauh.jpg?plan=h360"
     },
     {
       "id": "kansai-uji-rokujizo",
@@ -22,44 +22,44 @@
       "description": "第一天的後半：京都動畫本社所在的木幡，和久美子他們上下學的六地藏站與周圍。",
       "anime": [
         "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-        "響け！ユーフォニアム 3",
+        "響け！ユーフォニアム",
         "響け！ユーフォニアム2",
-        "響け！ユーフォニアム"
+        "響け！ユーフォニアム 3"
       ],
       "area": "京都府宇治市・京都市伏見區",
-      "places": 30,
-      "frames": 103,
-      "cover": "https://image.anitabi.cn/points/216372/kqhav2mtc_1716640564678.jpg?plan=h360"
+      "places": 15,
+      "frames": 39,
+      "cover": "https://image.anitabi.cn/points/216372/kqht81iqf_1716641675357.jpg?plan=h360"
     },
     {
       "id": "kansai-uji-suburbs",
       "title": "宇治 Day 2：宇治郊外",
       "description": "宇治郊外：天瀨水壩的白虹橋、觀流橋、三室戶寺，和看得到宇治市區夜景的大吉山展望台。",
       "anime": [
-        "響け！ユーフォニアム2",
-        "響け！ユーフォニアム",
         "響け！ユーフォニアム 3",
+        "響け！ユーフォニアム",
+        "響け！ユーフォニアム2",
         "劇場版 響け！ユーフォニアム～誓いのフィナーレ～"
       ],
       "area": "京都府宇治市",
-      "places": 22,
-      "frames": 58,
-      "cover": "https://image.anitabi.cn/points/152091/u5y0rmib3_1743242429357.jpg?plan=h360"
+      "places": 17,
+      "frames": 45,
+      "cover": "https://image.anitabi.cn/points/283643/ndgomevp8_1724083829797.jpg?plan=h360"
     },
     {
       "id": "kansai-uji-bridge",
       "title": "宇治 Day 3：太陽之丘・宇治橋",
-      "description": "第三天的前半：太陽之丘、宇治文化中心、久美子家一帶，和宇治橋。",
+      "description": "第三天的前半：太陽之丘、宇治文化中心，和宇治橋、久美子家一帶。",
       "anime": [
         "響け！ユーフォニアム 3",
-        "響け！ユーフォニアム",
+        "響け！ユーフォニアム2",
         "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
-        "響け！ユーフォニアム2"
+        "響け！ユーフォニアム"
       ],
       "area": "京都府宇治市",
-      "places": 53,
-      "frames": 199,
-      "cover": "https://image.anitabi.cn/points/283643/sfdv6p925_1738339961930.jpg?plan=h360"
+      "places": 27,
+      "frames": 81,
+      "cover": "https://image.anitabi.cn/points/283643/kca8ur42n_1715528127414.jpg?plan=h360"
     },
     {
       "id": "kansai-uji-river",
@@ -68,12 +68,12 @@
       "anime": [
         "響け！ユーフォニアム 3",
         "響け！ユーフォニアム",
-        "響け！ユーフォニアム2",
-        "劇場版 響け！ユーフォニアム～誓いのフィナーレ～"
+        "劇場版 響け！ユーフォニアム～誓いのフィナーレ～",
+        "響け！ユーフォニアム2"
       ],
       "area": "京都府宇治市",
-      "places": 31,
-      "frames": 67,
+      "places": 34,
+      "frames": 87,
       "cover": "https://image.anitabi.cn/points/283643/khsa8klqo_1715959199859.jpg?plan=h360"
     },
     {
@@ -85,9 +85,9 @@
         "けいおん！"
       ],
       "area": "滋賀縣日野町・豐鄉町",
-      "places": 51,
-      "frames": 188,
-      "cover": "https://image.anitabi.cn/user/1065/bangumi/72942/points/j0vkyv36l-1729747584465.jpg?plan=h360"
+      "places": 30,
+      "frames": 87,
+      "cover": "https://image.anitabi.cn/user/1065/bangumi/72942/points/pnmxpcrit-1730523325357.jpg?plan=h360"
     },
     {
       "id": "kansai-nishinomiya",
@@ -97,8 +97,8 @@
         "涼宮ハルヒの憂鬱"
       ],
       "area": "兵庫縣西宮市",
-      "places": 23,
-      "frames": 30,
+      "places": 32,
+      "frames": 41,
       "cover": "https://image.anitabi.cn/points/485/e59844ea_1742908244568.jpg?plan=h360"
     }
   ]
