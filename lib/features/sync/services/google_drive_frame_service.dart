@@ -82,11 +82,19 @@ class DriveAppFile {
   final String name;
   final bool isFolder;
 
-  /// The `tripId` / `frameId` app properties the app set, if any.
+  /// The `tripId` / `frameId` / `photoId` app properties the app set, if any.
   final String? tripId;
   final String? frameId;
+  final String? photoId;
 
-  const DriveAppFile({required this.id, required this.name, required this.isFolder, this.tripId, this.frameId});
+  const DriveAppFile({
+    required this.id,
+    required this.name,
+    required this.isFolder,
+    this.tripId,
+    this.frameId,
+    this.photoId,
+  });
 
   /// The top folder ([GoogleDriveFrameService.appFolderName]).
   bool get isAppFolder => isFolder && tripId == null && name == GoogleDriveFrameService.appFolderName;
@@ -131,6 +139,7 @@ class GoogleDriveFrameService {
   final http.Client _client;
   final DriveTokenFetcher _getToken;
   final DriveImageCompressor _compress;
+  final DriveImageCompressor _compressTripPhoto;
   final DriveFileReader _readFile;
   final DriveSleep _sleep;
   final FrameHasher _hashFrames;
@@ -167,6 +176,7 @@ class GoogleDriveFrameService {
     http.Client? client,
     required DriveTokenFetcher getToken,
     DriveImageCompressor? compress,
+    DriveImageCompressor? compressTripPhoto,
     DriveFileReader? readFile,
     DriveSleep? sleep,
     FrameHasher? hashFrames,
@@ -178,6 +188,7 @@ class GoogleDriveFrameService {
   })  : _client = client ?? http.Client(),
         _getToken = getToken,
         _compress = compress ?? _compressAt(uploadQuality),
+        _compressTripPhoto = compressTripPhoto ?? compressTripPhotoForDrive,
         _uploadTimeout = uploadTimeout ?? uploadTimeoutFor,
         _readFile = readFile ?? _defaultReadFile,
         _sleep = sleep ?? Future<void>.delayed,
@@ -225,6 +236,44 @@ class GoogleDriveFrameService {
         ? img.copyResize(decoded, width: maxUploadDimension, interpolation: img.Interpolation.average)
         : img.copyResize(decoded, height: maxUploadDimension, interpolation: img.Interpolation.average);
     return Uint8List.fromList(img.encodeJpg(resized, quality: jpegQuality));
+  }
+
+  /// Max edge and JPEG quality for user pilgrimage photos shared to Drive.
+  static const int tripPhotoMaxDimension = 2048;
+  static const int tripPhotoJpegQuality = 85;
+
+  /// Prepares a user photo for Google Drive: decodes, bakes EXIF orientation
+  /// upright, downscales longest edge to at most [maxDimension], and encodes
+  /// as JPEG at [jpegQuality]. Throws [FormatException] on undecodable bytes.
+  static Future<Uint8List> compressTripPhotoForDrive(
+    Uint8List rawBytes, {
+    int maxDimension = tripPhotoMaxDimension,
+    int jpegQuality = tripPhotoJpegQuality,
+  }) {
+    if (kIsWeb) {
+      return Future.sync(() => _encodeTripPhotoJpeg(rawBytes, maxDimension, jpegQuality));
+    }
+    return Isolate.run(() => _encodeTripPhotoJpeg(rawBytes, maxDimension, jpegQuality));
+  }
+
+  static Uint8List _encodeTripPhotoJpeg(Uint8List rawBytes, int maxDimension, int jpegQuality) {
+    img.Image? decoded;
+    try {
+      decoded = img.decodeImage(rawBytes);
+    } catch (_) {
+      throw const FormatException('Unable to decode image bytes');
+    }
+    if (decoded == null) {
+      throw const FormatException('Unable to decode image bytes');
+    }
+    final baked = img.bakeOrientation(decoded);
+    final longest = math.max(baked.width, baked.height);
+    final prepared = longest <= maxDimension
+        ? baked
+        : baked.width >= baked.height
+            ? img.copyResize(baked, width: maxDimension, interpolation: img.Interpolation.linear)
+            : img.copyResize(baked, height: maxDimension, interpolation: img.Interpolation.linear);
+    return Uint8List.fromList(img.encodeJpg(prepared, quality: jpegQuality));
   }
 
   /// Width and height from an image's header, without decoding it.
@@ -324,6 +373,48 @@ class GoogleDriveFrameService {
           await _grantAnyoneReaderPermission(activeToken, fileId, cancel: cancel);
         } catch (e) {
           // Avoid leaving private unshareable orphan files in Drive on permission failure.
+          await _deleteDriveFileQuietly(activeToken, fileId);
+          rethrow;
+        }
+      }
+      return GoogleDriveUploadedFile(
+        fileId: fileId,
+        downloadUrl: downloadUrlForFileId(fileId),
+      );
+    });
+  }
+
+  /// Uploads a user pilgrimage photo to [tripId]'s shared Google Drive folder,
+  /// tagged with `tripId` and `photoId` in `appProperties` for cleanup tracking.
+  Future<GoogleDriveUploadedFile> uploadTripPhotoBytes({
+    required Uint8List rawBytes,
+    required String photoId,
+    required String tripId,
+    String? tripTitle,
+    String? stopId,
+    bool interactive = true,
+    BackupCancel? cancel,
+  }) async {
+    final prepared = await _compressTripPhoto(rawBytes);
+    final token = await _tokenFor(interactive: interactive);
+    return _runWithAuthRetry(token, (activeToken) async {
+      final folderId = await _ensureTripFolderId(activeToken, tripId, tripTitle, cancel: cancel);
+      final (fileId: fileId, linkShared: linkShared) = await _multipartUpload(
+        cancel: cancel,
+        token: activeToken,
+        folderId: folderId,
+        fileName: 'photo_$photoId.${uploadType(prepared).$2}',
+        bytes: prepared,
+        appProperties: {
+          'tripId': tripId,
+          'photoId': photoId,
+          'stopId': ?stopId,
+        },
+      );
+      if (!linkShared) {
+        try {
+          await _grantAnyoneReaderPermission(activeToken, fileId, cancel: cancel);
+        } catch (_) {
           await _deleteDriveFileQuietly(activeToken, fileId);
           rethrow;
         }
@@ -774,8 +865,13 @@ class GoogleDriveFrameService {
             isFolder: raw['mimeType'] == _folderMime,
             tripId: props['tripId'] as String?,
             frameId: props['frameId'] as String?,
+            photoId: props['photoId'] as String?,
           );
-          if (file.frameId != null || (file.isFolder && (file.tripId != null || file.isAppFolder))) out.add(file);
+          if (file.frameId != null ||
+              file.photoId != null ||
+              (file.isFolder && (file.tripId != null || file.isAppFolder))) {
+            out.add(file);
+          }
         }
         pageToken = json['nextPageToken'] as String?;
       } while (pageToken != null && pageToken.isNotEmpty);

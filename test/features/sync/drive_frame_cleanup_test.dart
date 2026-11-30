@@ -45,11 +45,19 @@ class FakeDrive {
   /// Goes offline after this many deletes.
   int? offlineAfterDeletes;
 
-  void add(String id, {String? tripId, String? frameId, bool folder = false, String? name, String? parent}) {
+  void add(
+    String id, {
+    String? tripId,
+    String? frameId,
+    String? photoId,
+    bool folder = false,
+    String? name,
+    String? parent,
+  }) {
     files[id] = {
-      'name': name ?? (folder ? 'Trip $tripId' : 'frame_$frameId.jpg'),
+      'name': name ?? (folder ? 'Trip $tripId' : (photoId != null ? 'photo_$photoId.jpg' : 'frame_$frameId.jpg')),
       'mimeType': folder ? _folderMime : 'image/jpeg',
-      'appProperties': {'tripId': ?tripId, 'frameId': ?frameId},
+      'appProperties': {'tripId': ?tripId, 'frameId': ?frameId, 'photoId': ?photoId},
       'parent': parent,
     };
   }
@@ -587,5 +595,53 @@ void main() {
     addTearDown(container.dispose);
     await container.read(driveCleanupRunnerProvider).sweep();
     expect(fake.calls, isEmpty);
+  });
+
+  group('shared trip photos cleanup protection', () {
+    test('sweep keeps Drive files referenced by an active shared TripPhoto, then deletes and resets db.photos after trip delete', () async {
+      final trip = await sharedTrip('Uji Photo Trip');
+      fake.add('photo_drive_1', tripId: trip.id, photoId: 'local_ph_1');
+      await journal.recordFile('photo_drive_1', trip.id);
+      await db.into(db.photos).insert(
+            PhotosCompanion.insert(
+              id: 'local_ph_1',
+              placeKey: 'pl1',
+              tripId: Value(trip.id),
+              localPath: '/local/shot.jpg',
+              remoteUrl: Value(driveUrl('photo_drive_1')),
+              isShared: const Value(true),
+            ),
+          );
+
+      // While the shared trip is live, sweep must NOT delete the photo's Drive file.
+      final firstSweep = await cleanup.sweep(db);
+      expect(firstSweep.deleted, 0);
+      expect(fake.files.containsKey('photo_drive_1'), isTrue);
+
+      // Once the trip is deleted, sweep removes the Drive file and clears isShared/remoteUrl.
+      await tripRepo.deleteTrip(trip.id);
+      final secondSweep = await cleanup.sweep(db);
+      expect(secondSweep.deleted, 1);
+      expect(fake.files.containsKey('photo_drive_1'), isFalse);
+
+      final photoRow = await (db.select(db.photos)..where((p) => p.id.equals('local_ph_1'))).getSingle();
+      expect(photoRow.isShared, isFalse);
+      expect(photoRow.remoteUrl, isNull);
+      expect(photoRow.localPath, '/local/shot.jpg');
+    });
+
+    test('listAppFiles includes shared trip photo files tagged with photoId', () async {
+      final drive = GoogleDriveFrameService(
+        client: fake.client,
+        getToken: ({bool interactive = true}) async => 'tok',
+        retryDelays: const [],
+      );
+      fake.add('photo_drive_1', tripId: 't_x', photoId: 'ph_x');
+      fake.add('unrelated_file', name: 'notes.txt');
+
+      final files = await drive.listAppFiles(tripId: 't_x');
+      expect(files.map((f) => f.id).toList(), ['photo_drive_1']);
+      expect(files.single.photoId, 'ph_x');
+    });
   });
 }

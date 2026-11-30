@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/features/sync/services/firestore_sync_v2_service.dart';
 import 'package:trip_planner/features/sync/services/sync_engine_service_v2.dart';
+import 'package:trip_planner/features/trip/models/trip_photo.dart';
 import 'package:trip_planner/features/trip/repositories/trip_repository.dart';
 
 import 'sync_engine_v2_test.dart' show FakeFirestoreSyncV2Service;
@@ -546,6 +547,48 @@ void main() {
       countedCloud.emitStops('t1', stopDocs);
       await settle(250);
       expect(counter.totalCalls, lessThan(10));
+    });
+
+    test('owner pushing a deleted shared trip deletes its Firestore photos, while non-owner does not', () async {
+      engine.startSync();
+      final now = DateTime.now();
+      await sharedTrip('t_del', owner: me);
+      await cloud.recordTripPhoto(
+        TripPhoto.create(id: 'ph1', tripId: 't_del', driveFileId: 'df1', uploadedBy: me, createdAt: now),
+      );
+
+      // Collaborator-owned deleted trip received from remote does NOT call deleteAllTripPhotos.
+      await sharedTrip('t_bob', owner: 'user_bob');
+      await cloud.recordTripPhoto(
+        TripPhoto.create(id: 'ph_bob', tripId: 't_bob', driveFileId: 'df2', uploadedBy: 'user_bob', createdAt: now),
+      );
+      cloud.emitUserTrips([
+        {
+          'id': 't_bob',
+          'title': 'Bob trip',
+          'ownerId': 'user_bob',
+          'sharing': 'group',
+          'dayCount': 1,
+          'updatedAt': now,
+          'deletedAt': now,
+        },
+      ]);
+      await settle(150);
+      expect(cloud.deleteAllTripPhotosCalls, isEmpty);
+      expect(cloud.tripPhotos['t_bob'], hasLength(1));
+
+      // Owner soft-deletes own trip -> push commits deletedAt -> deleteAllTripPhotos removes Firestore photos.
+      await (db.update(db.trips)..where((t) => t.id.equals('t_del'))).write(
+        TripsCompanion(
+          deletedAt: Value(now),
+          updatedAt: Value(now),
+          updatedBy: const Value(me),
+          syncStatus: const Value(1),
+        ),
+      );
+      await settle(450);
+      expect(cloud.deleteAllTripPhotosCalls, contains('t_del'));
+      expect(cloud.tripPhotos['t_del'], isNull);
     });
   });
 }

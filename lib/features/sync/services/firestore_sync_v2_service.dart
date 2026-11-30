@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/database/database.dart';
+import '../../trip/models/trip_photo.dart';
 
 /// A snapshot of user trips from [FirestoreSyncV2Service], carrying whether it originated from local cache.
 class UserTripsSnapshot {
@@ -410,5 +411,72 @@ class FirestoreSyncV2Service {
               snapshot.docs.map((doc) => withDocumentId(doc.id, doc.data())).toList(),
               isFromCache: snapshot.metadata.isFromCache,
             ));
+  }
+
+  /// Writes a new shared photo document to `tripsV2/{tripId}/photos/{photoId}`.
+  Future<void> recordTripPhoto(TripPhoto photo) async {
+    await _db
+        .collection('tripsV2')
+        .doc(photo.tripId)
+        .collection('photos')
+        .doc(photo.id)
+        .set(photo.toMap());
+  }
+
+  /// Updates an existing shared photo document in `tripsV2/{tripId}/photos/{photoId}`.
+  Future<void> updateTripPhoto(TripPhoto photo) async {
+    await _db
+        .collection('tripsV2')
+        .doc(photo.tripId)
+        .collection('photos')
+        .doc(photo.id)
+        .set(photo.toMap());
+  }
+
+  /// Hard-deletes a single shared photo document from `tripsV2/{tripId}/photos/{photoId}`.
+  Future<void> deleteTripPhoto({required String tripId, required String photoId}) async {
+    await _db
+        .collection('tripsV2')
+        .doc(tripId)
+        .collection('photos')
+        .doc(photoId)
+        .delete();
+  }
+
+  /// Hard-deletes all shared photo documents under `tripsV2/{tripId}/photos`.
+  Future<int> deleteAllTripPhotos(String tripId) async {
+    final snapshot = await _db.collection('tripsV2').doc(tripId).collection('photos').get();
+    if (snapshot.docs.isEmpty) return 0;
+    const chunkSize = 450;
+    for (var start = 0; start < snapshot.docs.length; start += chunkSize) {
+      final batch = _db.batch();
+      for (final doc in snapshot.docs.skip(start).take(chunkSize)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+    return snapshot.docs.length;
+  }
+
+  /// Watches active shared photos for [tripId], newest first.
+  Stream<List<TripPhoto>> watchTripPhotos(String tripId) {
+    return _db
+        .collection('tripsV2')
+        .doc(tripId)
+        .collection('photos')
+        .snapshots()
+        .map((snapshot) {
+      final list = [
+        for (final doc in snapshot.docs) TripPhoto.fromMap(withDocumentId(doc.id, doc.data())),
+      ];
+      list.sort((a, b) {
+        final byDisplay = b.displayTime.compareTo(a.displayTime);
+        if (byDisplay != 0) return byDisplay;
+        final byCreated = b.createdAt.compareTo(a.createdAt);
+        if (byCreated != 0) return byCreated;
+        return a.id.compareTo(b.id);
+      });
+      return list;
+    });
   }
 }

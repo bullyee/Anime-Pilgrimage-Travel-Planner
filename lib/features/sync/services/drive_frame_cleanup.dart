@@ -104,12 +104,25 @@ class DriveFrameCleanup {
         needed[id] = trip;
       }
     }
+    if (tripIds.isNotEmpty) {
+      final sharedPhotos = await (db.select(db.photos)
+            ..where((p) => p.isShared.equals(true) & p.remoteUrl.isNotNull()))
+          .get();
+      for (final p in sharedPhotos) {
+        final id = _fileIdOf(p.remoteUrl);
+        if (id != null && p.tripId != null && tripIds.contains(p.tripId!)) {
+          needed.putIfAbsent(id, () => p.tripId);
+        }
+      }
+    }
     return needed;
   }
 
   /// Sets every frame pointing at one of [gone] back to local-only (or, with
   /// no file on this phone, leaves it be: it has nothing else to show). Stops
   /// of live shared trips are marked for sync so members drop those frames.
+  /// Also resets local shared `photos` rows pointing at [gone] while keeping
+  /// their local photo files intact.
   Future<int> _resetFrames(AppDatabase db, Set<String> gone) async {
     if (gone.isEmpty) return 0;
     final rows = await (db.select(db.newReferenceImages)..where((r) => r.remoteUrl.isNotNull())).get();
@@ -117,7 +130,14 @@ class DriveFrameCleanup {
       for (final r in rows)
         if (gone.contains(_fileIdOf(r.remoteUrl)) && (r.localPath?.trim().isNotEmpty ?? false)) r,
     ];
-    if (hits.isEmpty) return 0;
+    final sharedPhotos = await (db.select(db.photos)
+          ..where((p) => p.isShared.equals(true) & p.remoteUrl.isNotNull()))
+        .get();
+    final photoHits = [
+      for (final p in sharedPhotos)
+        if (gone.contains(_fileIdOf(p.remoteUrl))) p,
+    ];
+    if (hits.isEmpty && photoHits.isEmpty) return 0;
     final stopIds = {
       for (final r in hits)
         if (r.stopId != null) r.stopId!,
@@ -130,6 +150,14 @@ class DriveFrameCleanup {
             remoteUrl: const Value(null),
             source: r.source == 'Google Drive' ? const Value(null) : const Value.absent(),
             sourceUrl: r.sourceUrl?.trim() == url ? const Value(null) : const Value.absent(),
+          ),
+        );
+      }
+      for (final p in photoHits) {
+        await (db.update(db.photos)..where((t) => t.id.equals(p.id))).write(
+          const PhotosCompanion(
+            isShared: Value(false),
+            remoteUrl: Value(null),
           ),
         );
       }

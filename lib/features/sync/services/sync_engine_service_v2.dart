@@ -83,6 +83,7 @@ class SyncEngineServiceV2 {
   /// used to safely detect access loss without misinterpreting local cache misses or trips
   /// belonging to other accounts on the same device.
   final Set<String> _knownServerTripIds = {};
+  final Set<String> _deletedTripPhotosCleaned = {};
 
   /// Chains to guarantee serialized processing of remote stream snapshots per collection.
   Future<void> _userTripsChain = Future.value();
@@ -287,6 +288,14 @@ class SyncEngineServiceV2 {
             final rawId = remoteTrip['id'];
             if (rawId is! String || rawId.isEmpty) continue;
             final tripId = rawId;
+
+            if (!snapshot.isFromCache &&
+                remoteTrip['ownerId'] == currentUserId &&
+                remoteTrip['deletedAt'] != null) {
+              unawaited(_cleanupDeletedTripPhotos(tripId));
+            } else if (remoteTrip['deletedAt'] == null) {
+              _deletedTripPhotosCleaned.remove(tripId);
+            }
 
             try {
               final keepWatching = await _applyRemoteTrip(remoteTrip);
@@ -521,6 +530,14 @@ class SyncEngineServiceV2 {
 
         if (_isStopped) break;
 
+        if (trip.ownerId == currentUserId) {
+          if (trip.deletedAt != null) {
+            unawaited(_cleanupDeletedTripPhotos(tripId));
+          } else {
+            _deletedTripPhotosCleaned.remove(tripId);
+          }
+        }
+
         // Mark local records as synced ONLY if their updatedAt has not changed
         // since the snapshot was read (protects concurrent edits made during commitBatch).
         await localDb.transaction(() async {
@@ -663,11 +680,22 @@ class SyncEngineServiceV2 {
     });
   }
 
+  Future<void> _cleanupDeletedTripPhotos(String tripId) async {
+    if (_isStopped || _deletedTripPhotosCleaned.contains(tripId)) return;
+    try {
+      await firestoreSync.deleteAllTripPhotos(tripId);
+      _deletedTripPhotosCleaned.add(tripId);
+    } catch (e, stack) {
+      debugPrint('[SyncEngineV2] Failed cleaning photos for deleted trip $tripId: $e\n$stack');
+    }
+  }
+
   /// Stop all listeners and timers.
   void stopSync() {
     debugPrint('[SyncEngineV2] Stopping sync orchestrator...');
     _isStopped = true;
     _knownServerTripIds.clear();
+    _deletedTripPhotosCleaned.clear();
     _debounceTimer?.cancel();
     _debounceTimer = null;
     _retryTimer?.cancel();
