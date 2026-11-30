@@ -78,9 +78,10 @@ class CameraOverlay {
   /// Shows [paths], frames of one spot, in the floating window over the
   /// camera, starting on [index]. With more than one, ‹ › in the window's bar
   /// switch between them in place, and each switch is reported on
-  /// [frameChanges]. With [keepPlacement] the window comes back where the
-  /// last camera window was, at the same size and opacity (for the next
-  /// round of the same series); otherwise it starts small near the top.
+  /// [frameChanges]. The window opens in the top-left corner, and goes back
+  /// there when the phone turns. With [keepPlacement] it takes the last camera
+  /// window's size and opacity (for the next round of the same series);
+  /// otherwise it starts small.
   static Future<bool> showFrames(
     List<String> paths, {
     int index = 0,
