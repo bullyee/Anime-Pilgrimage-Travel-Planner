@@ -62,7 +62,7 @@ Source of truth: `lib/core/database/tables_v10.dart`; migrations live in `lib/co
   - Always send `AnitabiApiService.userAgent`, never retry on 403/429, and keep downloads rare. The data is CC BY-NC-SA 4.0, so keep the `origin`/`originURL` attribution. (Note: On Web, browser security restricts custom `User-Agent` headers (`Refused to set unsafe header "User-Agent"`), so requests use the browser's default header; persistent IndexedDB caching is enforced to keep downloads rare).
 
 ## Workflows
-- Tests: `flutter test` (unit tests under `test/`), and the Firestore rules on the emulator: `firebase emulators:exec "python test/rules_v2_emulator_test.py" --only firestore --project trip-planner-2775c` (needs Java 21, e.g. Android Studio's `jbr`, as `JAVA_HOME`). CI (`.github/workflows/ci.yml`) runs both on every PR and on `master`.
+- Tests: `flutter test` (unit tests under `test/`), and the Firestore rules on the emulator: `firebase emulators:exec "python test/rules_v2_emulator_test.py" --only firestore --project trip-planner-2775c` (needs Java 21, e.g. Android Studio's `jbr`, as `JAVA_HOME`). CI (`.github/workflows/ci.yml`) runs unit tests, Firestore rules tests, and a release Web Wasm build (`flutter build web --wasm --release` + `dart run tool/route_pages.dart`) on every PR and on `master`.
 - Fast test verification: `powershell -File tool\verify.ps1` (runs unit tests with compact failure reporting; pass `-WithEmulator` to include Firestore rules; see `.claude/skills/verify/SKILL.md`).
 - Firebase deploys: from `master` only, and only what changed (`firebase deploy --only firestore:rules,storage`, `--only hosting`).
 - Run and drive the app on Android: `.claude/skills/run-app/SKILL.md`.
