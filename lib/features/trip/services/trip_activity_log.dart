@@ -26,7 +26,9 @@ enum TripActivityAction {
   moveStop('move_stop'),
   unscheduleStop('unschedule_stop'),
   changeTime('change_time'),
-  setVisited('set_visited');
+  setVisited('set_visited'),
+  sharePhoto('share_photo'),
+  removePhoto('remove_photo');
 
   final String value;
   const TripActivityAction(this.value);

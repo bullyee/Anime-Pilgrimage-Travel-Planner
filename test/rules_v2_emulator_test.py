@@ -1116,6 +1116,121 @@ def main():
         code, resp = api_request('DELETE', path, user_id='tina')
         assert_status(f"Purge: owner deletes {label} (200)", 200, code, resp=resp)
 
+    # 13. Shared Trip Photos (Google Drive links; opt-in per photo)
+    def photo_doc(photo_id, uploader, drive_file_id='driveFile_123', **over):
+        fields = {
+            'id': {'stringValue': photo_id},
+            'tripId': {'stringValue': 'trip_ttl'},
+            'placeKey': {'stringValue': 'anitabi:p1'},
+            'stopId': {'stringValue': 'stop_ttl'},
+            'driveFileId': {'stringValue': drive_file_id},
+            'url': {'stringValue': f'https://drive.google.com/uc?export=download&id={drive_file_id}'},
+            'uploadedBy': {'stringValue': uploader},
+            'uploadedByName': {'stringValue': uploader.title()},
+            'createdAt': ts(0),
+            'updatedAt': ts(0),
+        }
+        fields.update(over)
+        return {'fields': fields}
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_owner',
+                             photo_doc('ph_owner', 'tina', drive_file_id='file_owner_1'), user_id='tina')
+    assert_status("Trip Photos: owner can share a photo with canonical Drive URL (200)", 200, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_eddie_1',
+                             photo_doc('ph_eddie_1', 'eddie', drive_file_id='file_eddie_1'), user_id='eddie')
+    assert_status("Trip Photos: editor can share a photo in own name (200)", 200, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_eddie_2',
+                             photo_doc('ph_eddie_2', 'eddie', drive_file_id='file_eddie_2'), user_id='eddie')
+    assert_status("Trip Photos: editor shares second photo for owner-delete test (200)", 200, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_vic',
+                             photo_doc('ph_vic', 'vic', drive_file_id='file_vic_1'), user_id='vic')
+    assert_status("Trip Photos: viewer cannot share a photo (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_bob',
+                             photo_doc('ph_bob', 'intruder_bob', drive_file_id='file_bob_1'), user_id='intruder_bob')
+    assert_status("Trip Photos: outsider cannot share a photo (403)", 403, code, resp=resp)
+
+    code, resp = api_request('GET', 'tripsV2/trip_ttl/photos/ph_eddie_1', user_id='vic')
+    assert_status("Trip Photos: viewer can read a shared photo (200)", 200, code, resp=resp)
+
+    code, resp = api_request('GET', 'tripsV2/trip_ttl/photos', user_id='vic')
+    assert_status("Trip Photos: viewer can list shared photos (200)", 200, code, resp=resp)
+
+    code, resp = api_request('GET', 'tripsV2/trip_ttl/photos', user_id='intruder_bob')
+    assert_status("Trip Photos: outsider cannot list shared photos (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_spoof',
+                             photo_doc('ph_spoof', 'tina'), user_id='eddie')
+    assert_status("Trip Photos: editor cannot spoof uploadedBy (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_bad_url',
+                             photo_doc('ph_bad_url', 'eddie', url={'stringValue': 'https://evil.example/img.jpg'}),
+                             user_id='eddie')
+    assert_status("Trip Photos: non-Drive URL is denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_mismatch',
+                             photo_doc('ph_mismatch', 'eddie', drive_file_id='file_A',
+                                       url={'stringValue': 'https://drive.google.com/uc?export=download&id=file_B'}),
+                             user_id='eddie')
+    assert_status("Trip Photos: URL/driveFileId mismatch is denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_inj',
+                             photo_doc('ph_inj', 'eddie', drive_file_id='abc&usp=sharing'),
+                             user_id='eddie')
+    assert_status("Trip Photos: driveFileId with URL metacharacters is denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_id_diff',
+                             photo_doc('other_id', 'eddie'), user_id='eddie')
+    assert_status("Trip Photos: id mismatch with document path is denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_trip_diff',
+                             photo_doc('ph_trip_diff', 'eddie', tripId={'stringValue': 'other_trip'}), user_id='eddie')
+    assert_status("Trip Photos: tripId mismatch with parent trip is denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_cap_over',
+                             photo_doc('ph_cap_over', 'eddie', caption={'stringValue': '😀' * 251}), user_id='eddie')
+    assert_status("Trip Photos: caption over 500 UTF-16 code units (251 emojis) is denied (403)", 403, code, resp=resp)
+
+    code, resp = patch('tripsV2/trip_ttl/photos/ph_eddie_1',
+                       {'caption': {'stringValue': 'Nice morning light'}, 'updatedAt': ts(1)}, 'eddie')
+    assert_status("Trip Photos: uploader can update own caption with newer updatedAt (200)", 200, code, resp=resp)
+
+    code, resp = patch('tripsV2/trip_ttl/photos/ph_eddie_1',
+                       {'caption': {'stringValue': 'Stale'}, 'updatedAt': ts(0)}, 'eddie')
+    assert_status("Trip Photos: stale updatedAt LWW update is denied (403)", 403, code, resp=resp)
+
+    code, resp = patch('tripsV2/trip_ttl/photos/ph_eddie_1',
+                       {'driveFileId': {'stringValue': 'file_hacked'},
+                        'url': {'stringValue': 'https://drive.google.com/uc?export=download&id=file_hacked'},
+                        'updatedAt': ts(2)}, 'eddie')
+    assert_status("Trip Photos: uploader cannot swap driveFileId/url on update (403)", 403, code, resp=resp)
+
+    code, resp = patch('tripsV2/trip_ttl/photos/ph_eddie_1',
+                       {'caption': {'stringValue': 'Owner edit'}, 'updatedAt': ts(2)}, 'tina')
+    assert_status("Trip Photos: another member (even owner) cannot overwrite uploader's metadata (403)", 403, code, resp=resp)
+
+    code, resp = api_request('DELETE', 'tripsV2/trip_ttl/photos/ph_owner', user_id='eddie')
+    assert_status("Trip Photos: non-owner editor cannot delete owner's photo (403)", 403, code, resp=resp)
+
+    code, resp = api_request('DELETE', 'tripsV2/trip_ttl/photos/ph_owner', user_id='intruder_bob')
+    assert_status("Trip Photos: outsider cannot delete photo (403)", 403, code, resp=resp)
+
+    # Demote eddie to viewer and verify he can still remove his own shared photo
+    code, resp = patch('tripsV2/trip_ttl/members/eddie', {'role': {'stringValue': 'viewer'}}, 'tina')
+    assert_status("Trip Photos setup: owner demotes eddie to viewer (200)", 200, code, resp=resp)
+
+    code, resp = api_request('DELETE', 'tripsV2/trip_ttl/photos/ph_eddie_1', user_id='eddie')
+    assert_status("Trip Photos: sharer can delete own photo even after demotion to viewer (200)", 200, code, resp=resp)
+
+    code, resp = api_request('DELETE', 'tripsV2/trip_ttl/photos/ph_eddie_2', user_id='tina')
+    assert_status("Trip Photos: trip owner can delete any member's shared photo (200)", 200, code, resp=resp)
+
+    code, resp = patch('tripsV2/trip_ttl/members/eddie', {'role': {'stringValue': 'editor'}}, 'tina')
+    assert_status("Trip Photos cleanup: restore eddie to editor (200)", 200, code, resp=resp)
+
     # =========================================================================
     # STAGE 2 SECURITY HARDENING REGRESSION TESTS
     # =========================================================================

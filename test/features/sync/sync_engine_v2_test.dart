@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/features/sync/services/firestore_sync_v2_service.dart';
 import 'package:trip_planner/features/sync/services/sync_engine_service_v2.dart';
+import 'package:trip_planner/features/trip/models/trip_photo.dart';
 
 class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
   final Map<String, Map<String, dynamic>> trips = {};
@@ -14,6 +15,9 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
   final Map<String, Map<String, Map<String, dynamic>>> tripScheduleItems = {};
   final Map<String, Map<String, Map<String, dynamic>>> tripActivity = {};
   final Map<String, StreamController<List<Map<String, dynamic>>>> activityControllers = {};
+  final Map<String, Map<String, TripPhoto>> tripPhotos = {};
+  final Map<String, StreamController<List<TripPhoto>>> photoControllers = {};
+  final List<String> deleteAllTripPhotosCalls = [];
 
   final StreamController<UserTripsSnapshot> userTripsController =
       StreamController<UserTripsSnapshot>.broadcast();
@@ -310,6 +314,43 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
     return itemsControllers
         .putIfAbsent(tripId, () => StreamController.broadcast())
         .stream;
+  }
+
+  void _emitPhotos(String tripId) {
+    final list = (tripPhotos[tripId]?.values ?? const <TripPhoto>[]).toList()
+      ..sort((a, b) => b.displayTime.compareTo(a.displayTime));
+    photoControllers.putIfAbsent(tripId, () => StreamController.broadcast()).add(list);
+  }
+
+  @override
+  Future<void> recordTripPhoto(TripPhoto photo) async {
+    tripPhotos.putIfAbsent(photo.tripId, () => {})[photo.id] = photo;
+    _emitPhotos(photo.tripId);
+  }
+
+  @override
+  Future<void> updateTripPhoto(TripPhoto photo) => recordTripPhoto(photo);
+
+  @override
+  Future<void> deleteTripPhoto({required String tripId, required String photoId}) async {
+    tripPhotos[tripId]?.remove(photoId);
+    _emitPhotos(tripId);
+  }
+
+  @override
+  Future<int> deleteAllTripPhotos(String tripId) async {
+    deleteAllTripPhotosCalls.add(tripId);
+    final removed = tripPhotos.remove(tripId)?.length ?? 0;
+    _emitPhotos(tripId);
+    return removed;
+  }
+
+  @override
+  Stream<List<TripPhoto>> watchTripPhotos(String tripId) async* {
+    final initial = (tripPhotos[tripId]?.values ?? const <TripPhoto>[]).toList()
+      ..sort((a, b) => b.displayTime.compareTo(a.displayTime));
+    yield initial;
+    yield* photoControllers.putIfAbsent(tripId, () => StreamController.broadcast()).stream;
   }
 }
 

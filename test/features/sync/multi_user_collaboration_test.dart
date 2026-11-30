@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/features/sync/services/firestore_sync_v2_service.dart';
 import 'package:trip_planner/features/sync/services/sync_engine_service_v2.dart';
+import 'package:trip_planner/features/trip/models/trip_photo.dart';
 import 'package:trip_planner/features/trip/repositories/trip_repository.dart';
 
 import 'sync_engine_v2_test.dart' show mergeFrameShots;
@@ -248,6 +249,7 @@ class SharedCollaborativeCloud extends Fake implements FirestoreSyncV2Service {
 
   /// Activity entries pushed by any member, per trip.
   final Map<String, Map<String, Map<String, dynamic>>> tripActivity = {};
+  final Map<String, Map<String, TripPhoto>> tripPhotos = {};
 
   @override
   void buildActivityBatchOperation(WriteBatch batch, TripActivity entry) {
@@ -297,6 +299,29 @@ class SharedCollaborativeCloud extends Fake implements FirestoreSyncV2Service {
     int limit = 200,
   }) async =>
       const [];
+
+  @override
+  Future<void> recordTripPhoto(TripPhoto photo) async {
+    tripPhotos.putIfAbsent(photo.tripId, () => {})[photo.id] = photo;
+  }
+
+  @override
+  Future<void> updateTripPhoto(TripPhoto photo) => recordTripPhoto(photo);
+
+  @override
+  Future<void> deleteTripPhoto({required String tripId, required String photoId}) async {
+    tripPhotos[tripId]?.remove(photoId);
+  }
+
+  @override
+  Future<int> deleteAllTripPhotos(String tripId) async => tripPhotos.remove(tripId)?.length ?? 0;
+
+  @override
+  Stream<List<TripPhoto>> watchTripPhotos(String tripId) async* {
+    final list = (tripPhotos[tripId]?.values ?? const <TripPhoto>[]).toList()
+      ..sort((a, b) => b.displayTime.compareTo(a.displayTime));
+    yield list;
+  }
 }
 
 class _SharedCloudWriteBatch implements WriteBatch {

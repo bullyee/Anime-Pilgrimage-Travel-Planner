@@ -393,6 +393,18 @@ class GroupSharingService {
     final tripRef = _firestore.collection('tripsV2').doc(tripId);
     final tripSnap = await tripRef.get();
     if (tripSnap.exists) {
+      final photosSnap = await tripRef.collection('photos').get();
+      if (photosSnap.docs.isNotEmpty) {
+        const chunkSize = 450;
+        for (var start = 0; start < photosSnap.docs.length; start += chunkSize) {
+          final photoBatch = _firestore.batch();
+          for (final doc in photosSnap.docs.skip(start).take(chunkSize)) {
+            photoBatch.delete(doc.reference);
+          }
+          await photoBatch.commit();
+        }
+      }
+
       final batch = _firestore.batch();
       batch.update(tripRef, {
         'sharing': 'private',
@@ -426,6 +438,12 @@ class GroupSharingService {
           .write(const StopsCompanion(syncStatus: Value(0)));
       await (_db.update(_db.scheduleItems)..where((i) => i.tripId.equals(tripId)))
           .write(const ScheduleItemsCompanion(syncStatus: Value(0)));
+      await (_db.update(_db.photos)..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true))).write(
+        const PhotosCompanion(
+          isShared: Value(false),
+          remoteUrl: Value(null),
+        ),
+      );
     });
   }
 
