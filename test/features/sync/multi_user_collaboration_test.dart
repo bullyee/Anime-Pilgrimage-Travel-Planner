@@ -267,6 +267,36 @@ class SharedCollaborativeCloud extends Fake implements FirestoreSyncV2Service {
   Stream<List<Map<String, dynamic>>> watchTripActivity(String tripId, {int limit = 200}) async* {
     yield (tripActivity[tripId]?.values ?? []).map((a) => Map<String, dynamic>.from(a)).toList();
   }
+
+  @override
+  void buildSubcollectionDeleteOperation(
+    WriteBatch batch,
+    String tripId,
+    String subcollection,
+    String docId,
+  ) {
+    final b = batch as _SharedCloudWriteBatch;
+    b.addOp(() {
+      switch (subcollection) {
+        case 'days':
+          tripDays[tripId]?.remove(docId);
+        case 'stops':
+          tripStops[tripId]?.remove(docId);
+        case 'schedule_items':
+          tripScheduleItems[tripId]?.remove(docId);
+        case 'activity':
+          tripActivity[tripId]?.remove(docId);
+      }
+    });
+  }
+
+  @override
+  Future<List<String>> fetchExpiredActivityIds(
+    String tripId, {
+    required DateTime before,
+    int limit = 200,
+  }) async =>
+      const [];
 }
 
 class _SharedCloudWriteBatch implements WriteBatch {
