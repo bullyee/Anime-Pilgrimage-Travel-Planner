@@ -120,8 +120,8 @@ class MainActivity : FlutterActivity() {
                         // False for the float-only mode: the window stays
                         // up while the user shoots with any camera app.
                         val follow = call.argument<Boolean>("followCamera") ?: true
-                        // The next round of the same series: back where the
-                        // last window was.
+                        // The next round of the same series: the last
+                        // window's size and opacity.
                         val keepPlacement = call.argument<Boolean>("keepPlacement") ?: false
                         when {
                             paths.isEmpty() ->
@@ -134,7 +134,7 @@ class MainActivity : FlutterActivity() {
                                     channel?.invokeMethod("frameChanged", frame)
                                 }
                                 val placement = if (keepPlacement) lastPlacement else null
-                                if (shown.show(paths, index, opacity, placement, floatOnly = !follow)) {
+                                if (shown.show(paths, index, opacity, placement)) {
                                     overlay = shown
                                     if (follow) handler.post(followCamera)
                                     result.success(true)

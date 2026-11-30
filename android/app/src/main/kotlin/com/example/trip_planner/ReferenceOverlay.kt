@@ -20,6 +20,7 @@ import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
+import android.view.Surface
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.WindowInsets
@@ -65,8 +66,8 @@ class ReferenceOverlay(
     activity: Context,
     private val onFrameChanged: (Int) -> Unit = {},
 ) {
-    /** Where the window was and how it looked, to put it back the same way. */
-    data class Placement(val x: Int, val y: Int, val width: Int, val alpha: Float)
+    /** How the window looked, to bring it back the same size and strength. */
+    data class Placement(val width: Int, val alpha: Float)
 
     // On Android 11+ the window lives in its own WindowContext. Its
     // configuration follows the display as the phone rotates, while the
@@ -90,8 +91,9 @@ class ReferenceOverlay(
     private val keepOnScreenRunnable = Runnable { keepOnScreen() }
 
     // Rotating the phone swaps the screen's width and height under the
-    // window; pull it back inside the new bounds once the window has been
-    // laid out for the new rotation.
+    // window; once the window has been laid out for the new rotation, it goes
+    // back to the top-left corner. The display also reports other changes
+    // (refresh rate, brightness modes), which only keep it on screen.
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) {}
         override fun onDisplayRemoved(displayId: Int) {}
@@ -111,6 +113,9 @@ class ReferenceOverlay(
     private var dotImage: ImageView? = null
     private var params: WindowManager.LayoutParams? = null
 
+    /** The display's rotation the window was last put in the corner for. */
+    private var cornerRotation = Surface.ROTATION_0
+
     /** Shrunk to the dot (a double-tap); a tap on the dot opens it again. */
     private var collapsed = false
 
@@ -129,15 +134,14 @@ class ReferenceOverlay(
 
     /**
      * Shows [frames] starting on [index] (one frame for a single reference),
-     * at [opacity]. With [placement], the window goes back there, at that
-     * width and opacity; otherwise it starts small near the top.
+     * at [opacity], in the top-left corner. With [placement], the window takes
+     * that width and opacity; otherwise it starts small.
      */
     fun show(
         frames: List<String>,
         index: Int,
         opacity: Float,
         placement: Placement? = null,
-        floatOnly: Boolean = false,
     ): Boolean {
         if (frames.isEmpty()) return false
         paths = frames
@@ -145,10 +149,9 @@ class ReferenceOverlay(
         val bitmap = decode(paths[current]) ?: return false
         aspect = bitmap.width.toFloat() / bitmap.height
         val screen = screenBounds()
-        val landscape = screen.width() > screen.height()
-        // Start at ~45% of the screen's short side, in a top corner away
-        // from the shutter: camera apps put it at the bottom in portrait and
-        // on the right in landscape.
+        // Start at ~45% of the screen's short side. The top-left corner is
+        // the same place every time and away from the shutter, which camera
+        // apps put at the bottom in portrait and on the side in landscape.
         imageWidth = (placement?.width ?: (min(screen.width(), screen.height()) * 0.45f).roundToInt())
             .coerceIn(minWidth(), maxWidth(screen))
 
@@ -222,19 +225,9 @@ class ReferenceOverlay(
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            if (placement != null) {
-                x = placement.x
-                y = placement.y
-                clamp(this, screen)
-            } else {
-                x = if (landscape && !floatOnly) {
-                    screen.left + dp(12f)
-                } else {
-                    screen.right - imageWidth - dp(12f)
-                }
-                y = screen.top + if (landscape) dp(24f) else dp(96f)
-            }
+            toCorner(this, screen)
         }
+        cornerRotation = displayRotation()
 
         return try {
             wm.addView(column, layout)
@@ -276,7 +269,7 @@ class ReferenceOverlay(
         val layout = params
         val shown = image
         if (layout != null && shown != null) {
-            lastPlacement = Placement(layout.x, layout.y, imageWidth, shown.alpha)
+            lastPlacement = Placement(imageWidth, shown.alpha)
         }
         root?.let { runCatching { wm.removeView(it) } }
         root = null
@@ -449,15 +442,39 @@ class ReferenceOverlay(
         runCatching { wm.updateViewLayout(view, layout) }
     }
 
-    /** After a rotation: shrink the window if it no longer fits, and pull it back on screen. */
+    /**
+     * After the display changes: shrink the window if it no longer fits. A
+     * rotation puts it back in the top-left corner; anything else only pulls
+     * it back on screen, so a window the user moved stays put.
+     */
     private fun keepOnScreen() {
         val layout = params ?: return
         val view = root ?: return
         val screen = screenBounds()
         setImageWidth(imageWidth.coerceAtMost(maxWidth(screen)))
-        clamp(layout, screen)
+        val now = displayRotation()
+        if (now != cornerRotation) {
+            cornerRotation = now
+            toCorner(layout, screen)
+        } else {
+            clamp(layout, screen)
+        }
         runCatching { wm.updateViewLayout(view, layout) }
     }
+
+    /**
+     * The top-left corner of [screen]: a little in from the left, and in
+     * portrait below the camera app's top row of buttons.
+     */
+    private fun toCorner(layout: WindowManager.LayoutParams, screen: Rect) {
+        val landscape = screen.width() > screen.height()
+        layout.x = screen.left + dp(12f)
+        layout.y = screen.top + if (landscape) dp(24f) else dp(96f)
+        clamp(layout, screen)
+    }
+
+    private fun displayRotation(): Int =
+        displays.getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: Surface.ROTATION_0
 
     // Sets the height too, which follows the frame's shape even when the
     // width stays.
