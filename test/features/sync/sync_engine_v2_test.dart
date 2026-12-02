@@ -17,6 +17,7 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
   final Map<String, StreamController<List<Map<String, dynamic>>>> activityControllers = {};
   final Map<String, Map<String, TripPhoto>> tripPhotos = {};
   final Map<String, StreamController<List<TripPhoto>>> photoControllers = {};
+  final Map<String, StreamController<TripPhotosSnapshot>> photoSnapshotControllers = {};
   final List<String> deleteAllTripPhotosCalls = [];
 
   final StreamController<UserTripsSnapshot> userTripsController =
@@ -316,10 +317,19 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
         .stream;
   }
 
-  void _emitPhotos(String tripId) {
+  void _emitPhotos(String tripId, {bool isFromCache = false}) {
     final list = (tripPhotos[tripId]?.values ?? const <TripPhoto>[]).toList()
       ..sort((a, b) => b.displayTime.compareTo(a.displayTime));
     photoControllers.putIfAbsent(tripId, () => StreamController.broadcast()).add(list);
+    photoSnapshotControllers
+        .putIfAbsent(tripId, () => StreamController.broadcast())
+        .add(TripPhotosSnapshot(photos: list, isFromCache: isFromCache));
+  }
+
+  void emitPhotosSnapshot(String tripId, List<TripPhoto> photos, {bool isFromCache = false}) {
+    photoSnapshotControllers
+        .putIfAbsent(tripId, () => StreamController.broadcast())
+        .add(TripPhotosSnapshot(photos: photos, isFromCache: isFromCache));
   }
 
   @override
@@ -351,6 +361,14 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
       ..sort((a, b) => b.displayTime.compareTo(a.displayTime));
     yield initial;
     yield* photoControllers.putIfAbsent(tripId, () => StreamController.broadcast()).stream;
+  }
+
+  @override
+  Stream<TripPhotosSnapshot> watchTripPhotosSnapshot(String tripId) async* {
+    final initial = (tripPhotos[tripId]?.values ?? const <TripPhoto>[]).toList()
+      ..sort((a, b) => b.displayTime.compareTo(a.displayTime));
+    yield TripPhotosSnapshot(photos: initial, isFromCache: false);
+    yield* photoSnapshotControllers.putIfAbsent(tripId, () => StreamController.broadcast()).stream;
   }
 }
 

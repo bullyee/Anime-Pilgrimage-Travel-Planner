@@ -598,7 +598,7 @@ void main() {
   });
 
   group('shared trip photos cleanup protection', () {
-    test('sweep keeps Drive files referenced by an active shared TripPhoto, then deletes and resets db.photos after trip delete', () async {
+    test('sweep keeps shared TripPhoto Drive files through the 30-day restore window, then deletes after expiry', () async {
       final trip = await sharedTrip('Uji Photo Trip');
       fake.add('photo_drive_1', tripId: trip.id, photoId: 'local_ph_1');
       await journal.recordFile('photo_drive_1', trip.id);
@@ -618,10 +618,19 @@ void main() {
       expect(firstSweep.deleted, 0);
       expect(fake.files.containsKey('photo_drive_1'), isTrue);
 
-      // Once the trip is deleted, sweep removes the Drive file and clears isShared/remoteUrl.
+      // Soft-deleting the trip within the 30-day trash restore window also preserves the photo's Drive file.
       await tripRepo.deleteTrip(trip.id);
-      final secondSweep = await cleanup.sweep(db);
-      expect(secondSweep.deleted, 1);
+      final duringTrashSweep = await cleanup.sweep(db);
+      expect(duringTrashSweep.deleted, 0);
+      expect(fake.files.containsKey('photo_drive_1'), isTrue);
+
+      // Once the 30-day restore window has expired, sweep removes the Drive file and clears isShared/remoteUrl.
+      final expiredDeletedAt = DateTime.now().subtract(const Duration(days: 31));
+      await (db.update(db.trips)..where((t) => t.id.equals(trip.id))).write(
+        TripsCompanion(deletedAt: Value(expiredDeletedAt)),
+      );
+      final expiredSweep = await cleanup.sweep(db);
+      expect(expiredSweep.deleted, 1);
       expect(fake.files.containsKey('photo_drive_1'), isFalse);
 
       final photoRow = await (db.select(db.photos)..where((p) => p.id.equals('local_ph_1'))).getSingle();

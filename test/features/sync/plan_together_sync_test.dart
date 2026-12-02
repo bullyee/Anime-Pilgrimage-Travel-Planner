@@ -549,15 +549,16 @@ void main() {
       expect(counter.totalCalls, lessThan(10));
     });
 
-    test('owner pushing a deleted shared trip deletes its Firestore photos, while non-owner does not', () async {
+    test('owner soft-deleting keeps Firestore photos for 30-day restore window, deletes only after expiry, and non-owner never deletes', () async {
       engine.startSync();
       final now = DateTime.now();
+      final expired = now.subtract(const Duration(days: 31));
       await sharedTrip('t_del', owner: me);
       await cloud.recordTripPhoto(
         TripPhoto.create(id: 'ph1', tripId: 't_del', driveFileId: 'df1', uploadedBy: me, createdAt: now),
       );
 
-      // Collaborator-owned deleted trip received from remote does NOT call deleteAllTripPhotos.
+      // Collaborator-owned expired deleted trip received from remote does NOT call deleteAllTripPhotos.
       await sharedTrip('t_bob', owner: 'user_bob');
       await cloud.recordTripPhoto(
         TripPhoto.create(id: 'ph_bob', tripId: 't_bob', driveFileId: 'df2', uploadedBy: 'user_bob', createdAt: now),
@@ -570,14 +571,14 @@ void main() {
           'sharing': 'group',
           'dayCount': 1,
           'updatedAt': now,
-          'deletedAt': now,
+          'deletedAt': expired,
         },
       ]);
       await settle(150);
       expect(cloud.deleteAllTripPhotosCalls, isEmpty);
       expect(cloud.tripPhotos['t_bob'], hasLength(1));
 
-      // Owner soft-deletes own trip -> push commits deletedAt -> deleteAllTripPhotos removes Firestore photos.
+      // Owner soft-deletes own trip within 30-day restore window -> Firestore photos MUST be kept for restore.
       await (db.update(db.trips)..where((t) => t.id.equals('t_del'))).write(
         TripsCompanion(
           deletedAt: Value(now),
@@ -587,8 +588,77 @@ void main() {
         ),
       );
       await settle(450);
+      expect(cloud.deleteAllTripPhotosCalls, isEmpty);
+      expect(cloud.tripPhotos['t_del'], hasLength(1));
+
+      // Once deletedAt is older than 30 days, owner's push purges Firestore photos.
+      await (db.update(db.trips)..where((t) => t.id.equals('t_del'))).write(
+        TripsCompanion(
+          deletedAt: Value(expired),
+          updatedAt: Value(now.add(const Duration(seconds: 1))),
+          updatedBy: const Value(me),
+          syncStatus: const Value(1),
+        ),
+      );
+      await settle(450);
       expect(cloud.deleteAllTripPhotosCalls, contains('t_del'));
       expect(cloud.tripPhotos['t_del'], isNull);
+    });
+
+    test('reconciles local shared photo state when owner removes member photo on server, ignoring cache snapshots', () async {
+      engine.startSync();
+      final now = DateTime.now();
+      await db.into(db.places).insert(
+            PlacesCompanion.insert(placeKey: 'pl_sync', name: 'Uji', lat: 34.89, lng: 135.80),
+          );
+      await sharedTrip('t_shared', owner: 'user_alice');
+      final sharedPhoto = TripPhoto.create(
+        id: 'ph_mine',
+        tripId: 't_shared',
+        placeKey: 'pl_sync',
+        driveFileId: 'df_mine',
+        uploadedBy: me,
+        createdAt: now,
+      );
+      await cloud.recordTripPhoto(sharedPhoto);
+      await db.into(db.photos).insert(
+            PhotosCompanion.insert(
+              id: 'ph_mine',
+              placeKey: 'pl_sync',
+              tripId: const Value('t_shared'),
+              localPath: '/local/mine.jpg',
+              remoteUrl: Value(sharedPhoto.url),
+              isShared: const Value(true),
+            ),
+          );
+
+      cloud.emitUserTrips([
+        {
+          'id': 't_shared',
+          'title': 'Shared Uji',
+          'ownerId': 'user_alice',
+          'sharing': 'group',
+          'members': ['user_alice', me],
+          'dayCount': 1,
+          'updatedAt': now,
+        },
+      ]);
+      await settle(150);
+
+      // Cached empty snapshot must NOT clear local shared state.
+      cloud.emitPhotosSnapshot('t_shared', const [], isFromCache: true);
+      await settle(150);
+      var row = await (db.select(db.photos)..where((p) => p.id.equals('ph_mine'))).getSingle();
+      expect(row.isShared, isTrue);
+      expect(row.remoteUrl, sharedPhoto.url);
+
+      // Server-confirmed removal by owner resets local isShared/remoteUrl.
+      await cloud.deleteTripPhoto(tripId: 't_shared', photoId: 'ph_mine');
+      await settle(150);
+      row = await (db.select(db.photos)..where((p) => p.id.equals('ph_mine'))).getSingle();
+      expect(row.isShared, isFalse);
+      expect(row.remoteUrl, isNull);
+      expect(row.localPath, '/local/mine.jpg');
     });
   });
 

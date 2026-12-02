@@ -123,6 +123,10 @@ class SyncEngineServiceV2 {
   /// Serialized cloud-purge chains per trip.
   final Map<String, Future<void>> _purgeChains = {};
 
+  /// Soft-deleted trips stay restorable from trash for 30 days, so shared
+  /// photo metadata is only purged after that restore window expires.
+  static const Duration deletedTripPhotoRetention = Duration(days: 30);
+
   /// Chains to guarantee serialized processing of remote stream snapshots per collection.
   Future<void> _userTripsChain = Future.value();
   final Map<String, Future<void>> _subcollectionChains = {};
@@ -370,11 +374,13 @@ class SyncEngineServiceV2 {
             if (rawId is! String || rawId.isEmpty) continue;
             final tripId = rawId;
 
+            final remoteDeletedAt = _parseTimestamp(remoteTrip['deletedAt']);
             if (!snapshot.isFromCache &&
                 remoteTrip['ownerId'] == currentUserId &&
-                remoteTrip['deletedAt'] != null) {
+                remoteDeletedAt != null &&
+                DateTime.now().difference(remoteDeletedAt) >= deletedTripPhotoRetention) {
               unawaited(_cleanupDeletedTripPhotos(tripId));
-            } else if (remoteTrip['deletedAt'] == null) {
+            } else if (remoteDeletedAt == null) {
               _deletedTripPhotosCleaned.remove(tripId);
             }
 
@@ -637,9 +643,10 @@ class SyncEngineServiceV2 {
         if (_isStopped) break;
 
         if (trip.ownerId == currentUserId) {
-          if (trip.deletedAt != null) {
+          final deletedAt = trip.deletedAt;
+          if (deletedAt != null && DateTime.now().difference(deletedAt) >= deletedTripPhotoRetention) {
             unawaited(_cleanupDeletedTripPhotos(tripId));
-          } else {
+          } else if (deletedAt == null) {
             _deletedTripPhotosCleaned.remove(tripId);
           }
         }
@@ -795,6 +802,9 @@ class SyncEngineServiceV2 {
     if (_isStopped || _deletedTripPhotosCleaned.contains(tripId)) return;
     try {
       await firestoreSync.deleteAllTripPhotos(tripId);
+      await (localDb.update(localDb.photos)..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true))).write(
+        const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)),
+      );
       _deletedTripPhotosCleaned.add(tripId);
     } catch (e, stack) {
       debugPrint('[SyncEngineV2] Failed cleaning photos for deleted trip $tripId: $e\n$stack');
@@ -987,7 +997,7 @@ class SyncEngineServiceV2 {
   }
 
   void _cancelSubcollectionWatchers(String tripId) {
-    for (final suffix in ['days', 'stops', 'items', 'activity']) {
+    for (final suffix in ['days', 'stops', 'items', 'activity', 'photos']) {
       _subcollectionSubs.remove('$tripId:$suffix')?.cancel();
       _subcollectionChains.remove('$tripId:$suffix');
     }
@@ -1146,6 +1156,43 @@ class SyncEngineServiceV2 {
         _subcollectionSubs.remove('$tripId:activity')?.cancel();
       }
     });
+
+    // Shared trip photos watcher (reconciles photos removed by trip owner)
+    _subcollectionChains['$tripId:photos'] = Future.value();
+    _subcollectionSubs['$tripId:photos'] = firestoreSync.watchTripPhotosSnapshot(tripId).listen((photoSnapshot) {
+      if (_isStopped) return;
+      final chain = _subcollectionChains['$tripId:photos'] ?? Future.value();
+      _subcollectionChains['$tripId:photos'] = chain.then((_) async {
+        if (_isStopped) return;
+        await _reconcileRemoteTripPhotos(tripId, photoSnapshot);
+      }).catchError((Object e, StackTrace stack) {
+        debugPrint('[SyncEngineV2] Error in photos chain for $tripId: $e\n$stack');
+      });
+    }, onError: (error, stack) {
+      debugPrint('[SyncEngineV2] Error in watchTripPhotosSnapshot for $tripId: $error');
+      if (_isPermanentError(error)) {
+        _subcollectionSubs.remove('$tripId:photos')?.cancel();
+      }
+    });
+  }
+
+  /// Clears local shared state for photos of [tripId] whose Firestore doc was
+  /// deleted on the server (e.g. removed by the trip owner), so background Drive
+  /// cleanup can delete the sharer's orphaned Drive file.
+  Future<void> _reconcileRemoteTripPhotos(String tripId, TripPhotosSnapshot snapshot) async {
+    if (snapshot.isFromCache) return;
+    final liveIds = {for (final p in snapshot.photos) p.id};
+    final localShared = await (localDb.select(localDb.photos)
+          ..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true)))
+        .get();
+    final removedIds = [
+      for (final row in localShared)
+        if (!liveIds.contains(row.id)) row.id,
+    ];
+    if (removedIds.isEmpty) return;
+    await (localDb.update(localDb.photos)
+          ..where((p) => p.tripId.equals(tripId) & p.id.isIn(removedIds) & p.isShared.equals(true)))
+        .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
   }
 
   DateTime? _parseExpireAt(dynamic val) {
@@ -2181,6 +2228,8 @@ class SyncEngineServiceV2 {
           .write(const StopsCompanion(syncStatus: Value(0)));
       await (localDb.update(localDb.scheduleItems)..where((i) => i.tripId.equals(tripId)))
           .write(const ScheduleItemsCompanion(syncStatus: Value(0)));
+      await (localDb.update(localDb.photos)..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true)))
+          .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
     });
     _updateStatus(tripId, TripSyncStatus.synced);
   }

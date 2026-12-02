@@ -273,6 +273,8 @@ class GoogleDriveFrameService {
         : baked.width >= baked.height
             ? img.copyResize(baked, width: maxDimension, interpolation: img.Interpolation.linear)
             : img.copyResize(baked, height: maxDimension, interpolation: img.Interpolation.linear);
+    // Strip all EXIF metadata (including GPS coordinates and camera info) before public link upload.
+    prepared.exif = img.ExifData();
     return Uint8List.fromList(img.encodeJpg(prepared, quality: jpegQuality));
   }
 
