@@ -12,6 +12,14 @@ class UserTripsSnapshot {
   const UserTripsSnapshot({required this.trips, this.isFromCache = false});
 }
 
+/// A snapshot of `tripsV2/{tripId}/photos` from [FirestoreSyncV2Service], carrying whether it came from local cache.
+class TripPhotosSnapshot {
+  final List<TripPhoto> photos;
+  final bool isFromCache;
+
+  const TripPhotosSnapshot({required this.photos, this.isFromCache = false});
+}
+
 /// Returns [data] with its `id` set to the Firestore document ID [docId].
 ///
 /// The sync engine keys every local write on `data['id']`. That field is
@@ -465,18 +473,38 @@ class FirestoreSyncV2Service {
         .doc(tripId)
         .collection('photos')
         .snapshots()
-        .map((snapshot) {
-      final list = [
-        for (final doc in snapshot.docs) TripPhoto.fromMap(withDocumentId(doc.id, doc.data())),
-      ];
-      list.sort((a, b) {
-        final byDisplay = b.displayTime.compareTo(a.displayTime);
-        if (byDisplay != 0) return byDisplay;
-        final byCreated = b.createdAt.compareTo(a.createdAt);
-        if (byCreated != 0) return byCreated;
-        return a.id.compareTo(b.id);
-      });
-      return list;
+        .map((snapshot) => _sortedTripPhotos(snapshot));
+  }
+
+  /// Watches active shared photos for [tripId] along with cache metadata,
+  /// skipping snapshots with pending local writes so sync reconciliation only
+  /// acts on server-confirmed state.
+  Stream<TripPhotosSnapshot> watchTripPhotosSnapshot(String tripId) {
+    return _db
+        .collection('tripsV2')
+        .doc(tripId)
+        .collection('photos')
+        .snapshots(includeMetadataChanges: true)
+        .where((snapshot) => !snapshot.metadata.hasPendingWrites)
+        .map(
+          (snapshot) => TripPhotosSnapshot(
+            photos: _sortedTripPhotos(snapshot),
+            isFromCache: snapshot.metadata.isFromCache,
+          ),
+        );
+  }
+
+  static List<TripPhoto> _sortedTripPhotos(QuerySnapshot<Map<String, dynamic>> snapshot) {
+    final list = [
+      for (final doc in snapshot.docs) TripPhoto.fromMap(withDocumentId(doc.id, doc.data())),
+    ];
+    list.sort((a, b) {
+      final byDisplay = b.displayTime.compareTo(a.displayTime);
+      if (byDisplay != 0) return byDisplay;
+      final byCreated = b.createdAt.compareTo(a.createdAt);
+      if (byCreated != 0) return byCreated;
+      return a.id.compareTo(b.id);
     });
+    return list;
   }
 }

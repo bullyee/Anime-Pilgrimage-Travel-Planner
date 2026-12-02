@@ -125,28 +125,36 @@ class TripPhotoService {
     final effectiveCaption = (trimmedCaption == null || trimmedCaption.isEmpty) ? null : trimmedCaption;
 
     // Idempotent re-share when the same local photo already has a Drive upload for this trip.
-    if (localPhoto.isShared && localPhoto.tripId == tripId && localPhoto.remoteUrl != null) {
-      final existingFileId = ThumbnailCacheService.extractGoogleDriveFileId(localPhoto.remoteUrl!);
-      if (existingFileId != null && existingFileId.isNotEmpty) {
-        final photo = TripPhoto.create(
-          id: localPhoto.id,
-          tripId: tripId,
-          placeKey: localPhoto.placeKey,
-          stopId: stopId,
-          dayId: dayId,
-          driveFileId: existingFileId,
-          url: TripPhoto.downloadUrlForFileId(existingFileId),
-          caption: effectiveCaption,
-          uploadedBy: uploadedBy,
-          uploadedByName: uploadedByName,
-          takenAt: localPhoto.takenAt,
-          createdAt: localPhoto.createdAt,
-          updatedAt: DateTime.now(),
-        );
-        await _firestoreSync.recordTripPhoto(photo);
-        await _cleanupJournal?.recordFile(existingFileId, tripId);
-        return photo;
+    if (localPhoto.isShared) {
+      if (localPhoto.tripId != tripId) {
+        throw StateError('This photo is already shared to another trip.');
       }
+      if (localPhoto.remoteUrl != null) {
+        final existingFileId = ThumbnailCacheService.extractGoogleDriveFileId(localPhoto.remoteUrl!);
+        if (existingFileId != null && existingFileId.isNotEmpty) {
+          final photo = TripPhoto.create(
+            id: localPhoto.id,
+            tripId: tripId,
+            placeKey: localPhoto.placeKey,
+            stopId: stopId,
+            dayId: dayId,
+            driveFileId: existingFileId,
+            url: TripPhoto.downloadUrlForFileId(existingFileId),
+            caption: effectiveCaption,
+            uploadedBy: uploadedBy,
+            uploadedByName: uploadedByName,
+            takenAt: localPhoto.takenAt,
+            createdAt: localPhoto.createdAt,
+            updatedAt: DateTime.now(),
+          );
+          await _firestoreSync.recordTripPhoto(photo);
+          await _cleanupJournal?.recordFile(existingFileId, tripId);
+          return photo;
+        }
+      }
+    }
+    if (localPhoto.tripId != null && localPhoto.tripId != tripId) {
+      throw StateError('This photo belongs to another trip and cannot be shared here.');
     }
 
     final bytes = await _readFile(localPhoto.localPath);
@@ -237,7 +245,10 @@ class TripPhotoService {
     await _firestoreSync.deleteTripPhoto(tripId: photo.tripId, photoId: photo.id);
 
     await (_db.update(_db.photos)
-          ..where((p) => (p.id.equals(photo.id) | p.remoteUrl.equals(photo.url)) & p.isShared.equals(true)))
+          ..where((p) =>
+              (p.id.equals(photo.id) | p.remoteUrl.equals(photo.url)) &
+              p.tripId.equals(photo.tripId) &
+              p.isShared.equals(true)))
         .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
 
     var driveDeleted = false;

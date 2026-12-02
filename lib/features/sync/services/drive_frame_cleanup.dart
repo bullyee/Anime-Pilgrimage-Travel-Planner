@@ -70,6 +70,10 @@ class DriveFrameCleanup {
   /// How many deletes run at once.
   static const concurrency = 3;
 
+  /// Soft-deleted trips remain restorable for 30 days, so their shared user
+  /// photos stay protected until the restore window expires.
+  static const photoRetentionWindow = Duration(days: 30);
+
   final GoogleDriveFrameService drive;
   final DriveCleanupJournal journal;
 
@@ -78,14 +82,20 @@ class DriveFrameCleanup {
   static String? _fileIdOf(String? url) =>
       (url == null || url.trim().isEmpty) ? null : ThumbnailCacheService.extractGoogleDriveFileId(url.trim());
 
-  /// Drive file IDs some frame still needs shared: a frame on a live stop of
-  /// a live shared trip (other than [exceptTripId]), or a library frame.
+  /// Drive file IDs some frame or shared photo still needs: a frame on a live
+  /// stop of a live shared trip (other than [exceptTripId]), a library frame,
+  /// or a shared photo on a live or still-restorable shared trip.
   /// Each maps to a trip that needs it (null: the library).
   Future<Map<String, String?>> _neededFileIds(AppDatabase db, {String? exceptTripId}) async {
-    final trips = await (db.select(db.trips)..where((t) => t.sharing.equals('group') & t.deletedAt.isNull())).get();
+    final restorableCutoff = DateTime.now().subtract(photoRetentionWindow);
+    final groupTrips = await (db.select(db.trips)..where((t) => t.sharing.equals('group'))).get();
     final tripIds = {
-      for (final t in trips)
-        if (t.id != exceptTripId) t.id,
+      for (final t in groupTrips)
+        if (t.id != exceptTripId && t.deletedAt == null) t.id,
+    };
+    final photoTripIds = {
+      for (final t in groupTrips)
+        if (t.id != exceptTripId && (t.deletedAt == null || !t.deletedAt!.isBefore(restorableCutoff))) t.id,
     };
     final tripOfStop = tripIds.isEmpty
         ? <String, String>{}
@@ -104,13 +114,13 @@ class DriveFrameCleanup {
         needed[id] = trip;
       }
     }
-    if (tripIds.isNotEmpty) {
+    if (photoTripIds.isNotEmpty) {
       final sharedPhotos = await (db.select(db.photos)
             ..where((p) => p.isShared.equals(true) & p.remoteUrl.isNotNull()))
           .get();
       for (final p in sharedPhotos) {
         final id = _fileIdOf(p.remoteUrl);
-        if (id != null && p.tripId != null && tripIds.contains(p.tripId!)) {
+        if (id != null && p.tripId != null && photoTripIds.contains(p.tripId!)) {
           needed.putIfAbsent(id, () => p.tripId);
         }
       }
@@ -397,21 +407,31 @@ class DriveFrameCleanup {
   Future<({List<String> trips, Set<String> files})> _waiting(AppDatabase db, DriveCleanupState state) async {
     final tripIds = {...state.files.values, ...state.folders.values};
     if (tripIds.isEmpty) return (trips: const <String>[], files: const <String>{});
-    final live = {
-      for (final t in await (db.select(db.trips)
-            ..where((t) => t.id.isIn(tripIds) & t.sharing.equals('group') & t.deletedAt.isNull()))
+    final restorableCutoff = DateTime.now().subtract(photoRetentionWindow);
+    final groupTrips = await (db.select(db.trips)
+          ..where((t) => t.id.isIn(tripIds) & t.sharing.equals('group')))
+        .get();
+    final restorablePhotoTrips = {
+      for (final p in await (db.select(db.photos)
+            ..where((p) => p.isShared.equals(true) & p.remoteUrl.isNotNull() & p.tripId.isIn(tripIds)))
           .get())
-        t.id,
+        if (p.tripId != null) p.tripId!,
+    };
+    final keepTrip = {
+      for (final t in groupTrips)
+        if (t.deletedAt == null ||
+            (!t.deletedAt!.isBefore(restorableCutoff) && restorablePhotoTrips.contains(t.id)))
+          t.id,
     };
     final needed = (await _neededFileIds(db)).keys.toSet();
     return (
       trips: [
         for (final t in tripIds)
-          if (!live.contains(t)) t,
+          if (!keepTrip.contains(t)) t,
       ],
       files: {
         for (final e in state.files.entries)
-          if (live.contains(e.value) && !needed.contains(e.key)) e.key,
+          if (keepTrip.contains(e.value) && !needed.contains(e.key)) e.key,
       },
     );
   }

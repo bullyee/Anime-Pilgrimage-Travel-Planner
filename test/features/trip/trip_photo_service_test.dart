@@ -198,6 +198,26 @@ void main() {
       expect(out.height, 2048);
     });
 
+    test('strips all EXIF metadata including GPS coordinates and camera Make while baking orientation', () async {
+      final large = img.Image(width: 3000, height: 2000);
+      large.exif.imageIfd.orientation = 6;
+      large.exif.imageIfd['Make'] = 'ProbeCam';
+      large.exif.gpsIfd.gpsLatitude = 34.89;
+      large.exif.gpsIfd.gpsLatitudeRef = 'N';
+      large.exif.gpsIfd.gpsLongitude = 135.80;
+      large.exif.gpsIfd.gpsLongitudeRef = 'E';
+      final raw = Uint8List.fromList(img.encodeJpg(large, quality: 95));
+
+      final compressed = await GoogleDriveFrameService.compressTripPhotoForDrive(raw);
+      final out = img.decodeImage(compressed);
+      expect(out, isNotNull);
+      expect(out!.width, 1365);
+      expect(out.height, 2048);
+      expect(out.exif.gpsIfd.isEmpty, isTrue);
+      expect(out.exif.imageIfd['Make'], isNull);
+      expect(out.exif.imageIfd.orientation, isNull);
+    });
+
     test('throws FormatException on undecodable bytes', () async {
       await expectLater(
         GoogleDriveFrameService.compressTripPhotoForDrive(Uint8List.fromList([1, 2, 3, 4])),
@@ -270,6 +290,59 @@ void main() {
       expect(shared.driveFileId, 'drive_existing');
       expect(shared.caption, 'Updated caption');
       expect(cloud.tripPhotos[trip.id]?['local_ph_dup']?.caption, 'Updated caption');
+    });
+
+    test('refuses sharing a photo already shared to another trip and preserves original trip state', () async {
+      final (tripA, stopA, _) = await seedSharedTrip();
+      final (tripB, stopB, _) = await seedSharedTrip();
+      await insertLocalPhoto('ph_cross');
+
+      final sharedA = await service.shareLocalPhoto(
+        tripId: tripA.id,
+        localPhotoId: 'ph_cross',
+        uploadedBy: 'alice',
+        stopId: stopA.id,
+      );
+
+      await expectLater(
+        service.shareLocalPhoto(
+          tripId: tripB.id,
+          localPhotoId: 'ph_cross',
+          uploadedBy: 'alice',
+          stopId: stopB.id,
+        ),
+        throwsStateError,
+      );
+
+      expect(driveBackend.uploadCount, 1);
+      expect(cloud.tripPhotos[tripA.id]?['ph_cross'], equals(sharedA));
+      expect(cloud.tripPhotos[tripB.id], isNull);
+
+      final row = await (db.select(db.photos)..where((p) => p.id.equals('ph_cross'))).getSingle();
+      expect(row.tripId, tripA.id);
+      expect(row.isShared, isTrue);
+      expect(row.remoteUrl, sharedA.url);
+    });
+
+    test('refuses sharing a local photo belonging to another trip before uploading', () async {
+      final (tripA, _, _) = await seedSharedTrip();
+      final (tripB, stopB, _) = await seedSharedTrip();
+      await insertLocalPhoto('ph_owned_by_a', tripId: tripA.id, isShared: false);
+
+      await expectLater(
+        service.shareLocalPhoto(
+          tripId: tripB.id,
+          localPhotoId: 'ph_owned_by_a',
+          uploadedBy: 'alice',
+          stopId: stopB.id,
+        ),
+        throwsStateError,
+      );
+
+      expect(driveBackend.uploadCount, 0);
+      final row = await (db.select(db.photos)..where((p) => p.id.equals('ph_owned_by_a'))).getSingle();
+      expect(row.tripId, tripA.id);
+      expect(row.isShared, isFalse);
     });
 
     test('rejects guest user, private trip, deleted trip, missing photo, and cross-trip stop BEFORE Drive upload', () async {
@@ -404,6 +477,30 @@ void main() {
       );
       expect(cloud.deletePhotoCalls, 0);
       expect(driveBackend.deletedIds, isEmpty);
+    });
+
+    test('removeSharedPhoto scopes local db.photos reset to matching tripId', () async {
+      final (tripA, _, _) = await seedSharedTrip();
+      final (tripB, _, _) = await seedSharedTrip();
+      await insertLocalPhoto(
+        'ph_scoped',
+        tripId: tripB.id,
+        isShared: true,
+        remoteUrl: TripPhoto.downloadUrlForFileId('drive_b'),
+      );
+      final staleTripAPhoto = TripPhoto.create(
+        id: 'ph_scoped',
+        tripId: tripA.id,
+        driveFileId: 'drive_b',
+        uploadedBy: 'alice',
+      );
+      await cloud.recordTripPhoto(staleTripAPhoto);
+
+      await service.removeSharedPhoto(photo: staleTripAPhoto, currentUserId: 'alice');
+
+      final row = await (db.select(db.photos)..where((p) => p.id.equals('ph_scoped'))).getSingle();
+      expect(row.isShared, isTrue);
+      expect(row.remoteUrl, TripPhoto.downloadUrlForFileId('drive_b'));
     });
 
     test('deleteAllPhotosForTrip deletes cloud docs and clears local isShared/remoteUrl', () async {
