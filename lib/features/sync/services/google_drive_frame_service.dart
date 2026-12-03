@@ -111,6 +111,17 @@ enum DriveDeleteOutcome {
   forbidden,
 }
 
+/// Quality choice for user pilgrimage photos shared to Google Drive.
+enum TripPhotoUploadQuality {
+  /// Keeps original resolution and pixels while stripping privacy-sensitive
+  /// metadata (EXIF GPS/camera tags, XMP, IPTC, comments). Default.
+  original,
+
+  /// Opt-in smaller upload: bakes orientation upright, downscales longest edge
+  /// to 2048 px, strips all EXIF, and encodes as JPEG 85.
+  downscaled,
+}
+
 typedef DriveTokenFetcher = Future<String> Function({bool interactive});
 typedef DriveImageCompressor = Future<Uint8List> Function(Uint8List rawBytes);
 typedef DriveFileReader = Future<Uint8List?> Function(String path);
@@ -139,7 +150,8 @@ class GoogleDriveFrameService {
   final http.Client _client;
   final DriveTokenFetcher _getToken;
   final DriveImageCompressor _compress;
-  final DriveImageCompressor _compressTripPhoto;
+  final DriveImageCompressor? _customTripPhotoCompressor;
+  final Future<TripPhotoUploadQuality> Function()? _tripPhotoQuality;
   final DriveFileReader _readFile;
   final DriveSleep _sleep;
   final FrameHasher _hashFrames;
@@ -177,6 +189,7 @@ class GoogleDriveFrameService {
     required DriveTokenFetcher getToken,
     DriveImageCompressor? compress,
     DriveImageCompressor? compressTripPhoto,
+    Future<TripPhotoUploadQuality> Function()? tripPhotoQuality,
     DriveFileReader? readFile,
     DriveSleep? sleep,
     FrameHasher? hashFrames,
@@ -188,7 +201,8 @@ class GoogleDriveFrameService {
   })  : _client = client ?? http.Client(),
         _getToken = getToken,
         _compress = compress ?? _compressAt(uploadQuality),
-        _compressTripPhoto = compressTripPhoto ?? compressTripPhotoForDrive,
+        _customTripPhotoCompressor = compressTripPhoto,
+        _tripPhotoQuality = tripPhotoQuality,
         _uploadTimeout = uploadTimeout ?? uploadTimeoutFor,
         _readFile = readFile ?? _defaultReadFile,
         _sleep = sleep ?? Future<void>.delayed,
@@ -238,13 +252,42 @@ class GoogleDriveFrameService {
     return Uint8List.fromList(img.encodeJpg(resized, quality: jpegQuality));
   }
 
-  /// Max edge and JPEG quality for user pilgrimage photos shared to Drive.
+  /// Max edge and JPEG quality for opt-in downscaled user pilgrimage photos.
   static const int tripPhotoMaxDimension = 2048;
   static const int tripPhotoJpegQuality = 85;
 
-  /// Prepares a user photo for Google Drive: decodes, bakes EXIF orientation
-  /// upright, downscales longest edge to at most [maxDimension], and encodes
-  /// as JPEG at [jpegQuality]. Throws [FormatException] on undecodable bytes.
+  /// Prepares a user photo for Google Drive according to [quality]:
+  /// - [TripPhotoUploadQuality.original] (default): keeps original resolution
+  ///   and pixels while losslessly stripping privacy-sensitive metadata (EXIF
+  ///   GPS/camera tags, XMP, IPTC, comments; preserving only Orientation 2..8).
+  /// - [TripPhotoUploadQuality.downscaled]: bakes EXIF orientation upright,
+  ///   downscales longest edge to at most [maxDimension], clears EXIF, and
+  ///   encodes as JPEG at [jpegQuality].
+  ///
+  /// Throws [FormatException] on undecodable bytes.
+  static Future<Uint8List> prepareTripPhotoForDrive(
+    Uint8List rawBytes, {
+    TripPhotoUploadQuality quality = TripPhotoUploadQuality.original,
+    int maxDimension = tripPhotoMaxDimension,
+    int jpegQuality = tripPhotoJpegQuality,
+  }) {
+    if (quality == TripPhotoUploadQuality.downscaled) {
+      return compressTripPhotoForDrive(
+        rawBytes,
+        maxDimension: maxDimension,
+        jpegQuality: jpegQuality,
+      );
+    }
+    if (kIsWeb) {
+      return Future.sync(() => _stripTripPhotoMetadataLossless(rawBytes));
+    }
+    return Isolate.run(() => _stripTripPhotoMetadataLossless(rawBytes));
+  }
+
+  /// Prepares an opt-in downscaled user photo for Google Drive: decodes, bakes
+  /// EXIF orientation upright, downscales longest edge to at most [maxDimension],
+  /// strips all EXIF, and encodes as JPEG at [jpegQuality].
+  /// Throws [FormatException] on undecodable bytes.
   static Future<Uint8List> compressTripPhotoForDrive(
     Uint8List rawBytes, {
     int maxDimension = tripPhotoMaxDimension,
@@ -254,6 +297,203 @@ class GoogleDriveFrameService {
       return Future.sync(() => _encodeTripPhotoJpeg(rawBytes, maxDimension, jpegQuality));
     }
     return Isolate.run(() => _encodeTripPhotoJpeg(rawBytes, maxDimension, jpegQuality));
+  }
+
+  static Uint8List _stripTripPhotoMetadataLossless(Uint8List rawBytes) {
+    final headerOk = _imageInfo(rawBytes) != null;
+    if (!headerOk) {
+      img.Image? decoded;
+      try {
+        decoded = img.decodeImage(rawBytes);
+      } catch (_) {
+        throw const FormatException('Unable to decode image bytes');
+      }
+      if (decoded == null) {
+        throw const FormatException('Unable to decode image bytes');
+      }
+      final baked = img.bakeOrientation(decoded);
+      baked.exif = img.ExifData();
+      return Uint8List.fromList(img.encodeJpg(baked, quality: 95));
+    }
+
+    if (rawBytes.length >= 2 && rawBytes[0] == 0xFF && rawBytes[1] == 0xD8) {
+      final orientation = _readJpegOrientation(rawBytes);
+      final stripped = _stripJpegMetadataLossless(rawBytes, orientation);
+      if (stripped != null) return stripped;
+    } else if (_isPng(rawBytes)) {
+      final stripped = _stripPngMetadataLossless(rawBytes);
+      if (stripped != null) return stripped;
+    } else if (_isWebp(rawBytes)) {
+      final stripped = _stripWebpMetadataLossless(rawBytes);
+      if (stripped != null) return stripped;
+    }
+
+    img.Image? decoded;
+    try {
+      decoded = img.decodeImage(rawBytes);
+    } catch (_) {
+      throw const FormatException('Unable to decode image bytes');
+    }
+    if (decoded == null) {
+      throw const FormatException('Unable to decode image bytes');
+    }
+    final baked = img.bakeOrientation(decoded);
+    baked.exif = img.ExifData();
+    return Uint8List.fromList(img.encodeJpg(baked, quality: 95));
+  }
+
+  static int? _readJpegOrientation(Uint8List bytes) {
+    try {
+      final o = img.decodeJpgExif(bytes)?.imageIfd.orientation;
+      if (o != null && o >= 2 && o <= 8) return o;
+    } catch (_) {}
+    return null;
+  }
+
+  /// Minimal 36-byte JPEG APP1 Exif segment carrying only IFD0 Orientation (2..8).
+  static Uint8List _minimalOrientationApp1(int orientation) => Uint8List.fromList([
+        0xFF, 0xE1, // APP1
+        0x00, 0x22, // segment length = 34
+        0x45, 0x78, 0x69, 0x66, 0x00, 0x00, // "Exif\0\0"
+        0x49, 0x49, 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00, // TIFF LE header, IFD0 offset 8
+        0x01, 0x00, // 1 entry
+        0x12, 0x01, // tag 0x0112 (Orientation)
+        0x03, 0x00, // type 3 (SHORT)
+        0x01, 0x00, 0x00, 0x00, // count = 1
+        orientation & 0xFF, 0x00, 0x00, 0x00, // value
+        0x00, 0x00, 0x00, 0x00, // next IFD offset = 0
+      ]);
+
+  static Uint8List? _stripJpegMetadataLossless(Uint8List bytes, int? orientation) {
+    if (bytes.length < 4 || bytes[0] != 0xFF || bytes[1] != 0xD8) return null;
+    final out = BytesBuilder(copy: false)..add(const [0xFF, 0xD8]);
+    var pos = 2;
+    final validOrientation = (orientation != null && orientation >= 2 && orientation <= 8) ? orientation : null;
+    var orientationPending = validOrientation != null;
+
+    void emitOrientationIfPending() {
+      if (!orientationPending || validOrientation == null) return;
+      orientationPending = false;
+      out.add(_minimalOrientationApp1(validOrientation));
+    }
+
+    while (pos < bytes.length) {
+      if (bytes[pos] != 0xFF) return null;
+      while (pos < bytes.length && bytes[pos] == 0xFF) {
+        pos++;
+      }
+      if (pos >= bytes.length) break;
+      final marker = bytes[pos++];
+      if (marker == 0x00) return null;
+
+      if (marker == 0xDA || marker == 0xD9) {
+        if (marker == 0xDA) emitOrientationIfPending();
+        out.add([0xFF, marker]);
+        if (pos < bytes.length) {
+          out.add(bytes.sublist(pos));
+        }
+        return out.takeBytes();
+      }
+
+      if ((marker >= 0xD0 && marker <= 0xD7) || marker == 0x01) {
+        out.add([0xFF, marker]);
+        continue;
+      }
+
+      if (pos + 2 > bytes.length) return null;
+      final segLen = (bytes[pos] << 8) | bytes[pos + 1];
+      if (segLen < 2 || pos + segLen > bytes.length) return null;
+
+      if (marker == 0xE1 || marker == 0xED || marker == 0xFE) {
+        pos += segLen;
+        continue;
+      }
+
+      if (marker != 0xE0) {
+        emitOrientationIfPending();
+      }
+      out.add([0xFF, marker]);
+      out.add(bytes.sublist(pos, pos + segLen));
+      pos += segLen;
+      if (marker == 0xE0) {
+        emitOrientationIfPending();
+      }
+    }
+    return null;
+  }
+
+  static bool _isPng(Uint8List b) =>
+      b.length >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47;
+
+  static Uint8List? _stripPngMetadataLossless(Uint8List bytes) {
+    const sig = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    if (bytes.length < 8) return null;
+    for (var i = 0; i < 8; i++) {
+      if (bytes[i] != sig[i]) return null;
+    }
+    final out = BytesBuilder(copy: false)..add(sig);
+    var pos = 8;
+    const strippedChunks = {'eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME'};
+    while (pos + 12 <= bytes.length) {
+      final chunkLen = (bytes[pos] << 24) | (bytes[pos + 1] << 16) | (bytes[pos + 2] << 8) | bytes[pos + 3];
+      if (chunkLen < 0 || pos + 12 + chunkLen > bytes.length) return null;
+      final type = String.fromCharCodes(bytes.sublist(pos + 4, pos + 8));
+      final totalLen = 12 + chunkLen;
+      if (!strippedChunks.contains(type)) {
+        out.add(bytes.sublist(pos, pos + totalLen));
+      }
+      pos += totalLen;
+      if (type == 'IEND') {
+        return out.takeBytes();
+      }
+    }
+    return null;
+  }
+
+  static bool _isWebp(Uint8List b) =>
+      b.length >= 12 &&
+      b[0] == 0x52 &&
+      b[1] == 0x49 &&
+      b[2] == 0x46 &&
+      b[3] == 0x46 &&
+      b[8] == 0x57 &&
+      b[9] == 0x45 &&
+      b[10] == 0x42 &&
+      b[11] == 0x50;
+
+  static Uint8List? _stripWebpMetadataLossless(Uint8List bytes) {
+    if (!_isWebp(bytes)) return null;
+    final out = BytesBuilder(copy: false)..add(bytes.sublist(0, 12));
+    var pos = 12;
+    var strippedAny = false;
+    while (pos + 8 <= bytes.length) {
+      final fourCc = String.fromCharCodes(bytes.sublist(pos, pos + 4));
+      final chunkSize =
+          bytes[pos + 4] | (bytes[pos + 5] << 8) | (bytes[pos + 6] << 16) | (bytes[pos + 7] << 24);
+      if (chunkSize < 0) return null;
+      final paddedSize = chunkSize + (chunkSize & 1);
+      final totalLen = 8 + paddedSize;
+      if (pos + totalLen > bytes.length) return null;
+      if (fourCc == 'EXIF' || fourCc == 'XMP ') {
+        strippedAny = true;
+      } else {
+        final chunk = Uint8List.fromList(bytes.sublist(pos, pos + totalLen));
+        if (fourCc == 'VP8X' && chunkSize >= 1) {
+          chunk[8] &= ~(0x08 | 0x04);
+        }
+        out.add(chunk);
+      }
+      pos += totalLen;
+    }
+    if (pos != bytes.length) return null;
+    if (!strippedAny) return bytes;
+    final result = out.takeBytes();
+    final riffSize = result.length - 8;
+    result[4] = riffSize & 0xFF;
+    result[5] = (riffSize >> 8) & 0xFF;
+    result[6] = (riffSize >> 16) & 0xFF;
+    result[7] = (riffSize >> 24) & 0xFF;
+    return result;
   }
 
   static Uint8List _encodeTripPhotoJpeg(Uint8List rawBytes, int maxDimension, int jpegQuality) {
@@ -394,10 +634,18 @@ class GoogleDriveFrameService {
     required String tripId,
     String? tripTitle,
     String? stopId,
+    TripPhotoUploadQuality? quality,
     bool interactive = true,
     BackupCancel? cancel,
   }) async {
-    final prepared = await _compressTripPhoto(rawBytes);
+    final Uint8List prepared;
+    if (_customTripPhotoCompressor != null) {
+      prepared = await _customTripPhotoCompressor(rawBytes);
+    } else {
+      final effectiveQuality =
+          quality ?? (await _tripPhotoQuality?.call()) ?? TripPhotoUploadQuality.original;
+      prepared = await prepareTripPhotoForDrive(rawBytes, quality: effectiveQuality);
+    }
     final token = await _tokenFor(interactive: interactive);
     return _runWithAuthRetry(token, (activeToken) async {
       final folderId = await _ensureTripFolderId(activeToken, tripId, tripTitle, cancel: cancel);
