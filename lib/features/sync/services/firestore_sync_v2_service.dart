@@ -144,15 +144,53 @@ class FirestoreSyncV2Service {
   WriteBatch createBatch() => _db.batch();
 
   /// How long Firestore keeps a deleted row (a tombstone) after it was last
-  /// pushed. A TTL policy on `expireAt` (days, stops, schedule_items, tripsV2,
-  /// set up in the Firebase Console) removes it after that; the app's trash
-  /// offers Restore for the same 30 days.
+  /// pushed. On the Spark plan (where Firestore TTL policies aren't available),
+  /// the trip owner's app purges expired rows once `expireAt` passes; the app's
+  /// trash offers Restore for the same 30 days.
   static const tombstoneLifetime = Duration(days: 30);
+
+  /// Safety buffer past `expireAt` before the client attempts to delete an
+  /// expired Firestore doc, avoiding `permission-denied` from normal device
+  /// clock skew against Firestore's `request.time`.
+  static const purgeClockBuffer = Duration(hours: 1);
 
   /// `expireAt` for a row: 30 days from now when it is deleted, null (no TTL)
   /// when it is live, so a restore clears it again.
   static Timestamp? tombstoneExpiry(DateTime? deletedAt, {DateTime? now}) =>
       deletedAt == null ? null : Timestamp.fromDate((now ?? DateTime.now()).add(tombstoneLifetime));
+
+  /// Queue deletion of an expired subcollection document (`days`, `stops`,
+  /// `schedule_items`, or `activity`) into [batch].
+  void buildSubcollectionDeleteOperation(
+    WriteBatch batch,
+    String tripId,
+    String subcollection,
+    String docId,
+  ) {
+    final docRef = _db
+        .collection('tripsV2')
+        .doc(tripId)
+        .collection(subcollection)
+        .doc(docId);
+    batch.delete(docRef);
+  }
+
+  /// Fetch up to [limit] expired activity entry IDs (`expireAt <= before`)
+  /// using Firestore's automatic single-field index on `expireAt`.
+  Future<List<String>> fetchExpiredActivityIds(
+    String tripId, {
+    required DateTime before,
+    int limit = 200,
+  }) async {
+    final snapshot = await _db
+        .collection('tripsV2')
+        .doc(tripId)
+        .collection('activity')
+        .where('expireAt', isLessThanOrEqualTo: Timestamp.fromDate(before))
+        .limit(limit)
+        .get();
+    return snapshot.docs.map((d) => d.id).toList();
+  }
 
   /// Commit a Firestore WriteBatch.
   Future<void> commitBatch(WriteBatch batch) => batch.commit();

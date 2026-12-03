@@ -315,6 +315,36 @@ class SharedCollaborativeCloud extends Fake implements FirestoreSyncV2Service {
     yield TripPhotosSnapshot(photos: list, isFromCache: false);
     yield* photoSnapshotControllers.putIfAbsent(tripId, () => StreamController.broadcast()).stream;
   }
+
+  @override
+  void buildSubcollectionDeleteOperation(
+    WriteBatch batch,
+    String tripId,
+    String subcollection,
+    String docId,
+  ) {
+    final b = batch as _SharedCloudWriteBatch;
+    b.addOp(() {
+      switch (subcollection) {
+        case 'days':
+          tripDays[tripId]?.remove(docId);
+        case 'stops':
+          tripStops[tripId]?.remove(docId);
+        case 'schedule_items':
+          tripScheduleItems[tripId]?.remove(docId);
+        case 'activity':
+          tripActivity[tripId]?.remove(docId);
+      }
+    });
+  }
+
+  @override
+  Future<List<String>> fetchExpiredActivityIds(
+    String tripId, {
+    required DateTime before,
+    int limit = 200,
+  }) async =>
+      const [];
 }
 
 class _SharedCloudWriteBatch implements WriteBatch {

@@ -49,6 +49,7 @@ class SyncEngineServiceV2 {
   final AppDatabase localDb;
   final FirestoreSyncV2Service firestoreSync;
   final String currentUserId;
+  final DateTime Function() _now;
 
   /// Treat every trip as arriving until the server's days, stops and schedule
   /// have been applied, even one with days here already. On the web the
@@ -89,6 +90,19 @@ class SyncEngineServiceV2 {
   /// photo metadata is only purged after that restore window expires.
   static const Duration deletedTripPhotoRetention = Duration(days: 30);
 
+  /// Shared trips currently owned by [currentUserId] (and not deleted).
+  final Set<String> _ownedSharedTripIds = {};
+
+  /// Keys (`$tripId:$subcollection:$docId`) already attempted for cloud purge
+  /// during this sync session, preventing duplicate or permanently-refused deletes.
+  final Set<String> _purgeAttemptedKeys = {};
+
+  /// Trips whose expired activity log query has been scheduled this session.
+  final Set<String> _activityPurgeCheckedTrips = {};
+
+  /// Serialized cloud-purge chains per trip.
+  final Map<String, Future<void>> _purgeChains = {};
+
   /// Chains to guarantee serialized processing of remote stream snapshots per collection.
   Future<void> _userTripsChain = Future.value();
   final Map<String, Future<void>> _subcollectionChains = {};
@@ -105,7 +119,8 @@ class SyncEngineServiceV2 {
     required this.firestoreSync,
     required this.currentUserId,
     this.confirmEveryTrip = false,
-  });
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   Stream<Map<String, TripSyncStatus>> get statusStream => _statusController.stream;
 
@@ -272,6 +287,8 @@ class SyncEngineServiceV2 {
           if (!snapshot.isFromCache) {
             final lostTripIds = _knownServerTripIds.difference(currentTripIds);
             for (final tripId in lostTripIds) {
+              _ownedSharedTripIds.remove(tripId);
+              _activityPurgeCheckedTrips.remove(tripId);
               final localTrip = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
               if (localTrip != null && localTrip.sharing == 'group' && localTrip.ownerId != currentUserId) {
                 try {
@@ -297,7 +314,7 @@ class SyncEngineServiceV2 {
             if (!snapshot.isFromCache &&
                 remoteTrip['ownerId'] == currentUserId &&
                 remoteDeletedAt != null &&
-                DateTime.now().difference(remoteDeletedAt) >= deletedTripPhotoRetention) {
+                _now().difference(remoteDeletedAt) >= deletedTripPhotoRetention) {
               unawaited(_cleanupDeletedTripPhotos(tripId));
             } else if (remoteDeletedAt == null) {
               _deletedTripPhotosCleaned.remove(tripId);
@@ -306,7 +323,25 @@ class SyncEngineServiceV2 {
             try {
               final keepWatching = await _applyRemoteTrip(remoteTrip);
               if (keepWatching && !_isStopped) {
+                final remoteOwnerId = remoteTrip['ownerId'] as String?;
+                final remoteSharing = remoteTrip['sharing'] as String? ?? 'group';
+                final deletedAt = _parseTimestamp(remoteTrip['deletedAt']);
+                final isOwnedShared = remoteOwnerId == currentUserId &&
+                    remoteSharing == 'group' &&
+                    deletedAt == null;
+                if (isOwnedShared) {
+                  _ownedSharedTripIds.add(tripId);
+                } else {
+                  _ownedSharedTripIds.remove(tripId);
+                  _activityPurgeCheckedTrips.remove(tripId);
+                }
                 _ensureSubcollectionWatchers(tripId);
+                if (isOwnedShared && !snapshot.isFromCache && !_isStopped) {
+                  _scheduleActivityPurgeIfNeeded(tripId);
+                }
+              } else {
+                _ownedSharedTripIds.remove(tripId);
+                _activityPurgeCheckedTrips.remove(tripId);
               }
             } catch (e, stack) {
               debugPrint('[SyncEngineV2] Error applying remote trip $tripId: $e\n$stack');
@@ -538,7 +573,7 @@ class SyncEngineServiceV2 {
 
         if (trip.ownerId == currentUserId) {
           final deletedAt = trip.deletedAt;
-          if (deletedAt != null && DateTime.now().difference(deletedAt) >= deletedTripPhotoRetention) {
+          if (deletedAt != null && _now().difference(deletedAt) >= deletedTripPhotoRetention) {
             unawaited(_cleanupDeletedTripPhotos(tripId));
           } else if (deletedAt == null) {
             _deletedTripPhotosCleaned.remove(tripId);
@@ -706,6 +741,10 @@ class SyncEngineServiceV2 {
     _isStopped = true;
     _knownServerTripIds.clear();
     _deletedTripPhotosCleaned.clear();
+    _ownedSharedTripIds.clear();
+    _purgeAttemptedKeys.clear();
+    _activityPurgeCheckedTrips.clear();
+    _purgeChains.clear();
     _debounceTimer?.cancel();
     _debounceTimer = null;
     _retryTimer?.cancel();
@@ -849,6 +888,10 @@ class SyncEngineServiceV2 {
       _subcollectionSubs.remove('$tripId:$suffix')?.cancel();
       _subcollectionChains.remove('$tripId:$suffix');
     }
+    _ownedSharedTripIds.remove(tripId);
+    _activityPurgeCheckedTrips.remove(tripId);
+    _purgeChains.remove(tripId);
+    _purgeAttemptedKeys.removeWhere((k) => k.startsWith('$tripId:'));
     _arrivedParts.remove(tripId);
     if (_arriving.remove(tripId)) _emitArriving();
   }
@@ -891,6 +934,12 @@ class SyncEngineServiceV2 {
           }
         });
         _partArrived(tripId, 'days', docs: daysList);
+        if (daysList is RemoteDocList &&
+            !daysList.isFromCache &&
+            !_isStopped &&
+            _ownedSharedTripIds.contains(tripId)) {
+          _scheduleExpiredSnapshotPurge(tripId, 'days', daysList, requireDeletedAt: true);
+        }
       }).catchError((Object e, StackTrace stack) {
         debugPrint('[SyncEngineV2] Error in days chain for $tripId: $e\n$stack');
       });
@@ -918,6 +967,12 @@ class SyncEngineServiceV2 {
           }
         });
         _partArrived(tripId, 'stops', docs: stopsList);
+        if (stopsList is RemoteDocList &&
+            !stopsList.isFromCache &&
+            !_isStopped &&
+            _ownedSharedTripIds.contains(tripId)) {
+          _scheduleExpiredSnapshotPurge(tripId, 'stops', stopsList, requireDeletedAt: true);
+        }
       }).catchError((Object e, StackTrace stack) {
         debugPrint('[SyncEngineV2] Error in stops chain for $tripId: $e\n$stack');
       });
@@ -944,6 +999,12 @@ class SyncEngineServiceV2 {
           }
         });
         _partArrived(tripId, 'items', docs: itemsList);
+        if (itemsList is RemoteDocList &&
+            !itemsList.isFromCache &&
+            !_isStopped &&
+            _ownedSharedTripIds.contains(tripId)) {
+          _scheduleExpiredSnapshotPurge(tripId, 'schedule_items', itemsList, requireDeletedAt: true);
+        }
       }).catchError((Object e, StackTrace stack) {
         debugPrint('[SyncEngineV2] Error in items chain for $tripId: $e\n$stack');
       });
@@ -963,6 +1024,12 @@ class SyncEngineServiceV2 {
       _subcollectionChains['$tripId:activity'] = chain.then((_) async {
         if (_isStopped) return;
         await _applyRemoteActivity(tripId, entries);
+        if (entries is RemoteDocList &&
+            !entries.isFromCache &&
+            !_isStopped &&
+            _ownedSharedTripIds.contains(tripId)) {
+          _scheduleExpiredSnapshotPurge(tripId, 'activity', entries, requireDeletedAt: false);
+        }
       }).catchError((Object e, StackTrace stack) {
         debugPrint('[SyncEngineV2] Error in activity chain for $tripId: $e\n$stack');
       });
@@ -1009,6 +1076,152 @@ class SyncEngineServiceV2 {
     await (localDb.update(localDb.photos)
           ..where((p) => p.tripId.equals(tripId) & p.id.isIn(removedIds) & p.isShared.equals(true)))
         .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
+  }
+
+  DateTime? _parseExpireAt(dynamic val) {
+    if (val is Timestamp) return val.toDate();
+    if (val is DateTime) return val;
+    return null;
+  }
+
+  void _scheduleExpiredSnapshotPurge(
+    String tripId,
+    String subcollection,
+    List<Map<String, dynamic>> docs, {
+    required bool requireDeletedAt,
+  }) {
+    final cutoff = _now().subtract(FirestoreSyncV2Service.purgeClockBuffer);
+    final eligibleIds = <String>[];
+    for (final doc in docs) {
+      final docId = doc['id'];
+      if (docId is! String || docId.isEmpty) continue;
+      if (requireDeletedAt && _parseTimestamp(doc['deletedAt']) == null) continue;
+      final expireAt = _parseExpireAt(doc['expireAt']);
+      if (expireAt == null || !expireAt.isBefore(cutoff)) continue;
+      final key = '$tripId:$subcollection:$docId';
+      if (_purgeAttemptedKeys.contains(key)) continue;
+      _purgeAttemptedKeys.add(key);
+      eligibleIds.add(docId);
+    }
+    if (eligibleIds.isEmpty) return;
+
+    final prev = _purgeChains[tripId] ?? Future.value();
+    _purgeChains[tripId] = prev.then((_) async {
+      if (_isStopped || !_ownedSharedTripIds.contains(tripId)) return;
+      await _deleteExpiredDocs(tripId, subcollection, eligibleIds);
+    }).catchError((Object e, StackTrace stack) {
+      debugPrint('[SyncEngineV2] Error purging $subcollection for $tripId: $e\n$stack');
+    });
+  }
+
+  void _scheduleActivityPurgeIfNeeded(String tripId) {
+    if (_isStopped || !_ownedSharedTripIds.contains(tripId)) return;
+    if (!_activityPurgeCheckedTrips.add(tripId)) return;
+
+    final prev = _purgeChains[tripId] ?? Future.value();
+    _purgeChains[tripId] = prev.then((_) async {
+      const maxPages = 5;
+      const pageSize = 200;
+      for (var page = 0; page < maxPages; page++) {
+        if (_isStopped || !_ownedSharedTripIds.contains(tripId)) return;
+        final cutoff = _now().subtract(FirestoreSyncV2Service.purgeClockBuffer);
+        List<String> ids;
+        try {
+          ids = await firestoreSync.fetchExpiredActivityIds(
+            tripId,
+            before: cutoff,
+            limit: pageSize,
+          );
+        } catch (e) {
+          if (!_isPermanentError(e)) {
+            _activityPurgeCheckedTrips.remove(tripId);
+          }
+          debugPrint('[SyncEngineV2] Failed querying expired activity for $tripId: $e');
+          return;
+        }
+        final toDelete = <String>[];
+        for (final id in ids) {
+          if (id.isEmpty) continue;
+          final key = '$tripId:activity:$id';
+          if (_purgeAttemptedKeys.add(key)) {
+            toDelete.add(id);
+          }
+        }
+        if (toDelete.isEmpty) break;
+        final ok = await _deleteExpiredDocs(tripId, 'activity', toDelete);
+        if (!ok || ids.length < pageSize) break;
+      }
+    }).catchError((Object e, StackTrace stack) {
+      debugPrint('[SyncEngineV2] Error in activity purge chain for $tripId: $e\n$stack');
+    });
+  }
+
+  Future<bool> _deleteExpiredDocs(
+    String tripId,
+    String subcollection,
+    List<String> docIds,
+  ) async {
+    const maxBatchOps = 450;
+    const maxConsecutivePermanentErrors = 2;
+
+    void releaseFrom(int startIndex) {
+      for (var i = startIndex; i < docIds.length; i++) {
+        _purgeAttemptedKeys.remove('$tripId:$subcollection:${docIds[i]}');
+      }
+    }
+
+    for (var start = 0; start < docIds.length; start += maxBatchOps) {
+      if (_isStopped || !_ownedSharedTripIds.contains(tripId)) {
+        releaseFrom(start);
+        return false;
+      }
+      final end = start + maxBatchOps > docIds.length ? docIds.length : start + maxBatchOps;
+      final chunk = docIds.sublist(start, end);
+      final batch = firestoreSync.createBatch();
+      for (final id in chunk) {
+        firestoreSync.buildSubcollectionDeleteOperation(batch, tripId, subcollection, id);
+      }
+      try {
+        await firestoreSync.commitBatch(batch);
+      } catch (e) {
+        if (!_isPermanentError(e)) {
+          releaseFrom(start);
+          debugPrint('[SyncEngineV2] Transient error purging $subcollection for $tripId: $e');
+          return false;
+        }
+        if (chunk.length == 1) {
+          releaseFrom(end);
+          debugPrint('[SyncEngineV2] Permanent error purging $subcollection/${chunk.first} for $tripId: $e');
+          return false;
+        }
+        var consecutivePermanent = 0;
+        for (var i = 0; i < chunk.length; i++) {
+          if (_isStopped || !_ownedSharedTripIds.contains(tripId)) {
+            releaseFrom(start + i);
+            return false;
+          }
+          final id = chunk[i];
+          final single = firestoreSync.createBatch();
+          firestoreSync.buildSubcollectionDeleteOperation(single, tripId, subcollection, id);
+          try {
+            await firestoreSync.commitBatch(single);
+            consecutivePermanent = 0;
+          } catch (singleErr) {
+            if (!_isPermanentError(singleErr)) {
+              releaseFrom(start + i);
+              debugPrint('[SyncEngineV2] Transient error purging $subcollection/$id for $tripId: $singleErr');
+              return false;
+            }
+            consecutivePermanent++;
+            debugPrint('[SyncEngineV2] Permanent error purging $subcollection/$id for $tripId: $singleErr');
+            if (consecutivePermanent >= maxConsecutivePermanentErrors) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+    return true;
   }
 
   /// Copies other members' activity entries into the local log. Entries never

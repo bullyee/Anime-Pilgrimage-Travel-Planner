@@ -17,10 +17,12 @@ def create_jwt(user_id, email=None, sign_in_provider=None):
 
 BASE_URL = 'http://127.0.0.1:8080/v1/projects/trip-planner-2775c/databases/(default)/documents'
 
-def api_request(method, path, data=None, user_id=None, email=None, sign_in_provider=None):
+def api_request(method, path, data=None, user_id=None, email=None, sign_in_provider=None, admin=False):
     url = f"{BASE_URL}{path}" if path.startswith(':') else f"{BASE_URL}/{path}"
     headers = {'Content-Type': 'application/json'}
-    if user_id:
+    if admin:
+        headers['Authorization'] = "Bearer owner"
+    elif user_id:
         headers['Authorization'] = f"Bearer {create_jwt(user_id, email=email, sign_in_provider=sign_in_provider)}"
     
     body = json.dumps(data).encode('utf-8') if data else None
@@ -1074,6 +1076,160 @@ def main():
 
     code, resp = patch('tripsV2/trip_ttl/members/eddie', {'role': {'stringValue': 'editor'}}, 'tina')
     assert_status("Trip Photos cleanup: restore eddie to editor (200)", 200, code, resp=resp)
+
+    print("\n--- Testing owner purge of expired tombstones and activity (Ticket #16) ---")
+
+    def seed_doc(path, fields):
+        code, resp = api_request('PATCH', path, {'fields': fields}, admin=True)
+        assert_status(f"Purge seed: {path} (200)", 200, code, resp=resp)
+
+    seed_doc('tripsV2/trip_ttl/days/day_exp', {
+        'id': {'stringValue': 'day_exp'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'sortKey': {'stringValue': 'z0'},
+        'updatedAt': {'integerValue': '1000'},
+        'updatedBy': {'stringValue': 'eddie'},
+        'deletedAt': ts(-35),
+        'expireAt': ts(-5),
+    })
+    seed_doc('tripsV2/trip_ttl/stops/stop_exp', {
+        'id': {'stringValue': 'stop_exp'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'placeKey': {'stringValue': 'anitabi:exp'},
+        'name': {'stringValue': 'Expired Stop'},
+        'updatedAt': {'integerValue': '1000'},
+        'updatedBy': {'stringValue': 'eddie'},
+        'deletedAt': ts(-35),
+        'expireAt': ts(-5),
+    })
+    seed_doc('tripsV2/trip_ttl/schedule_items/item_exp', {
+        'id': {'stringValue': 'item_exp'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'dayId': {'stringValue': 'day_exp'},
+        'stopId': {'stringValue': 'stop_exp'},
+        'sortKey': {'stringValue': 'a0'},
+        'updatedAt': {'integerValue': '1000'},
+        'updatedBy': {'stringValue': 'eddie'},
+        'deletedAt': ts(-35),
+        'expireAt': ts(-5),
+    })
+    seed_doc('tripsV2/trip_ttl/stops/stop_live_no_exp', {
+        'id': {'stringValue': 'stop_live_no_exp'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'placeKey': {'stringValue': 'anitabi:live1'},
+        'name': {'stringValue': 'Live Stop No Expire'},
+        'updatedAt': {'integerValue': '1000'},
+        'updatedBy': {'stringValue': 'tina'},
+        'deletedAt': {'nullValue': None},
+    })
+    seed_doc('tripsV2/trip_ttl/stops/stop_live_with_exp', {
+        'id': {'stringValue': 'stop_live_with_exp'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'placeKey': {'stringValue': 'anitabi:live2'},
+        'name': {'stringValue': 'Live Stop Spoofed Expire'},
+        'updatedAt': {'integerValue': '1000'},
+        'updatedBy': {'stringValue': 'tina'},
+        'deletedAt': {'nullValue': None},
+        'expireAt': ts(-5),
+    })
+    seed_doc('tripsV2/trip_ttl/stops/stop_fresh_tomb', {
+        'id': {'stringValue': 'stop_fresh_tomb'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'placeKey': {'stringValue': 'anitabi:fresh'},
+        'name': {'stringValue': 'Fresh Tombstone'},
+        'updatedAt': {'integerValue': '1000'},
+        'updatedBy': {'stringValue': 'eddie'},
+        'deletedAt': ts(0),
+        'expireAt': ts(30),
+    })
+    seed_doc('tripsV2/trip_ttl/stops/stop_no_exp_tomb', {
+        'id': {'stringValue': 'stop_no_exp_tomb'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'placeKey': {'stringValue': 'anitabi:noexp'},
+        'name': {'stringValue': 'Tombstone Missing Expire'},
+        'updatedAt': {'integerValue': '1000'},
+        'updatedBy': {'stringValue': 'eddie'},
+        'deletedAt': ts(-40),
+    })
+    seed_doc('tripsV2/trip_ttl/stops/stop_bad_exp_tomb', {
+        'id': {'stringValue': 'stop_bad_exp_tomb'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'placeKey': {'stringValue': 'anitabi:badexp'},
+        'name': {'stringValue': 'Tombstone Int Expire'},
+        'updatedAt': {'integerValue': '1000'},
+        'updatedBy': {'stringValue': 'eddie'},
+        'deletedAt': ts(-40),
+        'expireAt': {'integerValue': '0'},
+    })
+    seed_doc('tripsV2/trip_ttl/activity/act_exp', {
+        'id': {'stringValue': 'act_exp'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'actorId': {'stringValue': 'eddie'},
+        'action': {'stringValue': 'remove_stop'},
+        'entityType': {'stringValue': 'stop'},
+        'entityId': {'stringValue': 'stop_exp'},
+        'summary': {'stringValue': 'removed Expired Stop'},
+        'createdAt': ts(-35),
+        'expireAt': ts(-5),
+    })
+    seed_doc('tripsV2/trip_ttl/activity/act_no_exp', {
+        'id': {'stringValue': 'act_no_exp'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'actorId': {'stringValue': 'eddie'},
+        'action': {'stringValue': 'remove_stop'},
+        'entityType': {'stringValue': 'stop'},
+        'entityId': {'stringValue': 'stop_exp'},
+        'summary': {'stringValue': 'removed without expireAt'},
+        'createdAt': ts(-35),
+    })
+    seed_doc('tripsV2/trip_exp_root', {
+        'id': {'stringValue': 'trip_exp_root'},
+        'title': {'stringValue': 'Expired Root'},
+        'ownerId': {'stringValue': 'tina'},
+        'sharing': {'stringValue': 'group'},
+        'members': {'arrayValue': {'values': [{'stringValue': 'tina'}]}},
+        'updatedAt': {'integerValue': '1000'},
+        'deletedAt': ts(-35),
+        'expireAt': ts(-5),
+    })
+
+    # Non-owners cannot delete expired docs
+    code, resp = api_request('DELETE', 'tripsV2/trip_ttl/stops/stop_exp')
+    assert_status("Purge: unauthenticated cannot delete expired stop (403)", 403, code, resp=resp)
+    code, resp = api_request('DELETE', 'tripsV2/trip_ttl/stops/stop_exp', user_id='anon_user', sign_in_provider='anonymous')
+    assert_status("Purge: anonymous cannot delete expired stop (403)", 403, code, resp=resp)
+    for who in ('intruder_bob', 'vic', 'eddie'):
+        code, resp = api_request('DELETE', 'tripsV2/trip_ttl/stops/stop_exp', user_id=who)
+        assert_status(f"Purge: {who} cannot delete expired stop (403)", 403, code, resp=resp)
+        code, resp = api_request('DELETE', 'tripsV2/trip_ttl/days/day_exp', user_id=who)
+        assert_status(f"Purge: {who} cannot delete expired day (403)", 403, code, resp=resp)
+        code, resp = api_request('DELETE', 'tripsV2/trip_ttl/schedule_items/item_exp', user_id=who)
+        assert_status(f"Purge: {who} cannot delete expired schedule_item (403)", 403, code, resp=resp)
+        code, resp = api_request('DELETE', 'tripsV2/trip_ttl/activity/act_exp', user_id=who)
+        assert_status(f"Purge: {who} cannot delete expired activity (403)", 403, code, resp=resp)
+
+    # Owner cannot delete live docs, non-expired docs, docs missing/non-timestamp expireAt, or root trip doc
+    for label, path in [
+        ('live stop without expireAt', 'tripsV2/trip_ttl/stops/stop_live_no_exp'),
+        ('live stop with expired expireAt', 'tripsV2/trip_ttl/stops/stop_live_with_exp'),
+        ('non-expired tombstone', 'tripsV2/trip_ttl/stops/stop_fresh_tomb'),
+        ('tombstone missing expireAt', 'tripsV2/trip_ttl/stops/stop_no_exp_tomb'),
+        ('tombstone with int expireAt', 'tripsV2/trip_ttl/stops/stop_bad_exp_tomb'),
+        ('activity missing expireAt', 'tripsV2/trip_ttl/activity/act_no_exp'),
+        ('expired deleted root trip', 'tripsV2/trip_exp_root'),
+    ]:
+        code, resp = api_request('DELETE', path, user_id='tina')
+        assert_status(f"Purge: owner cannot delete {label} (403)", 403, code, resp=resp)
+
+    # Owner CAN delete expired tombstones and expired activity
+    for label, path in [
+        ('expired day', 'tripsV2/trip_ttl/days/day_exp'),
+        ('expired stop', 'tripsV2/trip_ttl/stops/stop_exp'),
+        ('expired schedule_item', 'tripsV2/trip_ttl/schedule_items/item_exp'),
+        ('expired activity', 'tripsV2/trip_ttl/activity/act_exp'),
+    ]:
+        code, resp = api_request('DELETE', path, user_id='tina')
+        assert_status(f"Purge: owner deletes {label} (200)", 200, code, resp=resp)
 
     print(f"\nALL {tests_passed}/{tests_total} FIRESTORE RULES TESTS PASSED!")
 

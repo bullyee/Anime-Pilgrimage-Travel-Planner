@@ -119,6 +119,22 @@ service cloud.firestore {
         && data.expireAt < request.time + duration.value(31, 'd'));
     }
 
+    // A soft-deleted subcollection row whose 30-day retention window has passed.
+    // Used by the trip owner's app to purge expired tombstones on the Spark plan
+    // (where Firestore TTL policies aren't available). Live rows (deletedAt == null)
+    // and rows without a timestamp expireAt can never be deleted.
+    function isExpiredTombstone() {
+      return ('deletedAt' in resource.data) && resource.data.deletedAt != null
+        && ('expireAt' in resource.data) && resource.data.expireAt is timestamp
+        && resource.data.expireAt <= request.time;
+    }
+
+    // An activity log entry whose 30-day retention window has passed.
+    function isExpiredActivity() {
+      return ('expireAt' in resource.data) && resource.data.expireAt is timestamp
+        && resource.data.expireAt <= request.time;
+    }
+
     // Deleting or restoring the trip itself is the owner's (members only leave).
     // A missing deletedAt counts as null on both sides, so removing the field
     // (an update mask without it in the body) is a restore too.
@@ -316,7 +332,7 @@ service cloud.firestore {
           && isLwwValid()
           && isDayBlockSafe(dayId)
           && isExpireAtValid();
-        allow delete: if false;
+        allow delete: if isAuthenticated() && isTripOwner(tripId) && isExpiredTombstone();
       }
 
       match /stops/{stopId} {
@@ -327,7 +343,7 @@ service cloud.firestore {
           && isLwwValid()
           && isStopSafe(stopId)
           && isExpireAtValid();
-        allow delete: if false;
+        allow delete: if isAuthenticated() && isTripOwner(tripId) && isExpiredTombstone();
       }
 
       match /schedule_items/{itemId} {
@@ -338,7 +354,7 @@ service cloud.firestore {
           && isLwwValid()
           && isScheduleItemSafe(itemId)
           && isExpireAtValid();
-        allow delete: if false;
+        allow delete: if isAuthenticated() && isTripOwner(tripId) && isExpiredTombstone();
       }
 
       // --- Activity log (What changed), append-only ---
@@ -348,7 +364,8 @@ service cloud.firestore {
           && isTripMemberV2(tripId)
           && isTripEditorOrOwner(tripId)
           && isActivitySafe(tripId, activityId);
-        allow update, delete: if false;
+        allow update: if false;
+        allow delete: if isAuthenticated() && isTripOwner(tripId) && isExpiredActivity();
       }
 
       // --- Shared Trip Photos (Google Drive links; opt-in per photo) ---

@@ -46,3 +46,33 @@ jobs:
 
       - name: Run Firestore Rules Emulator Tests
         run: firebase emulators:exec "python3 test/rules_v2_emulator_test.py" --only firestore --project trip-planner-2775c
+
+  build-web:
+    name: flutter build web --wasm
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guard against dart.library.html conditional imports
+        run: |
+          if grep -rn "dart\.library\.html" lib/; then
+            echo "::error::Found dart.library.html in lib/ (evaluates false under --wasm; use dart.library.js_interop instead)"
+            exit 1
+          fi
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.1
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter build web --wasm --release
+      - run: dart run tool/route_pages.dart
+
+      - name: Verify web build outputs
+        run: |
+          test -f build/web/index.html
+          test -f build/web/main.dart.wasm
+          test -f build/web/t/index.html
