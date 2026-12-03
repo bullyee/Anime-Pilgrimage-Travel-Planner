@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:cloud_firestore/cloud_firestore.dart' show WriteBatch;
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp, WriteBatch;
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +26,13 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
   /// Activity entry ids the "rules" refuse: a batch holding one fails whole,
   /// with permission-denied, as Firestore does.
   final Set<String> refusedActivityIds = {};
+
+  /// Subcollection doc keys (`$tripId:$subcollection:$docId`) whose deletion is
+  /// refused by simulated Firestore rules.
+  final Set<String> refusedDeleteKeys = {};
+  int activityPurgeQueryCount = 0;
+  int commitAttemptCount = 0;
+  final List<String> deletedLog = [];
   Future<void> Function()? onBeforeCommit;
 
   void emitUserTrips(List<Map<String, dynamic>> data, {bool isFromCache = false}) {
@@ -62,8 +69,54 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
         'entityId': entry.entityId,
         'summary': entry.summary,
         'createdAt': entry.createdAt,
+        'expireAt': Timestamp.fromDate(entry.createdAt.add(FirestoreSyncV2Service.tombstoneLifetime)),
       };
     });
+  }
+
+  @override
+  void buildSubcollectionDeleteOperation(
+    WriteBatch batch,
+    String tripId,
+    String subcollection,
+    String docId,
+  ) {
+    final fakeBatch = batch as _FakeV2WriteBatch;
+    final key = '$tripId:$subcollection:$docId';
+    fakeBatch.deleteKeys.add(key);
+    fakeBatch.addOp(() {
+      deletedLog.add(key);
+      switch (subcollection) {
+        case 'days':
+          tripDays[tripId]?.remove(docId);
+        case 'stops':
+          tripStops[tripId]?.remove(docId);
+        case 'schedule_items':
+          tripScheduleItems[tripId]?.remove(docId);
+        case 'activity':
+          tripActivity[tripId]?.remove(docId);
+      }
+    });
+  }
+
+  @override
+  Future<List<String>> fetchExpiredActivityIds(
+    String tripId, {
+    required DateTime before,
+    int limit = 200,
+  }) async {
+    activityPurgeQueryCount++;
+    final entries = tripActivity[tripId] ?? const <String, Map<String, dynamic>>{};
+    final out = <String>[];
+    for (final MapEntry(:key, :value) in entries.entries) {
+      final rawExp = value['expireAt'];
+      final exp = rawExp is Timestamp ? rawExp.toDate() : (rawExp is DateTime ? rawExp : null);
+      if (exp != null && !exp.isAfter(before)) {
+        out.add(key);
+        if (out.length >= limit) break;
+      }
+    }
+    return out;
   }
 
   @override
@@ -96,6 +149,7 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
 
   @override
   Future<void> commitBatch(WriteBatch batch) async {
+    commitAttemptCount++;
     if (onBeforeCommit != null) {
       await onBeforeCommit!();
     }
@@ -103,7 +157,8 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
       throw Exception('Simulated Firestore network timeout / offline failure');
     }
     final fakeBatch = batch as _FakeV2WriteBatch;
-    if (fakeBatch.activityIds.any(refusedActivityIds.contains)) {
+    if (fakeBatch.activityIds.any(refusedActivityIds.contains) ||
+        fakeBatch.deleteKeys.any(refusedDeleteKeys.contains)) {
       throw Exception('[cloud_firestore/permission-denied] The caller does not have permission');
     }
     fakeBatch.execute();
@@ -258,6 +313,7 @@ class _FakeV2WriteBatch implements WriteBatch {
   final FakeFirestoreSyncV2Service service;
   final List<void Function()> operations = [];
   final List<String> activityIds = [];
+  final List<String> deleteKeys = [];
 
   _FakeV2WriteBatch(this.service);
 

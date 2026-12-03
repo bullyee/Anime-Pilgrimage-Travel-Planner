@@ -548,4 +548,371 @@ void main() {
       expect(counter.totalCalls, lessThan(10));
     });
   });
+
+  group('owner purges expired rows from Firestore', () {
+    final fixedNow = DateTime(2026, 12, 1, 12, 0);
+
+    Map<String, dynamic> tripDoc({String owner = me, String sharing = 'group', DateTime? deletedAt}) => {
+          'id': 't1',
+          'title': 'Uji',
+          'ownerId': owner,
+          'sharing': sharing,
+          'dayCount': 2,
+          'updatedAt': fixedNow,
+          'deletedAt': ?deletedAt,
+        };
+
+    Map<String, dynamic> dayDoc(String id, {DateTime? deletedAt, Object? expireAt}) => {
+          'id': id,
+          'tripId': 't1',
+          'sortKey': 'a0',
+          'updatedAt': fixedNow.subtract(const Duration(days: 40)),
+          if (deletedAt != null) 'deletedAt': Timestamp.fromDate(deletedAt),
+          'expireAt': ?expireAt,
+        };
+
+    Map<String, dynamic> stopDoc(String id, {DateTime? deletedAt, Object? expireAt, DateTime? updatedAt}) => {
+          'id': id,
+          'tripId': 't1',
+          'placeKey': 'anitabi:$id',
+          'name': 'Stop $id',
+          'lat': 34.9,
+          'lng': 135.8,
+          'addedBy': me,
+          'updatedAt': updatedAt ?? fixedNow.subtract(const Duration(days: 40)),
+          if (deletedAt != null) 'deletedAt': Timestamp.fromDate(deletedAt),
+          'expireAt': ?expireAt,
+        };
+
+    Map<String, dynamic> itemDoc(String id, String dayId, String stopId, {DateTime? deletedAt, Object? expireAt}) => {
+          'id': id,
+          'tripId': 't1',
+          'dayId': dayId,
+          'stopId': stopId,
+          'sortKey': 'a0',
+          'updatedAt': fixedNow.subtract(const Duration(days: 40)),
+          if (deletedAt != null) 'deletedAt': Timestamp.fromDate(deletedAt),
+          'expireAt': ?expireAt,
+        };
+
+    test('owner purges expired tombstones across days, stops and schedule_items while skipping ineligible docs', () async {
+      await sharedTrip('t1', owner: me);
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: cloud,
+        currentUserId: me,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+      cloud.emitUserTrips([tripDoc(owner: me)]);
+      await settle(200);
+
+      final expiredAt = Timestamp.fromDate(fixedNow.subtract(const Duration(hours: 2)));
+      final withinBufferAt = Timestamp.fromDate(fixedNow.subtract(const Duration(minutes: 30)));
+      final futureAt = Timestamp.fromDate(fixedNow.add(const Duration(days: 10)));
+      final oldDeletedAt = fixedNow.subtract(const Duration(days: 35));
+
+      cloud.emitDays('t1', RemoteDocList([
+        dayDoc('d_exp', deletedAt: oldDeletedAt, expireAt: expiredAt),
+        dayDoc('d_live'),
+      ], isFromCache: false));
+
+      cloud.emitStops('t1', RemoteDocList([
+        stopDoc('s_exp', deletedAt: oldDeletedAt, expireAt: expiredAt),
+        stopDoc('s_buf', deletedAt: oldDeletedAt, expireAt: withinBufferAt),
+        stopDoc('s_future', deletedAt: oldDeletedAt, expireAt: futureAt),
+        stopDoc('s_no_exp', deletedAt: oldDeletedAt),
+        stopDoc('s_int_exp', deletedAt: oldDeletedAt, expireAt: 0),
+        stopDoc('s_live_spoof', expireAt: expiredAt),
+      ], isFromCache: false));
+
+      cloud.emitScheduleItems('t1', RemoteDocList([
+        itemDoc('i_exp', 'd_live', 's_live_spoof', deletedAt: oldDeletedAt, expireAt: expiredAt),
+        itemDoc('i_live', 'd_live', 's_live_spoof'),
+      ], isFromCache: false));
+
+      await settle(300);
+
+      expect(
+        cloud.deletedLog,
+        unorderedEquals([
+          't1:days:d_exp',
+          't1:stops:s_exp',
+          't1:schedule_items:i_exp',
+        ]),
+      );
+    });
+
+    test('non-owner never purges tombstones or queries expired activity', () async {
+      await sharedTrip('t1', owner: 'user_bob');
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: cloud,
+        currentUserId: me,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+      cloud.emitUserTrips([tripDoc(owner: 'user_bob')]);
+      await settle(200);
+
+      final expiredAt = Timestamp.fromDate(fixedNow.subtract(const Duration(days: 5)));
+      final oldDeletedAt = fixedNow.subtract(const Duration(days: 35));
+
+      cloud.emitDays('t1', RemoteDocList([dayDoc('d_exp', deletedAt: oldDeletedAt, expireAt: expiredAt)], isFromCache: false));
+      cloud.emitStops('t1', RemoteDocList([stopDoc('s_exp', deletedAt: oldDeletedAt, expireAt: expiredAt)], isFromCache: false));
+      cloud.emitScheduleItems('t1', RemoteDocList([itemDoc('i_exp', 'd_exp', 's_exp', deletedAt: oldDeletedAt, expireAt: expiredAt)], isFromCache: false));
+      cloud.emitActivity('t1', RemoteDocList([
+        {
+          'id': 'a_exp',
+          'tripId': 't1',
+          'actorId': 'user_bob',
+          'action': 'remove_stop',
+          'entityType': 'stop',
+          'entityId': 's_exp',
+          'summary': 'removed',
+          'createdAt': Timestamp.fromDate(oldDeletedAt),
+          'expireAt': expiredAt,
+        },
+      ], isFromCache: false));
+
+      await settle(300);
+      expect(cloud.activityPurgeQueryCount, 0);
+      expect(cloud.deletedLog, isEmpty);
+    });
+
+    test('cached snapshots never trigger purge; server snapshots do', () async {
+      await sharedTrip('t1', owner: me);
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: cloud,
+        currentUserId: me,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+
+      final expiredAt = Timestamp.fromDate(fixedNow.subtract(const Duration(days: 5)));
+      final oldDeletedAt = fixedNow.subtract(const Duration(days: 35));
+
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: true);
+      await settle(200);
+      cloud.emitStops('t1', RemoteDocList([stopDoc('s_exp', deletedAt: oldDeletedAt, expireAt: expiredAt)], isFromCache: true));
+      await settle(200);
+
+      expect(cloud.activityPurgeQueryCount, 0);
+      expect(cloud.deletedLog, isEmpty);
+
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      cloud.emitStops('t1', RemoteDocList([stopDoc('s_exp', deletedAt: oldDeletedAt, expireAt: expiredAt)], isFromCache: false));
+      await settle(200);
+
+      expect(cloud.activityPurgeQueryCount, 1);
+      expect(cloud.deletedLog, ['t1:stops:s_exp']);
+    });
+
+    test('activity purge queries beyond the newest-200 stream and runs once per session', () async {
+      await sharedTrip('t1', owner: me);
+      cloud.tripActivity['t1'] = {
+        'a_old_1': {'id': 'a_old_1', 'expireAt': Timestamp.fromDate(fixedNow.subtract(const Duration(days: 5)))},
+        'a_old_2': {'id': 'a_old_2', 'expireAt': Timestamp.fromDate(fixedNow.subtract(const Duration(days: 2)))},
+        'a_fresh': {'id': 'a_fresh', 'expireAt': Timestamp.fromDate(fixedNow.add(const Duration(days: 5)))},
+      };
+
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: cloud,
+        currentUserId: me,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      await settle(250);
+      // Repeated server userTrips snapshot must not re-query activity.
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      await settle(250);
+
+      expect(cloud.activityPurgeQueryCount, 1);
+      expect(cloud.deletedLog, unorderedEquals(['t1:activity:a_old_1', 't1:activity:a_old_2']));
+      expect(cloud.tripActivity['t1']!.keys, ['a_fresh']);
+    });
+
+    test('one refused delete falls back to single deletes, skips retries, and leaves TripSyncStatus synced', () async {
+      await sharedTrip('t1', owner: me);
+      cloud.refusedDeleteKeys.add('t1:stops:s_restored');
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: cloud,
+        currentUserId: me,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      await settle(200);
+
+      final expiredAt = Timestamp.fromDate(fixedNow.subtract(const Duration(days: 5)));
+      final oldDeletedAt = fixedNow.subtract(const Duration(days: 35));
+      final docs = RemoteDocList([
+        stopDoc('s_ok_1', deletedAt: oldDeletedAt, expireAt: expiredAt),
+        stopDoc('s_restored', deletedAt: oldDeletedAt, expireAt: expiredAt),
+        stopDoc('s_ok_2', deletedAt: oldDeletedAt, expireAt: expiredAt),
+      ], isFromCache: false);
+
+      cloud.emitStops('t1', docs);
+      await settle(300);
+
+      expect(cloud.deletedLog, unorderedEquals(['t1:stops:s_ok_1', 't1:stops:s_ok_2']));
+      expect(engine.getTripSyncStatus('t1'), TripSyncStatus.synced);
+
+      final commitsAfterFirst = cloud.commitAttemptCount;
+      // Re-emitting the snapshot with s_restored still present must not retry it.
+      cloud.emitStops('t1', RemoteDocList([
+        stopDoc('s_restored', deletedAt: oldDeletedAt, expireAt: expiredAt),
+      ], isFromCache: false));
+      await settle(200);
+      expect(cloud.commitAttemptCount, commitsAfterFirst);
+    });
+
+    test('systemic permission-denied aborts single-delete fallback after 2 consecutive errors', () async {
+      await sharedTrip('t1', owner: me);
+      for (var i = 0; i < 5; i++) {
+        cloud.refusedDeleteKeys.add('t1:stops:s_$i');
+      }
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: cloud,
+        currentUserId: me,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      await settle(200);
+      cloud.commitAttemptCount = 0;
+
+      final expiredAt = Timestamp.fromDate(fixedNow.subtract(const Duration(days: 5)));
+      final oldDeletedAt = fixedNow.subtract(const Duration(days: 35));
+      cloud.emitStops('t1', RemoteDocList([
+        for (var i = 0; i < 5; i++) stopDoc('s_$i', deletedAt: oldDeletedAt, expireAt: expiredAt),
+      ], isFromCache: false));
+      await settle(300);
+
+      // 1 whole-batch attempt + 2 consecutive single-doc attempts, then aborts.
+      expect(cloud.commitAttemptCount, 3);
+      expect(cloud.deletedLog, isEmpty);
+      expect(engine.getTripSyncStatus('t1'), TripSyncStatus.synced);
+    });
+
+    test('transient offline failure does not set error status and retries on next server snapshot', () async {
+      await sharedTrip('t1', owner: me);
+      cloud.failCommit = true;
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: cloud,
+        currentUserId: me,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      await settle(200);
+
+      final expiredAt = Timestamp.fromDate(fixedNow.subtract(const Duration(days: 5)));
+      final oldDeletedAt = fixedNow.subtract(const Duration(days: 35));
+      final docs = RemoteDocList([
+        stopDoc('s_retry', deletedAt: oldDeletedAt, expireAt: expiredAt),
+      ], isFromCache: false);
+
+      cloud.emitStops('t1', docs);
+      await settle(250);
+      expect(cloud.deletedLog, isEmpty);
+      expect(engine.getTripSyncStatus('t1'), isNot(TripSyncStatus.error));
+
+      cloud.failCommit = false;
+      cloud.emitStops('t1', docs);
+      await settle(250);
+      expect(cloud.deletedLog, ['t1:stops:s_retry']);
+    });
+
+    test('after owner purges an expired stop, a reconnecting member hides it without ghost rows', () async {
+      final old = fixedNow.subtract(const Duration(days: 40));
+      final expiredAt = Timestamp.fromDate(fixedNow.subtract(const Duration(days: 5)));
+      cloud.trips['t1'] = tripDoc(owner: me);
+      cloud.tripStops['t1'] = {
+        's_kept': stopDoc('s_kept', updatedAt: old),
+        's_purged': stopDoc('s_purged', deletedAt: old, expireAt: expiredAt, updatedAt: old),
+      };
+
+      // Owner connects and purges s_purged from cloud.
+      await sharedTrip('t1', owner: me);
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: cloud,
+        currentUserId: me,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      await settle(150);
+      cloud.emitStops('t1', RemoteDocList(cloud.tripStops['t1']!.values.toList(), isFromCache: false));
+      await settle(250);
+      expect(cloud.tripStops['t1']!.keys, ['s_kept']);
+
+      // Offline collaborator Bob missed the tombstone and reconnects to the post-purge cloud.
+      final previousWarnSetting = driftRuntimeOptions.dontWarnAboutMultipleDatabases;
+      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+      addTearDown(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = previousWarnSetting);
+
+      final bobDb = AppDatabase.forTesting(NativeDatabase.memory());
+      final bobEngine = SyncEngineServiceV2(
+        localDb: bobDb,
+        firestoreSync: cloud,
+        currentUserId: 'user_bob',
+        now: () => fixedNow,
+      );
+      addTearDown(() async {
+        bobEngine.stopSync();
+        await bobDb.close();
+      });
+
+      await bobDb.into(bobDb.trips).insert(TripsCompanion.insert(
+            id: 't1',
+            title: 'Uji',
+            ownerId: me,
+            sharing: const Value('group'),
+            dayCount: const Value(2),
+            updatedAt: Value(old),
+          ));
+      for (final id in ['s_kept', 's_purged']) {
+        await bobDb.into(bobDb.stops).insert(StopsCompanion.insert(
+              id: id,
+              tripId: 't1',
+              placeKey: 'anitabi:$id',
+              name: 'Stop $id',
+              lat: 34.9,
+              lng: 135.8,
+              addedBy: me,
+              updatedAt: Value(old),
+              updatedBy: const Value(me),
+              syncStatus: const Value(0),
+            ));
+      }
+
+      bobEngine.startSync();
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      await settle(150);
+      cloud.emitStops('t1', RemoteDocList(cloud.tripStops['t1']!.values.toList(), isFromCache: false));
+      await settle(250);
+
+      final bobStops = {for (final s in await bobDb.select(bobDb.stops).get()) s.id: s};
+      expect(bobStops['s_kept']!.deletedAt, isNull);
+      expect(bobStops['s_purged']!.deletedAt, isNotNull);
+      expect(bobStops['s_purged']!.updatedBy, isNull);
+      expect(bobStops['s_purged']!.syncStatus, 0);
+    });
+  });
 }
