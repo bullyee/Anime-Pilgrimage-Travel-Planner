@@ -83,6 +83,7 @@ class TripPhotoService {
     String? stopId,
     String? dayId,
     String? caption,
+    TripPhotoUploadQuality? quality,
     bool interactive = true,
   }) async {
     if (uploadedBy.trim().isEmpty || uploadedBy == _guestUserId) {
@@ -168,6 +169,7 @@ class TripPhotoService {
       tripId: tripId,
       tripTitle: trip.title,
       stopId: stopId,
+      quality: quality,
       interactive: interactive,
     );
 

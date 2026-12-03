@@ -47,8 +47,42 @@ class _FakeDriveBackend {
   final Set<String> files = {'drive_existing'};
   final List<String> deletedIds = [];
   final List<String> uploadedBodies = [];
+  final List<Uint8List> uploadedRawRequests = [];
   int uploadCount = 0;
   bool failDelete = false;
+
+  /// Extracts the binary image part from the multipart/related upload body.
+  Uint8List uploadedImageBytesAt(int index) {
+    final body = uploadedRawRequests[index];
+    final marker = utf8.encode('\r\n\r\n');
+    // Skip first \r\n\r\n (after JSON part headers), then JSON body, then second \r\n\r\n (after image headers).
+    int findHeaderEnd(int start) {
+      for (var i = start; i <= body.length - 4; i++) {
+        if (body[i] == marker[0] &&
+            body[i + 1] == marker[1] &&
+            body[i + 2] == marker[2] &&
+            body[i + 3] == marker[3]) {
+          return i + 4;
+        }
+      }
+      return -1;
+    }
+
+    final jsonStart = findHeaderEnd(0);
+    final imgStart = findHeaderEnd(jsonStart);
+    final closingBoundary = utf8.encode('\r\n--');
+    var imgEnd = body.length;
+    for (var i = body.length - closingBoundary.length; i >= imgStart; i--) {
+      if (body[i] == closingBoundary[0] &&
+          body[i + 1] == closingBoundary[1] &&
+          body[i + 2] == closingBoundary[2] &&
+          body[i + 3] == closingBoundary[3]) {
+        imgEnd = i;
+        break;
+      }
+    }
+    return Uint8List.sublistView(body, imgStart, imgEnd);
+  }
 
   late final MockClient client = MockClient((req) async {
     if (req.method == 'GET' && req.url.path == '/drive/v3/files') {
@@ -73,6 +107,7 @@ class _FakeDriveBackend {
       uploadCount++;
       final fileId = 'drive_photo_$uploadCount';
       files.add(fileId);
+      uploadedRawRequests.add(Uint8List.fromList(req.bodyBytes));
       uploadedBodies.add(utf8.decode(req.bodyBytes, allowMalformed: true));
       return http.Response(
         jsonEncode({
@@ -226,6 +261,136 @@ void main() {
     });
   });
 
+  group('GoogleDriveFrameService.prepareTripPhotoForDrive', () {
+    Uint8List injectJpegSegment(Uint8List jpeg, int marker, Uint8List payload) {
+      final segLen = payload.length + 2;
+      return Uint8List.fromList([
+        jpeg[0],
+        jpeg[1],
+        0xFF,
+        marker,
+        (segLen >> 8) & 0xFF,
+        segLen & 0xFF,
+        ...payload,
+        ...jpeg.sublist(2),
+      ]);
+    }
+
+    Uint8List injectPngChunk(Uint8List png, String type, Uint8List payload) {
+      // Insert right after IHDR (8-byte sig + 25-byte IHDR = offset 33).
+      const insertAt = 33;
+      final len = payload.length;
+      final typeBytes = utf8.encode(type);
+      return Uint8List.fromList([
+        ...png.sublist(0, insertAt),
+        (len >> 24) & 0xFF,
+        (len >> 16) & 0xFF,
+        (len >> 8) & 0xFF,
+        len & 0xFF,
+        ...typeBytes,
+        ...payload,
+        0, 0, 0, 0, // dummy CRC for test chunk
+        ...png.sublist(insertAt),
+      ]);
+    }
+
+    test('original mode preserves 3000x2000 JPEG resolution and Orientation 6 while stripping GPS, Make, XMP, and COM', () async {
+      final large = img.Image(width: 3000, height: 2000);
+      large.exif.imageIfd.orientation = 6;
+      large.exif.imageIfd['Make'] = 'ProbeCam';
+      large.exif.gpsIfd.gpsLatitude = 34.89;
+      large.exif.gpsIfd.gpsLatitudeRef = 'N';
+      large.exif.gpsIfd.gpsLongitude = 135.80;
+      large.exif.gpsIfd.gpsLongitudeRef = 'E';
+      var raw = Uint8List.fromList(img.encodeJpg(large, quality: 95));
+      raw = injectJpegSegment(raw, 0xE1, Uint8List.fromList(utf8.encode('http://ns.adobe.com/xap/1.0/\x00<xmp>SecretGPS</xmp>')));
+      raw = injectJpegSegment(raw, 0xFE, Uint8List.fromList(utf8.encode('SecretComment')));
+
+      final prepared = await GoogleDriveFrameService.prepareTripPhotoForDrive(raw);
+      final preparedText = utf8.decode(prepared, allowMalformed: true);
+      expect(preparedText, isNot(contains('SecretGPS')));
+      expect(preparedText, isNot(contains('SecretComment')));
+      expect(preparedText, isNot(contains('ProbeCam')));
+
+      final exif = img.decodeJpgExif(prepared);
+      expect(exif, isNotNull);
+      expect(exif!.gpsIfd.isEmpty, isTrue);
+      expect(exif.imageIfd['Make'], isNull);
+      expect(exif.imageIfd.orientation, 6);
+
+      // Raw JPEG header remains 3000x2000; baking orientation yields 2000x3000 (never downscaled to 2048px).
+      final info = img.findDecoderForData(prepared)!.startDecode(prepared)!;
+      expect(info.width, 3000);
+      expect(info.height, 2000);
+      final baked = img.bakeOrientation(img.decodeImage(prepared)!);
+      expect(baked.width, 2000);
+      expect(baked.height, 3000);
+    });
+
+    test('original mode removes EXIF segment completely when JPEG has Orientation 1 and GPS/Make', () async {
+      final large = img.Image(width: 2400, height: 1600);
+      large.exif.imageIfd.orientation = 1;
+      large.exif.imageIfd['Make'] = 'SecretCamera';
+      large.exif.gpsIfd.gpsLatitude = 35.0;
+      large.exif.gpsIfd.gpsLatitudeRef = 'N';
+      final raw = Uint8List.fromList(img.encodeJpg(large, quality: 92));
+
+      final prepared = await GoogleDriveFrameService.prepareTripPhotoForDrive(raw);
+      expect(img.decodeJpgExif(prepared), isNull);
+      final decoded = img.decodeImage(prepared)!;
+      expect(decoded.width, 2400);
+      expect(decoded.height, 1600);
+    });
+
+    test('original mode preserves PNG resolution and strips tEXt and eXIf chunks', () async {
+      final pngImg = img.Image(width: 2500, height: 1500);
+      var rawPng = Uint8List.fromList(img.encodePng(pngImg));
+      rawPng = injectPngChunk(rawPng, 'tEXt', Uint8List.fromList(utf8.encode('Author\x00SecretAuthor')));
+      rawPng = injectPngChunk(rawPng, 'eXIf', Uint8List.fromList(utf8.encode('SecretExifPayload')));
+
+      final prepared = await GoogleDriveFrameService.prepareTripPhotoForDrive(rawPng);
+      expect(prepared.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
+      final text = utf8.decode(prepared, allowMalformed: true);
+      expect(text, isNot(contains('SecretAuthor')));
+      expect(text, isNot(contains('SecretExifPayload')));
+      final decoded = img.decodePng(prepared)!;
+      expect(decoded.width, 2500);
+      expect(decoded.height, 1500);
+    });
+
+    test('opt-in downscaled mode downscales to 2048px, bakes orientation, and strips EXIF', () async {
+      final large = img.Image(width: 3000, height: 2000);
+      large.exif.imageIfd.orientation = 6;
+      large.exif.imageIfd['Make'] = 'ProbeCam';
+      large.exif.gpsIfd.gpsLatitude = 34.89;
+      large.exif.gpsIfd.gpsLatitudeRef = 'N';
+      final raw = Uint8List.fromList(img.encodeJpg(large, quality: 95));
+
+      final prepared = await GoogleDriveFrameService.prepareTripPhotoForDrive(
+        raw,
+        quality: TripPhotoUploadQuality.downscaled,
+      );
+      final out = img.decodeImage(prepared)!;
+      expect(out.width, 1365);
+      expect(out.height, 2048);
+      expect(out.exif.gpsIfd.isEmpty, isTrue);
+      expect(out.exif.imageIfd['Make'], isNull);
+      expect(out.exif.imageIfd.orientation, isNull);
+    });
+
+    test('throws FormatException on undecodable bytes in both modes', () async {
+      final garbage = Uint8List.fromList([1, 2, 3, 4, 5, 6]);
+      await expectLater(
+        GoogleDriveFrameService.prepareTripPhotoForDrive(garbage, quality: TripPhotoUploadQuality.original),
+        throwsA(isA<FormatException>()),
+      );
+      await expectLater(
+        GoogleDriveFrameService.prepareTripPhotoForDrive(garbage, quality: TripPhotoUploadQuality.downscaled),
+        throwsA(isA<FormatException>()),
+      );
+    });
+  });
+
   group('TripPhotoService.shareLocalPhoto', () {
     test('uploads to Drive, writes Firestore doc, updates db.photos preserving columns, records journal & activity', () async {
       final (trip, stop, day) = await seedSharedTrip();
@@ -343,6 +508,64 @@ void main() {
       final row = await (db.select(db.photos)..where((p) => p.id.equals('ph_owned_by_a'))).getSingle();
       expect(row.tripId, tripA.id);
       expect(row.isShared, isFalse);
+    });
+
+    test('shareLocalPhoto keeps original resolution by default (with GPS stripped) and downscales when opted in', () async {
+      final (trip, stop, _) = await seedSharedTrip();
+      final large = img.Image(width: 3000, height: 2000);
+      large.exif.imageIfd.orientation = 6;
+      large.exif.imageIfd['Make'] = 'ProbeCam';
+      large.exif.gpsIfd.gpsLatitude = 34.89;
+      large.exif.gpsIfd.gpsLatitudeRef = 'N';
+      final rawLarge = Uint8List.fromList(img.encodeJpg(large, quality: 95));
+
+      fakeFiles['/photos/orig.jpg'] = rawLarge;
+      fakeFiles['/photos/down.jpg'] = rawLarge;
+
+      await db.into(db.photos).insert(
+            PhotosCompanion.insert(
+              id: 'ph_orig',
+              placeKey: 'pl_uji',
+              localPath: '/photos/orig.jpg',
+            ),
+          );
+      await db.into(db.photos).insert(
+            PhotosCompanion.insert(
+              id: 'ph_down',
+              placeKey: 'pl_uji',
+              localPath: '/photos/down.jpg',
+            ),
+          );
+
+      // Default quality: original resolution preserved, GPS/Make stripped.
+      await service.shareLocalPhoto(
+        tripId: trip.id,
+        localPhotoId: 'ph_orig',
+        uploadedBy: 'alice',
+        stopId: stop.id,
+      );
+      final origUploaded = driveBackend.uploadedImageBytesAt(0);
+      final origInfo = img.findDecoderForData(origUploaded)!.startDecode(origUploaded)!;
+      expect(origInfo.width, 3000);
+      expect(origInfo.height, 2000);
+      final origExif = img.decodeJpgExif(origUploaded)!;
+      expect(origExif.gpsIfd.isEmpty, isTrue);
+      expect(origExif.imageIfd['Make'], isNull);
+      expect(origExif.imageIfd.orientation, 6);
+
+      // Explicit opt-in downscaled quality: resized to 2048px longest edge, orientation baked, EXIF stripped.
+      await service.shareLocalPhoto(
+        tripId: trip.id,
+        localPhotoId: 'ph_down',
+        uploadedBy: 'alice',
+        stopId: stop.id,
+        quality: TripPhotoUploadQuality.downscaled,
+      );
+      final downUploaded = driveBackend.uploadedImageBytesAt(1);
+      final downDecoded = img.decodeImage(downUploaded)!;
+      expect(downDecoded.width, 1365);
+      expect(downDecoded.height, 2048);
+      expect(downDecoded.exif.gpsIfd.isEmpty, isTrue);
     });
 
     test('rejects guest user, private trip, deleted trip, missing photo, and cross-trip stop BEFORE Drive upload', () async {
