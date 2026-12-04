@@ -29,7 +29,7 @@ final driveFrameCleanupProvider = Provider<DriveFrameCleanup>(
 );
 
 Stream<void> _relevantChanges(AppDatabase db) =>
-    db.tableUpdates(TableUpdateQuery.onAllTables([db.trips, db.stops, db.newReferenceImages])).map((_) {});
+    db.tableUpdates(TableUpdateQuery.onAllTables([db.trips, db.stops, db.newReferenceImages, db.photos])).map((_) {});
 
 /// How many Drive removals are waiting (trips to take back, single files no
 /// frame needs, a pending "remove all"): they finish by themselves when

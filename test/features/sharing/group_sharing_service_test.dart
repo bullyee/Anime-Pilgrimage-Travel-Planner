@@ -500,4 +500,63 @@ void main() {
       expect(other.ownerId, 'user_david'); // Untouched
     });
   });
+
+  group('GroupSharingService - Shared Trip Photo Cleanup', () {
+    test('leaveTrip, removeMember, and unshareTrip clean up Firestore photos and local shared flags', () async {
+      await db.into(db.places).insert(
+            PlacesCompanion.insert(placeKey: 'pl_1', name: 'Spot', lat: 35.0, lng: 135.0),
+          );
+      await db.into(db.trips).insert(
+            TripsCompanion.insert(
+              id: 'trip_ph',
+              title: 'Photo Cleanup Trip',
+              ownerId: currentUserId,
+              sharing: const Value('group'),
+            ),
+          );
+      await db.into(db.photos).insert(
+            PhotosCompanion.insert(
+              id: 'ph_bob_1',
+              placeKey: 'pl_1',
+              tripId: const Value('trip_ph'),
+              localPath: '/local/bob.jpg',
+              remoteUrl: const Value('https://drive.google.com/uc?export=download&id=df_bob'),
+              isShared: const Value(true),
+            ),
+          );
+
+      fakeFirestore.tripsV2['trip_ph'] = {
+        'id': 'trip_ph',
+        'ownerId': currentUserId,
+        'sharing': 'group',
+        'members': [currentUserId, 'user_bob', 'user_charlie'],
+      };
+      fakeFirestore.members['trip_ph'] = {
+        currentUserId: {'userId': currentUserId, 'role': 'owner'},
+        'user_bob': {'userId': 'user_bob', 'role': 'editor'},
+        'user_charlie': {'userId': 'user_charlie', 'role': 'editor'},
+      };
+      fakeFirestore.photos['trip_ph'] = {
+        'ph_alice_1': {'id': 'ph_alice_1', 'uploadedBy': currentUserId},
+        'ph_bob_1': {'id': 'ph_bob_1', 'uploadedBy': 'user_bob'},
+        'ph_charlie_1': {'id': 'ph_charlie_1', 'uploadedBy': 'user_charlie'},
+      };
+
+      final bobService = GroupSharingService(firestore: fakeFirestore, db: db, currentUserId: 'user_bob');
+      await bobService.leaveTrip('trip_ph');
+      expect(fakeFirestore.photos['trip_ph']!.containsKey('ph_bob_1'), isFalse);
+      expect(fakeFirestore.photos['trip_ph']!.containsKey('ph_alice_1'), isTrue);
+      final bobRow = await (db.select(db.photos)..where((p) => p.id.equals('ph_bob_1'))).getSingle();
+      expect(bobRow.isShared, isFalse);
+      expect(bobRow.remoteUrl, isNull);
+
+      await sharingService.removeMember('trip_ph', 'user_charlie');
+      expect(fakeFirestore.photos['trip_ph']!.containsKey('ph_charlie_1'), isFalse);
+      expect(fakeFirestore.photos['trip_ph']!.containsKey('ph_alice_1'), isTrue);
+
+      await sharingService.unshareTrip('trip_ph');
+      expect(fakeFirestore.tripsV2['trip_ph']!['sharing'], 'private');
+      expect(fakeFirestore.photos['trip_ph'], isEmpty);
+    });
+  });
 }

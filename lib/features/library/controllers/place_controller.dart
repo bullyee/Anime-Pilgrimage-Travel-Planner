@@ -13,7 +13,9 @@ import '../../../core/database/database.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../core/utils/platform_media.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../poi/services/background_photo_save.dart' show galleryAlbum;
+import '../../sync/providers/sync_v2_providers.dart';
 import '../../trip/controllers/trips_controller.dart' show isoDate;
 import '../models/frames.dart';
 import '../providers/place_providers.dart';
@@ -46,6 +48,7 @@ final placeControllerProvider = NotifierProvider<PlaceController, AsyncValue<voi
 
 class PlaceController extends Notifier<AsyncValue<void>> {
   static const _uuid = Uuid();
+  static const _guestUserId = 'guest_local_user';
 
   @override
   AsyncValue<void> build() => const AsyncData(null);
@@ -180,8 +183,13 @@ class PlaceController extends Notifier<AsyncValue<void>> {
 
   Future<AppResult<void>> deletePhoto(Photo photo) {
     return _run(() async {
+      if (photo.isShared && photo.tripId != null && ref.read(currentUserIdProvider) != _guestUserId) {
+        await ref.read(firestoreSyncV2ServiceProvider).deleteTripPhoto(
+              tripId: photo.tripId!,
+              photoId: photo.id,
+            );
+      }
       await ref.read(placeRepositoryProvider).deletePhoto(photo.id);
-      await _deleteFile(photo.localPath);
     });
   }
 

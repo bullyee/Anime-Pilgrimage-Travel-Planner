@@ -45,11 +45,19 @@ class FakeDrive {
   /// Goes offline after this many deletes.
   int? offlineAfterDeletes;
 
-  void add(String id, {String? tripId, String? frameId, bool folder = false, String? name, String? parent}) {
+  void add(
+    String id, {
+    String? tripId,
+    String? frameId,
+    String? photoId,
+    bool folder = false,
+    String? name,
+    String? parent,
+  }) {
     files[id] = {
-      'name': name ?? (folder ? 'Trip $tripId' : 'frame_$frameId.jpg'),
+      'name': name ?? (folder ? 'Trip $tripId' : (photoId != null ? 'photo_$photoId.jpg' : 'frame_$frameId.jpg')),
       'mimeType': folder ? _folderMime : 'image/jpeg',
-      'appProperties': {'tripId': ?tripId, 'frameId': ?frameId},
+      'appProperties': {'tripId': ?tripId, 'frameId': ?frameId, 'photoId': ?photoId},
       'parent': parent,
     };
   }
@@ -587,5 +595,109 @@ void main() {
     addTearDown(container.dispose);
     await container.read(driveCleanupRunnerProvider).sweep();
     expect(fake.calls, isEmpty);
+  });
+
+  group('shared trip photos cleanup protection', () {
+    test('sweep keeps shared TripPhoto Drive files through the 30-day restore window, then deletes after expiry', () async {
+      final trip = await sharedTrip('Uji Photo Trip');
+      fake.add('photo_drive_1', tripId: trip.id, photoId: 'local_ph_1');
+      await journal.recordPhotoFile('photo_drive_1', trip.id);
+      await db.into(db.photos).insert(
+            PhotosCompanion.insert(
+              id: 'local_ph_1',
+              placeKey: 'pl1',
+              tripId: Value(trip.id),
+              localPath: '/local/shot.jpg',
+              remoteUrl: Value(driveUrl('photo_drive_1')),
+              isShared: const Value(true),
+            ),
+          );
+
+      // While the shared trip is live, sweep must NOT delete the photo's Drive file.
+      final firstSweep = await cleanup.sweep(db);
+      expect(firstSweep.deleted, 0);
+      expect(fake.files.containsKey('photo_drive_1'), isTrue);
+
+      // Soft-deleting the trip within the 30-day trash restore window also preserves the photo's Drive file.
+      await tripRepo.deleteTrip(trip.id);
+      final duringTrashSweep = await cleanup.sweep(db);
+      expect(duringTrashSweep.deleted, 0);
+      expect(fake.files.containsKey('photo_drive_1'), isTrue);
+
+      // Once the 30-day restore window has expired, sweep removes the Drive file and clears isShared/remoteUrl.
+      final expiredDeletedAt = DateTime.now().subtract(const Duration(days: 31));
+      await (db.update(db.trips)..where((t) => t.id.equals(trip.id))).write(
+        TripsCompanion(deletedAt: Value(expiredDeletedAt)),
+      );
+      final expiredSweep = await cleanup.sweep(db);
+      expect(expiredSweep.deleted, 1);
+      expect(fake.files.containsKey('photo_drive_1'), isFalse);
+
+      final photoRow = await (db.select(db.photos)..where((p) => p.id.equals('local_ph_1'))).getSingle();
+      expect(photoRow.isShared, isFalse);
+      expect(photoRow.remoteUrl, isNull);
+      expect(photoRow.localPath, '/local/shot.jpg');
+    });
+
+    test('removeTripFramesFromDrive and removeAllSharedFramesFromDrive preserve live shared trip photos and folders', () async {
+      final (trip, _) = await tripWithUploads();
+      fake.add('photo_drive_live', tripId: trip.id, photoId: 'ph_live', parent: 'folder_k');
+      await journal.recordPhotoFile('photo_drive_live', trip.id);
+      await db.into(db.photos).insert(
+            PhotosCompanion.insert(
+              id: 'ph_live',
+              placeKey: 'pl1',
+              tripId: Value(trip.id),
+              localPath: '/local/live.jpg',
+              remoteUrl: Value(driveUrl('photo_drive_live')),
+              isShared: const Value(true),
+            ),
+          );
+
+      final tripRes = await cleanup.removeTripFramesFromDrive(db, trip.id, interactive: true);
+      expect(tripRes.framesReset, 2);
+      expect(fake.files.containsKey('photo_drive_live'), isTrue);
+      expect(fake.files.containsKey('folder_k'), isTrue);
+      expect(fake.files.containsKey('d1'), isFalse);
+      expect(fake.files.containsKey('d2'), isFalse);
+
+      fake.add('app_root', name: GoogleDriveFrameService.appFolderName, folder: true);
+      await cleanup.removeAllSharedFramesFromDrive(db, interactive: true);
+      expect(fake.files.containsKey('photo_drive_live'), isTrue);
+      expect(fake.files.containsKey('folder_k'), isTrue);
+      expect(fake.files.containsKey('app_root'), isTrue);
+      expect((await journal.read()).photoFileIds, {'photo_drive_live'});
+    });
+
+    test('sweep respects retainedPhotoTripsUntilMs for 30 days on collaborator privatized trips', () async {
+      final trip = await sharedTrip('Owner Deleted Trip');
+      fake.add('collab_ph', tripId: trip.id, photoId: 'ph_c');
+      await journal.recordPhotoFile('collab_ph', trip.id);
+      await (db.update(db.trips)..where((t) => t.id.equals(trip.id)))
+          .write(const TripsCompanion(sharing: Value('private')));
+      await journal.retainTripPhotosUntil(trip.id, DateTime.now().add(const Duration(days: 20)));
+
+      await cleanup.sweep(db);
+      expect(fake.files.containsKey('collab_ph'), isTrue);
+
+      await journal.retainTripPhotosUntil(trip.id, DateTime.now().subtract(const Duration(seconds: 1)));
+      await cleanup.sweep(db);
+      expect(fake.files.containsKey('collab_ph'), isFalse);
+      expect((await journal.read()).retainedPhotoTripsUntilMs, isEmpty);
+    });
+
+    test('listAppFiles includes shared trip photo files tagged with photoId', () async {
+      final drive = GoogleDriveFrameService(
+        client: fake.client,
+        getToken: ({bool interactive = true}) async => 'tok',
+        retryDelays: const [],
+      );
+      fake.add('photo_drive_1', tripId: 't_x', photoId: 'ph_x');
+      fake.add('unrelated_file', name: 'notes.txt');
+
+      final files = await drive.listAppFiles(tripId: 't_x');
+      expect(files.map((f) => f.id).toList(), ['photo_drive_1']);
+      expect(files.single.photoId, 'ph_x');
+    });
   });
 }

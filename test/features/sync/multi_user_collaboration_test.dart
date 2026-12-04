@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/features/sync/services/firestore_sync_v2_service.dart';
 import 'package:trip_planner/features/sync/services/sync_engine_service_v2.dart';
+import 'package:trip_planner/features/trip/models/trip_photo.dart';
 import 'package:trip_planner/features/trip/repositories/trip_repository.dart';
 
 import 'sync_engine_v2_test.dart' show mergeFrameShots;
@@ -248,6 +249,16 @@ class SharedCollaborativeCloud extends Fake implements FirestoreSyncV2Service {
 
   /// Activity entries pushed by any member, per trip.
   final Map<String, Map<String, Map<String, dynamic>>> tripActivity = {};
+  final Map<String, Map<String, TripPhoto>> tripPhotos = {};
+  final Map<String, StreamController<TripPhotosSnapshot>> photoSnapshotControllers = {};
+
+  void _emitPhotos(String tripId) {
+    final list = (tripPhotos[tripId]?.values ?? const <TripPhoto>[]).toList()
+      ..sort((a, b) => b.displayTime.compareTo(a.displayTime));
+    photoSnapshotControllers
+        .putIfAbsent(tripId, () => StreamController.broadcast())
+        .add(TripPhotosSnapshot(photos: list, isFromCache: false));
+  }
 
   @override
   void buildActivityBatchOperation(WriteBatch batch, TripActivity entry) {
@@ -266,6 +277,43 @@ class SharedCollaborativeCloud extends Fake implements FirestoreSyncV2Service {
   @override
   Stream<List<Map<String, dynamic>>> watchTripActivity(String tripId, {int limit = 200}) async* {
     yield (tripActivity[tripId]?.values ?? []).map((a) => Map<String, dynamic>.from(a)).toList();
+  }
+
+  @override
+  Future<void> recordTripPhoto(TripPhoto photo) async {
+    tripPhotos.putIfAbsent(photo.tripId, () => {})[photo.id] = photo;
+    _emitPhotos(photo.tripId);
+  }
+
+  @override
+  Future<void> updateTripPhoto(TripPhoto photo) => recordTripPhoto(photo);
+
+  @override
+  Future<void> deleteTripPhoto({required String tripId, required String photoId}) async {
+    tripPhotos[tripId]?.remove(photoId);
+    _emitPhotos(tripId);
+  }
+
+  @override
+  Future<int> deleteAllTripPhotos(String tripId) async {
+    final count = tripPhotos.remove(tripId)?.length ?? 0;
+    _emitPhotos(tripId);
+    return count;
+  }
+
+  @override
+  Stream<List<TripPhoto>> watchTripPhotos(String tripId) async* {
+    final list = (tripPhotos[tripId]?.values ?? const <TripPhoto>[]).toList()
+      ..sort((a, b) => b.displayTime.compareTo(a.displayTime));
+    yield list;
+  }
+
+  @override
+  Stream<TripPhotosSnapshot> watchTripPhotosSnapshot(String tripId) async* {
+    final list = (tripPhotos[tripId]?.values ?? const <TripPhoto>[]).toList()
+      ..sort((a, b) => b.displayTime.compareTo(a.displayTime));
+    yield TripPhotosSnapshot(photos: list, isFromCache: false);
+    yield* photoSnapshotControllers.putIfAbsent(tripId, () => StreamController.broadcast()).stream;
   }
 
   @override
