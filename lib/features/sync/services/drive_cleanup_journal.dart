@@ -24,25 +24,45 @@ class DriveCleanupState {
   /// "Remove all my shared frames" was asked for and hasn't finished yet.
   final bool pendingAll;
 
+  /// Subset of [files] keys that belong to opt-in shared trip photos (not
+  /// stop reference frames), so frame-only cleanup never deletes live photos.
+  final Set<String> photoFileIds;
+
+  /// Collaborator trips soft-deleted by their owner whose shared photos must
+  /// stay on Drive until the 30-day restore window expires (`tripId -> epochMs`).
+  final Map<String, int> retainedPhotoTripsUntilMs;
+
   const DriveCleanupState({
     this.files = const {},
     this.folders = const {},
     this.pendingTrips = const [],
     this.pendingAll = false,
+    this.photoFileIds = const {},
+    this.retainedPhotoTripsUntilMs = const {},
   });
 
-  bool get isEmpty => files.isEmpty && folders.isEmpty && pendingTrips.isEmpty && !pendingAll;
+  bool get isEmpty =>
+      files.isEmpty &&
+      folders.isEmpty &&
+      pendingTrips.isEmpty &&
+      !pendingAll &&
+      photoFileIds.isEmpty &&
+      retainedPhotoTripsUntilMs.isEmpty;
 
   DriveCleanupState copyWith({
     Map<String, String>? files,
     Map<String, String>? folders,
     List<String>? pendingTrips,
     bool? pendingAll,
+    Set<String>? photoFileIds,
+    Map<String, int>? retainedPhotoTripsUntilMs,
   }) => DriveCleanupState(
     files: files ?? this.files,
     folders: folders ?? this.folders,
     pendingTrips: pendingTrips ?? this.pendingTrips,
     pendingAll: pendingAll ?? this.pendingAll,
+    photoFileIds: photoFileIds ?? this.photoFileIds,
+    retainedPhotoTripsUntilMs: retainedPhotoTripsUntilMs ?? this.retainedPhotoTripsUntilMs,
   );
 
   Map<String, Object?> toJson() => {
@@ -50,6 +70,8 @@ class DriveCleanupState {
     'folders': folders,
     'pendingTrips': pendingTrips,
     'pendingAll': pendingAll,
+    if (photoFileIds.isNotEmpty) 'photoFileIds': photoFileIds.toList(),
+    if (retainedPhotoTripsUntilMs.isNotEmpty) 'retainedPhotoTripsUntilMs': retainedPhotoTripsUntilMs,
   };
 
   static DriveCleanupState fromJson(Object? raw) {
@@ -58,6 +80,11 @@ class DriveCleanupState {
       if (m is Map)
         for (final e in m.entries)
           if (e.key is String && e.value is String) e.key as String: e.value as String,
+    };
+    Map<String, int> ints(Object? m) => {
+      if (m is Map)
+        for (final e in m.entries)
+          if (e.key is String && e.value is num) e.key as String: (e.value as num).toInt(),
     };
     return DriveCleanupState(
       files: strings(raw['files']),
@@ -68,6 +95,12 @@ class DriveCleanupState {
             if (t is String && t.isNotEmpty) t,
       ],
       pendingAll: raw['pendingAll'] == true,
+      photoFileIds: {
+        if (raw['photoFileIds'] is List)
+          for (final id in raw['photoFileIds'] as List)
+            if (id is String && id.isNotEmpty) id,
+      },
+      retainedPhotoTripsUntilMs: ints(raw['retainedPhotoTripsUntilMs']),
     );
   }
 }
@@ -85,6 +118,33 @@ abstract class DriveCleanupJournal {
   Future<void> recordFile(String fileId, String tripId) =>
       update((s) => s.copyWith(files: {...s.files, fileId: tripId}));
 
+  Future<void> recordPhotoFile(String fileId, String tripId) => update(
+    (s) => s.copyWith(
+      files: {...s.files, fileId: tripId},
+      photoFileIds: {...s.photoFileIds, fileId},
+    ),
+  );
+
+  Future<void> retainTripPhotosUntil(String tripId, DateTime until) => update(
+    (s) => s.copyWith(
+      retainedPhotoTripsUntilMs: {
+        ...s.retainedPhotoTripsUntilMs,
+        tripId: until.millisecondsSinceEpoch,
+      },
+    ),
+  );
+
+  Future<void> clearRetainedTripPhotos(String tripId) => update(
+    (s) => s.retainedPhotoTripsUntilMs.containsKey(tripId)
+        ? s.copyWith(
+            retainedPhotoTripsUntilMs: {
+              for (final e in s.retainedPhotoTripsUntilMs.entries)
+                if (e.key != tripId) e.key: e.value,
+            },
+          )
+        : s,
+  );
+
   Future<void> recordFolder(String folderId, String tripId) => update(
     (s) => s.folders[folderId] == tripId ? s : s.copyWith(folders: {...s.folders, folderId: tripId}),
   );
@@ -97,6 +157,7 @@ abstract class DriveCleanupJournal {
       (s) => s.copyWith(
         files: {for (final e in s.files.entries) if (!gone.contains(e.key)) e.key: e.value},
         folders: {for (final e in s.folders.entries) if (!gone.contains(e.key)) e.key: e.value},
+        photoFileIds: {for (final id in s.photoFileIds) if (!gone.contains(id)) id},
       ),
     );
   }

@@ -292,11 +292,32 @@ class GroupSharingService {
     });
   }
 
+  Future<void> _deleteUserTripPhotos(
+    DocumentReference<Map<String, dynamic>> tripRef,
+    String userId,
+  ) async {
+    final photosSnap = await tripRef
+        .collection('photos')
+        .where('uploadedBy', isEqualTo: userId)
+        .get(const GetOptions(source: Source.server));
+    if (photosSnap.docs.isEmpty) return;
+    const chunkSize = 450;
+    for (var start = 0; start < photosSnap.docs.length; start += chunkSize) {
+      final batch = _firestore.batch();
+      for (final doc in photosSnap.docs.skip(start).take(chunkSize)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+  }
+
   /// Kick a member from the trip (Owner only).
   Future<void> removeMember(String tripId, String memberUserId) async {
     final tripRef = _firestore.collection('tripsV2').doc(tripId);
     final memberRef = tripRef.collection('members').doc(memberUserId);
-    final tripSnap = await tripRef.get();
+    final tripSnap = await tripRef.get(const GetOptions(source: Source.server));
+
+    await _deleteUserTripPhotos(tripRef, memberUserId);
 
     final batch = _firestore.batch();
     batch.delete(memberRef);
@@ -313,8 +334,8 @@ class GroupSharingService {
     final tripRef = _firestore.collection('tripsV2').doc(tripId);
     final memberRef = tripRef.collection('members').doc(currentUserId);
 
-    final tripSnap = await tripRef.get();
-    final memberSnap = await memberRef.get();
+    final tripSnap = await tripRef.get(const GetOptions(source: Source.server));
+    final memberSnap = await memberRef.get(const GetOptions(source: Source.server));
     final localTrip = await (_db.select(_db.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
 
     final isOwner = (tripSnap.exists && tripSnap.data()?['ownerId'] == currentUserId) ||
@@ -323,6 +344,9 @@ class GroupSharingService {
     if (isOwner) {
       throw StateError('Owner cannot leave the trip without transferring ownership first.');
     }
+
+    // Delete the leaving member's photo docs while they still satisfy membership rules.
+    await _deleteUserTripPhotos(tripRef, currentUserId);
 
     final batch = _firestore.batch();
     batch.delete(memberRef);
@@ -349,6 +373,8 @@ class GroupSharingService {
             .write(const StopsCompanion(syncStatus: Value(0)));
         await (_db.update(_db.scheduleItems)..where((i) => i.tripId.equals(tripId)))
             .write(const ScheduleItemsCompanion(syncStatus: Value(0)));
+        await (_db.update(_db.photos)..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true)))
+            .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
       });
     }
   }
@@ -357,9 +383,26 @@ class GroupSharingService {
   Future<void> unshareTrip(String tripId) async {
     final now = DateTime.now();
     final tripRef = _firestore.collection('tripsV2').doc(tripId);
-    final tripSnap = await tripRef.get();
+    final tripSnap = await tripRef.get(const GetOptions(source: Source.server));
     if (tripSnap.exists) {
-      final photosSnap = await tripRef.collection('photos').get();
+      final batch = _firestore.batch();
+      batch.update(tripRef, {
+        'sharing': 'private',
+        'members': [currentUserId],
+        'updatedAt': Timestamp.fromDate(now),
+        'updatedBy': currentUserId,
+      });
+
+      // Clean up non-owner member docs first so editors cannot upload new photos afterward.
+      final membersSnap = await tripRef.collection('members').get(const GetOptions(source: Source.server));
+      for (final doc in membersSnap.docs) {
+        if (doc.id != currentUserId) {
+          batch.delete(doc.reference);
+        }
+      }
+      await batch.commit();
+
+      final photosSnap = await tripRef.collection('photos').get(const GetOptions(source: Source.server));
       if (photosSnap.docs.isNotEmpty) {
         const chunkSize = 450;
         for (var start = 0; start < photosSnap.docs.length; start += chunkSize) {
@@ -370,23 +413,6 @@ class GroupSharingService {
           await photoBatch.commit();
         }
       }
-
-      final batch = _firestore.batch();
-      batch.update(tripRef, {
-        'sharing': 'private',
-        'members': [currentUserId],
-        'updatedAt': Timestamp.fromDate(now),
-        'updatedBy': currentUserId,
-      });
-
-      // Also clean up non-owner member docs in members/ subcollection
-      final membersSnap = await tripRef.collection('members').get();
-      for (final doc in membersSnap.docs) {
-        if (doc.id != currentUserId) {
-          batch.delete(doc.reference);
-        }
-      }
-      await batch.commit();
     }
 
     await _db.transaction(() async {

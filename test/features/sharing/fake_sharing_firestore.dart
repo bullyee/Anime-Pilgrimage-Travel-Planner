@@ -6,6 +6,7 @@ class FakeSharingFirestore implements FirebaseFirestore {
   final Map<String, Map<String, dynamic>> invites = {};
   final Map<String, Map<String, dynamic>> inviteCodes = {};
   final Map<String, Map<String, Map<String, dynamic>>> members = {};
+  final Map<String, Map<String, Map<String, dynamic>>> photos = {};
   final Map<String, Map<String, dynamic>> tripsV2 = {};
 
   /// When set, every batch commit throws this and writes nothing, like a
@@ -44,6 +45,16 @@ class _FakeCollectionReference implements CollectionReference<Map<String, dynami
       final tripId = parts[1];
       final memberMap = _db.members[tripId] ?? {};
       for (final entry in memberMap.entries) {
+        docs.add(_FakeQueryDocumentSnapshot(
+          _FakeDocumentReference(_db, '$_path/${entry.key}'),
+          entry.key,
+          entry.value,
+        ));
+      }
+    } else if (parts.length == 3 && parts[0] == 'tripsV2' && parts[2] == 'photos') {
+      final tripId = parts[1];
+      final photoMap = _db.photos[tripId] ?? {};
+      for (final entry in photoMap.entries) {
         docs.add(_FakeQueryDocumentSnapshot(
           _FakeDocumentReference(_db, '$_path/${entry.key}'),
           entry.key,
@@ -101,6 +112,35 @@ class _FakeQuery implements Query<Map<String, dynamic>> {
     bool? isNull,
   }) {
     return _FakeQuery(_db, _path, {..._equals, field.toString(): isEqualTo});
+  }
+
+  @override
+  Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
+    final docs = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    final parts = _path.split('/');
+    if (_path == 'invites') {
+      for (final entry in _db.invites.entries) {
+        if (_equals.entries.every((filter) => entry.value[filter.key] == filter.value)) {
+          docs.add(_FakeQueryDocumentSnapshot(
+            _FakeDocumentReference(_db, 'invites/${entry.key}'),
+            entry.key,
+            entry.value,
+          ));
+        }
+      }
+    } else if (parts.length == 3 && parts[0] == 'tripsV2' && parts[2] == 'photos') {
+      final photoMap = _db.photos[parts[1]] ?? {};
+      for (final entry in photoMap.entries) {
+        if (_equals.entries.every((filter) => entry.value[filter.key] == filter.value)) {
+          docs.add(_FakeQueryDocumentSnapshot(
+            _FakeDocumentReference(_db, '$_path/${entry.key}'),
+            entry.key,
+            entry.value,
+          ));
+        }
+      }
+    }
+    return _FakeQuerySnapshot(docs);
   }
 
   @override
@@ -180,8 +220,13 @@ class _FakeDocumentReference implements DocumentReference<Map<String, dynamic>> 
       if (col == 'tripsV2') _db.tripsV2[docId] = Map.from(data);
     } else if (parts.length == 4) {
       final tripId = parts[1];
-      final memberId = parts[3];
-      _db.members.putIfAbsent(tripId, () => {})[memberId] = Map.from(data);
+      final sub = parts[2];
+      final docId = parts[3];
+      if (sub == 'photos') {
+        _db.photos.putIfAbsent(tripId, () => {})[docId] = Map.from(data);
+      } else {
+        _db.members.putIfAbsent(tripId, () => {})[docId] = Map.from(data);
+      }
     }
   }
 
@@ -199,9 +244,14 @@ class _FakeDocumentReference implements DocumentReference<Map<String, dynamic>> 
       }
     } else if (parts.length == 4) {
       final tripId = parts[1];
-      final memberId = parts[3];
-      if (_db.members[tripId]?.containsKey(memberId) == true) {
-        data.forEach((k, v) => _db.members[tripId]![memberId]![k.toString()] = v);
+      final sub = parts[2];
+      final docId = parts[3];
+      if (sub == 'photos') {
+        if (_db.photos[tripId]?.containsKey(docId) == true) {
+          data.forEach((k, v) => _db.photos[tripId]![docId]![k.toString()] = v);
+        }
+      } else if (_db.members[tripId]?.containsKey(docId) == true) {
+        data.forEach((k, v) => _db.members[tripId]![docId]![k.toString()] = v);
       }
     }
   }
@@ -216,8 +266,13 @@ class _FakeDocumentReference implements DocumentReference<Map<String, dynamic>> 
       if (col == 'invite_codes') _db.inviteCodes.remove(docId);
     } else if (parts.length == 4) {
       final tripId = parts[1];
-      final memberId = parts[3];
-      _db.members[tripId]?.remove(memberId);
+      final sub = parts[2];
+      final docId = parts[3];
+      if (sub == 'photos') {
+        _db.photos[tripId]?.remove(docId);
+      } else {
+        _db.members[tripId]?.remove(docId);
+      }
     }
   }
 
@@ -241,8 +296,9 @@ class _FakeDocumentReference implements DocumentReference<Map<String, dynamic>> 
       }
     } else if (parts.length == 4) {
       final tripId = parts[1];
-      final memberId = parts[3];
-      data = _db.members[tripId]?[memberId];
+      final sub = parts[2];
+      final docId = parts[3];
+      data = sub == 'photos' ? (_db.photos[tripId]?[docId]) : (_db.members[tripId]?[docId]);
       exists = data != null;
     }
     return _FakeDocumentSnapshot(data, exists);

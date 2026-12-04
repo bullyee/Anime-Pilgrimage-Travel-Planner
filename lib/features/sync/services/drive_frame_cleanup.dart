@@ -86,8 +86,14 @@ class DriveFrameCleanup {
   /// stop of a live shared trip (other than [exceptTripId]), a library frame,
   /// or a shared photo on a live or still-restorable shared trip.
   /// Each maps to a trip that needs it (null: the library).
-  Future<Map<String, String?>> _neededFileIds(AppDatabase db, {String? exceptTripId}) async {
-    final restorableCutoff = DateTime.now().subtract(photoRetentionWindow);
+  Future<Map<String, String?>> _neededFileIds(
+    AppDatabase db, {
+    String? exceptTripId,
+    bool excludeTripPhotos = false,
+    DriveCleanupState? state,
+  }) async {
+    final now = DateTime.now();
+    final restorableCutoff = now.subtract(photoRetentionWindow);
     final groupTrips = await (db.select(db.trips)..where((t) => t.sharing.equals('group'))).get();
     final tripIds = {
       for (final t in groupTrips)
@@ -95,7 +101,9 @@ class DriveFrameCleanup {
     };
     final photoTripIds = {
       for (final t in groupTrips)
-        if (t.id != exceptTripId && (t.deletedAt == null || !t.deletedAt!.isBefore(restorableCutoff))) t.id,
+        if ((!excludeTripPhotos || t.id != exceptTripId) &&
+            (t.deletedAt == null || !t.deletedAt!.isBefore(restorableCutoff)))
+          t.id,
     };
     final tripOfStop = tripIds.isEmpty
         ? <String, String>{}
@@ -122,6 +130,18 @@ class DriveFrameCleanup {
         final id = _fileIdOf(p.remoteUrl);
         if (id != null && p.tripId != null && photoTripIds.contains(p.tripId!)) {
           needed.putIfAbsent(id, () => p.tripId);
+        }
+      }
+    }
+    if (state != null) {
+      final nowMs = now.millisecondsSinceEpoch;
+      for (final fileId in state.photoFileIds) {
+        final tripId = state.files[fileId];
+        if (tripId == null) continue;
+        if (excludeTripPhotos && tripId == exceptTripId) continue;
+        final untilMs = state.retainedPhotoTripsUntilMs[tripId];
+        if (untilMs != null && untilMs > nowMs) {
+          needed.putIfAbsent(fileId, () => tripId);
         }
       }
     }
@@ -284,12 +304,18 @@ class DriveFrameCleanup {
   /// pointed at them back to local-only: they're offered for upload again
   /// only if the user syncs the trip again.
   ///
+  /// When [includePhotos] is false (explicit "Remove my frames from Google Drive"),
+  /// opt-in shared trip photos (`photoId != null` / [DriveCleanupState.photoFileIds])
+  /// and any folder holding them are preserved. [sweep] passes `includePhotos: true`
+  /// when tearing down a deleted/unshared/left trip after its retention window.
+  ///
   /// On failure (offline, or Google needs the user) the removal stays
   /// pending in [journal] for [sweep] to finish, and the error is rethrown.
   Future<DriveCleanupResult> removeTripFramesFromDrive(
     AppDatabase db,
     String tripId, {
     bool interactive = false,
+    bool includePhotos = false,
   }) async {
     await journal.addPendingTrip(tripId);
     try {
@@ -297,17 +323,32 @@ class DriveFrameCleanup {
       final listed = await drive.listAppFiles(tripId: tripId, interactive: interactive);
       final files = <String>{
         for (final f in listed)
-          if (!f.isFolder) f.id,
+          if (!f.isFolder && (includePhotos || f.photoId == null)) f.id,
         for (final e in state.files.entries)
-          if (e.value == tripId) e.key,
+          if (e.value == tripId && (includePhotos || !state.photoFileIds.contains(e.key))) e.key,
       };
+      final hasRemainingPhotos = !includePhotos &&
+          (listed.any((f) => !f.isFolder && f.photoId != null) ||
+              state.photoFileIds.any((id) => state.files[id] == tripId));
       final folders = <String>{
         for (final f in listed)
           if (f.isFolder && !f.isAppFolder) f.id,
         for (final e in state.folders.entries)
           if (e.value == tripId) e.key,
       };
-      final result = await _removeFiles(db, files, folders, exceptTripId: tripId, interactive: interactive);
+      final result = await _removeFiles(
+        db,
+        files,
+        folders,
+        exceptTripId: tripId,
+        excludeTripPhotos: includePhotos,
+        keepFolders: hasRemainingPhotos,
+        state: state,
+        interactive: interactive,
+      );
+      if (includePhotos) {
+        await journal.clearRetainedTripPhotos(tripId);
+      }
       await journal.removePendingTrip(tripId);
       return result;
     } on _PartialFailure catch (f) {
@@ -317,16 +358,27 @@ class DriveFrameCleanup {
   }
 
   /// Deletes [files] that nothing else needs, then [folders] if all their
-  /// files went, resets the frames, and forgets them in the journal.
+  /// files went (and [keepFolders] is false), resets the frames, and forgets
+  /// them in the journal.
   Future<DriveCleanupResult> _removeFiles(
     AppDatabase db,
     Set<String> files,
     Set<String> folders, {
     String? exceptTripId,
+    bool excludeTripPhotos = false,
+    bool keepFolders = false,
     bool keepNeeded = true,
+    DriveCleanupState? state,
     required bool interactive,
   }) async {
-    final needed = keepNeeded ? await _neededFileIds(db, exceptTripId: exceptTripId) : const <String, String?>{};
+    final needed = keepNeeded
+        ? await _neededFileIds(
+            db,
+            exceptTripId: exceptTripId,
+            excludeTripPhotos: excludeTripPhotos,
+            state: state,
+          )
+        : const <String, String?>{};
     final kept = files.where(needed.containsKey).toSet();
     final toDelete = files.difference(kept).toList();
     final first = await _deleteAll(toDelete, interactive: interactive);
@@ -334,7 +386,7 @@ class DriveFrameCleanup {
     await journal.forget({...first.deleted, ...first.notFound, ...first.forbidden});
     // A folder is deleted with everything of this user's in it, so only when
     // no file in it is being kept.
-    final second = kept.isEmpty ? await _deleteAll(folders.toList(), interactive: interactive) : null;
+    final second = (kept.isEmpty && !keepFolders) ? await _deleteAll(folders.toList(), interactive: interactive) : null;
     if (second != null) await journal.forget({...second.deleted, ...second.notFound, ...second.forbidden});
     if (kept.isNotEmpty) await _handOver(kept, folders, needed);
     return DriveCleanupResult(
@@ -370,29 +422,91 @@ class DriveFrameCleanup {
   /// every trip folder and the top folder, trashed ones too) and sets every
   /// frame that pointed at them back to local-only. Members of still-shared
   /// trips lose those frames unless they downloaded them.
-  Future<DriveCleanupResult> removeAllSharedFramesFromDrive(AppDatabase db, {bool interactive = false}) async {
-    await journal.setPendingAll(true);
+  ///
+  /// When [includePhotos] is false (explicit "Remove shared frames from my
+  /// Google Drive"), shared trip photos (`photoId != null` / [DriveCleanupState.photoFileIds]),
+  /// their trip folders, and the app root folder (if any photos exist) stay intact.
+  Future<DriveCleanupResult> removeAllSharedFramesFromDrive(
+    AppDatabase db, {
+    bool interactive = false,
+    bool includePhotos = false,
+  }) async {
+    if (!includePhotos) {
+      await journal.setPendingAll(true);
+    }
     try {
       final state = await journal.read();
       final listed = await drive.listAppFiles(interactive: interactive);
+      final remainingPhotoTripIds = <String>{};
+      if (!includePhotos) {
+        for (final f in listed) {
+          if (!f.isFolder && f.photoId != null && f.tripId != null) {
+            remainingPhotoTripIds.add(f.tripId!);
+          }
+        }
+        for (final id in state.photoFileIds) {
+          final tripId = state.files[id];
+          if (tripId != null) remainingPhotoTripIds.add(tripId);
+        }
+      }
       final files = <String>{
         for (final f in listed)
-          if (!f.isFolder) f.id,
-        ...state.files.keys,
+          if (!f.isFolder && (includePhotos || f.photoId == null)) f.id,
+        for (final e in state.files.entries)
+          if (includePhotos || !state.photoFileIds.contains(e.key)) e.key,
       };
       final tripFolders = <String>{
         for (final f in listed)
-          if (f.isFolder && !f.isAppFolder) f.id,
-        ...state.folders.keys,
+          if (f.isFolder && !f.isAppFolder && (includePhotos || !remainingPhotoTripIds.contains(f.tripId))) f.id,
+        for (final e in state.folders.entries)
+          if (includePhotos || !remainingPhotoTripIds.contains(e.value)) e.key,
       };
+      final hasAnyPhotos = !includePhotos &&
+          (remainingPhotoTripIds.isNotEmpty ||
+              listed.any((f) => !f.isFolder && f.photoId != null) ||
+              state.photoFileIds.isNotEmpty);
       final appFolders = [
-        for (final f in listed)
-          if (f.isAppFolder) f.id,
+        if (!hasAnyPhotos)
+          for (final f in listed)
+            if (f.isAppFolder) f.id,
       ];
-      var result = await _removeFiles(db, files, tripFolders, keepNeeded: false, interactive: interactive);
+      var result = await _removeFiles(
+        db,
+        files,
+        tripFolders,
+        keepNeeded: false,
+        state: state,
+        interactive: interactive,
+      );
       final top = await _deleteAll(appFolders, interactive: interactive);
       result += DriveCleanupResult(deleted: top.deleted.length, alreadyGone: top.notFound.length);
-      await journal.update((s) => s.copyWith(files: const {}, folders: const {}, pendingTrips: const [], pendingAll: false));
+      if (includePhotos) {
+        await journal.update(
+          (s) => s.copyWith(
+            files: const {},
+            folders: const {},
+            pendingTrips: const [],
+            pendingAll: false,
+            photoFileIds: const {},
+            retainedPhotoTripsUntilMs: const {},
+          ),
+        );
+      } else {
+        await journal.update(
+          (s) => s.copyWith(
+            files: {
+              for (final e in s.files.entries)
+                if (s.photoFileIds.contains(e.key)) e.key: e.value,
+            },
+            folders: {
+              for (final e in s.folders.entries)
+                if (remainingPhotoTripIds.contains(e.value)) e.key: e.value,
+            },
+            pendingTrips: const [],
+            pendingAll: false,
+          ),
+        );
+      }
       return result;
     } on _PartialFailure catch (f) {
       await _resetFrames(db, {...f.deleted, ...f.notFound});
@@ -407,23 +521,28 @@ class DriveFrameCleanup {
   Future<({List<String> trips, Set<String> files})> _waiting(AppDatabase db, DriveCleanupState state) async {
     final tripIds = {...state.files.values, ...state.folders.values};
     if (tripIds.isEmpty) return (trips: const <String>[], files: const <String>{});
-    final restorableCutoff = DateTime.now().subtract(photoRetentionWindow);
-    final groupTrips = await (db.select(db.trips)
-          ..where((t) => t.id.isIn(tripIds) & t.sharing.equals('group')))
-        .get();
+    final now = DateTime.now();
+    final nowMs = now.millisecondsSinceEpoch;
+    final restorableCutoff = now.subtract(photoRetentionWindow);
+    final groupTrips = await (db.select(db.trips)..where((t) => t.id.isIn(tripIds) & t.sharing.equals('group'))).get();
     final restorablePhotoTrips = {
       for (final p in await (db.select(db.photos)
             ..where((p) => p.isShared.equals(true) & p.remoteUrl.isNotNull() & p.tripId.isIn(tripIds)))
           .get())
         if (p.tripId != null) p.tripId!,
     };
+    final retainedPhotoTrips = {
+      for (final e in state.retainedPhotoTripsUntilMs.entries)
+        if (e.value > nowMs && state.photoFileIds.any((id) => state.files[id] == e.key)) e.key,
+    };
     final keepTrip = {
       for (final t in groupTrips)
         if (t.deletedAt == null ||
             (!t.deletedAt!.isBefore(restorableCutoff) && restorablePhotoTrips.contains(t.id)))
           t.id,
+      ...retainedPhotoTrips,
     };
-    final needed = (await _neededFileIds(db)).keys.toSet();
+    final needed = (await _neededFileIds(db, state: state)).keys.toSet();
     return (
       trips: [
         for (final t in tripIds)
@@ -458,13 +577,29 @@ class DriveFrameCleanup {
         return await removeAllSharedFramesFromDrive(db);
       }
       final waiting = await _waiting(db, state);
+      final waitingTripSet = waiting.trips.toSet();
       for (final tripId in {...state.pendingTrips, ...waiting.trips}) {
-        total += await removeTripFramesFromDrive(db, tripId);
+        total += await removeTripFramesFromDrive(
+          db,
+          tripId,
+          includePhotos: waitingTripSet.contains(tripId),
+        );
       }
       state = await journal.read();
       final again = await _waiting(db, state);
       if (again.files.isNotEmpty) {
-        total += await _removeFiles(db, again.files, const {}, interactive: false);
+        total += await _removeFiles(db, again.files, const {}, state: state, interactive: false);
+      }
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final staleRetained = [
+        for (final e in state.retainedPhotoTripsUntilMs.entries)
+          if (e.value <= nowMs &&
+              !state.files.values.contains(e.key) &&
+              !state.folders.values.contains(e.key))
+            e.key,
+      ];
+      for (final tripId in staleRetained) {
+        await journal.clearRetainedTripPhotos(tripId);
       }
     } on _PartialFailure catch (f) {
       await _resetFrames(db, {...f.deleted, ...f.notFound});

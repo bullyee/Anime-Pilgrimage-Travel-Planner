@@ -1077,6 +1077,56 @@ def main():
     code, resp = patch('tripsV2/trip_ttl/members/eddie', {'role': {'stringValue': 'editor'}}, 'tina')
     assert_status("Trip Photos cleanup: restore eddie to editor (200)", 200, code, resp=resp)
 
+    # Extra unknown fields and far-future updatedAt must be rejected
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_extra',
+                             photo_doc('ph_extra', 'eddie', evilField={'stringValue': 'spam'}), user_id='eddie')
+    assert_status("Trip Photos: unknown extra field is denied by hasOnly (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_future',
+                             photo_doc('ph_future', 'eddie', updatedAt=ts(30)), user_id='eddie')
+    assert_status("Trip Photos: far-future updatedAt is denied (403)", 403, code, resp=resp)
+
+    # Soft-deleted trip rejects photo writes
+    code, resp = patch('tripsV2/trip_ttl', {'deletedAt': ts(0), 'expireAt': ts(30),
+                                            'updatedAt': {'integerValue': '5000'},
+                                            'updatedBy': {'stringValue': 'tina'}}, 'tina')
+    assert_status("Trip Photos setup: owner soft-deletes trip_ttl (200)", 200, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_in_deleted',
+                             photo_doc('ph_in_deleted', 'eddie'), user_id='eddie')
+    assert_status("Trip Photos: create on soft-deleted trip is denied (403)", 403, code, resp=resp)
+
+    code, resp = patch('tripsV2/trip_ttl', {'deletedAt': {'nullValue': None}, 'expireAt': {'nullValue': None},
+                                            'updatedAt': {'integerValue': '6000'},
+                                            'updatedBy': {'stringValue': 'tina'}}, 'tina')
+    assert_status("Trip Photos cleanup: owner restores trip_ttl (200)", 200, code, resp=resp)
+
+    # Former kicked member can still delete their own photo doc while denied read
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/photos?documentId=ph_eddie_kick',
+                             photo_doc('ph_eddie_kick', 'eddie', drive_file_id='file_eddie_kick'), user_id='eddie')
+    assert_status("Trip Photos setup: eddie shares photo before leaving (200)", 200, code, resp=resp)
+
+    code, resp = api_request('DELETE', 'tripsV2/trip_ttl/members/eddie', user_id='eddie')
+    assert_status("Trip Photos setup: eddie leaves trip_ttl (200)", 200, code, resp=resp)
+
+    code, resp = api_request('GET', 'tripsV2/trip_ttl/photos/ph_eddie_kick', user_id='eddie')
+    assert_status("Trip Photos: former member cannot read trip photo (403)", 403, code, resp=resp)
+
+    code, resp = api_request('DELETE', 'tripsV2/trip_ttl/photos/ph_eddie_kick', user_id='eddie')
+    assert_status("Trip Photos: former member can still delete own photo doc (200)", 200, code, resp=resp)
+
+    # Private trip rejects photo writes even by owner
+    code, resp = api_request('POST', 'tripsV2?documentId=trip_priv_ph', {'fields': {
+        'id': {'stringValue': 'trip_priv_ph'}, 'title': {'stringValue': 'Private'},
+        'ownerId': {'stringValue': 'tina'}, 'sharing': {'stringValue': 'private'},
+        'members': {'arrayValue': {'values': [{'stringValue': 'tina'}]}},
+        'updatedAt': {'integerValue': '1000'}}}, user_id='tina')
+    assert_status("Trip Photos setup: create private trip (200)", 200, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_priv_ph/photos?documentId=ph_priv',
+                             photo_doc('ph_priv', 'tina', tripId={'stringValue': 'trip_priv_ph'}), user_id='tina')
+    assert_status("Trip Photos: private trip denies photo create (403)", 403, code, resp=resp)
+
     print("\n--- Testing owner purge of expired tombstones and activity (Ticket #16) ---")
 
     def seed_doc(path, fields):

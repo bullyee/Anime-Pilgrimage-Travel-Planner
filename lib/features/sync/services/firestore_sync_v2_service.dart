@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import '../../../../core/database/database.dart';
 import '../../trip/models/trip_photo.dart';
 
@@ -491,7 +492,11 @@ class FirestoreSyncV2Service {
 
   /// Hard-deletes all shared photo documents under `tripsV2/{tripId}/photos`.
   Future<int> deleteAllTripPhotos(String tripId) async {
-    final snapshot = await _db.collection('tripsV2').doc(tripId).collection('photos').get();
+    final snapshot = await _db
+        .collection('tripsV2')
+        .doc(tripId)
+        .collection('photos')
+        .get(const GetOptions(source: Source.server));
     if (snapshot.docs.isEmpty) return 0;
     const chunkSize = 450;
     for (var start = 0; start < snapshot.docs.length; start += chunkSize) {
@@ -533,9 +538,14 @@ class FirestoreSyncV2Service {
   }
 
   static List<TripPhoto> _sortedTripPhotos(QuerySnapshot<Map<String, dynamic>> snapshot) {
-    final list = [
-      for (final doc in snapshot.docs) TripPhoto.fromMap(withDocumentId(doc.id, doc.data())),
-    ];
+    final list = <TripPhoto>[];
+    for (final doc in snapshot.docs) {
+      try {
+        list.add(TripPhoto.fromMap(withDocumentId(doc.id, doc.data())));
+      } catch (e) {
+        debugPrint('[FirestoreSyncV2] Skipping malformed trip photo ${doc.id}: $e');
+      }
+    }
     list.sort((a, b) {
       final byDisplay = b.displayTime.compareTo(a.displayTime);
       if (byDisplay != 0) return byDisplay;
