@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -86,6 +87,8 @@ class CameraScreen extends ConsumerStatefulWidget {
 
 class _CameraScreenState extends ConsumerState<CameraScreen>
     with WidgetsBindingObserver {
+  int _cameraInitSeq = 0;
+  Future<void> _disposeQueue = Future.value();
   CameraController? _controller;
   List<CameraDescription> _cameras = [];
   int _cameraIndex = 0;
@@ -221,27 +224,46 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         .switchReferencePath(nextPath, referenceImageId: next.id);
   }
 
+  Future<void> _disposeControllerSerialized(CameraController? controller) {
+    if (controller == null) return _disposeQueue;
+    return _disposeQueue = _disposeQueue.then((_) async {
+      try {
+        await controller.dispose();
+      } catch (e) {
+        debugPrint('[CameraScreen] Controller dispose error: $e');
+      }
+    });
+  }
+
+  Future<void> _detachAndDisposeController() {
+    final controller = _controller;
+    _controller = null;
+    if (mounted) setState(() => _isCameraReady = false);
+    return _disposeControllerSerialized(controller);
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive) {
-      final controller = _controller;
-      _controller = null;
-      if (mounted) setState(() => _isCameraReady = false);
-      controller?.dispose();
+      _cameraInitSeq++;
+      unawaited(_detachAndDisposeController());
     } else if (state == AppLifecycleState.resumed) {
       if (!mounted) return;
       if (_cameras.isNotEmpty) {
-        _initializeCamera(_cameras[_cameraIndex]);
+        unawaited(_initializeCamera(_cameras[_cameraIndex]));
       } else {
-        _initializeCameras();
+        unawaited(_initializeCameras());
       }
     }
   }
 
   @override
   void dispose() {
+    _cameraInitSeq++;
     WidgetsBinding.instance.removeObserver(this);
-    _controller?.dispose();
+    final controller = _controller;
+    _controller = null;
+    unawaited(_disposeControllerSerialized(controller));
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
@@ -249,6 +271,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   }
 
   Future<void> _initializeCameras() async {
+    final seq = _cameraInitSeq;
     try {
       if (!kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
         if (mounted) {
@@ -259,7 +282,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         return;
       }
       final cameras = await availableCameras();
-      if (!mounted) return;
+      if (!mounted || seq != _cameraInitSeq) return;
 
       if (cameras.isEmpty) {
         ref.read(cameraProvider.notifier).setCameraError('No camera found.');
@@ -274,20 +297,21 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       _cameraIndex = backCameraIndex == -1 ? 0 : backCameraIndex;
       await _initializeCamera(_cameras[_cameraIndex]);
     } on CameraException catch (e) {
-      if (!mounted) return;
+      if (!mounted || seq != _cameraInitSeq) return;
       ref
           .read(cameraProvider.notifier)
           .setCameraError('Camera unavailable: ${e.description ?? e.code}');
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || seq != _cameraInitSeq) return;
       ref.read(cameraProvider.notifier).setCameraError('Camera error: $e');
     }
   }
 
   Future<void> _initializeCamera(CameraDescription camera) async {
     if (!mounted) return;
-    setState(() => _isCameraReady = false);
-    await _controller?.dispose();
+    final seq = ++_cameraInitSeq;
+    await _detachAndDisposeController();
+    if (!mounted || seq != _cameraInitSeq) return;
 
     final controller = CameraController(
       camera,
@@ -295,16 +319,22 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       enableAudio: false,
     );
 
-    _controller = controller;
-
     try {
       await controller.initialize();
+      if (!mounted || seq != _cameraInitSeq) {
+        unawaited(_disposeControllerSerialized(controller));
+        return;
+      }
       var flashSupported = true;
       try {
         await controller.setFlashMode(_flashMode);
       } catch (_) {
         // Webcams and browsers without torch capabilities throw here.
         flashSupported = false;
+      }
+      if (!mounted || seq != _cameraInitSeq) {
+        unawaited(_disposeControllerSerialized(controller));
+        return;
       }
       double minZoom = 1;
       double maxZoom = 1;
@@ -321,7 +351,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         maxZoom = 1;
         initialZoom = 1;
       }
-      if (!mounted) return;
+      if (!mounted || seq != _cameraInitSeq) {
+        unawaited(_disposeControllerSerialized(controller));
+        return;
+      }
+      _controller = controller;
       setState(() {
         _flashSupported = flashSupported;
         _minZoom = minZoom;
@@ -330,12 +364,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         _isCameraReady = true;
       });
     } on CameraException catch (e) {
-      if (!mounted) return;
+      unawaited(_disposeControllerSerialized(controller));
+      if (!mounted || seq != _cameraInitSeq) return;
       ref
           .read(cameraProvider.notifier)
           .setCameraError('Camera unavailable: ${e.description ?? e.code}');
     } catch (e) {
-      if (!mounted) return;
+      unawaited(_disposeControllerSerialized(controller));
+      if (!mounted || seq != _cameraInitSeq) return;
       ref.read(cameraProvider.notifier).setCameraError('Camera error: $e');
     }
   }

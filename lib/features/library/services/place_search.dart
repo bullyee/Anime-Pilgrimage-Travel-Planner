@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
@@ -92,7 +93,7 @@ class PlaceSearch {
       'limit': '8',
       'accept-language': language,
     });
-    final response = await _client.get(uri, headers: {'User-Agent': userAgent});
+    final response = await _client.get(uri, headers: {if (!kIsWeb) 'User-Agent': userAgent});
     if (response.statusCode != 200) {
       throw PlaceSearchException('The place search answered ${response.statusCode}. Try again in a moment.');
     }
@@ -118,9 +119,8 @@ class PlaceSearch {
   Future<LatLng?> resolveShortLink(String url) async {
     var uri = Uri.parse(url);
     for (var hop = 0; hop < 5; hop++) {
-      final request = http.Request('GET', uri)
-        ..followRedirects = false
-        ..headers['User-Agent'] = userAgent;
+      final request = http.Request('GET', uri)..followRedirects = false;
+      if (!kIsWeb) request.headers['User-Agent'] = userAgent;
       final response = await _client.send(request);
       await response.stream.drain<void>();
       final location = response.headers['location'];

@@ -228,6 +228,8 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
       );
       var addedToTrip = 0;
       if (trip != null) {
+        await summary.frames;
+        if (!mounted) return;
         final result = await ref.read(tripStopsControllerProvider.notifier).addFromLibrary(
               tripId: trip.trip.id,
               placeKeys: [for (final s in spots) if (s.hasLocation) s.placeKey],
@@ -240,7 +242,7 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
           'Imported ${summary.added} new ${summary.added == 1 ? 'spot' : 'spots'}.',
           if (summary.alreadySaved > 0) '${summary.alreadySaved} were already in your library.',
           if (trip != null) 'Added $addedToTrip to ${trip.trip.title}.',
-          if (summary.framesPending > 0)
+          if (trip == null && summary.framesPending > 0)
             '${summary.framesPending} anime ${summary.framesPending == 1 ? 'frame is' : 'frames are'} downloading.',
         ].join(' ')),
         duration: const Duration(seconds: 6),

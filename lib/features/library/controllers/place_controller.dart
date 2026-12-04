@@ -150,7 +150,6 @@ class PlaceController extends Notifier<AsyncValue<void>> {
   Future<AppResult<void>> deleteFrame(NewReferenceImage frame) {
     return _run(() async {
       await ref.read(placeRepositoryProvider).deleteReferenceImage(frame.id);
-      await _deleteFile(frame.localPath);
     });
   }
 
@@ -181,7 +180,6 @@ class PlaceController extends Notifier<AsyncValue<void>> {
   Future<AppResult<void>> deletePhoto(Photo photo) {
     return _run(() async {
       await ref.read(placeRepositoryProvider).deletePhoto(photo.id);
-      await _deleteFile(photo.localPath);
     });
   }
 
@@ -219,16 +217,6 @@ class PlaceController extends Notifier<AsyncValue<void>> {
     final target = p.join(dir.path, '${prefix}_${_uuid.v4()}$ext');
     await File(source.path).copy(target);
     return target;
-  }
-
-  static Future<void> _deleteFile(String? path) async {
-    if (path == null || path.isEmpty || kIsWeb || isRemoteOrMemoryUri(path)) return;
-    try {
-      final file = File(path);
-      if (await file.exists()) await file.delete();
-    } catch (_) {
-      // A file that can't be deleted only costs space; the row is gone.
-    }
   }
 
   Future<AppResult<T>> _run<T>(Future<T> Function() action) async {

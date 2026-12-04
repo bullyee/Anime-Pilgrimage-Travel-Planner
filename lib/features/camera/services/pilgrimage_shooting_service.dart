@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -21,6 +22,9 @@ import '../models/shooting_core_models.dart';
 /// 4. [watchPhotosToEdit]: Streams raw pilgrimage photos waiting to be edited at home,
 ///    with [markPhotoAsKeptAsIs] to mark them as completed without edits.
 class PilgrimageShootingService {
+  @visibleForTesting
+  static Future<String> Function()? debugDocsPathOverride;
+
   final Uuid _uuid;
 
   const PilgrimageShootingService({Uuid uuid = const Uuid()}) : _uuid = uuid;
@@ -1124,25 +1128,22 @@ class PilgrimageShootingService {
       return sourcePath;
     }
 
-    try {
-      final docsDir = await getApplicationDocumentsPathSafe();
-      final photosDir = Directory(p.join(docsDir, 'app_photos'));
-      if (!await photosDir.exists()) {
-        await photosDir.create(recursive: true);
-      }
-
-      final ext = p.extension(sourcePath).isNotEmpty ? p.extension(sourcePath) : '.jpg';
-      final destPath = p.join(photosDir.path, 'photo_${_uuid.v4()}$ext');
-      final copied = await sourceFile.copy(destPath);
-      return copied.path;
-    } catch (_) {
-      // If path_provider is not mocked in unit test, retain source path
-      return sourcePath;
+    final docsDir = await getApplicationDocumentsPathSafe();
+    final photosDir = Directory(p.join(docsDir, 'app_photos'));
+    if (!await photosDir.exists()) {
+      await photosDir.create(recursive: true);
     }
+
+    final ext = p.extension(sourcePath).isNotEmpty ? p.extension(sourcePath) : '.jpg';
+    final destPath = p.join(photosDir.path, 'photo_${_uuid.v4()}$ext');
+    final copied = await sourceFile.copy(destPath);
+    return copied.path;
   }
 
   /// Safe getter for application documents directory across all environments.
   static Future<String> getApplicationDocumentsPathSafe() async {
+    final override = debugDocsPathOverride;
+    if (override != null) return override();
     try {
       final dir = await getApplicationDocumentsDirectory();
       return dir.path;

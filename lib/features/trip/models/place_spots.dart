@@ -301,7 +301,7 @@ class PlaceContent {
   int get unshotCount => frameCount - shotCount;
 
   bool isShot(PlaceSpot spot) =>
-      spotShot(shown: spot.frames, shot: {for (final f in spot.frames) if (shot[f.id] case final p?) f.id: p}, photos: photosAt[spot.stop.placeKey] ?? const []);
+      spotShot(shown: spot.frames, shot: {for (final f in spot.frames) f.id: ?shot[f.id]}, photos: photosAt[spot.stop.placeKey] ?? const []);
 
   int shotIn(PlaceSpot spot) => spot.frames.where((f) => shot.containsKey(f.id)).length;
   bool hasUnshot(PlaceSpot spot) => spot.frames.any((f) => !shot.containsKey(f.id));

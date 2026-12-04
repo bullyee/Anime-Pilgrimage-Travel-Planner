@@ -14,6 +14,7 @@ import '../../../core/utils/platform_media.dart';
 import '../../camera/services/reinhard_match_service.dart';
 import '../../camera/widgets/capture_sheets.dart';
 import '../../library/providers/place_providers.dart';
+import '../../library/widgets/place_page_parts.dart' show framePath;
 import '../services/background_photo_save.dart';
 import '../services/brightness_service.dart';
 import '../services/edit_preview_service.dart';
@@ -1107,7 +1108,9 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
     if (placeKey == null || !mounted) return;
     final picked = await pickPlaceFrame(context, ref, placeKey);
     if (picked == null || !mounted) return;
-    _useReference(picked.localPath!, imageId: picked.id, placeKey: placeKey);
+    final path = await framePath(ref, picked) ?? picked.remoteUrl;
+    if (path == null || path.isEmpty || !mounted) return;
+    _useReference(path, imageId: picked.id, placeKey: placeKey);
   }
 
   /// The AppBar's place button: save the photo into another place, a new

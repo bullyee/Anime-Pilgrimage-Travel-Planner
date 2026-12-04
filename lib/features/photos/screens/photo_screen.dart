@@ -81,6 +81,7 @@ class PhotoScreen extends ConsumerWidget {
         key: const Key('photoScreenShot'),
         fit: BoxFit.contain,
         width: double.infinity,
+        cacheWidth: 1600,
         errorBuilder: (_, _, _) => const Center(child: Icon(Icons.broken_image_outlined)),
       ),
     );
@@ -90,7 +91,7 @@ class PhotoScreen extends ConsumerWidget {
             'The frame',
             SizedBox.expand(
               key: const Key('photoScreenFrame'),
-              child: FittedBox(fit: BoxFit.contain, child: SizedBox(width: 1280, height: 720, child: FrameImage(frame: frame))),
+              child: FittedBox(fit: BoxFit.contain, child: SizedBox(width: 1280, height: 720, child: FrameImage(frame: frame, cacheWidth: 1280))),
             ),
           );
 

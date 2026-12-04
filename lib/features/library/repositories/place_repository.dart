@@ -42,6 +42,7 @@ abstract class PlaceRepository {
     String? address,
     String? description,
     String? accessTips,
+    String? source,
   });
 
   /// Changes the visibility of a place (e.g. promoting `trip_only` to `saved`).
@@ -273,6 +274,7 @@ class DriftPlaceRepository implements PlaceRepository {
     String? address,
     String? description,
     String? accessTips,
+    String? source,
   }) async {
     return _db.transaction(() async {
       final key = _uuid.v4();
@@ -284,6 +286,7 @@ class DriftPlaceRepository implements PlaceRepository {
         address: Value(address),
         description: Value(description),
         accessTips: Value(accessTips),
+        source: Value(source),
         visibility: const Value('trip_only'),
       );
 
@@ -755,6 +758,12 @@ class DriftPlaceRepository implements PlaceRepository {
           ..limit(1))
         .getSingleOrNull();
     if (placeRef != null) return;
+
+    final stopRef = await (_db.select(_db.stops)
+          ..where((s) => s.coverLocalPath.equals(path))
+          ..limit(1))
+        .getSingleOrNull();
+    if (stopRef != null) return;
 
     final photoRef = await (_db.select(_db.photos)
           ..where((p) => p.localPath.equals(path))

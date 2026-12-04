@@ -104,5 +104,80 @@ void main() {
       expect(photo.localPath, equals('/local/p1.jpg'));
       expect(photo.keepAsIs, isTrue);
     });
+
+    test('real onUpgrade from v9 database file backfills keep_as_is = true on migrated user photos', () async {
+      final tempDir = await Directory.systemTemp.createTemp('tp_migration_v9_to_v16_');
+      final dbFile = File('${tempDir.path}/v9_test.sqlite');
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final raw = sqlite.sqlite3.open(dbFile.path);
+      raw.execute('''
+        PRAGMA user_version = 9;
+        CREATE TABLE rois (
+          id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT,
+          author_id TEXT NOT NULL, is_shared INTEGER DEFAULT 0,
+          is_offline_cached INTEGER DEFAULT 0, created_at INTEGER DEFAULT 0,
+          cloud_version INTEGER DEFAULT 0, sync_lock_expires_at INTEGER
+        );
+        CREATE TABLE animes (
+          id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT,
+          bangumi_id TEXT, author_id TEXT NOT NULL,
+          is_shared INTEGER DEFAULT 0, created_at INTEGER DEFAULT 0
+        );
+        CREATE TABLE tags (
+          id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT,
+          author_id TEXT NOT NULL, is_shared INTEGER DEFAULT 0, created_at INTEGER DEFAULT 0
+        );
+        CREATE TABLE pois (
+          id TEXT PRIMARY KEY, roi_id TEXT, name TEXT NOT NULL, description TEXT,
+          address TEXT, lat REAL NOT NULL, lng REAL NOT NULL,
+          business_hours TEXT, contact_info TEXT,
+          local_cover_image_path TEXT, remote_cover_image_url TEXT,
+          sort_order INTEGER DEFAULT 0, created_at INTEGER DEFAULT 0,
+          sync_status INTEGER DEFAULT 0, is_deleted INTEGER DEFAULT 0,
+          has_ever_synced INTEGER DEFAULT 0, last_modified_at INTEGER,
+          author_id TEXT NOT NULL, is_shared INTEGER DEFAULT 0
+        );
+        CREATE TABLE poi_animes (poi_id TEXT, anime_id TEXT, PRIMARY KEY (poi_id, anime_id));
+        CREATE TABLE poi_tags (poi_id TEXT, tag_id TEXT, PRIMARY KEY (poi_id, tag_id));
+        CREATE TABLE reference_images (
+          id TEXT PRIMARY KEY, poi_id TEXT, author_id TEXT,
+          local_path TEXT, remote_url TEXT, metadata TEXT, created_at INTEGER
+        );
+        CREATE TABLE media_assets (
+          id TEXT PRIMARY KEY, poi_id TEXT, author_id TEXT, type TEXT,
+          local_path TEXT, remote_url TEXT, metadata TEXT,
+          reference_image_id TEXT, created_at INTEGER
+        );
+        CREATE TABLE time_chunks (
+          id TEXT PRIMARY KEY, poi_id TEXT, date TEXT, start_time TEXT, end_time TEXT,
+          status TEXT, sort_order INTEGER, duration INTEGER, transit_duration INTEGER,
+          is_fixed_time INTEGER, author_id TEXT, is_shared INTEGER, created_at INTEGER,
+          sync_status INTEGER, is_deleted INTEGER, has_ever_synced INTEGER, last_modified_at INTEGER
+        );
+
+        INSERT INTO pois (id, name, lat, lng, author_id, created_at)
+        VALUES ('poi_uji', '宇治橋', 34.89, 135.80, 'u1', 1000);
+
+        INSERT INTO media_assets (id, poi_id, author_id, type, local_path, created_at)
+        VALUES ('legacy_photo_1', 'poi_uji', 'u1', 'user_photo', '/local/legacy.jpg', 1000);
+      ''');
+      raw.dispose();
+
+      final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+      addTearDown(db.close);
+
+      final versionResult = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(versionResult.read<int>('user_version'), greaterThanOrEqualTo(16));
+
+      final photo = await (db.select(db.photos)..where((p) => p.id.equals('legacy_photo_1'))).getSingle();
+      expect(photo.placeKey, equals('poi_uji'));
+      expect(photo.localPath, equals('/local/legacy.jpg'));
+      expect(photo.keepAsIs, isTrue);
+    });
   });
 }

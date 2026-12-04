@@ -66,6 +66,7 @@ abstract class TripRepository {
     String? description,
     String? accessTips,
     String? area,
+    String? source,
   });
   Future<void> updateStop(StopsCompanion stop);
   Future<void> setStopsArea(List<String> stopIds, String? area);
@@ -494,11 +495,15 @@ class DriftTripRepository implements TripRepository {
     await _db.transaction(() async {
       final dayA = await (_db.select(_db.tripDays)..where((tbl) => tbl.id.equals(dayIdA))).getSingle();
       final dayB = await (_db.select(_db.tripDays)..where((tbl) => tbl.id.equals(dayIdB))).getSingle();
-      final labelA = await _activity.dayLabel(dayA.tripId, dayIdA);
-      final labelB = await _activity.dayLabel(dayB.tripId, dayIdB);
+      if (dayA.tripId != dayB.tripId) {
+        throw ArgumentError('Cannot swap day blocks across different trips.');
+      }
+      final tripId = dayA.tripId;
+      final labelA = await _activity.dayLabel(tripId, dayIdA);
+      final labelB = await _activity.dayLabel(tripId, dayIdB);
 
       final now = _now();
-      await (_db.update(_db.tripDays)..where((tbl) => tbl.id.equals(dayIdA))).write(
+      await (_db.update(_db.tripDays)..where((tbl) => tbl.id.equals(dayIdA) & tbl.tripId.equals(tripId))).write(
         TripDaysCompanion(
           sortKey: Value(dayB.sortKey),
           updatedAt: Value(now),
@@ -506,7 +511,7 @@ class DriftTripRepository implements TripRepository {
           syncStatus: const Value(1),
         ),
       );
-      await (_db.update(_db.tripDays)..where((tbl) => tbl.id.equals(dayIdB))).write(
+      await (_db.update(_db.tripDays)..where((tbl) => tbl.id.equals(dayIdB) & tbl.tripId.equals(tripId))).write(
         TripDaysCompanion(
           sortKey: Value(dayA.sortKey),
           updatedAt: Value(now),
@@ -514,7 +519,7 @@ class DriftTripRepository implements TripRepository {
           syncStatus: const Value(1),
         ),
       );
-      await _log(dayA.tripId, TripActivityAction.moveDay, 'day', dayIdA, 'swapped $labelA and $labelB');
+      await _log(tripId, TripActivityAction.moveDay, 'day', dayIdA, 'swapped $labelA and $labelB');
     });
   }
 
@@ -727,6 +732,7 @@ class DriftTripRepository implements TripRepository {
     String? description,
     String? accessTips,
     String? area,
+    String? source,
   }) async {
     return _db.transaction(() async {
       final place = await _placeRepository.createTripOnlyPlace(
@@ -736,6 +742,7 @@ class DriftTripRepository implements TripRepository {
         address: address,
         description: description,
         accessTips: accessTips,
+        source: source,
       );
 
       return addPlaceToTrip(
@@ -1370,9 +1377,24 @@ class DriftTripRepository implements TripRepository {
     final resolvedDayId = dayId ?? targetDayId;
     await _db.transaction(() async {
       final before = await (_db.select(_db.scheduleItems)..where((tbl) => tbl.id.isIn(itemIds))).get();
+      if (before.isEmpty) return;
+      final tripId = before.first.tripId;
+      if (before.any((item) => item.tripId != tripId)) {
+        throw ArgumentError('Cannot move schedule items across different trips.');
+      }
+      if (resolvedDayId != null) {
+        final targetDay = await (_db.select(_db.tripDays)
+              ..where((tbl) => tbl.id.equals(resolvedDayId) & tbl.tripId.equals(tripId)))
+            .getSingleOrNull();
+        if (targetDay == null) {
+          throw ArgumentError('Target day does not belong to this trip.');
+        }
+      }
       final now = _now();
       for (int i = 0; i < itemIds.length; i++) {
-        await (_db.update(_db.scheduleItems)..where((tbl) => tbl.id.equals(itemIds[i]))).write(
+        await (_db.update(_db.scheduleItems)
+              ..where((tbl) => tbl.id.equals(itemIds[i]) & tbl.tripId.equals(tripId)))
+            .write(
           ScheduleItemsCompanion(
             sortKey: Value(newSortKeys[i]),
             dayId: resolvedDayId != null ? Value(resolvedDayId) : const Value.absent(),
@@ -1382,7 +1404,7 @@ class DriftTripRepository implements TripRepository {
           ),
         );
       }
-      if (before.isNotEmpty) await _logMoves(before.first.tripId, before, resolvedDayId);
+      await _logMoves(tripId, before, resolvedDayId);
     });
   }
 

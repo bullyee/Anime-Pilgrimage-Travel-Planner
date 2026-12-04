@@ -137,24 +137,32 @@ bool placeHasAnyLabel(TripPlace place, Map<String, List<TripLabel>> labels, Set<
 
 /// [stops] as places, in their order: a group's stops make one place, where
 /// its first stop comes.
-List<TripPlace> placesOfStops(List<Stop> stops, {Map<String, String> itemOfStop = const {}}) {
+List<TripPlace> placesOfStops(
+  List<Stop> stops, {
+  Map<String, String> itemOfStop = const {},
+  List<String?>? itemIds,
+}) {
   final out = <TripPlace>[];
   final groups = <String, int>{};
-  for (final stop in stops) {
+  final seenStopIndex = <String, int>{};
+  for (final (i, stop) in stops.indexed) {
     final group = stopGroup(stop);
-    final item = itemOfStop[stop.id];
-    final at = group == null ? null : groups[group];
+    final item = (itemIds != null && i < itemIds.length) ? itemIds[i] : itemOfStop[stop.id];
+    final at = group != null ? groups[group] : seenStopIndex[stop.id];
     if (at != null) {
       final p = out[at];
+      final stopsChanged = !p.stops.any((s) => s.id == stop.id);
+      final itemsChanged = item != null && !p.itemIds.contains(item);
       out[at] = TripPlace(
         id: p.id,
         name: p.name,
-        group: group,
-        stops: [...p.stops, stop],
-        itemIds: [...p.itemIds, ?item],
+        group: group ?? p.group,
+        stops: stopsChanged ? [...p.stops, stop] : p.stops,
+        itemIds: itemsChanged ? [...p.itemIds, item] : p.itemIds,
       );
       continue;
     }
+    seenStopIndex[stop.id] = out.length;
     if (group != null) groups[group] = out.length;
     out.add(TripPlace(id: stop.id, name: group ?? stop.name, group: group, stops: [stop], itemIds: [?item]));
   }
@@ -170,7 +178,7 @@ TripPlacesView buildTripPlacesView(PlannerView view) => TripPlacesView(
             day: d,
             places: placesOfStops(
               [for (final it in d.items) it.stop],
-              itemOfStop: {for (final it in d.items) it.stop.id: it.item.id},
+              itemIds: [for (final it in d.items) it.item.id],
             ),
           ),
       ],
@@ -247,7 +255,7 @@ Color unsortedColor(ThemeData theme) =>
 /// last. The Places list's section headers and the trip map use the same.
 Map<String, Color> dayColors(TripPlacesView view, List<Color> palette) => {
       for (final (i, s) in view.days.indexed)
-        if (s.dayId case final id?) id: palette[i % palette.length],
+        ?s.dayId: palette[i % palette.length],
     };
 
 /// [section]'s colour in [view]: its day's ([dayColors]), or slate for
