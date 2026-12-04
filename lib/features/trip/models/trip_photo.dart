@@ -211,7 +211,7 @@ int _comparePhotosNewestFirst(TripPhoto a, TripPhoto b) {
 List<(DateTime, List<TripPhoto>)> groupTripPhotosByDay(List<TripPhoto> photos) {
   final groups = <DateTime, List<TripPhoto>>{};
   for (final photo in photos) {
-    final t = photo.displayTime;
+    final t = photo.displayTime.toLocal();
     groups.putIfAbsent(DateTime(t.year, t.month, t.day), () => []).add(photo);
   }
   final out = [

@@ -10,6 +10,7 @@ import 'package:image/image.dart' as img;
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
+import 'package:trip_planner/features/library/controllers/place_controller.dart';
 import 'package:trip_planner/features/library/repositories/place_repository.dart';
 import 'package:trip_planner/features/sync/providers/sync_v2_providers.dart';
 import 'package:trip_planner/features/sync/services/drive_cleanup_journal.dart';
@@ -389,6 +390,169 @@ void main() {
         throwsA(isA<FormatException>()),
       );
     });
+
+    test('original mode strips Motion Photo MP4 after EOI, vendor APPn, and JFIF thumbnail while keeping ICC & RST0 lossless', () async {
+      final large = img.Image(width: 2400, height: 1600);
+      large.exif.imageIfd.orientation = 6;
+      large.exif.imageIfd['Make'] = 'ProbeCam';
+      large.exif.gpsIfd.gpsLatitude = 34.89;
+      large.exif.gpsIfd.gpsLatitudeRef = 'N';
+      var raw = Uint8List.fromList(img.encodeJpg(large, quality: 95));
+      // Insert RST0 restart marker right before EOI (FF D9), and append a fake Motion Photo MP4 after EOI.
+      final eoiOffset = raw.length - 2;
+      expect(raw[eoiOffset], 0xFF);
+      expect(raw[eoiOffset + 1], 0xD9);
+      raw = Uint8List.fromList([
+        ...raw.sublist(0, eoiOffset),
+        0xFF, 0xD0, // RST0 inside entropy stream
+        0xFF, 0xD9, // EOI
+        ...utf8.encode('ftypmp42SecretMotionVideoWithGPS'),
+      ]);
+      raw = injectJpegSegment(
+        raw,
+        0xE0,
+        Uint8List.fromList([
+          0x4A, 0x46, 0x49, 0x46, 0x00, // JFIF\0
+          0x01, 0x01, 0x01, 0x00, 0x48, 0x00, 0x48,
+          0x01, 0x01, // 1x1 embedded RGB thumbnail
+          0xAA, 0xBB, 0xCC,
+        ]),
+      );
+      raw = injectJpegSegment(raw, 0xE2, Uint8List.fromList(utf8.encode('MPF\x00SecretMPF')));
+      raw = injectJpegSegment(raw, 0xE2, Uint8List.fromList(utf8.encode('ICC_PROFILE\x00ValidICC')));
+      raw = injectJpegSegment(raw, 0xE3, Uint8List.fromList(utf8.encode('MetaSecret3')));
+      raw = injectJpegSegment(raw, 0xEC, Uint8List.fromList(utf8.encode('DuckySecret12')));
+
+      final prepared = await GoogleDriveFrameService.prepareTripPhotoForDrive(raw);
+      final text = utf8.decode(prepared, allowMalformed: true);
+      expect(text, contains('ValidICC'));
+      expect(text, isNot(contains('SecretMotionVideoWithGPS')));
+      expect(text, isNot(contains('SecretMPF')));
+      expect(text, isNot(contains('MetaSecret3')));
+      expect(text, isNot(contains('DuckySecret12')));
+      expect(text, isNot(contains('ProbeCam')));
+      // Ends cleanly at EOI with RST0 preserved verbatim (proving lossless path, not JPEG-95 fallback).
+      expect(prepared.sublist(prepared.length - 4), [0xFF, 0xD0, 0xFF, 0xD9]);
+      final exif = img.decodeJpgExif(prepared)!;
+      expect(exif.gpsIfd.isEmpty, isTrue);
+      expect(exif.imageIfd.orientation, 6);
+    });
+
+    test('original mode preserves PNG Orientation 6 and alpha while stripping GPS, Make, tIME, and dSIG', () async {
+      final pngImg = img.Image(width: 40, height: 20, numChannels: 4);
+      var rawPng = Uint8List.fromList(img.encodePng(pngImg));
+      // Little-endian TIFF with 2 IFD0 entries: Orientation=6 and Make="ProbeCam"
+      final tiffPayload = Uint8List.fromList([
+        0x49, 0x49, 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00,
+        0x02, 0x00, // 2 entries
+        0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, // Orientation=6
+        0x0F, 0x01, 0x02, 0x00, 0x09, 0x00, 0x00, 0x00, 0x26, 0x00, 0x00, 0x00, // Make at offset 38
+        0x00, 0x00, 0x00, 0x00, // next IFD
+        ...utf8.encode('ProbeCam\x00'),
+      ]);
+      rawPng = injectPngChunk(rawPng, 'eXIf', tiffPayload);
+      rawPng = injectPngChunk(rawPng, 'dSIG', Uint8List.fromList(utf8.encode('SecretSigner')));
+      rawPng = injectPngChunk(rawPng, 'tIME', Uint8List.fromList([0x07, 0xEA, 11, 20, 12, 0, 0]));
+
+      final prepared = await GoogleDriveFrameService.prepareTripPhotoForDrive(rawPng);
+      final text = utf8.decode(prepared, allowMalformed: true);
+      expect(text, isNot(contains('ProbeCam')));
+      expect(text, isNot(contains('SecretSigner')));
+      final decoded = img.decodePng(prepared)!;
+      expect(decoded.width, 40);
+      expect(decoded.height, 20);
+      expect(decoded.hasAlpha, isTrue);
+
+      // package:image's PngDecoder leaves eXIf parsing as a TODO, so verify the stripped
+      // eXIf chunk directly (26-byte minimal orientation-only TIFF with valid non-zero CRC32).
+      final pngChunks = <String, Uint8List>{};
+      var pPos = 8;
+      while (pPos + 12 <= prepared.length) {
+        final cLen = (prepared[pPos] << 24) |
+            (prepared[pPos + 1] << 16) |
+            (prepared[pPos + 2] << 8) |
+            prepared[pPos + 3];
+        final cType = utf8.decode(prepared.sublist(pPos + 4, pPos + 8));
+        pngChunks[cType] = prepared.sublist(pPos + 8, pPos + 8 + cLen);
+        if (cType == 'eXIf') {
+          expect(prepared.sublist(pPos + 8 + cLen, pPos + 12 + cLen), isNot([0, 0, 0, 0]));
+        }
+        pPos += 12 + cLen;
+      }
+      expect(pngChunks.keys, isNot(contains('dSIG')));
+      expect(pngChunks.keys, isNot(contains('tIME')));
+      final outExif = pngChunks['eXIf']!;
+      expect(outExif.length, 26);
+      expect(outExif[18], 0x06); // IFD0 Orientation = 6
+    });
+
+    test('original mode strips WebP XMP/LIST/GPS, handles odd chunks, and preserves or clears VP8X EXIF orientation', () async {
+      Uint8List buildWebp(List<(String, Uint8List)> chunks) {
+        final body = <int>[0x57, 0x45, 0x42, 0x50]; // WEBP
+        for (final (fourCc, payload) in chunks) {
+          body.addAll(utf8.encode(fourCc));
+          final len = payload.length;
+          body.addAll([len & 0xFF, (len >> 8) & 0xFF, (len >> 16) & 0xFF, (len >> 24) & 0xFF]);
+          body.addAll(payload);
+          if ((len & 1) == 1) body.add(0x00);
+        }
+        final riffSize = body.length;
+        return Uint8List.fromList([
+          0x52, 0x49, 0x46, 0x46,
+          riffSize & 0xFF, (riffSize >> 8) & 0xFF, (riffSize >> 16) & 0xFF, (riffSize >> 24) & 0xFF,
+          ...body,
+        ]);
+      }
+
+      List<(String, Uint8List)> parseWebpChunks(Uint8List bytes) {
+        final out = <(String, Uint8List)>[];
+        var pos = 12;
+        while (pos + 8 <= bytes.length) {
+          final fourCc = utf8.decode(bytes.sublist(pos, pos + 4));
+          final size = bytes[pos + 4] | (bytes[pos + 5] << 8) | (bytes[pos + 6] << 16) | (bytes[pos + 7] << 24);
+          out.add((fourCc, bytes.sublist(pos + 8, pos + 8 + size)));
+          pos += 8 + size + (size & 1);
+        }
+        return out;
+      }
+
+      final tiffRot6 = Uint8List.fromList([
+        0x49, 0x49, 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00,
+        0x02, 0x00,
+        0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00,
+        0x0F, 0x01, 0x02, 0x00, 0x09, 0x00, 0x00, 0x00, 0x26, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00,
+        ...utf8.encode('ProbeCam\x00'),
+      ]);
+
+      final withOrientation = buildWebp([
+        ('VP8X', Uint8List.fromList([0x0C, 0, 0, 0, 1, 0, 0, 1, 0, 0])), // EXIF + XMP bits
+        ('VP8L', Uint8List.fromList([0x2F, 1, 2, 3, 4])), // odd-length 5 bytes
+        ('EXIF', tiffRot6),
+        ('XMP ', Uint8List.fromList(utf8.encode('SecretXMP'))),
+        ('LIST', Uint8List.fromList(utf8.encode('SecretList'))),
+      ]);
+
+      final strippedRot = await GoogleDriveFrameService.prepareTripPhotoForDrive(withOrientation);
+      final textRot = utf8.decode(strippedRot, allowMalformed: true);
+      expect(textRot, isNot(contains('ProbeCam')));
+      expect(textRot, isNot(contains('SecretXMP')));
+      expect(textRot, isNot(contains('SecretList')));
+      final chunksRot = parseWebpChunks(strippedRot);
+      expect(chunksRot.map((c) => c.$1).toList(), ['VP8X', 'VP8L', 'EXIF']);
+      expect(chunksRot[0].$2[0] & 0x0C, 0x08); // XMP bit cleared, EXIF bit kept
+      expect(chunksRot[2].$2.length, 26); // Minimal orientation-only TIFF
+
+      final withoutOrientation = buildWebp([
+        ('VP8X', Uint8List.fromList([0x0C, 0, 0, 0, 1, 0, 0, 1, 0, 0])),
+        ('VP8L', Uint8List.fromList([0x2F, 1, 2, 3, 4])),
+        ('XMP ', Uint8List.fromList(utf8.encode('SecretXMP'))),
+      ]);
+      final strippedNoRot = await GoogleDriveFrameService.prepareTripPhotoForDrive(withoutOrientation);
+      final chunksNoRot = parseWebpChunks(strippedNoRot);
+      expect(chunksNoRot.map((c) => c.$1).toList(), ['VP8X', 'VP8L']);
+      expect(chunksNoRot[0].$2[0] & 0x0C, 0x00); // Both XMP and EXIF bits cleared
+    });
   });
 
   group('TripPhotoService.shareLocalPhoto', () {
@@ -619,6 +783,46 @@ void main() {
       expect(row.remoteUrl, isNull);
       expect((await journal.read()).files, isEmpty);
     });
+
+    test('records Drive file in cleanupJournal when rollback delete fails offline', () async {
+      final (trip, stop, _) = await seedSharedTrip();
+      final local = await insertLocalPhoto('ph_offline_rollback');
+      cloud.failRecordPhoto = true;
+      driveBackend.failDelete = true;
+
+      await expectLater(
+        service.shareLocalPhoto(tripId: trip.id, localPhotoId: local.id, uploadedBy: 'alice', stopId: stop.id),
+        throwsException,
+      );
+
+      final state = await journal.read();
+      expect(state.files, {'drive_photo_1': trip.id});
+      expect(state.photoFileIds, {'drive_photo_1'});
+    });
+
+    test('rejects >500 UTF-16 code-unit caption before Drive upload and deduplicates concurrent shareLocalPhoto', () async {
+      final (trip, stop, _) = await seedSharedTrip();
+      await insertLocalPhoto('ph_guards');
+
+      await expectLater(
+        service.shareLocalPhoto(
+          tripId: trip.id,
+          localPhotoId: 'ph_guards',
+          uploadedBy: 'alice',
+          stopId: stop.id,
+          caption: '😀' * 251, // 502 UTF-16 code units
+        ),
+        throwsArgumentError,
+      );
+      expect(driveBackend.uploadCount, 0);
+
+      final results = await Future.wait([
+        service.shareLocalPhoto(tripId: trip.id, localPhotoId: 'ph_guards', uploadedBy: 'alice', stopId: stop.id),
+        service.shareLocalPhoto(tripId: trip.id, localPhotoId: 'ph_guards', uploadedBy: 'alice', stopId: stop.id),
+      ]);
+      expect(driveBackend.uploadCount, 1);
+      expect(results[0].driveFileId, results[1].driveFileId);
+    });
   });
 
   group('TripPhotoService.removeSharedPhoto & deleteAllPhotosForTrip', () {
@@ -743,7 +947,14 @@ void main() {
   });
 
   group('Trip photo Riverpod providers', () {
-    test('tripPhotosProvider emits empty when signed out without touching Firestore', () async {
+    test('sharedTripPhotosProvider emits empty when signed out or for private trip without touching Firestore', () async {
+      await db.into(db.trips).insert(
+            TripsCompanion.insert(id: 't_priv', title: 'Private', ownerId: 'alice', sharing: const Value('private')),
+          );
+      await cloud.recordTripPhoto(
+        TripPhoto.create(id: 'p_priv', tripId: 't_priv', driveFileId: 'df_priv', uploadedBy: 'alice'),
+      );
+
       final container = ProviderContainer(overrides: [
         databaseProvider.overrideWithValue(db),
         firestoreSyncV2ServiceProvider.overrideWithValue(cloud),
@@ -751,11 +962,15 @@ void main() {
       ]);
       addTearDown(container.dispose);
 
-      final sub = container.listen(tripPhotosProvider('t1'), (_, _) {});
+      final sub = container.listen(sharedTripPhotosProvider('t1'), (_, _) {});
       addTearDown(sub.close);
 
-      final list = await container.read(tripPhotosProvider('t1').future);
+      final list = await container.read(sharedTripPhotosProvider('t1').future);
       expect(list, isEmpty);
+
+      final privSub = container.listen(sharedTripPhotosProvider('t_priv'), (_, _) {});
+      addTearDown(privSub.close);
+      expect(await container.read(sharedTripPhotosProvider('t_priv').future), isEmpty);
     });
 
     test('tripPhotosByDayProvider, tripPhotosByPlaceProvider, and stopSharedPhotosProvider derive views', () async {
@@ -788,7 +1003,7 @@ void main() {
         databaseProvider.overrideWithValue(db),
         firestoreSyncV2ServiceProvider.overrideWithValue(cloud),
         currentUserIdProvider.overrideWithValue('alice'),
-        tripPhotosProvider('t1').overrideWith((ref) => cloud.watchTripPhotos('t1')),
+        sharedTripPhotosProvider('t1').overrideWith((ref) => cloud.watchTripPhotos('t1')),
       ]);
       addTearDown(container.dispose);
 
@@ -801,7 +1016,7 @@ void main() {
         s3.close();
       });
 
-      final photos = await container.read(tripPhotosProvider('t1').future);
+      final photos = await container.read(sharedTripPhotosProvider('t1').future);
       expect(photos.map((p) => p.id).toList(), ['p2', 'p1']);
       expect(container.read(tripPhotosByDayProvider('t1')).valueOrNull?.length, 2);
       expect(container.read(tripPhotosByPlaceProvider('t1')).valueOrNull?.map((g) => g.$1).toList(), ['pl_b', 'pl_a']);
@@ -809,6 +1024,56 @@ void main() {
         container.read(stopSharedPhotosProvider((tripId: 't1', stopId: 's1', placeKey: 'pl_a'))).valueOrNull?.map((p) => p.id).toList(),
         ['p1'],
       );
+    });
+
+    test('groupTripPhotosByDay normalizes UTC timestamps to local calendar day', () {
+      final utc = DateTime.utc(2026, 11, 20, 23, 30);
+      final local = utc.toLocal();
+      final photo = TripPhoto.create(
+        id: 'utc_1',
+        tripId: 't1',
+        driveFileId: 'df_utc',
+        uploadedBy: 'alice',
+        takenAt: utc,
+        createdAt: utc,
+      );
+      final grouped = groupTripPhotosByDay([photo]);
+      expect(grouped, hasLength(1));
+      expect(grouped.single.$1, DateTime(local.year, local.month, local.day));
+    });
+
+    test('PlaceController.deletePhoto removes shared Firestore doc when shared and skips Firestore when local-only', () async {
+      final (trip, _, _) = await seedSharedTrip();
+      final sharedLocal = await insertLocalPhoto(
+        'ph_ctrl_shared',
+        tripId: trip.id,
+        isShared: true,
+        remoteUrl: TripPhoto.downloadUrlForFileId('df_ctrl_1'),
+      );
+      await cloud.recordTripPhoto(
+        TripPhoto.create(
+          id: sharedLocal.id,
+          tripId: trip.id,
+          driveFileId: 'df_ctrl_1',
+          uploadedBy: 'alice',
+        ),
+      );
+      final privateLocal = await insertLocalPhoto('ph_ctrl_priv', isShared: false);
+
+      final container = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        firestoreSyncV2ServiceProvider.overrideWithValue(cloud),
+        currentUserIdProvider.overrideWithValue('alice'),
+      ]);
+      addTearDown(container.dispose);
+
+      final controller = container.read(placeControllerProvider.notifier);
+      await controller.deletePhoto(sharedLocal);
+      expect(cloud.deletePhotoCalls, 1);
+      expect(cloud.tripPhotos[trip.id], isEmpty);
+
+      await controller.deletePhoto(privateLocal);
+      expect(cloud.deletePhotoCalls, 1);
     });
   });
 }

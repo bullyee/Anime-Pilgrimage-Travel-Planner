@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/database/database.dart';
+import '../../../core/services/thumbnail_cache_service.dart';
 import '../../trip/models/stop_group.dart';
 import '../../trip/services/trip_activity_log.dart';
+import 'drive_cleanup_journal.dart';
 import 'firestore_sync_v2_service.dart';
 
 enum TripSyncStatus {
@@ -58,6 +60,7 @@ class SyncEngineServiceV2 {
   final AppDatabase localDb;
   final FirestoreSyncV2Service firestoreSync;
   final String currentUserId;
+  final DriveCleanupJournal? cleanupJournal;
   final DateTime Function() _now;
 
   /// Treat every trip as arriving until the server's days, stops and schedule
@@ -109,6 +112,7 @@ class SyncEngineServiceV2 {
   /// belonging to other accounts on the same device.
   final Set<String> _knownServerTripIds = {};
   final Set<String> _deletedTripPhotosCleaned = {};
+  final Set<String> _inFlightPhotoCleanups = {};
 
   /// Shared trips currently owned by [currentUserId] (and not deleted).
   final Set<String> _ownedSharedTripIds = {};
@@ -143,6 +147,7 @@ class SyncEngineServiceV2 {
     required this.firestoreSync,
     required this.currentUserId,
     this.confirmEveryTrip = false,
+    this.cleanupJournal,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -332,6 +337,7 @@ class SyncEngineServiceV2 {
             for (final tripId in lostTripIds) {
               _ownedSharedTripIds.remove(tripId);
               _activityPurgeCheckedTrips.remove(tripId);
+              await cleanupJournal?.clearRetainedTripPhotos(tripId);
               final localTrip = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
               if (localTrip != null && localTrip.sharing == 'group' && localTrip.ownerId != currentUserId) {
                 try {
@@ -799,15 +805,47 @@ class SyncEngineServiceV2 {
   }
 
   Future<void> _cleanupDeletedTripPhotos(String tripId) async {
-    if (_isStopped || _deletedTripPhotosCleaned.contains(tripId)) return;
+    if (_isStopped || _deletedTripPhotosCleaned.contains(tripId) || _inFlightPhotoCleanups.contains(tripId)) {
+      return;
+    }
+    _inFlightPhotoCleanups.add(tripId);
     try {
       await firestoreSync.deleteAllTripPhotos(tripId);
-      await (localDb.update(localDb.photos)..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true))).write(
-        const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)),
-      );
+      if (_isStopped) return;
+      final currentTrip = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
+      if (currentTrip != null && currentTrip.deletedAt == null) return;
+      final journalFiles = cleanupJournal != null ? (await cleanupJournal!.read()).files : null;
+      await localDb.transaction(() => _resetLocalPhotosForTripInTx(tripId, journalFiles));
       _deletedTripPhotosCleaned.add(tripId);
     } catch (e, stack) {
       debugPrint('[SyncEngineV2] Failed cleaning photos for deleted trip $tripId: $e\n$stack');
+    } finally {
+      _inFlightPhotoCleanups.remove(tripId);
+    }
+  }
+
+  Future<void> _resetLocalPhotosForTripInTx(String tripId, Map<String, String>? journalFiles) async {
+    final localShared = await (localDb.select(localDb.photos)
+          ..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true)))
+        .get();
+    if (localShared.isEmpty) return;
+    final idsToReset = <String>[];
+    for (final row in localShared) {
+      if (journalFiles == null) {
+        idsToReset.add(row.id);
+      } else {
+        final fileId = row.remoteUrl == null ? null : ThumbnailCacheService.extractGoogleDriveFileId(row.remoteUrl!);
+        if (fileId == null || journalFiles.containsKey(fileId)) {
+          idsToReset.add(row.id);
+        }
+      }
+    }
+    for (var i = 0; i < idsToReset.length; i += _sqlInChunkSize) {
+      final end = i + _sqlInChunkSize > idsToReset.length ? idsToReset.length : i + _sqlInChunkSize;
+      final chunk = idsToReset.sublist(i, end);
+      await (localDb.update(localDb.photos)
+            ..where((p) => p.tripId.equals(tripId) & p.id.isIn(chunk) & p.isShared.equals(true)))
+          .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
     }
   }
 
@@ -816,6 +854,7 @@ class SyncEngineServiceV2 {
     debugPrint('[SyncEngineV2] Stopping sync orchestrator...');
     _isStopped = true;
     _knownServerTripIds.clear();
+    _inFlightPhotoCleanups.clear();
     _ownedSharedTripIds.clear();
     _deferredNonOwnedTripIds.clear();
     _pendingRemoteDays.clear();
@@ -926,12 +965,23 @@ class SyncEngineServiceV2 {
         localTrip.ownerId != currentUserId &&
         remoteOwnerId != currentUserId;
     if (isCollaboratorCopy && (deletedAt != null || remoteSharing == 'private')) {
+      if (deletedAt != null) {
+        final retainUntil = deletedAt.add(deletedTripPhotoRetention);
+        if (retainUntil.isAfter(_now())) {
+          await cleanupJournal?.retainTripPhotosUntil(tripId, retainUntil);
+        }
+      } else {
+        await cleanupJournal?.clearRetainedTripPhotos(tripId);
+      }
       await _convertCollaboratorTripToPrivate(
         tripId,
         remoteUpdatedAt,
         remoteDeletedAt: deletedAt,
       );
       return false;
+    }
+    if (deletedAt == null && remoteSharing == 'group') {
+      await cleanupJournal?.clearRetainedTripPhotos(tripId);
     }
 
     if (deletedAt != null) {
@@ -1176,23 +1226,69 @@ class SyncEngineServiceV2 {
     });
   }
 
-  /// Clears local shared state for photos of [tripId] whose Firestore doc was
-  /// deleted on the server (e.g. removed by the trip owner), so background Drive
-  /// cleanup can delete the sharer's orphaned Drive file.
+  /// Reconciles server-confirmed shared photos of [tripId]:
+  /// - Restores local `db.photos` shared flags for photos present in [snapshot]
+  ///   and uploaded by [currentUserId] (protecting against out-of-order stale
+  ///   snapshots racing with a just-completed upload).
+  /// - Clears local shared flags for photos missing from [snapshot] (e.g.
+  ///   removed by the trip owner) so Drive cleanup can delete the orphaned file.
   Future<void> _reconcileRemoteTripPhotos(String tripId, TripPhotosSnapshot snapshot) async {
     if (snapshot.isFromCache) return;
     final liveIds = {for (final p in snapshot.photos) p.id};
+
+    final myServerPhotos = [
+      for (final p in snapshot.photos)
+        if (p.uploadedBy == currentUserId) p,
+    ];
+    if (myServerPhotos.isNotEmpty) {
+      final myIds = [for (final p in myServerPhotos) p.id];
+      final existing = await _queryInChunks(
+        myIds,
+        (chunk) => (localDb.select(localDb.photos)..where((p) => p.tripId.equals(tripId) & p.id.isIn(chunk))).get(),
+      );
+      final existingById = {for (final row in existing) row.id: row};
+      for (final p in myServerPhotos) {
+        final row = existingById[p.id];
+        if (row == null) continue;
+        if (!row.isShared || row.remoteUrl != p.url) {
+          await (localDb.update(localDb.photos)..where((t) => t.id.equals(row.id) & t.tripId.equals(tripId))).write(
+            PhotosCompanion(
+              isShared: const Value(true),
+              remoteUrl: Value(p.url),
+            ),
+          );
+        }
+        if (p.driveFileId.isNotEmpty) {
+          await cleanupJournal?.recordPhotoFile(p.driveFileId, tripId);
+        }
+      }
+    }
+
     final localShared = await (localDb.select(localDb.photos)
           ..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true)))
         .get();
-    final removedIds = [
-      for (final row in localShared)
-        if (!liveIds.contains(row.id)) row.id,
-    ];
-    if (removedIds.isEmpty) return;
-    await (localDb.update(localDb.photos)
-          ..where((p) => p.tripId.equals(tripId) & p.id.isIn(removedIds) & p.isShared.equals(true)))
-        .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
+    if (localShared.isEmpty) return;
+
+    final journalFiles = cleanupJournal != null ? (await cleanupJournal!.read()).files : null;
+    final removedIds = <String>[];
+    for (final row in localShared) {
+      if (liveIds.contains(row.id)) continue;
+      if (journalFiles == null) {
+        removedIds.add(row.id);
+      } else {
+        final fileId = row.remoteUrl == null ? null : ThumbnailCacheService.extractGoogleDriveFileId(row.remoteUrl!);
+        if (fileId == null || journalFiles.containsKey(fileId)) {
+          removedIds.add(row.id);
+        }
+      }
+    }
+    for (var i = 0; i < removedIds.length; i += _sqlInChunkSize) {
+      final end = i + _sqlInChunkSize > removedIds.length ? removedIds.length : i + _sqlInChunkSize;
+      final chunk = removedIds.sublist(i, end);
+      await (localDb.update(localDb.photos)
+            ..where((p) => p.tripId.equals(tripId) & p.id.isIn(chunk) & p.isShared.equals(true)))
+          .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
+    }
   }
 
   DateTime? _parseExpireAt(dynamic val) {
@@ -2197,6 +2293,7 @@ class SyncEngineServiceV2 {
     DateTime? remoteDeletedAt,
   }) async {
     _cancelSubcollectionWatchers(tripId);
+    final journalFiles = cleanupJournal != null ? (await cleanupJournal!.read()).files : null;
     await localDb.transaction(() async {
       await (localDb.update(localDb.trips)..where((t) => t.id.equals(tripId))).write(
         TripsCompanion(
@@ -2228,8 +2325,7 @@ class SyncEngineServiceV2 {
           .write(const StopsCompanion(syncStatus: Value(0)));
       await (localDb.update(localDb.scheduleItems)..where((i) => i.tripId.equals(tripId)))
           .write(const ScheduleItemsCompanion(syncStatus: Value(0)));
-      await (localDb.update(localDb.photos)..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true)))
-          .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
+      await _resetLocalPhotosForTripInTx(tripId, journalFiles);
     });
     _updateStatus(tripId, TripSyncStatus.synced);
   }

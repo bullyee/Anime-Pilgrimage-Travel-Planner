@@ -34,6 +34,9 @@ class TripPhotoRemovalResult {
 /// (`drive.file`), and handles opt-out removal and trip-level cleanup.
 class TripPhotoService {
   static const _guestUserId = 'guest_local_user';
+  static const int maxCaptionLength = 500;
+  static const int maxUploadedByNameLength = 100;
+  static const int maxPlaceKeyLength = 200;
 
   final AppDatabase _db;
   final FirestoreSyncV2Service _firestoreSync;
@@ -41,6 +44,7 @@ class TripPhotoService {
   final DriveCleanupJournal? _cleanupJournal;
   final TripActivityLog _activityLog;
   final DriveFileReader _readFile;
+  final Map<String, Future<TripPhoto>> _inFlightShares = {};
 
   TripPhotoService({
     required AppDatabase db,
@@ -76,6 +80,38 @@ class TripPhotoService {
   /// scope before touching Google Drive. If Firestore persistence fails after
   /// uploading, the newly uploaded Drive file is deleted so nothing is orphaned.
   Future<TripPhoto> shareLocalPhoto({
+    required String tripId,
+    required String localPhotoId,
+    required String uploadedBy,
+    String? uploadedByName,
+    String? stopId,
+    String? dayId,
+    String? caption,
+    TripPhotoUploadQuality? quality,
+    bool interactive = true,
+  }) {
+    final existing = _inFlightShares[localPhotoId];
+    if (existing != null) return existing;
+    final future = _shareLocalPhotoImpl(
+      tripId: tripId,
+      localPhotoId: localPhotoId,
+      uploadedBy: uploadedBy,
+      uploadedByName: uploadedByName,
+      stopId: stopId,
+      dayId: dayId,
+      caption: caption,
+      quality: quality,
+      interactive: interactive,
+    );
+    _inFlightShares[localPhotoId] = future;
+    return future.whenComplete(() {
+      if (identical(_inFlightShares[localPhotoId], future)) {
+        _inFlightShares.remove(localPhotoId);
+      }
+    });
+  }
+
+  Future<TripPhoto> _shareLocalPhotoImpl({
     required String tripId,
     required String localPhotoId,
     required String uploadedBy,
@@ -121,9 +157,27 @@ class TripPhotoService {
       }
     }
 
-    final place = await (_db.select(_db.places)..where((p) => p.placeKey.equals(localPhoto.placeKey))).getSingleOrNull();
     final trimmedCaption = caption?.trim();
     final effectiveCaption = (trimmedCaption == null || trimmedCaption.isEmpty) ? null : trimmedCaption;
+    if (effectiveCaption != null && effectiveCaption.length > maxCaptionLength) {
+      throw ArgumentError.value(effectiveCaption, 'caption', 'Caption exceeds $maxCaptionLength UTF-16 code units.');
+    }
+    if (uploadedByName != null && uploadedByName.length > maxUploadedByNameLength) {
+      throw ArgumentError.value(
+        uploadedByName,
+        'uploadedByName',
+        'Uploader name exceeds $maxUploadedByNameLength UTF-16 code units.',
+      );
+    }
+    if (localPhoto.placeKey.length > maxPlaceKeyLength) {
+      throw ArgumentError.value(
+        localPhoto.placeKey,
+        'placeKey',
+        'placeKey exceeds $maxPlaceKeyLength UTF-16 code units.',
+      );
+    }
+
+    final place = await (_db.select(_db.places)..where((p) => p.placeKey.equals(localPhoto.placeKey))).getSingleOrNull();
 
     // Idempotent re-share when the same local photo already has a Drive upload for this trip.
     if (localPhoto.isShared) {
@@ -149,7 +203,7 @@ class TripPhotoService {
             updatedAt: DateTime.now(),
           );
           await _firestoreSync.recordTripPhoto(photo);
-          await _cleanupJournal?.recordFile(existingFileId, tripId);
+          await _cleanupJournal?.recordPhotoFile(existingFileId, tripId);
           return photo;
         }
       }
@@ -193,9 +247,14 @@ class TripPhotoService {
     try {
       await _firestoreSync.recordTripPhoto(photo);
     } catch (_) {
+      var deleted = false;
       try {
-        await _driveService.deleteDriveFile(uploaded.fileId, interactive: false);
+        final outcome = await _driveService.deleteDriveFile(uploaded.fileId, interactive: false);
+        deleted = outcome == DriveDeleteOutcome.deleted || outcome == DriveDeleteOutcome.notFound;
       } catch (_) {}
+      if (!deleted) {
+        await _cleanupJournal?.recordPhotoFile(uploaded.fileId, tripId);
+      }
       rethrow;
     }
 
@@ -207,7 +266,7 @@ class TripPhotoService {
       ),
     );
 
-    await _cleanupJournal?.recordFile(uploaded.fileId, tripId);
+    await _cleanupJournal?.recordPhotoFile(uploaded.fileId, tripId);
 
     final placeName = place?.name.trim();
     final summary = (placeName != null && placeName.isNotEmpty)
@@ -263,7 +322,7 @@ class TripPhotoService {
         await _cleanupJournal?.forget([photo.driveFileId]);
       } catch (e) {
         debugPrint('[TripPhotoService] Deferred Drive cleanup for ${photo.driveFileId}: $e');
-        await _cleanupJournal?.recordFile(photo.driveFileId, photo.tripId);
+        await _cleanupJournal?.recordPhotoFile(photo.driveFileId, photo.tripId);
         driveDeferred = true;
       }
     }

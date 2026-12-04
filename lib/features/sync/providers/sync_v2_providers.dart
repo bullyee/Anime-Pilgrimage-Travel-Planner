@@ -8,6 +8,7 @@ import '../../../core/utils/browser_info.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../services/firestore_sync_v2_service.dart';
 import '../services/sync_engine_service_v2.dart';
+import 'drive_cleanup_providers.dart';
 
 part 'sync_v2_providers.g.dart';
 
@@ -24,6 +25,7 @@ SyncEngineServiceV2? syncEngineServiceV2(Ref ref) {
   }
   final db = ref.watch(databaseProvider);
   final firestoreSync = ref.watch(firestoreSyncV2ServiceProvider);
+  final cleanupJournal = ref.watch(driveCleanupJournalProvider);
 
 
   final service = SyncEngineServiceV2(
@@ -31,6 +33,7 @@ SyncEngineServiceV2? syncEngineServiceV2(Ref ref) {
     firestoreSync: firestoreSync,
     currentUserId: user.uid,
     confirmEveryTrip: kIsWeb,
+    cleanupJournal: cleanupJournal,
   );
 
   // On the web, closing the tab while a trip is still coming down asks first.
