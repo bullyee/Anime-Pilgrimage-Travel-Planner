@@ -49,8 +49,18 @@ final driveRemovalsWaitingProvider = StreamProvider.autoDispose<int>((ref) {
   }
 
   final subs = [
-    _relevantChanges(db).listen((_) => recount()),
-    cleanup.journal.changes.listen((_) => recount()),
+    _relevantChanges(db).listen(
+      (_) => recount(),
+      onError: (Object error, StackTrace stack) {
+        debugPrint('[driveRemovalsWaiting] DB stream error: $error\n$stack');
+      },
+    ),
+    cleanup.journal.changes.listen(
+      (_) => recount(),
+      onError: (Object error, StackTrace stack) {
+        debugPrint('[driveRemovalsWaiting] Journal stream error: $error\n$stack');
+      },
+    ),
   ];
   unawaited(recount());
   ref.onDispose(() {
@@ -89,10 +99,15 @@ class DriveCleanupRunner {
 
   void start() {
     final db = _ref.read(databaseProvider);
-    _sub = _relevantChanges(db).listen((_) {
-      unawaited(cancelUploadsOfUnsharedTrips());
-      _schedule(sweepDelay);
-    });
+    _sub = _relevantChanges(db).listen(
+      (_) {
+        unawaited(cancelUploadsOfUnsharedTrips());
+        _schedule(sweepDelay);
+      },
+      onError: (Object error, StackTrace stack) {
+        debugPrint('[DriveCleanupRunner] DB stream error: $error\n$stack');
+      },
+    );
     _schedule(startDelay);
   }
 

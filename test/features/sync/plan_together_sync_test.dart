@@ -914,5 +914,68 @@ void main() {
       expect(bobStops['s_purged']!.updatedBy, isNull);
       expect(bobStops['s_purged']!.syncStatus, 0);
     });
+
+    test('transient offline error during activity purge allows retry on subsequent server snapshot', () async {
+      await sharedTrip('t1', owner: me);
+      cloud.tripActivity['t1'] = {
+        'a_old': {'id': 'a_old', 'expireAt': Timestamp.fromDate(fixedNow.subtract(const Duration(days: 5)))},
+      };
+      cloud.failCommit = true;
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: cloud,
+        currentUserId: me,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      await settle(250);
+
+      expect(cloud.activityPurgeQueryCount, 1);
+      expect(cloud.deletedLog, isEmpty);
+
+      // Reconnect and emit next server snapshot: query + delete must retry and succeed
+      cloud.failCommit = false;
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      await settle(250);
+
+      expect(cloud.activityPurgeQueryCount, 2);
+      expect(cloud.deletedLog, ['t1:activity:a_old']);
+    });
+
+    test('systemic abort releases remaining untried keys so later snapshots can still purge them', () async {
+      await sharedTrip('t1', owner: me);
+      cloud.refusedDeleteKeys.addAll(['t1:stops:s_0', 't1:stops:s_1']);
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: cloud,
+        currentUserId: me,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+      cloud.emitUserTrips([tripDoc(owner: me)], isFromCache: false);
+      await settle(200);
+
+      final expiredAt = Timestamp.fromDate(fixedNow.subtract(const Duration(days: 5)));
+      final oldDeletedAt = fixedNow.subtract(const Duration(days: 35));
+      cloud.emitStops('t1', RemoteDocList([
+        stopDoc('s_0', deletedAt: oldDeletedAt, expireAt: expiredAt),
+        stopDoc('s_1', deletedAt: oldDeletedAt, expireAt: expiredAt),
+        stopDoc('s_2', deletedAt: oldDeletedAt, expireAt: expiredAt),
+      ], isFromCache: false));
+      await settle(300);
+
+      expect(cloud.deletedLog, isEmpty);
+
+      // Re-emitting s_2 later succeeds because s_2 was never attempted during the early abort.
+      cloud.emitStops('t1', RemoteDocList([
+        stopDoc('s_2', deletedAt: oldDeletedAt, expireAt: expiredAt),
+      ], isFromCache: false));
+      await settle(200);
+
+      expect(cloud.deletedLog, ['t1:stops:s_2']);
+    });
   });
 }

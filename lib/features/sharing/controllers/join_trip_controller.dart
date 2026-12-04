@@ -140,6 +140,7 @@ class JoinTripController extends StateNotifier<JoinTripState> {
     String? avatarUrl,
     String? userEmail,
   }) async {
+    if (state.isJoining) return null;
     final invite = state.invite;
     final tokenOrCode = invite?.token ?? state.code;
     if (tokenOrCode.isEmpty) {

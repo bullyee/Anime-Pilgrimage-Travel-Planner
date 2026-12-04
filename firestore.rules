@@ -96,9 +96,11 @@ service cloud.firestore {
 
     function isLwwValid() {
       return resource == null || (
-        !('updatedAt' in resource.data) ||
-        !('updatedAt' in request.resource.data) ||
-        request.resource.data.updatedAt >= resource.data.updatedAt
+        !('updatedAt' in resource.data) || (
+          ('updatedAt' in request.resource.data) &&
+          request.resource.data.updatedAt != null &&
+          request.resource.data.updatedAt >= resource.data.updatedAt
+        )
       );
     }
 
@@ -165,15 +167,17 @@ service cloud.firestore {
         && (!('dayCount' in data) || (data.dayCount is number && data.dayCount >= 0));
     }
 
-    function isDayBlockSafe(docId) {
+    function isDayBlockSafe(tripId, docId) {
       let data = request.resource.data;
       return (!('id' in data) || data.id == docId)
+        && (!('tripId' in data) || data.tripId == tripId)
         && (!('sortKey' in data) || (data.sortKey is string && data.sortKey.size() <= 100));
     }
 
-    function isStopSafe(docId) {
+    function isStopSafe(tripId, docId) {
       let data = request.resource.data;
       return (!('id' in data) || data.id == docId)
+        && (!('tripId' in data) || data.tripId == tripId)
         && (!('name' in data) || (data.name is string && data.name.size() <= 300))
         && (!('placeKey' in data) || (data.placeKey is string && data.placeKey.size() <= 200))
         && (!('area' in data) || data.area == null || (data.area is string && data.area.size() <= 100))
@@ -191,12 +195,21 @@ service cloud.firestore {
           && ('deletedAt' in data) && data.deletedAt != null));
     }
 
-    function isScheduleItemSafe(docId) {
+    function isScheduleItemSafe(tripId, docId) {
       let data = request.resource.data;
       return (!('id' in data) || data.id == docId)
+        && (!('tripId' in data) || data.tripId == tripId)
         && (!('sortKey' in data) || (data.sortKey is string && data.sortKey.size() <= 100))
         && (!('stayMinutes' in data) || (data.stayMinutes is number && data.stayMinutes >= 0))
         && (!('transitMinutes' in data) || (data.transitMinutes is number && data.transitMinutes >= 0));
+    }
+
+    function isMemberSafe(tripId, memberUid) {
+      let data = request.resource.data;
+      return (!('userId' in data) || data.userId == memberUid)
+        && (!('tripId' in data) || data.tripId == tripId)
+        && (!('displayName' in data) || data.displayName == null || (data.displayName is string && data.displayName.size() <= 200))
+        && (!('avatarUrl' in data) || data.avatarUrl == null || (data.avatarUrl is string && data.avatarUrl.size() <= 1000));
     }
 
     function isCreatorStillActive(tripId, creatorUid) {
@@ -214,24 +227,39 @@ service cloud.firestore {
       return request.auth.uid == memberUid
         && tripDoc != null
         && tripDoc.data.sharing == 'group'
+        && tripDoc.data.get('deletedAt', null) == null
         && inviteDoc != null
         && inviteDoc.data.tripId == tripId
         && inviteDoc.data.role == request.resource.data.role
         && (!('isRevoked' in inviteDoc.data) || inviteDoc.data.isRevoked == false)
         && request.time < inviteDoc.data.expiresAt
         && isCreatorStillActive(tripId, inviteDoc.data.createdBy)
-        && (!('emailAllowlist' in inviteDoc.data) || inviteDoc.data.emailAllowlist.size() == 0 || (request.auth.token.email != null && request.auth.token.email.lower() in inviteDoc.data.emailAllowlist));
+        && (!('emailAllowlist' in inviteDoc.data)
+          || inviteDoc.data.emailAllowlist == null
+          || inviteDoc.data.emailAllowlist.size() == 0
+          || (('email' in request.auth.token)
+            && request.auth.token.email != null
+            && request.auth.token.email.lower() in inviteDoc.data.emailAllowlist));
     }
 
     function isSelfMemberArraySync(tripId) {
       let memberPath = /databases/$(database)/documents/tripsV2/$(tripId)/members/$(request.auth.uid);
       let onlyMembersChanged = request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']);
-      let oldMembers = ('members' in resource.data) ? resource.data.members.toSet() : [].toSet();
-      let newMembers = request.resource.data.members.toSet();
-      return onlyMembersChanged && (
-        (existsAfter(memberPath) && newMembers == oldMembers.union([request.auth.uid].toSet())) ||
-        (!existsAfter(memberPath) && newMembers == oldMembers.difference([request.auth.uid].toSet()))
-      );
+      let oldMembers = ('members' in resource.data && resource.data.members is list) ? resource.data.members.toSet() : [].toSet();
+      let newMembers = ('members' in request.resource.data && request.resource.data.members is list)
+        ? request.resource.data.members.toSet()
+        : null;
+      return onlyMembersChanged
+        && newMembers != null
+        && request.resource.data.members.size() == newMembers.size()
+        && (
+          (existsAfter(memberPath)
+            && ('sharing' in resource.data) && resource.data.sharing == 'group'
+            && resource.data.get('deletedAt', null) == null
+            && newMembers == oldMembers.union([request.auth.uid].toSet())) ||
+          (!existsAfter(memberPath)
+            && newMembers == oldMembers.difference([request.auth.uid].toSet()))
+        );
     }
 
     match /tripsV2/{tripId} {
@@ -258,9 +286,11 @@ service cloud.firestore {
       allow update: if isAuthenticated() && (
         (isTripMemberV2(tripId)
           && isTripEditorOrOwner(tripId)
-          && (!('ownerId' in request.resource.data) || request.resource.data.ownerId == resource.data.ownerId || isTripOwner(tripId))
-          && (!('sharing' in request.resource.data) || request.resource.data.sharing == resource.data.sharing || isTripOwner(tripId))
-          && (!('members' in request.resource.data) || !('members' in resource.data) || isTripOwner(tripId) || request.resource.data.members.toSet().hasAll(resource.data.members))
+          && request.resource.data.get('ownerId', null) is string
+          && request.resource.data.get('members', null) is list
+          && (isTripOwner(tripId) || request.resource.data.get('ownerId', null) == resource.data.get('ownerId', null))
+          && (isTripOwner(tripId) || request.resource.data.get('sharing', null) == resource.data.get('sharing', null))
+          && (isTripOwner(tripId) || request.resource.data.get('members', null) == resource.data.get('members', null))
           && isLwwValid()
           && isTripV2Safe(tripId)
           && isTripDeletionByOwner(tripId)
@@ -278,23 +308,28 @@ service cloud.firestore {
         // Member creation:
         // (a) Owner adding self upon trip initialization
         // (b) User joining via valid invite token
-        allow create: if isAuthenticated() && (
-          (request.auth.uid == memberUid && isTripOwner(tripId)) ||
-          isValidInviteJoin(tripId, memberUid)
-        );
+        allow create: if isAuthenticated()
+          && isMemberSafe(tripId, memberUid)
+          && (
+            (request.auth.uid == memberUid && isTripOwner(tripId)) ||
+            isValidInviteJoin(tripId, memberUid)
+          );
 
         // Member update:
         // (a) Self updating displayName / avatarUrl (role unchanged)
         // (b) Owner updating role / transferring ownership
-        allow update: if isAuthenticated() && (
-          (request.auth.uid == memberUid && request.resource.data.role == resource.data.role) ||
-          (isTripOwner(tripId) && (
-            request.resource.data.role in ['editor', 'viewer'] ||
-            (request.resource.data.role == 'owner' &&
-              existsAfter(/databases/$(database)/documents/tripsV2/$(tripId)) &&
-              getAfter(/databases/$(database)/documents/tripsV2/$(tripId)).data.ownerId == memberUid)
-          ))
-        );
+        allow update: if isAuthenticated()
+          && isMemberSafe(tripId, memberUid)
+          && (
+            (request.auth.uid == memberUid
+              && request.resource.data.get('role', null) == resource.data.get('role', null)) ||
+            (isTripOwner(tripId) && (
+              request.resource.data.role in ['editor', 'viewer'] ||
+              (request.resource.data.role == 'owner' &&
+                existsAfter(/databases/$(database)/documents/tripsV2/$(tripId)) &&
+                getAfter(/databases/$(database)/documents/tripsV2/$(tripId)).data.ownerId == memberUid)
+            ))
+          );
 
         // Member delete:
         // (a) Member leaving self (owner cannot leave without transfer)
@@ -311,7 +346,7 @@ service cloud.firestore {
           && isTripMemberV2(tripId)
           && isTripEditorOrOwner(tripId)
           && isLwwValid()
-          && isDayBlockSafe(dayId)
+          && isDayBlockSafe(tripId, dayId)
           && isExpireAtValid();
         allow delete: if isAuthenticated() && isTripOwner(tripId) && isExpiredTombstone();
       }
@@ -322,7 +357,7 @@ service cloud.firestore {
           && isTripMemberV2(tripId)
           && isTripEditorOrOwner(tripId)
           && isLwwValid()
-          && isStopSafe(stopId)
+          && isStopSafe(tripId, stopId)
           && isExpireAtValid();
         allow delete: if isAuthenticated() && isTripOwner(tripId) && isExpiredTombstone();
       }
@@ -333,7 +368,7 @@ service cloud.firestore {
           && isTripMemberV2(tripId)
           && isTripEditorOrOwner(tripId)
           && isLwwValid()
-          && isScheduleItemSafe(itemId)
+          && isScheduleItemSafe(tripId, itemId)
           && isExpireAtValid();
         allow delete: if isAuthenticated() && isTripOwner(tripId) && isExpiredTombstone();
       }
@@ -378,16 +413,19 @@ service cloud.firestore {
         && isTripEditorOrOwner(request.resource.data.tripId)
         && isInviteSafe();
 
-      // Creator or Trip Owner can revoke or update expiration without mutating core invite fields,
+      // Creator (while still an active owner/editor) or Trip Owner can revoke or update expiration
+      // without mutating core invite fields or un-revoking a revoked invite,
       // with expiry strictly capped at 7 days from now.
       allow update: if isAuthenticated()
+        && request.resource.data.get('token', null) == resource.data.get('token', null)
         && request.resource.data.tripId == resource.data.tripId
         && request.resource.data.role == resource.data.role
         && request.resource.data.createdBy == resource.data.createdBy
+        && (resource.data.get('isRevoked', false) == false || request.resource.data.get('isRevoked', false) == true)
         && request.resource.data.expiresAt <= request.time + duration.value(7, 'd')
         && (
-          resource.data.createdBy == request.auth.uid ||
-          isTripOwner(resource.data.tripId)
+          isTripOwner(resource.data.tripId) ||
+          (resource.data.createdBy == request.auth.uid && isTripEditorOrOwner(resource.data.tripId))
         )
         && isInviteSafe();
 
