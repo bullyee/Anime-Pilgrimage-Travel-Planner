@@ -164,14 +164,25 @@ void main() {
       ]);
       final bridge = view.days.first.items.first.stop;
       expect(bridge.accessTips, '橋上車多，靠西側拍。');
+      expect(bridge.source, 'Example route');
       final frames = await repo.getReferenceImagesForStop(bridge.id);
       expect(frames.map((f) => f.remoteUrl), [ujiImage], reason: 'a trip shows no frame without a picture, so a spot-only one stays out');
       final pictured = frames.firstWhere((f) => f.remoteUrl != null);
       expect((pictured.note, pictured.heading, pictured.episode, pictured.timestampS), ('三の間', 270, '1', 754));
       expect(pictured.lat, 34.8920);
+      final animeLabels = await (db.select(db.labels)..where((l) => l.kind.equals('anime'))).get();
+      expect(animeLabels.map((l) => l.name), ['響け！ユーフォニアム']);
+      final euphoLabel = animeLabels.single;
+      expect(pictured.animeLabelId, euphoLabel.id);
+      final allStops = await repo.getStopsForTrip(trip.id);
+      expect(allStops.every((s) => s.source == 'Example route'), isTrue);
+      final allStopLabels = await db.select(db.stopLabels).get();
+      expect(allStopLabels.map((sl) => sl.stopId).toSet(), allStops.map((s) => s.id).toSet());
+      expect(allStopLabels.every((sl) => sl.labelId == euphoLabel.id), isTrue);
       final places = await db.select(db.places).get();
       expect(places, hasLength(3), reason: 'trip-only places');
       expect(places.every((p) => p.visibility == 'trip_only'), isTrue);
+      expect(places.every((p) => p.source == 'Example route'), isTrue);
     });
 
     test('a copy cuts names and notes to what the rules take, and a heading reads as 0..360', () async {
@@ -182,7 +193,7 @@ void main() {
           description: 'd' * 600,
           groups: [
             RouteGroup(title: 'g' * 120, places: [
-              RoutePlace(name: 'n' * 320, lat: 34.89, lng: 135.80, frames: [
+              RoutePlace(name: 'n' * 320, lat: 34.89, lng: 135.80, about: '${'a' * 2000}😀', frames: [
                 RouteFrame(image: ujiImage, shot: RouteShot(lat: 34.89, lng: 135.80, heading: -90, note: 'x' * 150)),
               ]),
             ]),
@@ -198,6 +209,7 @@ void main() {
       expect(day.title, hasLength(100));
       final stop = (await repo.getStopsForTrip(trip.id)).single;
       expect(stop.name, hasLength(300));
+      expect(stop.accessTips, 'a' * 2000);
       final frame = (await repo.getReferenceImagesForStop(stop.id)).single;
       expect(frame.note, hasLength(100));
       expect(frame.heading, 270);

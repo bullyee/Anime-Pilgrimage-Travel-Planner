@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 import '../models/bangumi_subject.dart';
@@ -32,10 +33,10 @@ class BangumiSearchService {
       final response = await httpClient
           .post(
             uri,
-            headers: const {
+            headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
-              'User-Agent': 'trip_planner/1.0',
+              if (!kIsWeb) 'User-Agent': 'trip_planner/1.0',
             },
             body: jsonEncode({
               'keyword': trimmed,

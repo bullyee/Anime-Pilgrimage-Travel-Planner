@@ -83,6 +83,21 @@ jobs:
 
       - run: flutter pub get
       - run: flutter test
+      - name: Fetch 16 KB-aligned libonnxruntime.so override
+        run: |
+          ORT_AAR_URL="https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.26.0/onnxruntime-android-1.26.0.aar"
+          curl -fsSL "$ORT_AAR_URL" -o /tmp/ort.aar
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a
+          unzip -p /tmp/ort.aar jni/arm64-v8a/libonnxruntime.so > android/app/src/main/jniLibs/arm64-v8a/libonnxruntime.so
+          rm -f /tmp/ort.aar
+          test -s android/app/src/main/jniLibs/arm64-v8a/libonnxruntime.so
+          python3 - <<'PY'
+          import re, subprocess, sys
+          out = subprocess.check_output(['readelf', '-l', 'android/app/src/main/jniLibs/arm64-v8a/libonnxruntime.so'], text=True)
+          aligns = [int(m.group(1), 16) for m in re.finditer(r'^\s*LOAD\b.*?(0x[0-9a-fA-F]+)\s*$', out, re.M)]
+          assert aligns and all(a >= 0x4000 for a in aligns), f'Unexpected ELF LOAD alignments: {aligns}'
+          print('Verified 16 KB alignment for libonnxruntime.so override:', [hex(a) for a in aligns])
+          PY
       - run: flutter build apk --release
 
       - name: Check signer and contents
@@ -94,6 +109,17 @@ jobs:
             echo "::error::APK is signed with $cert, expected $EXPECTED_CERT_SHA256"
             exit 1
           fi
+          # Verify APK ships the 16 KB-aligned libonnxruntime.so override.
+          unzip -p "$APK" lib/arm64-v8a/libonnxruntime.so > /tmp/apk_ort.so
+          test -s /tmp/apk_ort.so
+          python3 - <<'PY'
+          import re, subprocess, sys
+          out = subprocess.check_output(['readelf', '-l', '/tmp/apk_ort.so'], text=True)
+          aligns = [int(m.group(1), 16) for m in re.finditer(r'^\s*LOAD\b.*?(0x[0-9a-fA-F]+)\s*$', out, re.M)]
+          assert aligns and all(a >= 0x4000 for a in aligns), f'APK libonnxruntime.so not 16 KB aligned: {aligns}'
+          print('Verified APK libonnxruntime.so alignments:', [hex(a) for a in aligns])
+          PY
+          rm -f /tmp/apk_ort.so
           # The cutout model is downloaded at runtime and must not be bundled.
           if unzip -l "$APK" | grep -q '\.onnx$'; then
             echo "::error::APK bundles an .onnx model"

@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException, TextInputFormatter, TextEditingValue;
 import 'package:flutter_map/flutter_map.dart';
@@ -955,11 +956,30 @@ class _Hero extends StatelessWidget {
     required this.menu,
   });
 
+  void _goTo(int page) {
+    if (frames.isEmpty || !controller.hasClients) return;
+    final target = page.clamp(0, frames.length - 1);
+    controller.animateToPage(
+      target,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+  }
+
+  bool _showArrows(BuildContext context) {
+    final desktop = defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux;
+    return kIsWeb || desktop || MediaQuery.sizeOf(context).width >= 600;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = theme.trip;
     final l10n = context.l10n;
+    final baseScroll = ScrollConfiguration.of(context);
+    final showArrows = frames.length > 1 && _showArrows(context);
     final maxHeight = math.min(380.0, MediaQuery.sizeOf(context).height * 0.42);
     return ColoredBox(
       color: Colors.black,
@@ -986,13 +1006,68 @@ class _Hero extends StatelessWidget {
                     ),
                   )
                 else
-                  PageView.builder(
-                    controller: controller,
-                    itemCount: frames.length,
-                    onPageChanged: onPage,
-                    itemBuilder: (_, i) => GestureDetector(
-                      onTap: () => onOpen(i),
-                      child: FrameImage(frame: frames[i], cacheWidth: 1280, semanticLabel: captionOf(frames[i])),
+                  ScrollConfiguration(
+                    behavior: baseScroll.copyWith(
+                      dragDevices: {...baseScroll.dragDevices, PointerDeviceKind.mouse},
+                    ),
+                    child: PageView.builder(
+                      controller: controller,
+                      itemCount: frames.length,
+                      onPageChanged: onPage,
+                      itemBuilder: (_, i) => GestureDetector(
+                        onTap: () => onOpen(i),
+                        child: FrameImage(frame: frames[i], cacheWidth: 1280, semanticLabel: captionOf(frames[i])),
+                      ),
+                    ),
+                  ),
+                if (showArrows && index > 0)
+                  Positioned(
+                    left: 10,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: Material(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        shape: const CircleBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: SizedBox(
+                          width: 36,
+                          height: 36,
+                          child: IconButton(
+                            tooltip: 'Previous frame',
+                            padding: EdgeInsets.zero,
+                            iconSize: 22,
+                            color: Colors.white,
+                            icon: const Icon(Icons.chevron_left),
+                            onPressed: () => _goTo(index - 1),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (showArrows && index < frames.length - 1)
+                  Positioned(
+                    right: 10,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: Material(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        shape: const CircleBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: SizedBox(
+                          width: 36,
+                          height: 36,
+                          child: IconButton(
+                            tooltip: 'Next frame',
+                            padding: EdgeInsets.zero,
+                            iconSize: 22,
+                            color: Colors.white,
+                            icon: const Icon(Icons.chevron_right),
+                            onPressed: () => _goTo(index + 1),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 if (frames.isNotEmpty) ...[

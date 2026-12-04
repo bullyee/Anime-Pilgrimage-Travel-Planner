@@ -248,14 +248,15 @@ void main() {
       expect(requests.map((r) => r.url.host), ['image.anitabi.cn', 'img-tc.anitabi.cn']);
     });
 
-    test('gives up when both hosts refuse, without retrying', () async {
+    test('reports a Cloudflare block when both hosts refuse, without retrying', () async {
       PathProviderPlatform.instance = _FakePathProvider(cache.path);
-      final path = await AnitabiApiService.downloadReferenceImage(url, MockClient((request) async {
-        requests.add(request);
-        return http.Response('blocked', 403);
-      }));
-
-      expect(path, isNull);
+      await expectLater(
+        AnitabiApiService.downloadReferenceImage(url, MockClient((request) async {
+          requests.add(request);
+          return http.Response('blocked', 403);
+        })),
+        throwsA(isA<AnitabiUnavailableException>().having((e) => e.blocked, 'blocked', isTrue)),
+      );
       expect(requests, hasLength(2));
     });
   });

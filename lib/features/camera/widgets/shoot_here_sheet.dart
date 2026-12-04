@@ -6,7 +6,6 @@ import '../../../core/database/database.dart';
 import '../../../core/services/locate.dart';
 import '../../library/models/frames.dart';
 import '../../library/widgets/place_page_parts.dart';
-import '../../trip/screens/stop_screen.dart' show stopFrames;
 import '../models/shooting_core_models.dart';
 import '../providers/shooting_core_providers.dart';
 

@@ -243,7 +243,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    testWidgets("in the Places tab, a group not folded yet is one place that opens its page", (tester) async {
+    testWidgets('in the Places tab, a group not folded yet is one place that opens its page', (tester) async {
       final r = DriftTripRepository(db);
       final trip = await r.createTrip(title: 'Uji', ownerId: 'u1', dayCount: 1);
       for (final name in ['Rose 1', 'Rose 2']) {

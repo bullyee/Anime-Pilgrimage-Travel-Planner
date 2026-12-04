@@ -453,7 +453,7 @@ void main() {
       await done(tester);
     });
 
-    testWidgets("signed out, a shared trip still here says so, and Members asks to sign in", (tester) async {
+    testWidgets('signed out, a shared trip still here says so, and Members asks to sign in', (tester) async {
       // Signing out leaves the trip on the device, but its members are in
       // Firestore, which only a signed-in member can read.
       await addTrip(ownerId: 'aki', sharingMode: 'group');
