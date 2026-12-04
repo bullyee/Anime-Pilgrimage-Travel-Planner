@@ -500,4 +500,105 @@ void main() {
       expect(other.ownerId, 'user_david'); // Untouched
     });
   });
+
+  group('GroupSharingService - Stage 2 Hardening', () {
+    test('watchTripMembers binds doc.id and tripId instead of trusting payload fields', () async {
+      fakeFirestore.members['trip_spoof'] = {
+        'real_viewer_uid': {
+          'userId': 'user_owner',
+          'tripId': 'other_trip',
+          'role': 'viewer',
+          'displayName': 'Spoofer',
+          'joinedAt': Timestamp.fromDate(DateTime(2026, 11, 1)),
+        },
+      };
+
+      final members = await sharingService.watchTripMembers('trip_spoof').first;
+      expect(members, hasLength(1));
+      expect(members.single.userId, 'real_viewer_uid');
+      expect(members.single.tripId, 'trip_spoof');
+      expect(members.single.role, TripMemberRole.viewer);
+    });
+
+    test('createInvite re-sharing a previously unshared trip flips cloud sharing to group and marks child rows dirty before commit', () async {
+      final oldDate = DateTime.now().subtract(const Duration(days: 45));
+      await db.into(db.trips).insert(
+            TripsCompanion.insert(
+              id: 'trip_reshare',
+              title: 'Re-shared Trip',
+              ownerId: currentUserId,
+              sharing: const Value('private'),
+              updatedAt: Value(oldDate),
+              syncStatus: const Value(0),
+            ),
+          );
+      await db.into(db.tripDays).insert(
+            TripDaysCompanion.insert(
+              id: 'day_old',
+              tripId: 'trip_reshare',
+              sortKey: 'a0',
+              updatedAt: Value(oldDate),
+              syncStatus: const Value(0),
+            ),
+          );
+      await db.into(db.stops).insert(
+            StopsCompanion.insert(
+              id: 'stop_old',
+              tripId: 'trip_reshare',
+              placeKey: 'anitabi:1',
+              name: 'Old Spot',
+              lat: 35.0,
+              lng: 135.0,
+              addedBy: currentUserId,
+              updatedAt: Value(oldDate),
+              syncStatus: const Value(0),
+            ),
+          );
+      await db.into(db.scheduleItems).insert(
+            ScheduleItemsCompanion.insert(
+              id: 'item_old',
+              tripId: 'trip_reshare',
+              stopId: 'stop_old',
+              dayId: 'day_old',
+              sortKey: 'a0',
+              updatedAt: Value(oldDate),
+              syncStatus: const Value(0),
+            ),
+          );
+
+      // Existing cloud doc left over from previous unshareTrip(), with a slightly future timestamp
+      final cloudTs = DateTime.now().add(const Duration(seconds: 10));
+      fakeFirestore.tripsV2['trip_reshare'] = {
+        'id': 'trip_reshare',
+        'ownerId': currentUserId,
+        'sharing': 'private',
+        'members': [currentUserId],
+        'updatedAt': Timestamp.fromDate(cloudTs),
+      };
+
+      // Simulate initBatch failure: child rows must already be dirty=1, while trip stays private locally
+      fakeFirestore.commitError = FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
+      await expectLater(
+        sharingService.createInvite(tripId: 'trip_reshare', role: TripMemberRole.editor),
+        throwsA(isA<FirebaseException>()),
+      );
+      expect((await (db.select(db.trips)..where((t) => t.id.equals('trip_reshare'))).getSingle()).sharing, 'private');
+      expect((await (db.select(db.tripDays)..where((d) => d.id.equals('day_old'))).getSingle()).syncStatus, 1);
+      expect((await (db.select(db.stops)..where((s) => s.id.equals('stop_old'))).getSingle()).syncStatus, 1);
+      expect((await (db.select(db.scheduleItems)..where((i) => i.id.equals('item_old'))).getSingle()).syncStatus, 1);
+
+      // Now succeed: cloud doc flips back to 'group' with updatedAt > prior cloudTs
+      fakeFirestore.commitError = null;
+      await sharingService.createInvite(tripId: 'trip_reshare', role: TripMemberRole.editor);
+
+      final cloudTrip = fakeFirestore.tripsV2['trip_reshare']!;
+      expect(cloudTrip['sharing'], 'group');
+      expect(cloudTrip['members'], [currentUserId]);
+      final pushedTs = (cloudTrip['updatedAt'] as Timestamp).toDate();
+      expect(pushedTs.isAfter(cloudTs), isTrue);
+      final localTrip = await (db.select(db.trips)..where((t) => t.id.equals('trip_reshare'))).getSingle();
+      expect(localTrip.sharing, 'group');
+      expect(localTrip.updatedAt, pushedTs);
+    });
+  });
 }

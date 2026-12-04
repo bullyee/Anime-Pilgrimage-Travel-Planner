@@ -56,6 +56,39 @@ class GroupSharingService {
     // members as soon as it is, the rules refuse that listen until the cloud trip exists, and a
     // refused listen doesn't retry, so the tab would show the error until the app restarts.
     final promoting = trip != null && trip.sharing != 'group';
+    final cloudUpdatedAt = switch (tripSnap.data()?['updatedAt']) {
+      Timestamp ts => ts.toDate(),
+      DateTime dt => dt,
+      String s => DateTime.tryParse(s),
+      int ms => DateTime.fromMillisecondsSinceEpoch(ms),
+      _ => null,
+    };
+    final effectiveNow = cloudUpdatedAt != null && !now.isAfter(cloudUpdatedAt)
+        ? DateTime.fromMillisecondsSinceEpoch(cloudUpdatedAt.millisecondsSinceEpoch + 1)
+        : now;
+
+    // Mark child rows dirty BEFORE initBatch.commit() while keeping trips.sharing as 'private'
+    // locally until the cloud doc exists: prevents >29-day-old rows from looking gone to
+    // _markRowsGoneFromServerInTx before sync pushes them, without triggering Members tab prematurely.
+    if (promoting) {
+      await _db.transaction(() async {
+        await (_db.update(_db.tripDays)..where((d) => d.tripId.equals(tripId)))
+            .write(const TripDaysCompanion(syncStatus: Value(1)));
+        await (_db.update(_db.stops)..where((s) => s.tripId.equals(tripId)))
+            .write(const StopsCompanion(syncStatus: Value(1)));
+        await (_db.update(_db.scheduleItems)..where((i) => i.tripId.equals(tripId)))
+            .write(const ScheduleItemsCompanion(syncStatus: Value(1)));
+        // Rows deleted before the trip was shared go up as tombstones with a
+        // TTL, which the rules accept only in the name of the person pushing.
+        await (_db.update(_db.tripDays)..where((d) => d.tripId.equals(tripId) & d.deletedAt.isNotNull()))
+            .write(TripDaysCompanion(updatedBy: Value(currentUserId)));
+        await (_db.update(_db.stops)..where((s) => s.tripId.equals(tripId) & s.deletedAt.isNotNull()))
+            .write(StopsCompanion(updatedBy: Value(currentUserId)));
+        await (_db.update(_db.scheduleItems)..where((i) => i.tripId.equals(tripId) & i.deletedAt.isNotNull()))
+            .write(ScheduleItemsCompanion(updatedBy: Value(currentUserId)));
+      });
+    }
+
     if (trip != null && trip.ownerId == currentUserId) {
       final initBatch = _firestore.batch();
       if (!tripSnap.exists) {
@@ -69,9 +102,26 @@ class GroupSharingService {
           'dayCount': trip.dayCount,
           'members': [currentUserId],
           'createdAt': Timestamp.fromDate(trip.createdAt),
-          'updatedAt': Timestamp.fromDate(promoting ? now : trip.updatedAt),
+          'updatedAt': Timestamp.fromDate(promoting ? effectiveNow : trip.updatedAt),
           'updatedBy': promoting ? currentUserId : (trip.updatedBy ?? currentUserId),
           'deletedAt': null,
+        });
+      } else if (promoting) {
+        // Re-sharing a previously unshared trip whose cloud doc still exists as 'private':
+        // flip sharing back to 'group' before invite creation so security rules authorize the invite.
+        final existingMembers =
+            (tripSnap.data()?['members'] as List?)?.whereType<String>().toList() ?? const <String>[];
+        initBatch.update(tripRef, {
+          'title': trip.title,
+          'description': trip.description,
+          'sharing': 'group',
+          'startDate': trip.startDate,
+          'dayCount': trip.dayCount,
+          'members': [...{...existingMembers, currentUserId}],
+          'updatedAt': Timestamp.fromDate(effectiveNow),
+          'updatedBy': currentUserId,
+          'deletedAt': null,
+          'expireAt': null,
         });
       }
       // Always write/merge the owner member doc so watchTripMembers and ownership transfers find it
@@ -90,32 +140,16 @@ class GroupSharingService {
       await initBatch.commit();
     }
 
-    // If the trip is still private locally, promote it to 'group' and mark its rows dirty
+    // Now that the cloud trip exists as 'group', promote the local trip row to 'group'
     if (promoting) {
-      await _db.transaction(() async {
-        await (_db.update(_db.trips)..where((t) => t.id.equals(tripId))).write(
-          TripsCompanion(
-            sharing: const Value('group'),
-            syncStatus: const Value(1),
-            updatedAt: Value(now),
-            updatedBy: Value(currentUserId),
-          ),
-        );
-        await (_db.update(_db.tripDays)..where((d) => d.tripId.equals(tripId)))
-            .write(const TripDaysCompanion(syncStatus: Value(1)));
-        await (_db.update(_db.stops)..where((s) => s.tripId.equals(tripId)))
-            .write(const StopsCompanion(syncStatus: Value(1)));
-        await (_db.update(_db.scheduleItems)..where((i) => i.tripId.equals(tripId)))
-            .write(const ScheduleItemsCompanion(syncStatus: Value(1)));
-        // Rows deleted before the trip was shared go up as tombstones with a
-        // TTL, which the rules accept only in the name of the person pushing.
-        await (_db.update(_db.tripDays)..where((d) => d.tripId.equals(tripId) & d.deletedAt.isNotNull()))
-            .write(TripDaysCompanion(updatedBy: Value(currentUserId)));
-        await (_db.update(_db.stops)..where((s) => s.tripId.equals(tripId) & s.deletedAt.isNotNull()))
-            .write(StopsCompanion(updatedBy: Value(currentUserId)));
-        await (_db.update(_db.scheduleItems)..where((i) => i.tripId.equals(tripId) & i.deletedAt.isNotNull()))
-            .write(ScheduleItemsCompanion(updatedBy: Value(currentUserId)));
-      });
+      await (_db.update(_db.trips)..where((t) => t.id.equals(tripId))).write(
+        TripsCompanion(
+          sharing: const Value('group'),
+          syncStatus: const Value(1),
+          updatedAt: Value(effectiveNow),
+          updatedBy: Value(currentUserId),
+        ),
+      );
       trip = await (_db.select(_db.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
     }
 
@@ -266,8 +300,8 @@ class GroupSharingService {
               final data = doc.data();
               return TripMember.fromMap({
                 ...data,
-                'userId': data['userId'] as String? ?? doc.id,
-                'tripId': data['tripId'] as String? ?? tripId,
+                'userId': doc.id,
+                'tripId': tripId,
                 'displayName': data['displayName'] as String? ?? 'Collaborator',
               });
             }).toList());

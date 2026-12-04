@@ -22,6 +22,7 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
   final Map<String, StreamController<List<Map<String, dynamic>>>> itemsControllers = {};
 
   bool failCommit = false;
+  Object? commitError;
 
   /// Activity entry ids the "rules" refuse: a batch holding one fails whole,
   /// with permission-denied, as Firestore does.
@@ -152,6 +153,9 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
     commitAttemptCount++;
     if (onBeforeCommit != null) {
       await onBeforeCommit!();
+    }
+    if (commitError != null) {
+      throw commitError!;
     }
     if (failCommit) {
       throw Exception('Simulated Firestore network timeout / offline failure');
@@ -1145,6 +1149,232 @@ void main() {
 
       final all = await db.select(db.trips).get();
       expect(all.map((t) => t.id), isNot(contains('')));
+    });
+  });
+
+  group('SyncEngineServiceV2 - Stage 2 Security & Lifecycle Hardening', () {
+    test('stale remote deletedAt snapshot does not overwrite a locally restored live trip', () async {
+      syncEngine.startSync();
+      final tOldDelete = DateTime(2026, 11, 1, 10);
+      final tNewRestore = DateTime(2026, 11, 1, 12);
+
+      await db.into(db.trips).insert(
+            TripsCompanion.insert(
+              id: 'trip_restored_local',
+              title: 'Restored Trip',
+              ownerId: currentUserId,
+              sharing: const Value('group'),
+              updatedAt: Value(tNewRestore),
+              deletedAt: const Value(null),
+              syncStatus: const Value(0),
+            ),
+          );
+
+      fakeFirestore.emitUserTrips([
+        {
+          'id': 'trip_restored_local',
+          'title': 'Restored Trip',
+          'ownerId': currentUserId,
+          'sharing': 'group',
+          'updatedAt': tOldDelete,
+          'deletedAt': tOldDelete,
+        }
+      ]);
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      final trip = await (db.select(db.trips)..where((t) => t.id.equals('trip_restored_local'))).getSingle();
+      expect(trip.deletedAt, isNull);
+      expect(trip.updatedAt, tNewRestore);
+    });
+
+    test('convertCollaboratorTripToPrivate preserves historically deleted and merged rows while un-deleting trip-deleted rows', () async {
+      syncEngine.startSync();
+      final tCreate = DateTime(2026, 11, 1, 10);
+      final tHistoricDelete = DateTime(2026, 11, 2, 10);
+      final tOwnerTripDelete = DateTime(2026, 11, 3, 10);
+
+      await db.into(db.trips).insert(
+            TripsCompanion.insert(
+              id: 'trip_col_copy',
+              title: 'Collab Trip',
+              ownerId: 'user_bob',
+              sharing: const Value('group'),
+              updatedAt: Value(tCreate),
+              syncStatus: const Value(0),
+            ),
+          );
+      await db.into(db.stops).insert(
+            StopsCompanion.insert(
+              id: 'stop_kept',
+              tripId: 'trip_col_copy',
+              placeKey: 'anitabi:1',
+              name: 'Kept Stop',
+              lat: 35.0,
+              lng: 135.0,
+              addedBy: 'user_bob',
+              updatedAt: Value(tCreate),
+            ),
+          );
+      await db.into(db.stops).insert(
+            StopsCompanion.insert(
+              id: 'stop_historic_trash',
+              tripId: 'trip_col_copy',
+              placeKey: 'anitabi:2',
+              name: 'Historic Trash',
+              lat: 35.0,
+              lng: 135.0,
+              addedBy: 'user_bob',
+              updatedAt: Value(tHistoricDelete),
+              deletedAt: Value(tHistoricDelete),
+            ),
+          );
+      await db.into(db.stops).insert(
+            StopsCompanion.insert(
+              id: 'stop_merged_away',
+              tripId: 'trip_col_copy',
+              placeKey: 'anitabi:3',
+              name: 'Merged Stop',
+              lat: 35.0,
+              lng: 135.0,
+              addedBy: 'user_bob',
+              mergedInto: const Value('stop_kept'),
+              updatedAt: Value(tOwnerTripDelete),
+              deletedAt: Value(tOwnerTripDelete),
+            ),
+          );
+      await db.into(db.stops).insert(
+            StopsCompanion.insert(
+              id: 'stop_trip_deleted',
+              tripId: 'trip_col_copy',
+              placeKey: 'anitabi:4',
+              name: 'Deleted With Trip',
+              lat: 35.0,
+              lng: 135.0,
+              addedBy: 'user_bob',
+              updatedAt: Value(tOwnerTripDelete),
+              deletedAt: Value(tOwnerTripDelete),
+            ),
+          );
+
+      fakeFirestore.emitUserTrips([
+        {
+          'id': 'trip_col_copy',
+          'title': 'Collab Trip',
+          'ownerId': 'user_bob',
+          'sharing': 'group',
+          'updatedAt': tOwnerTripDelete,
+          'deletedAt': tOwnerTripDelete,
+        }
+      ]);
+      await Future.delayed(const Duration(milliseconds: 120));
+
+      final stops = {
+        for (final s in await (db.select(db.stops)..where((s) => s.tripId.equals('trip_col_copy'))).get()) s.id: s,
+      };
+      expect(stops['stop_historic_trash']!.deletedAt, isNotNull);
+      expect(stops['stop_merged_away']!.deletedAt, isNotNull);
+      expect(stops['stop_trip_deleted']!.deletedAt, isNull);
+    });
+
+    test('pending remote subcollections are scoped by trusted tripId and cleared on stopSync', () async {
+      syncEngine.startSync();
+      final t1 = DateTime(2026, 11, 1, 10);
+
+      // Start watching trip_a cleanly first
+      fakeFirestore.emitUserTrips([
+        {'id': 'trip_a', 'title': 'Trip A', 'ownerId': 'user_bob', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 80));
+
+      // Inject a buffered item under trip_a stream whose body claims tripId = 'trip_b'
+      // before day_a exists locally on trip_a.
+      fakeFirestore.emitScheduleItems('trip_a', [
+        {
+          'id': 'item_cross',
+          'tripId': 'trip_b',
+          'dayId': 'day_missing',
+          'stopId': 'stop_missing',
+          'sortKey': 'a0',
+          'updatedAt': t1,
+        }
+      ]);
+      await Future.delayed(const Duration(milliseconds: 80));
+
+      // Now trip_b arrives with day_missing and stop_missing — item_cross from trip_a MUST NOT leak into trip_b
+      fakeFirestore.emitUserTrips([
+        {'id': 'trip_a', 'title': 'Trip A', 'ownerId': 'user_bob', 'sharing': 'group', 'updatedAt': t1},
+        {'id': 'trip_b', 'title': 'Trip B', 'ownerId': 'user_bob', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 80));
+      fakeFirestore.emitDays('trip_b', [
+        {'id': 'day_missing', 'tripId': 'trip_b', 'sortKey': 'a0', 'updatedAt': t1},
+      ]);
+      fakeFirestore.emitStops('trip_b', [
+        {
+          'id': 'stop_missing',
+          'tripId': 'trip_b',
+          'placeKey': 'anitabi:1',
+          'name': 'B Spot',
+          'lat': 35.0,
+          'lng': 135.0,
+          'addedBy': 'user_bob',
+          'updatedAt': t1,
+        }
+      ]);
+      await Future.delayed(const Duration(milliseconds: 120));
+
+      final bItems = await (db.select(db.scheduleItems)..where((i) => i.tripId.equals('trip_b'))).get();
+      expect(bItems, isEmpty);
+
+      syncEngine.stopSync();
+      expect(syncEngine.consecutiveOfflineFailures, 0);
+    });
+
+    test('offline push increments exponential backoff counter and permanent errors set error status without retrying', () async {
+      fakeFirestore.failCommit = true;
+      syncEngine.startSync();
+
+      await db.into(db.trips).insert(
+            TripsCompanion.insert(
+              id: 'trip_backoff',
+              title: 'Backoff Trip',
+              ownerId: currentUserId,
+              sharing: const Value('group'),
+              syncStatus: const Value(1),
+            ),
+          );
+
+      for (var i = 0; i < 30; i++) {
+        if (syncEngine.getTripSyncStatus('trip_backoff') == TripSyncStatus.offline) break;
+        await Future.delayed(const Duration(milliseconds: 50));
+      }
+      expect(syncEngine.getTripSyncStatus('trip_backoff'), TripSyncStatus.offline);
+      expect(syncEngine.consecutiveOfflineFailures, greaterThanOrEqualTo(1));
+
+      // Succeeding clears consecutiveOfflineFailures
+      fakeFirestore.failCommit = false;
+      for (var i = 0; i < 40; i++) {
+        if (syncEngine.getTripSyncStatus('trip_backoff') == TripSyncStatus.synced) break;
+        await Future.delayed(const Duration(milliseconds: 50));
+      }
+      expect(syncEngine.getTripSyncStatus('trip_backoff'), TripSyncStatus.synced);
+      expect(syncEngine.consecutiveOfflineFailures, 0);
+
+      // Permanent errors such as failed-precondition / unauthenticated set TripSyncStatus.error without retry
+      fakeFirestore.commitError = Exception('[cloud_firestore/failed-precondition] index missing');
+      await (db.update(db.trips)..where((t) => t.id.equals('trip_backoff'))).write(
+        TripsCompanion(
+          title: const Value('Perm Error'),
+          updatedAt: Value(DateTime.now()),
+          syncStatus: const Value(1),
+        ),
+      );
+      for (var i = 0; i < 30; i++) {
+        if (syncEngine.getTripSyncStatus('trip_backoff') == TripSyncStatus.error) break;
+        await Future.delayed(const Duration(milliseconds: 50));
+      }
+      expect(syncEngine.getTripSyncStatus('trip_backoff'), TripSyncStatus.error);
+      expect(syncEngine.consecutiveOfflineFailures, 0);
     });
   });
 }

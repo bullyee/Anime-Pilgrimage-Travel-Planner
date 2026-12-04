@@ -245,6 +245,50 @@ void main() {
       offline.dispose();
     });
 
+    test('rapid double-tap on joinTrip invokes joinTripWithInvite only once', () async {
+      final now = DateTime.now();
+      const testCode = 'DBL001';
+      const testToken = 'token_double_tap';
+
+      fakeFirestore.inviteCodes[testCode] = {
+        'token': testToken,
+        'createdAt': Timestamp.fromDate(now),
+      };
+      fakeFirestore.invites[testToken] = {
+        'token': testToken,
+        'shortCode': testCode,
+        'tripId': 'trip_double',
+        'role': 'editor',
+        'createdBy': 'user_alice',
+        'inviterName': 'Alice',
+        'tripTitle': 'Double Tap Trip',
+        'stopCount': 1,
+        'createdAt': Timestamp.fromDate(now),
+        'expiresAt': Timestamp.fromDate(now.add(const Duration(days: 7))),
+        'isRevoked': false,
+        'emailAllowlist': <String>[],
+      };
+
+      var joinCalls = 0;
+      final countingService = _CountingJoinSharingService(
+        firestore: fakeFirestore,
+        db: db,
+        currentUserId: currentUserId,
+        onJoin: () => joinCalls++,
+      );
+      final dblController = JoinTripController(sharingService: countingService);
+      await dblController.updateCode(testCode);
+
+      final future1 = dblController.joinTrip(displayName: 'Bob');
+      final future2 = dblController.joinTrip(displayName: 'Bob');
+      final results = await Future.wait([future1, future2]);
+
+      expect(joinCalls, 1);
+      expect(results[0], isNotNull);
+      expect(results[1], isNull);
+      dblController.dispose();
+    });
+
     test('a new code clears the last problem', () async {
       await controller.updateCode('NOPE23');
       expect(controller.state.problem, JoinTripProblem.notFound);
@@ -368,4 +412,32 @@ void main() {
       expect(fakeFirestore.members['trip_joinable']?[guestUserId], isNull);
     });
   });
+}
+
+class _CountingJoinSharingService extends GroupSharingService {
+  final void Function() onJoin;
+
+  _CountingJoinSharingService({
+    required super.firestore,
+    required super.db,
+    required super.currentUserId,
+    required this.onJoin,
+  });
+
+  @override
+  Future<TripMember> joinTripWithInvite(
+    String tokenOrCode, {
+    String? displayName,
+    String? avatarUrl,
+    String? userEmail,
+  }) async {
+    onJoin();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    return super.joinTripWithInvite(
+      tokenOrCode,
+      displayName: displayName,
+      avatarUrl: avatarUrl,
+      userEmail: userEmail,
+    );
+  }
 }

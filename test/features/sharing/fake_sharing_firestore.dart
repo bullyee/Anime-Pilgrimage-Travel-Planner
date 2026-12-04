@@ -38,6 +38,18 @@ class _FakeCollectionReference implements CollectionReference<Map<String, dynami
 
   @override
   Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
+    return _snapshot();
+  }
+
+  @override
+  Stream<QuerySnapshot<Map<String, dynamic>>> snapshots({
+    bool includeMetadataChanges = false,
+    ListenSource source = ListenSource.defaultSource,
+  }) {
+    return Stream.value(_snapshot());
+  }
+
+  _FakeQuerySnapshot _snapshot() {
     final parts = _path.split('/');
     final docs = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
     if (parts.length == 3 && parts[0] == 'tripsV2' && parts[2] == 'members') {

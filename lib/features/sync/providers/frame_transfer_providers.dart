@@ -86,7 +86,12 @@ class FrameAutoDownloader {
 
   void start() {
     final db = _ref.read(databaseProvider);
-    _sub = _framesChanged(db).listen((_) => _schedule());
+    _sub = _framesChanged(db).listen(
+      (_) => _schedule(),
+      onError: (Object error, StackTrace stack) {
+        debugPrint('[FrameAutoDownloader] DB stream error: $error\n$stack');
+      },
+    );
     _schedule();
   }
 

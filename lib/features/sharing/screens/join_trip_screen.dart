@@ -99,10 +99,11 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
     final signedIn = ref.watch(currentUserIdProvider) != guestUserId;
     final tripId = _joinedTripId ?? invite?.tripId;
     final localTrip = tripId == null ? null : ref.watch(tripDetailProvider(tripId)).valueOrNull;
-    // A shared trip stays on the device after signing out, so being here
-    // only counts once someone is signed in: until then the invite asks
-    // them to sign in, as for a trip that isn't here.
+    // A shared trip stays on the device after signing out (or when another account
+    // used the device), so being here only counts if this signed-in account is
+    // actually an active member of it (`myTripRoleProvider != null`).
     final tripHere = signedIn && localTrip != null && localTrip.deletedAt == null && localTrip.sharing == 'group';
+    final alreadyIn = _joinedTripId == null && tripHere && tripId != null && ref.watch(myTripRoleProvider(tripId)) != null;
 
     if (_joinedTripId != null && tripHere && !_opened) {
       _opened = true;
@@ -115,7 +116,7 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
         state.problem != JoinTripProblem.offline;
     return Scaffold(
       appBar: AppBar(title: Text(entering ? 'Join a trip' : 'Invite')),
-      body: entering ? _entry(context, state) : _invite(context, state, signedIn: signedIn, tripHere: tripHere),
+      body: entering ? _entry(context, state) : _invite(context, state, signedIn: signedIn, tripHere: alreadyIn),
     );
   }
 
@@ -332,6 +333,7 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
     final start = invite.tripDates == null ? null : DateTime.tryParse(invite.tripDates!);
     final dates = start == null ? 'No dates yet' : 'From ${tripDateLine(firstDate: start, lastDate: start)}';
     final stops = switch (invite.stopCount) { 0 => 'no stops yet', 1 => '1 stop', final n => '$n stops' };
+    final isJoining = ref.watch(joinTripControllerProvider.select((s) => s.isJoining));
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -395,7 +397,10 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
             const _Point(icon: Icons.sync, text: 'Changes reach everyone in the trip as they happen.'),
             const _Point(icon: Icons.lock_outline, text: 'Your library, notes and photos stay private.'),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _join, child: const Text('Join trip')),
+            FilledButton(
+              onPressed: isJoining ? null : _join,
+              child: const Text('Join trip'),
+            ),
             const SizedBox(height: 4),
             TextButton(onPressed: _leave, child: const Text('Not now')),
           ],
@@ -424,9 +429,15 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
   }
 
   Future<void> _join() async {
+    if (ref.read(joinTripControllerProvider).isJoining) return;
     final profile = ref.read(sharingProfileProvider);
-    final member = await _controller.joinTrip(displayName: profile.name, avatarUrl: profile.avatarUrl);
+    final member = await _controller.joinTrip(
+      displayName: profile.name,
+      avatarUrl: profile.avatarUrl,
+      userEmail: profile.email,
+    );
     if (member == null || !mounted) return;
+    ref.invalidate(tripMembersProvider(member.tripId));
     setState(() => _joinedTripId = member.tripId);
     _slowTimer = Timer(joinedTripWait, () {
       if (mounted) setState(() => _slow = true);

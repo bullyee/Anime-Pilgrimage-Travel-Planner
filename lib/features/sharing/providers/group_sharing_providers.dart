@@ -38,13 +38,13 @@ final tripInvitesProvider = StreamProvider.autoDispose.family<List<TripInvite>, 
   return ref.watch(groupSharingServiceProvider).watchTripInvites(tripId);
 });
 
-/// The name and photo that the signed-in user's invites and member record
-/// show the others.
-typedef SharingProfile = ({String? name, String? avatarUrl});
+/// The name, photo, and email that the signed-in user's invites and member record
+/// show the others (and match against email allowlists).
+typedef SharingProfile = ({String? name, String? avatarUrl, String? email});
 
 final sharingProfileProvider = Provider<SharingProfile>((ref) {
   final user = ref.watch(authStateChangesProvider).valueOrNull;
-  return (name: user?.displayName, avatarUrl: user?.photoURL);
+  return (name: user?.displayName, avatarUrl: user?.photoURL, email: user?.email);
 });
 
 /// What the current user can do in a trip, or null when it's not theirs to
