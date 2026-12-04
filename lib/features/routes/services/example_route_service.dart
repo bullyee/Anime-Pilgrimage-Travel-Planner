@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show InsertMode, Value;
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/database.dart';
@@ -19,6 +19,9 @@ const maxRouteTitleLength = 300;
 
 /// The longest trip description a copy keeps.
 const maxRouteDescriptionLength = 500;
+
+/// The longest `about` / `accessTips` field a copy keeps.
+const maxRouteAboutLength = 2000;
 
 bool isRouteImage(String? url) {
   final uri = url == null ? null : Uri.tryParse(url);
@@ -148,6 +151,20 @@ Future<Trip> copyExampleRoute({
       dayCount: groups.isEmpty ? 1 : groups.length,
     );
     final days = await repo.getDaysForTrip(trip.id);
+    final animeLabels = <String, Label>{
+      for (final l in await (db.select(db.labels)..where((tbl) => tbl.kind.equals('anime'))).get())
+        l.name: l,
+    };
+    Future<Label> animeLabel(String name) async {
+      final existing = animeLabels[name];
+      if (existing != null) return existing;
+      final id = uuid.v4();
+      await db.into(db.labels).insert(LabelsCompanion.insert(id: id, kind: 'anime', name: name));
+      final created = await (db.select(db.labels)..where((tbl) => tbl.id.equals(id))).getSingle();
+      return animeLabels[name] = created;
+    }
+
+    final fallbackAnime = route.anime.length == 1 ? await animeLabel(route.anime.first) : null;
     for (var i = 0; i < groups.length && i < days.length; i++) {
       final group = groups[i];
       if (group.title case final title?) {
@@ -160,15 +177,20 @@ Future<Trip> copyExampleRoute({
           lat: place.lat,
           lng: place.lng,
           addedBy: ownerId,
-          accessTips: place.about,
+          accessTips: place.about == null ? null : clampText(place.about!, maxRouteAboutLength),
+          source: 'Example route',
         );
+        final stopLabelIds = <String>{};
         for (final f in place.frames) {
           if (f.image == null) continue;
           final note = f.shot?.note;
+          final frameLabel = f.anime != null ? await animeLabel(f.anime!) : fallbackAnime;
+          if (frameLabel != null) stopLabelIds.add(frameLabel.id);
           await db.into(db.newReferenceImages).insert(NewReferenceImagesCompanion.insert(
                 id: uuid.v4(),
                 stopId: Value(stop.id),
                 remoteUrl: Value(f.image),
+                animeLabelId: Value(frameLabel?.id),
                 episode: Value(f.episode),
                 timestampS: Value(f.seconds),
                 source: Value(f.source),
@@ -178,6 +200,17 @@ Future<Trip> copyExampleRoute({
                 note: Value(note == null || note.isEmpty ? null : clampText(note, maxFrameNoteLength)),
                 heading: Value(f.shot?.heading),
               ));
+        }
+        if (stopLabelIds.isEmpty && route.anime.isNotEmpty) {
+          for (final name in route.anime) {
+            stopLabelIds.add((await animeLabel(name)).id);
+          }
+        }
+        for (final labelId in stopLabelIds) {
+          await db.into(db.stopLabels).insert(
+                StopLabelsCompanion.insert(stopId: stop.id, labelId: labelId),
+                mode: InsertMode.insertOrIgnore,
+              );
         }
         await repo.scheduleStop(tripId: trip.id, stopId: stop.id, dayId: days[i].id);
       }

@@ -88,10 +88,11 @@ class AppDatabase extends _$AppDatabase {
             }
             if (!await _hasColumn('photos', 'keep_as_is')) {
               await m.addColumn(photos, photos.keepAsIs);
-              // Set existing historical photos to keep_as_is = 1 so the user's existing
-              // library photos are not flooded into the "Photos to edit" inbox.
-              await customStatement('UPDATE photos SET keep_as_is = 1 WHERE keep_as_is = 0');
             }
+            // Set existing historical photos to keep_as_is = 1 (including v0.1.x upgrades
+            // whose createTable(photos) in from < 10 already included the column) so legacy
+            // library photos are not flooded into the "Photos to edit" inbox.
+            await customStatement('UPDATE photos SET keep_as_is = 1 WHERE keep_as_is = 0');
           }
           if (from < 15) {
             // The activity log (What changed) and the unread dot (v0.4.0).

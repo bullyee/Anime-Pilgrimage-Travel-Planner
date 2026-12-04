@@ -50,7 +50,12 @@ class IsnetCutoutService {
     final modelFile = await store.ensure();
     // Closed meanwhile: a session opened now would never be released.
     if (_disposed) return;
-    _session ??= OrtSession.fromFile(modelFile, OrtSessionOptions());
+    final options = OrtSessionOptions();
+    try {
+      _session ??= OrtSession.fromFile(modelFile, options);
+    } finally {
+      options.release();
+    }
   }
 
   /// Runs isnet on [original], returning a soft mask + guide at 1024² so the

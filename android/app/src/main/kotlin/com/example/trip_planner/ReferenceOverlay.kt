@@ -614,10 +614,14 @@ class ReferenceOverlay(
             ExifInterface.ORIENTATION_ROTATE_270 -> 270f
             else -> return bitmap
         }
-        return Bitmap.createBitmap(
+        val rotated = Bitmap.createBitmap(
             bitmap, 0, 0, bitmap.width, bitmap.height,
             Matrix().apply { postRotate(degrees) }, true,
         )
+        if (rotated !== bitmap) {
+            bitmap.recycle()
+        }
+        return rotated
     }
 
     private fun overlayType(): Int =

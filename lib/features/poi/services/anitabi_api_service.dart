@@ -42,11 +42,41 @@ class AnitabiApiService {
 
   /// Downloads an Anitabi image into the app's reference images, trying the
   /// image mirror when the official host refuses. Null when neither works;
-  /// it never retries a refusal.
+  /// throws [AnitabiUnavailableException] with `blocked: true` when the
+  /// final attempted host returns HTTP 403 or 429 so bulk importers halt
+  /// immediately rather than hammering Cloudflare.
   static Future<String?> downloadReferenceImage(String url, http.Client client) async {
     if (kIsWeb) return null;
-    return await downloadCoverImage(url, subdir: 'reference_images', client: client) ??
-        await _downloadFromImageMirror(url, client);
+    int? primaryStatus;
+    int? mirrorStatus;
+    final primaryPath = await downloadCoverImage(
+      url,
+      subdir: 'reference_images',
+      client: client,
+      onHttpStatus: (code) => primaryStatus = code,
+    );
+    if (primaryPath != null) return primaryPath;
+
+    final uri = Uri.tryParse(url);
+    final canMirror = uri != null && uri.host == 'image.anitabi.cn';
+    if (canMirror) {
+      final mirrorPath = await downloadCoverImage(
+        uri.replace(host: _imageMirrorHost).toString(),
+        subdir: 'reference_images',
+        client: client,
+        onHttpStatus: (code) => mirrorStatus = code,
+      );
+      if (mirrorPath != null) return mirrorPath;
+    }
+
+    final finalStatus = canMirror ? mirrorStatus : primaryStatus;
+    if (finalStatus == 403 || finalStatus == 429) {
+      throw const AnitabiUnavailableException(
+        blocked: true,
+        message: 'Anitabi image host refused requests.',
+      );
+    }
+    return null;
   }
 
   static Future<Directory> _defaultCacheDir() async {
@@ -56,23 +86,8 @@ class AnitabiApiService {
     return dir;
   }
 
-  /// Anitabi's image mirror. The official image host sits behind the same
-  /// Cloudflare block as the rest of Anitabi, so a refused cover is retried
-  /// here; the reference image keeps the official URL either way.
+  /// Anitabi's image mirror host.
   static const String _imageMirrorHost = 'img-tc.anitabi.cn';
-
-  static Future<String?> _downloadFromImageMirror(
-    String url,
-    http.Client client,
-  ) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null || uri.host != 'image.anitabi.cn') return null;
-    return downloadCoverImage(
-      uri.replace(host: _imageMirrorHost).toString(),
-      subdir: 'reference_images',
-      client: client,
-    );
-  }
 }
 
 /// Stamps every request with [AnitabiApiService.userAgent]: the data

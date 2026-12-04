@@ -359,6 +359,23 @@ void main() {
       await done(tester);
     });
 
+    testWidgets('merged stops are excluded from the trash', (tester) async {
+      late Trip trip;
+      await tester.runAsync(() async {
+        final asBob = DriftTripRepository(db, null, bob);
+        trip = await newTrip(asBob);
+        final keep = await asBob.createTripOnlySpot(tripId: trip.id, name: 'Kept Bridge', lat: 34.89, lng: 135.80, addedBy: bob);
+        final dup = await asBob.createTripOnlySpot(tripId: trip.id, name: 'Merged Duplicate', lat: 34.89, lng: 135.80, addedBy: bob);
+        final deleted = await asBob.createTripOnlySpot(tripId: trip.id, name: 'Actually Deleted', lat: 34.90, lng: 135.81, addedBy: bob);
+        await asBob.mergeStops(keepId: keep.id, otherIds: [dup.id]);
+        await asBob.deleteStop(deleted.id);
+      });
+      await pump(tester, '/trips/${trip.id}/trash', tripId: trip.id);
+      expect(find.text('Actually Deleted'), findsOneWidget);
+      expect(find.text('Merged Duplicate'), findsNothing);
+      await done(tester);
+    });
+
     testWidgets('What changed shows who did what and clears the dot', (tester) async {
       late Trip trip;
       late Stop stop;

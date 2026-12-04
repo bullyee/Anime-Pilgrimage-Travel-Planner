@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -54,6 +55,7 @@ Future<LocateResult> locateOnce({Duration timeLimit = const Duration(seconds: 8)
       ),
     );
   } on TimeoutException {
+    if (kIsWeb) return const LocateResult.failed(LocateProblem.noFix);
     final cached = await Geolocator.getLastKnownPosition();
     if (cached == null) return const LocateResult.failed(LocateProblem.noFix);
     if (maxCachedAge != null && DateTime.now().difference(cached.timestamp) > maxCachedAge) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,9 +101,11 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
       if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
         return;
       }
-      final lastPos = await Geolocator.getLastKnownPosition();
-      if (lastPos != null && mounted) {
-        setState(() => _currentPosition = lastPos);
+      if (!kIsWeb) {
+        final lastPos = await Geolocator.getLastKnownPosition();
+        if (lastPos != null && mounted) {
+          setState(() => _currentPosition = lastPos);
+        }
       }
       _positionSub = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
@@ -152,7 +155,9 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
           ),
         );
       } catch (_) {
-        pos = await Geolocator.getLastKnownPosition();
+        if (!kIsWeb) {
+          pos = await Geolocator.getLastKnownPosition();
+        }
       }
       if (pos != null && mounted) {
         setState(() => _currentPosition = pos);

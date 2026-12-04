@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -70,7 +71,7 @@ final homeWhereProvider = FutureProvider.autoDispose<HomeWhere>((ref) async {
     if (permission != LocationPermission.always && permission != LocationPermission.whileInUse) {
       return (allowed: false, at: null);
     }
-    final position = await Geolocator.getLastKnownPosition() ??
+    final position = (kIsWeb ? null : await Geolocator.getLastKnownPosition()) ??
         await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 10)),
         );

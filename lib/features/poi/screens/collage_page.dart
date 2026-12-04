@@ -1,7 +1,8 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -667,11 +668,14 @@ Future<Uint8List> _renderCollage(
     // chosen orientation; otherwise just the composed image.
     var finalImage = composed;
     if (compare) {
-      final refImage =
-          await decodeUiImage(await readMediaBytes(referencePath));
-      finalImage = await _stitch(composed, refImage, vertical);
-      refImage.dispose();
-      composed.dispose();
+      ui.Image? refImage;
+      try {
+        refImage = await decodeUiImage(await readMediaBytes(referencePath));
+        finalImage = await _stitch(composed, refImage, vertical);
+      } finally {
+        refImage?.dispose();
+        composed.dispose();
+      }
     }
 
     // Straight to JPEG from the raw pixels, off the UI thread: no PNG
@@ -691,35 +695,67 @@ Future<Uint8List> _renderCollage(
 }
 
 /// Stitch [a] and [b] together — side by side, or stacked when [vertical] —
-/// at a common height / width, preserving each image's aspect ratio.
-Future<ui.Image> _stitch(ui.Image a, ui.Image b, bool vertical) async {
+/// at a common height / width, preserving each image's aspect ratio, scaled
+/// down so the longest edge never exceeds [maxSide].
+@visibleForTesting
+Future<ui.Image> stitchImagesForTest(
+  ui.Image a,
+  ui.Image b,
+  bool vertical, {
+  double maxSide = 4096,
+}) =>
+    _stitch(a, b, vertical, maxSide: maxSide);
+
+Future<ui.Image> _stitch(
+  ui.Image a,
+  ui.Image b,
+  bool vertical, {
+  double maxSide = 4096,
+}) async {
   final aw = a.width.toDouble(), ah = a.height.toDouble();
   final bw = b.width.toDouble(), bh = b.height.toDouble();
-  final double totalW, totalH;
-  final Rect aDst, bDst;
+  final double rawW, rawH;
+  final Rect rawADst, rawBDst;
   if (vertical) {
     final cw = aw > bw ? aw : bw;
     final aH = ah * cw / aw, bH = bh * cw / bw;
-    totalW = cw;
-    totalH = aH + bH;
-    aDst = Rect.fromLTWH(0, 0, cw, aH);
-    bDst = Rect.fromLTWH(0, aH, cw, bH);
+    rawW = cw;
+    rawH = aH + bH;
+    rawADst = Rect.fromLTWH(0, 0, cw, aH);
+    rawBDst = Rect.fromLTWH(0, aH, cw, bH);
   } else {
     final ch = ah > bh ? ah : bh;
     final aW = aw * ch / ah, bW = bw * ch / bh;
-    totalW = aW + bW;
-    totalH = ch;
-    aDst = Rect.fromLTWH(0, 0, aW, ch);
-    bDst = Rect.fromLTWH(aW, 0, bW, ch);
+    rawW = aW + bW;
+    rawH = ch;
+    rawADst = Rect.fromLTWH(0, 0, aW, ch);
+    rawBDst = Rect.fromLTWH(aW, 0, bW, ch);
   }
+  final maxDim = math.max(rawW, rawH);
+  final downscale = maxDim > maxSide ? maxSide / maxDim : 1.0;
+  final totalW = rawW * downscale;
+  final totalH = rawH * downscale;
+  Rect scaleRect(Rect r) => Rect.fromLTWH(
+        r.left * downscale,
+        r.top * downscale,
+        r.width * downscale,
+        r.height * downscale,
+      );
+  final aDst = scaleRect(rawADst);
+  final bDst = scaleRect(rawBDst);
+
+  final outW = totalW.round().clamp(1, maxSide.round());
+  final outH = totalH.round().clamp(1, maxSide.round());
   final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, totalW, totalH));
+  final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, outW.toDouble(), outH.toDouble()));
   canvas.drawColor(Colors.white, BlendMode.src);
   final paint = Paint()..filterQuality = FilterQuality.high;
   canvas.drawImageRect(a, Rect.fromLTWH(0, 0, aw, ah), aDst, paint);
   canvas.drawImageRect(b, Rect.fromLTWH(0, 0, bw, bh), bDst, paint);
   final pic = recorder.endRecording();
-  final out = await pic.toImage(totalW.round(), totalH.round());
-  pic.dispose();
-  return out;
+  try {
+    return await pic.toImage(outW, outH);
+  } finally {
+    pic.dispose();
+  }
 }
