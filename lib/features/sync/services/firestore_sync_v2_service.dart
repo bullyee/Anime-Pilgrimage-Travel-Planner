@@ -376,7 +376,8 @@ class FirestoreSyncV2Service {
         .collection('activity')
         .orderBy('createdAt', descending: true)
         .limit(limit)
-        .snapshots()
+        .snapshots(includeMetadataChanges: true)
+        .where((snapshot) => !snapshot.metadata.hasPendingWrites)
         .map((snapshot) => RemoteDocList(
               snapshot.docs.map((doc) => withDocumentId(doc.id, doc.data())).toList(),
               isFromCache: snapshot.metadata.isFromCache,

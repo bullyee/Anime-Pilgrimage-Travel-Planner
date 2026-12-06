@@ -1116,6 +1116,192 @@ def main():
         code, resp = api_request('DELETE', path, user_id='tina')
         assert_status(f"Purge: owner deletes {label} (200)", 200, code, resp=resp)
 
+    # =========================================================================
+    # STAGE 2 SECURITY HARDENING REGRESSION TESTS
+    # =========================================================================
+    print("\n--- Testing Stage 2 Security Hardening ---")
+
+    # 1. Editor deleting ownerId, sharing, or members via updateMask must be denied
+    for field in ('ownerId', 'sharing', 'members'):
+        code, resp = api_request(
+            'PATCH',
+            f'tripsV2/trip_ttl?updateMask.fieldPaths={field}&updateMask.fieldPaths=updatedAt',
+            {'fields': {'updatedAt': {'integerValue': '5000'}}},
+            user_id='eddie',
+        )
+        assert_status(f"Hardening: editor cannot delete {field} via updateMask (403)", 403, code, resp=resp)
+
+    # 2. Editor injecting arbitrary UID into members array must be denied
+    code, resp = patch(
+        'tripsV2/trip_ttl',
+        {
+            'members': {'arrayValue': {'values': [
+                {'stringValue': 'tina'},
+                {'stringValue': 'eddie'},
+                {'stringValue': 'vic'},
+                {'stringValue': 'intruder_bob'},
+            ]}},
+            'updatedAt': {'integerValue': '5000'},
+        },
+        'eddie',
+    )
+    assert_status("Hardening: editor cannot inject non-member into members array (403)", 403, code, resp=resp)
+
+    # 3. Editor updating trip title with unchanged ownerId/sharing/members succeeds
+    code, resp = patch(
+        'tripsV2/trip_ttl',
+        {
+            'title': {'stringValue': 'TTL Edited By Eddie'},
+            'updatedAt': {'integerValue': '5000'},
+        },
+        'eddie',
+    )
+    assert_status("Hardening: editor can update title without mutating auth fields (200)", 200, code, resp=resp)
+
+    # 4. Member doc spoofing (userId != memberUid, tripId != tripId) and length limits
+    code, resp = api_request('POST', 'invites?documentId=token_ttl_fran', {'fields': {
+        'token': {'stringValue': 'token_ttl_fran'}, 'tripId': {'stringValue': 'trip_ttl'}, 'role': {'stringValue': 'viewer'},
+        'createdBy': {'stringValue': 'tina'}, 'isRevoked': {'booleanValue': False},
+        'expiresAt': ts(6), 'emailAllowlist': {'nullValue': None}}}, user_id='tina')
+    assert_status("Hardening: invite with explicit null emailAllowlist succeeds (200)", 200, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/members?documentId=fran', {'fields': {
+        'userId': {'stringValue': 'tina'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'role': {'stringValue': 'viewer'},
+        'inviteToken': {'stringValue': 'token_ttl_fran'},
+        'displayName': {'stringValue': 'Spoofed'},
+    }}, user_id='fran')
+    assert_status("Hardening: member create with spoofed userId denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/members?documentId=fran', {'fields': {
+        'userId': {'stringValue': 'fran'},
+        'tripId': {'stringValue': 'trip_other'},
+        'role': {'stringValue': 'viewer'},
+        'inviteToken': {'stringValue': 'token_ttl_fran'},
+        'displayName': {'stringValue': 'Spoofed'},
+    }}, user_id='fran')
+    assert_status("Hardening: member create with mismatched tripId denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/members?documentId=fran', {'fields': {
+        'userId': {'stringValue': 'fran'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'role': {'stringValue': 'viewer'},
+        'inviteToken': {'stringValue': 'token_ttl_fran'},
+        'displayName': {'stringValue': 'A' * 201},
+    }}, user_id='fran')
+    assert_status("Hardening: member create with displayName > 200 chars denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/members?documentId=fran', {'fields': {
+        'userId': {'stringValue': 'fran'},
+        'tripId': {'stringValue': 'trip_ttl'},
+        'role': {'stringValue': 'viewer'},
+        'inviteToken': {'stringValue': 'token_ttl_fran'},
+        'displayName': {'stringValue': 'Fran'},
+        'avatarUrl': {'stringValue': 'https://example.com/' + 'a' * 1000},
+    }}, user_id='fran')
+    assert_status("Hardening: member create with avatarUrl > 1000 chars denied (403)", 403, code, resp=resp)
+
+    # Fran joins legitimately with null-allowlist invite (also testing null emailAllowlist join)
+    fran_batch = {'writes': [
+        {'update': {
+            'name': 'projects/trip-planner-2775c/databases/(default)/documents/tripsV2/trip_ttl/members/fran',
+            'fields': {
+                'userId': {'stringValue': 'fran'},
+                'tripId': {'stringValue': 'trip_ttl'},
+                'role': {'stringValue': 'viewer'},
+                'inviteToken': {'stringValue': 'token_ttl_fran'},
+                'displayName': {'stringValue': 'Fran'},
+            },
+        }},
+        {'transform': {
+            'document': 'projects/trip-planner-2775c/databases/(default)/documents/tripsV2/trip_ttl',
+            'fieldTransforms': [{'fieldPath': 'members', 'appendMissingElements': {'values': [{'stringValue': 'fran'}]}}],
+        }},
+    ]}
+    code, resp = api_request('POST', ':commit', fran_batch, user_id='fran')
+    assert_status("Hardening: fran joins invite with explicit null emailAllowlist (200)", 200, code, resp=resp)
+
+    # Fran tries to spoof userId on self-update -> 403
+    code, resp = patch('tripsV2/trip_ttl/members/fran', {'userId': {'stringValue': 'tina'}}, 'fran')
+    assert_status("Hardening: member update spoofing userId denied (403)", 403, code, resp=resp)
+
+    # 5. Subcollections with mismatched tripId denied
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/days?documentId=day_x', {'fields': {
+        'id': {'stringValue': 'day_x'}, 'tripId': {'stringValue': 'other_trip'}, 'sortKey': {'stringValue': 'a0'},
+        'updatedAt': {'integerValue': '1000'}}}, user_id='eddie')
+    assert_status("Hardening: day with mismatched tripId denied (403)", 403, code, resp=resp)
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/stops?documentId=stop_x', {'fields': {
+        'id': {'stringValue': 'stop_x'}, 'tripId': {'stringValue': 'other_trip'}, 'name': {'stringValue': 'X'},
+        'placeKey': {'stringValue': 'anitabi:x'}, 'updatedAt': {'integerValue': '1000'}}}, user_id='eddie')
+    assert_status("Hardening: stop with mismatched tripId denied (403)", 403, code, resp=resp)
+    code, resp = api_request('POST', 'tripsV2/trip_ttl/schedule_items?documentId=item_x', {'fields': {
+        'id': {'stringValue': 'item_x'}, 'tripId': {'stringValue': 'other_trip'}, 'sortKey': {'stringValue': 'a0'},
+        'updatedAt': {'integerValue': '1000'}}}, user_id='eddie')
+    assert_status("Hardening: schedule_item with mismatched tripId denied (403)", 403, code, resp=resp)
+
+    # 6. LWW bypass via omitting updatedAt in full document replace -> 403
+    code, resp = api_request('PATCH', 'tripsV2/trip_ttl/stops/stop_ttl', {'fields': {
+        'id': {'stringValue': 'stop_ttl'}, 'tripId': {'stringValue': 'trip_ttl'},
+        'placeKey': {'stringValue': 'anitabi:1'}, 'name': {'stringValue': 'LWW Bypassed'},
+        'updatedBy': {'stringValue': 'eddie'}}}, user_id='eddie')
+    assert_status("Hardening: full overwrite omitting updatedAt cannot bypass LWW (403)", 403, code, resp=resp)
+
+    # 7. isSelfMemberArraySync: duplicate UID stuffing and non-list members denied
+    code, resp = patch('tripsV2/trip_ttl', {'members': {'arrayValue': {'values': [
+        {'stringValue': 'tina'}, {'stringValue': 'fran'}, {'stringValue': 'fran'},
+    ]}}}, 'fran')
+    assert_status("Hardening: self-member sync with duplicate UID stuffing denied (403)", 403, code, resp=resp)
+    code, resp = patch('tripsV2/trip_ttl', {'members': {'stringValue': 'not_a_list'}}, 'fran')
+    assert_status("Hardening: self-member sync with non-list members denied (403)", 403, code, resp=resp)
+
+    # 8. Joining a soft-deleted trip denied
+    code, resp = api_request('POST', 'tripsV2?documentId=trip_softdel', {'fields': {
+        'id': {'stringValue': 'trip_softdel'}, 'title': {'stringValue': 'SoftDel'},
+        'ownerId': {'stringValue': 'tina'}, 'sharing': {'stringValue': 'group'},
+        'members': {'arrayValue': {'values': [{'stringValue': 'tina'}]}},
+        'updatedAt': {'integerValue': '1000'}}}, user_id='tina')
+    assert_status("Hardening: owner creates trip_softdel (200)", 200, code, resp=resp)
+    code, resp = api_request('POST', 'tripsV2/trip_softdel/members?documentId=tina', {'fields': {
+        'userId': {'stringValue': 'tina'}, 'tripId': {'stringValue': 'trip_softdel'},
+        'role': {'stringValue': 'owner'}, 'displayName': {'stringValue': 'Tina'}}}, user_id='tina')
+    assert_status("Hardening: owner adds member to trip_softdel (200)", 200, code, resp=resp)
+    code, resp = api_request('POST', 'invites?documentId=token_softdel', {'fields': {
+        'token': {'stringValue': 'token_softdel'}, 'tripId': {'stringValue': 'trip_softdel'},
+        'role': {'stringValue': 'viewer'}, 'createdBy': {'stringValue': 'tina'},
+        'isRevoked': {'booleanValue': False}, 'expiresAt': ts(6)}}, user_id='tina')
+    assert_status("Hardening: owner creates invite for trip_softdel (200)", 200, code, resp=resp)
+    code, resp = patch('tripsV2/trip_softdel', {
+        'deletedAt': ts(0), 'expireAt': ts(30),
+        'updatedAt': {'integerValue': '2000'}, 'updatedBy': {'stringValue': 'tina'}}, 'tina')
+    assert_status("Hardening: owner soft-deletes trip_softdel (200)", 200, code, resp=resp)
+    code, resp = api_request('POST', 'tripsV2/trip_softdel/members?documentId=david', {'fields': {
+        'userId': {'stringValue': 'david'}, 'tripId': {'stringValue': 'trip_softdel'},
+        'role': {'stringValue': 'viewer'}, 'inviteToken': {'stringValue': 'token_softdel'},
+        'displayName': {'stringValue': 'David'}}}, user_id='david')
+    assert_status("Hardening: cannot join a soft-deleted trip (403)", 403, code, resp=resp)
+
+    # 9. Invite update: cannot un-revoke, and kicked editor cannot update own invite
+    code, resp = api_request('POST', 'invites?documentId=token_eddie_made', {'fields': {
+        'token': {'stringValue': 'token_eddie_made'}, 'tripId': {'stringValue': 'trip_ttl'},
+        'role': {'stringValue': 'viewer'}, 'createdBy': {'stringValue': 'eddie'},
+        'isRevoked': {'booleanValue': False}, 'expiresAt': ts(6)}}, user_id='eddie')
+    assert_status("Hardening: active editor creates own invite (200)", 200, code, resp=resp)
+    code, resp = patch('invites/token_eddie_made', {'isRevoked': {'booleanValue': True}}, 'eddie')
+    assert_status("Hardening: editor revokes own invite (200)", 200, code, resp=resp)
+    code, resp = patch('invites/token_eddie_made', {'isRevoked': {'booleanValue': False}}, 'eddie')
+    assert_status("Hardening: cannot un-revoke a revoked invite (403)", 403, code, resp=resp)
+    # Create another invite by Eddie before Eddie gets kicked
+    code, resp = api_request('POST', 'invites?documentId=token_eddie_active', {'fields': {
+        'token': {'stringValue': 'token_eddie_active'}, 'tripId': {'stringValue': 'trip_ttl'},
+        'role': {'stringValue': 'viewer'}, 'createdBy': {'stringValue': 'eddie'},
+        'isRevoked': {'booleanValue': False}, 'expiresAt': ts(6)}}, user_id='eddie')
+    assert_status("Hardening: active editor creates second invite (200)", 200, code, resp=resp)
+    code, resp = api_request('DELETE', 'tripsV2/trip_ttl/members/eddie', user_id='tina')
+    assert_status("Hardening: owner kicks editor (200)", 200, code, resp=resp)
+    code, resp = patch('invites/token_eddie_active', {'expiresAt': ts(5)}, 'eddie')
+    assert_status("Hardening: kicked editor cannot update old invite (403)", 403, code, resp=resp)
+
     print(f"\nALL {tests_passed}/{tests_total} FIRESTORE RULES TESTS PASSED!")
 
 if __name__ == '__main__':

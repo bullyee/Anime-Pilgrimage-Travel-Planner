@@ -126,7 +126,7 @@ class _FakeSharing extends GroupSharingService {
     String? avatarUrl,
     String? userEmail,
   }) async {
-    calls.add('join $tokenOrCode as $displayName');
+    calls.add('join $tokenOrCode as $displayName (${userEmail ?? 'no-email'})');
     final invite = preview!;
     await db.into(db.trips).insert(TripsCompanion.insert(
           id: invite.tripId,
@@ -134,6 +134,10 @@ class _FakeSharing extends GroupSharingService {
           ownerId: 'aki',
           sharing: const Value('group'),
         ));
+    members = [
+      ...members,
+      _member(super.currentUserId, displayName ?? '', invite.role),
+    ];
     return TripMember(
       userId: super.currentUserId,
       tripId: invite.tripId,
@@ -186,8 +190,13 @@ void main() {
     return (db.select(db.trips)..where((t) => t.id.equals('t1'))).getSingle();
   }
 
-  Future<void> pump(WidgetTester tester, RouterConfig<Object> router,
-      {String userId = 'u1', WebJoinBrowser? browser}) async {
+  Future<void> pump(
+    WidgetTester tester,
+    RouterConfig<Object> router, {
+    String userId = 'u1',
+    String? userEmail = 'bea@example.com',
+    WebJoinBrowser? browser,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(800, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(ProviderScope(
@@ -195,7 +204,7 @@ void main() {
         databaseProvider.overrideWithValue(db),
         currentUserIdProvider.overrideWithValue(userId),
         groupSharingServiceProvider.overrideWithValue(sharing),
-        sharingProfileProvider.overrideWithValue((name: 'Bea', avatarUrl: null)),
+        sharingProfileProvider.overrideWithValue((name: 'Bea', avatarUrl: null, email: userEmail)),
         webJoinBrowserProvider.overrideWithValue(browser),
       ],
       child: MaterialApp.router(routerConfig: router),
@@ -453,7 +462,7 @@ void main() {
       await done(tester);
     });
 
-    testWidgets("signed out, a shared trip still here says so, and Members asks to sign in", (tester) async {
+    testWidgets('signed out, a shared trip still here says so, and Members asks to sign in', (tester) async {
       // Signing out leaves the trip on the device, but its members are in
       // Firestore, which only a signed-in member can read.
       await addTrip(ownerId: 'aki', sharingMode: 'group');
@@ -552,7 +561,7 @@ void main() {
       await tester.tap(find.text('Join trip'));
       await tester.pumpAndSettle();
 
-      expect(sharing.calls, contains('join $_token as Bea'));
+      expect(sharing.calls, contains('join $_token as Bea (bea@example.com)'));
       expect(find.text('trip t1'), findsOneWidget);
       await done(tester);
     });
@@ -597,7 +606,9 @@ void main() {
 
     testWidgets("an invite to a trip you're already in opens it", (tester) async {
       await addTrip(ownerId: 'aki', sharingMode: 'group');
-      sharing.preview = _invite();
+      sharing
+        ..preview = _invite()
+        ..members = [_member('aki', 'Aki', TripMemberRole.owner), _member('u1', 'Bea', TripMemberRole.editor)];
       await pump(tester, joinRouter('/join?token=$_token'));
 
       expect(find.text("You're already in this trip"), findsOneWidget);
@@ -605,6 +616,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('trip t1'), findsOneWidget);
       expect(sharing.calls.where((c) => c.startsWith('join')), isEmpty);
+      await done(tester);
+    });
+
+    testWidgets('a different signed-in account seeing another account\'s leftover local trip can still join',
+        (tester) async {
+      await addTrip(ownerId: 'aki', sharingMode: 'group');
+      sharing
+        ..preview = _invite()
+        ..members = [_member('aki', 'Aki', TripMemberRole.owner)];
+      await pump(tester, joinRouter('/join?token=$_token'), userId: 'u2', userEmail: 'u2@example.com');
+
+      expect(find.text("You're already in this trip"), findsNothing);
+      expect(find.text('Join trip'), findsOneWidget);
       await done(tester);
     });
 
@@ -746,7 +770,7 @@ void main() {
             services.add(service);
             return service;
           }),
-          sharingProfileProvider.overrideWithValue((name: 'Bea', avatarUrl: null)),
+          sharingProfileProvider.overrideWithValue((name: 'Bea', avatarUrl: null, email: 'bea@example.com')),
           webJoinBrowserProvider.overrideWithValue(null),
           authControllerProvider.overrideWith(
             () => _FakeAuthController(uidProvider: uidProvider, onSignIn: onSignIn),
@@ -785,7 +809,7 @@ void main() {
 
       expect(services.length, 2, reason: 'groupSharingServiceProvider rebuilt with authenticated UID on join');
       expect(services.last.currentUserId, 'u1');
-      expect(services.last.calls, contains('join $_token as Bea'));
+      expect(services.last.calls, contains('join $_token as Bea (bea@example.com)'));
       expect(find.text('trip t1'), findsOneWidget);
       await done(tester);
     });
@@ -815,7 +839,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(services.last.currentUserId, 'u1');
-      expect(services.last.calls, contains('join $_token as Bea'));
+      expect(services.last.calls, contains('join $_token as Bea (bea@example.com)'));
       expect(find.text('trip t1'), findsOneWidget);
       await done(tester);
     });

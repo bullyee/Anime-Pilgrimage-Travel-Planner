@@ -16,6 +16,8 @@ enum TripSyncStatus {
   error,
 }
 
+enum _PurgeOutcome { ok, transientFailure, permanentFailure }
+
 /// Orchestrates two-way synchronization for V10 tables (Trips, Days, Stops, ScheduleItems).
 /// A `frameShots` entry from a stop doc as the frame's fields, checked,
 /// since any member of the trip writes the doc: a position only as a pair of
@@ -43,7 +45,14 @@ class SyncEngineServiceV2 {
     return str.contains('permission-denied') ||
         str.contains('permission_denied') ||
         str.contains('invalid-argument') ||
-        str.contains('invalid_argument');
+        str.contains('invalid_argument') ||
+        str.contains('failed-precondition') ||
+        str.contains('failed_precondition') ||
+        str.contains('unauthenticated') ||
+        str.contains('not-found') ||
+        str.contains('not_found') ||
+        str.contains('out-of-range') ||
+        str.contains('out_of_range');
   }
 
   final AppDatabase localDb;
@@ -69,16 +78,31 @@ class SyncEngineServiceV2 {
   final StreamController<Map<String, TripSyncStatus>> _statusController =
       StreamController<Map<String, TripSyncStatus>>.broadcast();
 
-  /// Buffers for subcollection snapshots that arrive before their parent rows exist locally.
-  final Map<String, Map<String, dynamic>> _pendingRemoteDays = {};
-  final Map<String, Map<String, dynamic>> _pendingRemoteStops = {};
-  final Map<String, Map<String, dynamic>> _pendingRemoteItems = {};
+  /// Buffers for subcollection snapshots that arrive before their parent rows exist locally,
+  /// keyed by trusted stream [tripId] -> document ID -> payload.
+  final Map<String, Map<String, Map<String, dynamic>>> _pendingRemoteDays = {};
+  final Map<String, Map<String, Map<String, dynamic>>> _pendingRemoteStops = {};
+  final Map<String, Map<String, Map<String, dynamic>>> _pendingRemoteItems = {};
 
   Timer? _debounceTimer;
   Timer? _retryTimer;
+  int _consecutiveOfflineFailures = 0;
+
+  @visibleForTesting
+  int get consecutiveOfflineFailures => _consecutiveOfflineFailures;
+
   final Set<String> _pendingTripIdsToPush = <String>{};
+  final Set<String> _deferredNonOwnedTripIds = <String>{};
   bool _isPushing = false;
   bool _isStopped = false;
+
+  bool _canPushTrip(Trip trip) => trip.ownerId == currentUserId || _knownServerTripIds.contains(trip.id);
+
+  bool _canPushSharedTripRow(Trip trip) {
+    if (_canPushTrip(trip)) return true;
+    _deferredNonOwnedTripIds.add(trip.id);
+    return false;
+  }
 
   /// Tracks trip IDs that have appeared in server snapshots for the current user session,
   /// used to safely detect access loss without misinterpreting local cache misses or trips
@@ -175,16 +199,19 @@ class SyncEngineServiceV2 {
     _isStopped = false;
     debugPrint('[SyncEngineV2] Starting V10 bidirectional sync orchestrator for user: $currentUserId');
 
-    // 1. Upstream dirty Trips watcher (monitors any dirty trips owned by user, including unshared ones)
+    // 1. Upstream dirty Trips watcher (monitors dirty trips owned by user or active in this session)
     final tripsQuery = localDb.select(localDb.trips)
       ..where((t) => t.syncStatus.equals(1) & (t.ownerId.equals(currentUserId) | t.sharing.equals('group')));
     _tripWatcherSub = tripsQuery.watch().listen((dirtyTrips) {
       if (_isStopped || dirtyTrips.isEmpty) return;
+      var queued = false;
       for (final t in dirtyTrips) {
+        if (!_canPushSharedTripRow(t)) continue;
         _pendingTripIdsToPush.add(t.id);
         _updateStatus(t.id, TripSyncStatus.pending);
+        queued = true;
       }
-      _scheduleDebouncedPush();
+      if (queued) _scheduleDebouncedPush();
     }, onError: (error, stack) {
       debugPrint('[SyncEngineV2] Error watching dirty trips: $error\n$stack');
     });
@@ -197,12 +224,16 @@ class SyncEngineServiceV2 {
           localDb.trips.sharing.equals('group'));
     _dayWatcherSub = daysQuery.watch().listen((rows) {
       if (_isStopped || rows.isEmpty) return;
+      var queued = false;
       for (final row in rows) {
+        final trip = row.readTable(localDb.trips);
+        if (!_canPushSharedTripRow(trip)) continue;
         final day = row.readTable(localDb.tripDays);
         _pendingTripIdsToPush.add(day.tripId);
         _updateStatus(day.tripId, TripSyncStatus.pending);
+        queued = true;
       }
-      _scheduleDebouncedPush();
+      if (queued) _scheduleDebouncedPush();
     }, onError: (error, stack) {
       debugPrint('[SyncEngineV2] Error watching dirty days: $error\n$stack');
     });
@@ -215,12 +246,16 @@ class SyncEngineServiceV2 {
           localDb.trips.sharing.equals('group'));
     _stopWatcherSub = stopsQuery.watch().listen((rows) {
       if (_isStopped || rows.isEmpty) return;
+      var queued = false;
       for (final row in rows) {
+        final trip = row.readTable(localDb.trips);
+        if (!_canPushSharedTripRow(trip)) continue;
         final stop = row.readTable(localDb.stops);
         _pendingTripIdsToPush.add(stop.tripId);
         _updateStatus(stop.tripId, TripSyncStatus.pending);
+        queued = true;
       }
-      _scheduleDebouncedPush();
+      if (queued) _scheduleDebouncedPush();
     }, onError: (error, stack) {
       debugPrint('[SyncEngineV2] Error watching dirty stops: $error\n$stack');
     });
@@ -233,12 +268,16 @@ class SyncEngineServiceV2 {
           localDb.trips.sharing.equals('group'));
     _scheduleWatcherSub = scheduleQuery.watch().listen((rows) {
       if (_isStopped || rows.isEmpty) return;
+      var queued = false;
       for (final row in rows) {
+        final trip = row.readTable(localDb.trips);
+        if (!_canPushSharedTripRow(trip)) continue;
         final item = row.readTable(localDb.scheduleItems);
         _pendingTripIdsToPush.add(item.tripId);
         _updateStatus(item.tripId, TripSyncStatus.pending);
+        queued = true;
       }
-      _scheduleDebouncedPush();
+      if (queued) _scheduleDebouncedPush();
     }, onError: (error, stack) {
       debugPrint('[SyncEngineV2] Error watching dirty schedule items: $error\n$stack');
     });
@@ -253,10 +292,14 @@ class SyncEngineServiceV2 {
           localDb.trips.sharing.equals('group'));
     _activityWatcherSub = activityQuery.watch().listen((rows) {
       if (_isStopped || rows.isEmpty) return;
+      var queued = false;
       for (final row in rows) {
+        final trip = row.readTable(localDb.trips);
+        if (!_canPushSharedTripRow(trip)) continue;
         _pendingTripIdsToPush.add(row.readTable(localDb.tripActivities).tripId);
+        queued = true;
       }
-      _scheduleDebouncedPush();
+      if (queued) _scheduleDebouncedPush();
     }, onError: (error, stack) {
       debugPrint('[SyncEngineV2] Error watching activity entries: $error\n$stack');
     });
@@ -297,7 +340,28 @@ class SyncEngineServiceV2 {
               ..removeAll(lostTripIds)
               ..addAll(currentTripIds);
           } else {
-            _knownServerTripIds.addAll(currentTripIds);
+            for (final remoteTrip in remoteTrips) {
+              final id = remoteTrip['id'];
+              final members = remoteTrip['members'];
+              if (id is String &&
+                  id.isNotEmpty &&
+                  members is List &&
+                  members.contains(currentUserId)) {
+                _knownServerTripIds.add(id);
+              }
+            }
+          }
+
+          var pushDeferred = false;
+          for (final id in currentTripIds) {
+            if (_knownServerTripIds.contains(id) && _deferredNonOwnedTripIds.remove(id)) {
+              _pendingTripIdsToPush.add(id);
+              _updateStatus(id, TripSyncStatus.pending);
+              pushDeferred = true;
+            }
+          }
+          if (pushDeferred) {
+            _scheduleDebouncedPush();
           }
 
           for (final remoteTrip in remoteTrips) {
@@ -346,6 +410,9 @@ class SyncEngineServiceV2 {
 
   void _scheduleDebouncedPush() {
     if (_isStopped) return;
+    _consecutiveOfflineFailures = 0;
+    _retryTimer?.cancel();
+    _retryTimer = null;
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 300), () {
       if (!_isStopped) {
@@ -418,9 +485,9 @@ class SyncEngineServiceV2 {
         final trip = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
         if (trip == null) continue;
 
-        // If unshared (sharing != 'group'), push the unshared state to cloud if it was previously in cloud
+        // If unshared (sharing != 'group'), only push the unshared state if owned by this user
         if (trip.sharing != 'group') {
-          if (trip.syncStatus == 1) {
+          if (trip.ownerId == currentUserId && trip.syncStatus == 1) {
             final existsInCloud = await firestoreSync.tripExists(tripId);
             if (existsInCloud) {
               final batch = firestoreSync.createBatch();
@@ -436,6 +503,10 @@ class SyncEngineServiceV2 {
             });
             _updateStatus(tripId, TripSyncStatus.synced);
           }
+          continue;
+        }
+
+        if (!_canPushSharedTripRow(trip)) {
           continue;
         }
 
@@ -649,12 +720,17 @@ class SyncEngineServiceV2 {
     if (_isStopped) return;
 
     if (hasOfflineErrors) {
+      final delayMs = (1000 << _consecutiveOfflineFailures.clamp(0, 5)).clamp(1000, 30000);
+      _consecutiveOfflineFailures++;
       _retryTimer?.cancel();
-      _retryTimer = Timer(const Duration(milliseconds: 1000), () {
+      _retryTimer = Timer(Duration(milliseconds: delayMs), () {
         if (!_isStopped) _executePush();
       });
-    } else if (_pendingTripIdsToPush.isNotEmpty) {
-      _scheduleDebouncedPush();
+    } else {
+      _consecutiveOfflineFailures = 0;
+      if (_pendingTripIdsToPush.isNotEmpty) {
+        _scheduleDebouncedPush();
+      }
     }
   }
 
@@ -704,6 +780,10 @@ class SyncEngineServiceV2 {
     _isStopped = true;
     _knownServerTripIds.clear();
     _ownedSharedTripIds.clear();
+    _deferredNonOwnedTripIds.clear();
+    _pendingRemoteDays.clear();
+    _pendingRemoteStops.clear();
+    _pendingRemoteItems.clear();
     _purgeAttemptedKeys.clear();
     _activityPurgeCheckedTrips.clear();
     _purgeChains.clear();
@@ -711,6 +791,7 @@ class SyncEngineServiceV2 {
     _debounceTimer = null;
     _retryTimer?.cancel();
     _retryTimer = null;
+    _consecutiveOfflineFailures = 0;
     _pendingTripIdsToPush.clear();
 
     _tripWatcherSub?.cancel();
@@ -763,14 +844,22 @@ class SyncEngineServiceV2 {
     // Re-joining check: if the local trip is marked private (e.g. from previously leaving or unsharing),
     // but the incoming remote snapshot confirms it is a shared group trip and this user is an active member,
     // reconnect the local trip to 'group' sharing so syncing resumes.
-    final remoteMembers = (remoteData['members'] as List?)?.cast<String>() ?? const [];
+    // Similarly, on shared devices, allow the true cloud owner to reclaim their shared trip if another
+    // account's prior session converted the local row to private with a newer timestamp.
+    final remoteMembers = (remoteData['members'] as List?)?.whereType<String>().toList() ?? const [];
     final isRejoining = localTrip != null &&
         localTrip.sharing == 'private' &&
         remoteOwnerId != currentUserId &&
         remoteSharing == 'group' &&
         remoteMembers.contains(currentUserId);
+    final isOwnerReclaiming = localTrip != null &&
+        localTrip.sharing == 'private' &&
+        localTrip.ownerId != currentUserId &&
+        remoteOwnerId == currentUserId &&
+        remoteSharing == 'group' &&
+        remoteMembers.contains(currentUserId);
 
-    if (isRejoining) {
+    if (isRejoining || isOwnerReclaiming) {
       final dirtyDays = await (localDb.select(localDb.tripDays)..where((d) => d.tripId.equals(tripId) & d.syncStatus.equals(1))).get();
       final dirtyStops = await (localDb.select(localDb.stops)..where((s) => s.tripId.equals(tripId) & s.syncStatus.equals(1))).get();
       final dirtyItems = await (localDb.select(localDb.scheduleItems)..where((i) => i.tripId.equals(tripId) & i.syncStatus.equals(1))).get();
@@ -780,11 +869,15 @@ class SyncEngineServiceV2 {
           dirtyItems.isNotEmpty;
 
       if (hasDirtyChanges) {
-        await _forkPrivateTrip(tripId, localTrip);
+        await _forkPrivateTrip(
+          tripId,
+          localTrip,
+          forkOwnerId: isOwnerReclaiming ? localTrip.ownerId : currentUserId,
+        );
       }
     }
 
-    if (!isRejoining && localTrip != null && localTrip.sharing == 'private' && remoteOwnerId != currentUserId) {
+    if (!isRejoining && !isOwnerReclaiming && localTrip != null && localTrip.sharing == 'private' && remoteOwnerId != currentUserId) {
       _cancelSubcollectionWatchers(tripId);
       return false;
     }
@@ -795,13 +888,24 @@ class SyncEngineServiceV2 {
         localTrip.ownerId != currentUserId &&
         remoteOwnerId != currentUserId;
     if (isCollaboratorCopy && (deletedAt != null || remoteSharing == 'private')) {
-      await _convertCollaboratorTripToPrivate(tripId, remoteUpdatedAt);
+      await _convertCollaboratorTripToPrivate(
+        tripId,
+        remoteUpdatedAt,
+        remoteDeletedAt: deletedAt,
+      );
       return false;
     }
 
     if (deletedAt != null) {
-      _cancelSubcollectionWatchers(tripId);
+      var appliedDelete = false;
       await localDb.transaction(() async {
+        final current = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
+        if (current != null &&
+            remoteUpdatedAt != null &&
+            remoteUpdatedAt.millisecondsSinceEpoch <= current.updatedAt.millisecondsSinceEpoch) {
+          return;
+        }
+        appliedDelete = true;
         await (localDb.update(localDb.trips)..where((t) => t.id.equals(tripId))).write(
           TripsCompanion(
             deletedAt: Value(deletedAt),
@@ -810,7 +914,15 @@ class SyncEngineServiceV2 {
           ),
         );
       });
-      return false;
+      if (appliedDelete) {
+        _cancelSubcollectionWatchers(tripId);
+        return false;
+      }
+      final keepWatching = localTrip != null && localTrip.deletedAt == null && localTrip.sharing == 'group';
+      if (!keepWatching) {
+        _cancelSubcollectionWatchers(tripId);
+      }
+      return keepWatching;
     }
 
     final tripCompanion = TripsCompanion(
@@ -831,6 +943,7 @@ class SyncEngineServiceV2 {
       final current = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
       if (current != null) {
         if (!isRejoining &&
+            !isOwnerReclaiming &&
             remoteUpdatedAt != null &&
             remoteUpdatedAt.millisecondsSinceEpoch <= current.updatedAt.millisecondsSinceEpoch) {
           return;
@@ -851,6 +964,10 @@ class SyncEngineServiceV2 {
       _subcollectionChains.remove('$tripId:$suffix');
     }
     _ownedSharedTripIds.remove(tripId);
+    _deferredNonOwnedTripIds.remove(tripId);
+    _pendingRemoteDays.remove(tripId);
+    _pendingRemoteStops.remove(tripId);
+    _pendingRemoteItems.remove(tripId);
     _activityPurgeCheckedTrips.remove(tripId);
     _purgeChains.remove(tripId);
     _purgeAttemptedKeys.removeWhere((k) => k.startsWith('$tripId:'));
@@ -1073,15 +1190,18 @@ class SyncEngineServiceV2 {
           }
         }
         if (toDelete.isEmpty) break;
-        final ok = await _deleteExpiredDocs(tripId, 'activity', toDelete);
-        if (!ok || ids.length < pageSize) break;
+        final outcome = await _deleteExpiredDocs(tripId, 'activity', toDelete);
+        if (outcome == _PurgeOutcome.transientFailure) {
+          _activityPurgeCheckedTrips.remove(tripId);
+        }
+        if (outcome != _PurgeOutcome.ok || ids.length < pageSize) break;
       }
     }).catchError((Object e, StackTrace stack) {
       debugPrint('[SyncEngineV2] Error in activity purge chain for $tripId: $e\n$stack');
     });
   }
 
-  Future<bool> _deleteExpiredDocs(
+  Future<_PurgeOutcome> _deleteExpiredDocs(
     String tripId,
     String subcollection,
     List<String> docIds,
@@ -1098,7 +1218,7 @@ class SyncEngineServiceV2 {
     for (var start = 0; start < docIds.length; start += maxBatchOps) {
       if (_isStopped || !_ownedSharedTripIds.contains(tripId)) {
         releaseFrom(start);
-        return false;
+        return _PurgeOutcome.transientFailure;
       }
       final end = start + maxBatchOps > docIds.length ? docIds.length : start + maxBatchOps;
       final chunk = docIds.sublist(start, end);
@@ -1112,18 +1232,18 @@ class SyncEngineServiceV2 {
         if (!_isPermanentError(e)) {
           releaseFrom(start);
           debugPrint('[SyncEngineV2] Transient error purging $subcollection for $tripId: $e');
-          return false;
+          return _PurgeOutcome.transientFailure;
         }
         if (chunk.length == 1) {
           releaseFrom(end);
           debugPrint('[SyncEngineV2] Permanent error purging $subcollection/${chunk.first} for $tripId: $e');
-          return false;
+          return _PurgeOutcome.permanentFailure;
         }
         var consecutivePermanent = 0;
         for (var i = 0; i < chunk.length; i++) {
           if (_isStopped || !_ownedSharedTripIds.contains(tripId)) {
             releaseFrom(start + i);
-            return false;
+            return _PurgeOutcome.transientFailure;
           }
           final id = chunk[i];
           final single = firestoreSync.createBatch();
@@ -1135,18 +1255,19 @@ class SyncEngineServiceV2 {
             if (!_isPermanentError(singleErr)) {
               releaseFrom(start + i);
               debugPrint('[SyncEngineV2] Transient error purging $subcollection/$id for $tripId: $singleErr');
-              return false;
+              return _PurgeOutcome.transientFailure;
             }
             consecutivePermanent++;
             debugPrint('[SyncEngineV2] Permanent error purging $subcollection/$id for $tripId: $singleErr');
             if (consecutivePermanent >= maxConsecutivePermanentErrors) {
-              return false;
+              releaseFrom(start + i + 1);
+              return _PurgeOutcome.permanentFailure;
             }
           }
         }
       }
     }
-    return true;
+    return _PurgeOutcome.ok;
   }
 
   /// Copies other members' activity entries into the local log. Entries never
@@ -1268,9 +1389,9 @@ class SyncEngineServiceV2 {
 
   /// Flushes any buffered subcollection documents for [tripId] whose parent rows now exist.
   Future<void> _flushPendingForTrip(String tripId) async {
-    final pendingDays = _pendingRemoteDays.values.where((d) => d['tripId'] == tripId).toList();
-    final pendingStops = _pendingRemoteStops.values.where((s) => s['tripId'] == tripId).toList();
-    final hasPendingItems = _pendingRemoteItems.values.any((i) => i['tripId'] == tripId);
+    final pendingDays = _pendingRemoteDays[tripId]?.values.toList() ?? const [];
+    final pendingStops = _pendingRemoteStops[tripId]?.values.toList() ?? const [];
+    final hasPendingItems = _pendingRemoteItems[tripId]?.isNotEmpty ?? false;
     if (pendingDays.isEmpty && pendingStops.isEmpty && !hasPendingItems) return;
 
     await localDb.transaction(() async {
@@ -1285,7 +1406,7 @@ class SyncEngineServiceV2 {
   }
 
   Future<void> _flushPendingScheduleItemsInTx(String tripId) async {
-    final pendingItems = _pendingRemoteItems.values.where((i) => i['tripId'] == tripId).toList();
+    final pendingItems = _pendingRemoteItems[tripId]?.values.toList() ?? const [];
     if (pendingItems.isEmpty) return;
     await _applyRemoteScheduleItemsBatchInTx(tripId, pendingItems);
   }
@@ -1295,23 +1416,28 @@ class SyncEngineServiceV2 {
   Future<bool> _applyRemoteDaysBatchInTx(String tripId, List<Map<String, dynamic>> daysList) async {
     final parentTrip = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
     if (parentTrip == null) {
+      final bucket = _pendingRemoteDays.putIfAbsent(tripId, () => {});
       for (final data in daysList) {
         final dayId = data['id'];
         if (dayId is String && dayId.isNotEmpty) {
-          _pendingRemoteDays[dayId] = data;
+          bucket[dayId] = data;
         }
       }
       return false;
     }
     if (parentTrip.sharing == 'private') return false;
 
+    final pendingForTrip = _pendingRemoteDays[tripId];
     final dayIds = <String>{};
     for (final data in daysList) {
       final dayId = data['id'];
       if (dayId is String && dayId.isNotEmpty) {
-        _pendingRemoteDays.remove(dayId);
+        pendingForTrip?.remove(dayId);
         dayIds.add(dayId);
       }
+    }
+    if (pendingForTrip != null && pendingForTrip.isEmpty) {
+      _pendingRemoteDays.remove(tripId);
     }
     if (dayIds.isEmpty) return true;
 
@@ -1380,23 +1506,28 @@ class SyncEngineServiceV2 {
   Future<bool> _applyRemoteStopsBatchInTx(String tripId, List<Map<String, dynamic>> stopsList) async {
     final parentTrip = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
     if (parentTrip == null) {
+      final bucket = _pendingRemoteStops.putIfAbsent(tripId, () => {});
       for (final data in stopsList) {
         final stopId = data['id'];
         if (stopId is String && stopId.isNotEmpty) {
-          _pendingRemoteStops[stopId] = data;
+          bucket[stopId] = data;
         }
       }
       return false;
     }
     if (parentTrip.sharing == 'private') return false;
 
+    final pendingForTrip = _pendingRemoteStops[tripId];
     final stopIds = <String>{};
     for (final data in stopsList) {
       final stopId = data['id'];
       if (stopId is String && stopId.isNotEmpty) {
-        _pendingRemoteStops.remove(stopId);
+        pendingForTrip?.remove(stopId);
         stopIds.add(stopId);
       }
+    }
+    if (pendingForTrip != null && pendingForTrip.isEmpty) {
+      _pendingRemoteStops.remove(tripId);
     }
     if (stopIds.isEmpty) return true;
 
@@ -1841,10 +1972,11 @@ class SyncEngineServiceV2 {
   ) async {
     final parentTrip = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
     if (parentTrip == null) {
+      final bucket = _pendingRemoteItems.putIfAbsent(tripId, () => {});
       for (final data in itemsList) {
         final itemId = data['id'];
         if (itemId is String && itemId.isNotEmpty) {
-          _pendingRemoteItems[itemId] = data;
+          bucket[itemId] = data;
         }
       }
       return false;
@@ -1871,12 +2003,15 @@ class SyncEngineServiceV2 {
       final stopId = data['stopId'] as String? ?? '';
       final dayId = data['dayId'] as String? ?? '';
       if (!validDayIds.contains(dayId) || !validStopIds.contains(stopId)) {
-        _pendingRemoteItems[itemId] = data;
+        _pendingRemoteItems.putIfAbsent(tripId, () => {})[itemId] = data;
       } else {
-        _pendingRemoteItems.remove(itemId);
+        _pendingRemoteItems[tripId]?.remove(itemId);
         readyItems.add(data);
         readyIds.add(itemId);
       }
+    }
+    if (_pendingRemoteItems[tripId]?.isEmpty ?? false) {
+      _pendingRemoteItems.remove(tripId);
     }
     if (readyItems.isEmpty) return true;
 
@@ -1983,8 +2118,9 @@ class SyncEngineServiceV2 {
   /// Converts a collaborator trip to an unsynced private trip when owner deletes or unshares.
   Future<void> _convertCollaboratorTripToPrivate(
     String tripId,
-    DateTime? remoteUpdatedAt,
-  ) async {
+    DateTime? remoteUpdatedAt, {
+    DateTime? remoteDeletedAt,
+  }) async {
     _cancelSubcollectionWatchers(tripId);
     await localDb.transaction(() async {
       await (localDb.update(localDb.trips)..where((t) => t.id.equals(tripId))).write(
@@ -1996,19 +2132,35 @@ class SyncEngineServiceV2 {
           updatedAt: Value(remoteUpdatedAt ?? DateTime.now()),
         ),
       );
+      if (remoteDeletedAt != null) {
+        final deletedMs = remoteDeletedAt.millisecondsSinceEpoch;
+        await (localDb.update(localDb.tripDays)
+              ..where((d) => d.tripId.equals(tripId) & d.deletedAt.equals(deletedMs)))
+            .write(const TripDaysCompanion(deletedAt: Value(null)));
+        await (localDb.update(localDb.stops)
+              ..where((s) =>
+                  s.tripId.equals(tripId) &
+                  s.deletedAt.equals(deletedMs) &
+                  s.mergedInto.isNull()))
+            .write(const StopsCompanion(deletedAt: Value(null)));
+        await (localDb.update(localDb.scheduleItems)
+              ..where((i) => i.tripId.equals(tripId) & i.deletedAt.equals(deletedMs)))
+            .write(const ScheduleItemsCompanion(deletedAt: Value(null)));
+      }
       await (localDb.update(localDb.tripDays)..where((d) => d.tripId.equals(tripId)))
-          .write(const TripDaysCompanion(deletedAt: Value(null), syncStatus: Value(0)));
+          .write(const TripDaysCompanion(syncStatus: Value(0)));
       await (localDb.update(localDb.stops)..where((s) => s.tripId.equals(tripId)))
-          .write(const StopsCompanion(deletedAt: Value(null), syncStatus: Value(0)));
+          .write(const StopsCompanion(syncStatus: Value(0)));
       await (localDb.update(localDb.scheduleItems)..where((i) => i.tripId.equals(tripId)))
-          .write(const ScheduleItemsCompanion(deletedAt: Value(null), syncStatus: Value(0)));
+          .write(const ScheduleItemsCompanion(syncStatus: Value(0)));
     });
     _updateStatus(tripId, TripSyncStatus.synced);
   }
 
   /// Forks a leftover private copy into a new independent private trip when the user
-  /// re-joins the shared group trip, preserving all edits made while away with zero data loss.
-  Future<String> _forkPrivateTrip(String tripId, Trip localTrip) async {
+  /// re-joins (or the true owner reclaims) the shared group trip, preserving all local edits.
+  Future<String> _forkPrivateTrip(String tripId, Trip localTrip, {String? forkOwnerId}) async {
+    final effectiveOwner = forkOwnerId ?? currentUserId;
     final forkedTripId = 'trip_${const Uuid().v4()}';
     final forkedTitle = '${localTrip.title} (your copy)';
     final now = DateTime.now();
@@ -2032,13 +2184,13 @@ class SyncEngineServiceV2 {
           id: Value(forkedTripId),
           title: Value(forkedTitle),
           description: Value(localTrip.description),
-          ownerId: Value(currentUserId),
+          ownerId: Value(effectiveOwner),
           sharing: const Value('private'),
           startDate: Value(localTrip.startDate),
           dayCount: Value(localTrip.dayCount),
           createdAt: Value(localTrip.createdAt),
           updatedAt: Value(now),
-          updatedBy: Value(currentUserId),
+          updatedBy: Value(effectiveOwner),
           syncStatus: const Value(0),
         ),
       );
