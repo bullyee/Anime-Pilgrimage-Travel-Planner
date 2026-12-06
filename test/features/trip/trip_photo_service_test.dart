@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -9,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:image/image.dart' as img;
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
+import 'package:trip_planner/core/utils/app_result.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
 import 'package:trip_planner/features/library/controllers/place_controller.dart';
 import 'package:trip_planner/features/library/repositories/place_repository.dart';
@@ -25,6 +27,8 @@ import '../sync/sync_engine_v2_test.dart';
 
 class _RecordingFakeCloud extends FakeFirestoreSyncV2Service {
   bool failRecordPhoto = false;
+  bool failDeletePhoto = false;
+  Completer<void>? deletePhotoCompleter;
   int recordPhotoCalls = 0;
   int deletePhotoCalls = 0;
 
@@ -40,6 +44,12 @@ class _RecordingFakeCloud extends FakeFirestoreSyncV2Service {
   @override
   Future<void> deleteTripPhoto({required String tripId, required String photoId}) async {
     deletePhotoCalls++;
+    if (deletePhotoCompleter != null) {
+      return deletePhotoCompleter!.future;
+    }
+    if (failDeletePhoto) {
+      throw Exception('Simulated Firestore permission-denied on delete');
+    }
     await super.deleteTripPhoto(tripId: tripId, photoId: photoId);
   }
 }
@@ -357,6 +367,24 @@ void main() {
       final decoded = img.decodePng(prepared)!;
       expect(decoded.width, 2500);
       expect(decoded.height, 1500);
+    });
+
+    test('original mode PNG re-encode fallback strips textData (tEXt/iTXt) alongside EXIF', () async {
+      final pngImg = img.Image(width: 24, height: 16, numChannels: 4);
+      var rawPng = Uint8List.fromList(img.encodePng(pngImg));
+      rawPng = injectPngChunk(rawPng, 'tEXt', Uint8List.fromList(utf8.encode('Author\x00SecretAuthor')));
+      // Drop 1 byte of the trailing IEND CRC so the strict lossless PNG parser
+      // returns null while img.decodeImage still decodes and triggers fallback.
+      final truncatedPng = Uint8List.sublistView(rawPng, 0, rawPng.length - 1);
+
+      final prepared = await GoogleDriveFrameService.prepareTripPhotoForDrive(truncatedPng);
+      expect(prepared.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
+      final text = utf8.decode(prepared, allowMalformed: true);
+      expect(text, isNot(contains('SecretAuthor')));
+      final decoded = img.decodePng(prepared)!;
+      expect(decoded.textData, anyOf(isNull, isEmpty));
+      expect(decoded.width, 24);
+      expect(decoded.height, 16);
     });
 
     test('opt-in downscaled mode downscales to 2048px, bakes orientation, and strips EXIF', () async {
@@ -1074,6 +1102,47 @@ void main() {
 
       await controller.deletePhoto(privateLocal);
       expect(cloud.deletePhotoCalls, 1);
+    });
+
+    test('PlaceController.deletePhoto deletes local row immediately when offline or when cloud delete fails', () async {
+      final (trip, _, _) = await seedSharedTrip();
+      final offlinePhoto = await insertLocalPhoto(
+        'ph_ctrl_offline',
+        tripId: trip.id,
+        isShared: true,
+        remoteUrl: TripPhoto.downloadUrlForFileId('df_ctrl_off'),
+      );
+      final deniedPhoto = await insertLocalPhoto(
+        'ph_ctrl_denied',
+        tripId: trip.id,
+        isShared: true,
+        remoteUrl: TripPhoto.downloadUrlForFileId('df_ctrl_den'),
+      );
+
+      final container = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        firestoreSyncV2ServiceProvider.overrideWithValue(cloud),
+        currentUserIdProvider.overrideWithValue('alice'),
+      ]);
+      addTearDown(container.dispose);
+
+      final controller = container.read(placeControllerProvider.notifier);
+
+      // Simulate offline: Firestore future never resolves while offline.
+      cloud.deletePhotoCompleter = Completer<void>();
+      final offlineRes = await controller.deletePhoto(offlinePhoto).timeout(const Duration(seconds: 2));
+      expect(offlineRes, isA<Success<void>>());
+      expect(cloud.deletePhotoCalls, 1);
+      expect(await (db.select(db.photos)..where((p) => p.id.equals('ph_ctrl_offline'))).getSingleOrNull(), isNull);
+
+      // Simulate already-removed doc / permission-denied from Firestore.
+      cloud.deletePhotoCompleter = null;
+      cloud.failDeletePhoto = true;
+      final deniedRes = await controller.deletePhoto(deniedPhoto);
+      await Future<void>.delayed(Duration.zero);
+      expect(deniedRes, isA<Success<void>>());
+      expect(cloud.deletePhotoCalls, 2);
+      expect(await (db.select(db.photos)..where((p) => p.id.equals('ph_ctrl_denied'))).getSingleOrNull(), isNull);
     });
   });
 }

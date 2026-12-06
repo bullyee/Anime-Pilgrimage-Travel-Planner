@@ -980,9 +980,6 @@ class SyncEngineServiceV2 {
       );
       return false;
     }
-    if (deletedAt == null && remoteSharing == 'group') {
-      await cleanupJournal?.clearRetainedTripPhotos(tripId);
-    }
 
     if (deletedAt != null) {
       var appliedDelete = false;
@@ -1267,28 +1264,33 @@ class SyncEngineServiceV2 {
     final localShared = await (localDb.select(localDb.photos)
           ..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true)))
         .get();
-    if (localShared.isEmpty) return;
-
-    final journalFiles = cleanupJournal != null ? (await cleanupJournal!.read()).files : null;
-    final removedIds = <String>[];
-    for (final row in localShared) {
-      if (liveIds.contains(row.id)) continue;
-      if (journalFiles == null) {
-        removedIds.add(row.id);
-      } else {
-        final fileId = row.remoteUrl == null ? null : ThumbnailCacheService.extractGoogleDriveFileId(row.remoteUrl!);
-        if (fileId == null || journalFiles.containsKey(fileId)) {
+    if (localShared.isNotEmpty) {
+      final journalFiles = cleanupJournal != null ? (await cleanupJournal!.read()).files : null;
+      final removedIds = <String>[];
+      for (final row in localShared) {
+        if (liveIds.contains(row.id)) continue;
+        if (journalFiles == null) {
           removedIds.add(row.id);
+        } else {
+          final fileId = row.remoteUrl == null ? null : ThumbnailCacheService.extractGoogleDriveFileId(row.remoteUrl!);
+          if (fileId == null || journalFiles.containsKey(fileId)) {
+            removedIds.add(row.id);
+          }
         }
       }
+      for (var i = 0; i < removedIds.length; i += _sqlInChunkSize) {
+        final end = i + _sqlInChunkSize > removedIds.length ? removedIds.length : i + _sqlInChunkSize;
+        final chunk = removedIds.sublist(i, end);
+        await (localDb.update(localDb.photos)
+              ..where((p) => p.tripId.equals(tripId) & p.id.isIn(chunk) & p.isShared.equals(true)))
+            .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
+      }
     }
-    for (var i = 0; i < removedIds.length; i += _sqlInChunkSize) {
-      final end = i + _sqlInChunkSize > removedIds.length ? removedIds.length : i + _sqlInChunkSize;
-      final chunk = removedIds.sublist(i, end);
-      await (localDb.update(localDb.photos)
-            ..where((p) => p.tripId.equals(tripId) & p.id.isIn(chunk) & p.isShared.equals(true)))
-          .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
-    }
+
+    // Clear soft-delete photo retention only after server reconciliation has
+    // restored `isShared` / `remoteUrl` on live photos, so a concurrent Drive
+    // sweep during rejoin cannot treat restored photos as unreferenced.
+    await cleanupJournal?.clearRetainedTripPhotos(tripId);
   }
 
   DateTime? _parseExpireAt(dynamic val) {

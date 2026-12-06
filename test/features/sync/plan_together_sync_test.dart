@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -10,6 +12,12 @@ import 'package:trip_planner/features/trip/models/trip_photo.dart';
 import 'package:trip_planner/features/trip/repositories/trip_repository.dart';
 
 import 'sync_engine_v2_test.dart' show FakeFirestoreSyncV2Service;
+
+class _DeferredPhotosFakeCloud extends FakeFirestoreSyncV2Service {
+  @override
+  Stream<TripPhotosSnapshot> watchTripPhotosSnapshot(String tripId) =>
+      photoSnapshotControllers.putIfAbsent(tripId, () => StreamController.broadcast()).stream;
+}
 
 class _CountingQueryInterceptor extends QueryInterceptor {
   int selects = 0;
@@ -788,6 +796,103 @@ void main() {
       ]);
       await settle(150);
       expect((await journal.read()).retainedPhotoTripsUntilMs.containsKey('t_unshare'), isFalse);
+    });
+
+    test('restoring a soft-deleted trip keeps photo retention until server photo snapshot reconciles', () async {
+      final journal = InMemoryDriveCleanupJournal();
+      final fixedNow = DateTime(2026, 12, 1, 12, 0);
+      final deferredCloud = _DeferredPhotosFakeCloud();
+      addTearDown(() async {
+        for (final c in deferredCloud.photoSnapshotControllers.values) {
+          await c.close();
+        }
+      });
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: deferredCloud,
+        currentUserId: me,
+        cleanupJournal: journal,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+
+      await db.into(db.places).insertOnConflictUpdate(
+            PlacesCompanion.insert(
+              placeKey: 'anitabi:p1',
+              name: 'Place 1',
+              lat: 34.89,
+              lng: 135.80,
+            ),
+          );
+      await sharedTrip('t_restore', owner: 'user_bob');
+      final myPhoto = TripPhoto.create(
+        id: 'ph_restore_mine',
+        tripId: 't_restore',
+        driveFileId: 'df_restore_mine',
+        uploadedBy: me,
+        placeKey: 'anitabi:p1',
+      );
+      await db.into(db.photos).insert(
+        PhotosCompanion.insert(
+          id: 'ph_restore_mine',
+          placeKey: 'anitabi:p1',
+          localPath: '/tmp/ph_restore_mine.jpg',
+          tripId: const Value('t_restore'),
+          isShared: const Value(true),
+          remoteUrl: Value(myPhoto.url),
+        ),
+      );
+      await journal.recordPhotoFile('df_restore_mine', 't_restore');
+
+      // 1. Owner soft-deletes the trip: local photo resets to private, retention window set.
+      final deletedAt = fixedNow.subtract(const Duration(days: 1));
+      deferredCloud.emitUserTrips([
+        {
+          'id': 't_restore',
+          'title': 'Restore Trip',
+          'ownerId': 'user_bob',
+          'sharing': 'group',
+          'members': ['user_bob', me],
+          'dayCount': 1,
+          'updatedAt': fixedNow,
+          'deletedAt': deletedAt,
+        },
+      ]);
+      await settle(150);
+      var localPhoto = await (db.select(db.photos)..where((p) => p.id.equals('ph_restore_mine'))).getSingle();
+      expect(localPhoto.isShared, isFalse);
+      expect((await journal.read()).retainedPhotoTripsUntilMs.containsKey('t_restore'), isTrue);
+
+      // 2. Owner restores the trip (and a cached empty photo snapshot arrives):
+      // retention must stay intact until a server-confirmed photo snapshot reconciles.
+      deferredCloud.emitUserTrips([
+        {
+          'id': 't_restore',
+          'title': 'Restore Trip',
+          'ownerId': 'user_bob',
+          'sharing': 'group',
+          'members': ['user_bob', me],
+          'dayCount': 1,
+          'updatedAt': fixedNow.add(const Duration(minutes: 5)),
+        },
+      ]);
+      await settle(150);
+      deferredCloud.emitPhotosSnapshot('t_restore', const [], isFromCache: true);
+      await settle(100);
+      expect(
+        (await journal.read()).retainedPhotoTripsUntilMs.containsKey('t_restore'),
+        isTrue,
+        reason: 'Retention must not clear before _reconcileRemoteTripPhotos restores isShared=true',
+      );
+
+      // 3. Server photo snapshot arrives: local photo is restored to shared and retention clears.
+      deferredCloud.emitPhotosSnapshot('t_restore', [myPhoto], isFromCache: false);
+      await settle(150);
+      localPhoto = await (db.select(db.photos)..where((p) => p.id.equals('ph_restore_mine'))).getSingle();
+      expect(localPhoto.isShared, isTrue);
+      expect(localPhoto.remoteUrl, myPhoto.url);
+      expect((await journal.read()).retainedPhotoTripsUntilMs.containsKey('t_restore'), isFalse);
     });
   });
 

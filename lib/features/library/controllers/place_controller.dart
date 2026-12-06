@@ -1,7 +1,8 @@
+import 'dart:async' show unawaited;
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
@@ -183,13 +184,19 @@ class PlaceController extends Notifier<AsyncValue<void>> {
 
   Future<AppResult<void>> deletePhoto(Photo photo) {
     return _run(() async {
-      if (photo.isShared && photo.tripId != null && ref.read(currentUserIdProvider) != _guestUserId) {
-        await ref.read(firestoreSyncV2ServiceProvider).deleteTripPhoto(
-              tripId: photo.tripId!,
-              photoId: photo.id,
-            );
-      }
       await ref.read(placeRepositoryProvider).deletePhoto(photo.id);
+      if (photo.isShared && photo.tripId != null && ref.read(currentUserIdProvider) != _guestUserId) {
+        // Delete local row first so offline writes or already-removed cloud
+        // docs never block or fail local library deletion.
+        unawaited(
+          ref
+              .read(firestoreSyncV2ServiceProvider)
+              .deleteTripPhoto(tripId: photo.tripId!, photoId: photo.id)
+              .catchError((Object e, StackTrace s) {
+            debugPrint('[PlaceController] Background deleteTripPhoto failed for ${photo.id}: $e');
+          }),
+        );
+      }
     });
   }
 

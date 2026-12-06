@@ -1421,6 +1421,9 @@ def main():
     code, resp = api_request('DELETE', 'tripsV2/trip_ttl/photos/ph_eddie_2', user_id='tina')
     assert_status("Trip Photos: trip owner can delete any member's shared photo (200)", 200, code, resp=resp)
 
+    code, resp = api_request('DELETE', 'tripsV2/trip_ttl/photos/ph_eddie_2', user_id='eddie')
+    assert_status("Trip Photos: deleting already-removed photo doc is idempotent (200)", 200, code, resp=resp)
+
     code, resp = patch('tripsV2/trip_ttl/members/eddie', {'role': {'stringValue': 'editor'}}, 'tina')
     assert_status("Trip Photos cleanup: restore eddie to editor (200)", 200, code, resp=resp)
 

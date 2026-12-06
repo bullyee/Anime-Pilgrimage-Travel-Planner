@@ -322,6 +322,7 @@ class GoogleDriveFrameService {
     }
     final baked = img.bakeOrientation(decoded);
     baked.exif = img.ExifData();
+    baked.textData = null;
     if (baked.hasAlpha) {
       return Uint8List.fromList(img.encodePng(baked));
     }

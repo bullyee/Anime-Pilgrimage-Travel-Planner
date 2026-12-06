@@ -440,7 +440,9 @@ service cloud.firestore {
 
         // Sharer can always remove their own shared photo (even if demoted or after leaving),
         // and the trip owner can delete photo rows when moderating, deleting, or unsharing the trip.
+        // Allow idempotent delete when the photo document is already gone (`resource == null`).
         allow delete: if isAuthenticated() && (
+          resource == null ||
           resource.data.uploadedBy == request.auth.uid ||
           isTripOwner(tripId)
         );
