@@ -19,6 +19,24 @@ class _DeferredPhotosFakeCloud extends FakeFirestoreSyncV2Service {
       photoSnapshotControllers.putIfAbsent(tripId, () => StreamController.broadcast()).stream;
 }
 
+class _PausingDriveCleanupJournal extends InMemoryDriveCleanupJournal {
+  Completer<void>? readStarted;
+  Completer<void>? releaseRead;
+
+  @override
+  Future<DriveCleanupState> read() async {
+    final started = readStarted;
+    final gate = releaseRead;
+    if (started != null && !started.isCompleted) {
+      started.complete();
+    }
+    if (gate != null) {
+      await gate.future;
+    }
+    return super.read();
+  }
+}
+
 class _CountingQueryInterceptor extends QueryInterceptor {
   int selects = 0;
   int inserts = 0;
@@ -893,6 +911,109 @@ void main() {
       expect(localPhoto.isShared, isTrue);
       expect(localPhoto.remoteUrl, myPhoto.url);
       expect((await journal.read()).retainedPhotoTripsUntilMs.containsKey('t_restore'), isFalse);
+    });
+
+    test('in-flight photo reconcile does not clear 30-day hold or restore isShared if trip soft-delete arrives concurrently', () async {
+      final journal = _PausingDriveCleanupJournal();
+      final fixedNow = DateTime(2026, 12, 1, 12, 0);
+      final deferredCloud = _DeferredPhotosFakeCloud();
+      addTearDown(() async {
+        for (final c in deferredCloud.photoSnapshotControllers.values) {
+          await c.close();
+        }
+      });
+      engine.stopSync();
+      engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: deferredCloud,
+        currentUserId: me,
+        cleanupJournal: journal,
+        now: () => fixedNow,
+      );
+      engine.startSync();
+
+      await db.into(db.places).insertOnConflictUpdate(
+            PlacesCompanion.insert(
+              placeKey: 'anitabi:p_race',
+              name: 'Place Race',
+              lat: 34.89,
+              lng: 135.80,
+            ),
+          );
+      await sharedTrip('t_race', owner: 'user_bob');
+      final myPhoto = TripPhoto.create(
+        id: 'ph_race_mine',
+        tripId: 't_race',
+        driveFileId: 'df_race_mine',
+        uploadedBy: me,
+        placeKey: 'anitabi:p_race',
+      );
+      await db.into(db.photos).insert(
+        PhotosCompanion.insert(
+          id: 'ph_race_mine',
+          placeKey: 'anitabi:p_race',
+          localPath: '/tmp/ph_race_mine.jpg',
+          tripId: const Value('t_race'),
+          isShared: const Value(true),
+          remoteUrl: Value(myPhoto.url),
+        ),
+      );
+      await journal.recordPhotoFile('df_race_mine', 't_race');
+
+      // Start watching the active shared trip.
+      deferredCloud.emitUserTrips([
+        {
+          'id': 't_race',
+          'title': 'Race Trip',
+          'ownerId': 'user_bob',
+          'sharing': 'group',
+          'members': ['user_bob', me],
+          'dayCount': 1,
+          'updatedAt': fixedNow,
+        },
+      ]);
+      await settle(100);
+
+      // Pause journal.read() while a server photo snapshot starts reconciling.
+      journal.readStarted = Completer<void>();
+      journal.releaseRead = Completer<void>();
+      deferredCloud.emitPhotosSnapshot('t_race', [myPhoto], isFromCache: false);
+      await journal.readStarted!.future;
+
+      // Clear the pause gate so _convertCollaboratorTripToPrivate can also read()
+      // when the trip soft-delete arrives, and emit the soft-delete before
+      // _reconcileRemoteTripPhotos finishes.
+      final readGate = journal.releaseRead!;
+      journal.readStarted = null;
+      journal.releaseRead = null;
+
+      final deletedAt = fixedNow.subtract(const Duration(days: 1));
+      deferredCloud.emitUserTrips([
+        {
+          'id': 't_race',
+          'title': 'Race Trip',
+          'ownerId': 'user_bob',
+          'sharing': 'group',
+          'members': ['user_bob', me],
+          'dayCount': 1,
+          'updatedAt': fixedNow.add(const Duration(minutes: 1)),
+          'deletedAt': deletedAt,
+        },
+      ]);
+      await settle(50);
+
+      // Resume the paused reconcile and let both chains finish.
+      readGate.complete();
+      await settle(150);
+
+      final localTrip = await (db.select(db.trips)..where((t) => t.id.equals('t_race'))).getSingle();
+      final localPhoto = await (db.select(db.photos)..where((p) => p.id.equals('ph_race_mine'))).getSingle();
+      expect(localTrip.sharing, 'private');
+      expect(localPhoto.isShared, isFalse);
+      expect(
+        (await journal.read()).retainedPhotoTripsUntilMs['t_race'],
+        deletedAt.add(SyncEngineServiceV2.deletedTripPhotoRetention).millisecondsSinceEpoch,
+      );
     });
   });
 

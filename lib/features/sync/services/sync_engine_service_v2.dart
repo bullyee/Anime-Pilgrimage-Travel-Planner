@@ -965,6 +965,7 @@ class SyncEngineServiceV2 {
         localTrip.ownerId != currentUserId &&
         remoteOwnerId != currentUserId;
     if (isCollaboratorCopy && (deletedAt != null || remoteSharing == 'private')) {
+      _cancelSubcollectionWatchers(tripId);
       if (deletedAt != null) {
         final retainUntil = deletedAt.add(deletedTripPhotoRetention);
         if (retainUntil.isAfter(_now())) {
@@ -1230,61 +1231,89 @@ class SyncEngineServiceV2 {
   /// - Clears local shared flags for photos missing from [snapshot] (e.g.
   ///   removed by the trip owner) so Drive cleanup can delete the orphaned file.
   Future<void> _reconcileRemoteTripPhotos(String tripId, TripPhotosSnapshot snapshot) async {
-    if (snapshot.isFromCache) return;
+    if (snapshot.isFromCache || _isStopped) return;
     final liveIds = {for (final p in snapshot.photos) p.id};
+
+    final localShared = await (localDb.select(localDb.photos)
+          ..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true)))
+        .get();
+    final journalFiles = (localShared.isNotEmpty && cleanupJournal != null)
+        ? (await cleanupJournal!.read()).files
+        : null;
 
     final myServerPhotos = [
       for (final p in snapshot.photos)
         if (p.uploadedBy == currentUserId) p,
     ];
-    if (myServerPhotos.isNotEmpty) {
-      final myIds = [for (final p in myServerPhotos) p.id];
-      final existing = await _queryInChunks(
-        myIds,
-        (chunk) => (localDb.select(localDb.photos)..where((p) => p.tripId.equals(tripId) & p.id.isIn(chunk))).get(),
-      );
-      final existingById = {for (final row in existing) row.id: row};
-      for (final p in myServerPhotos) {
-        final row = existingById[p.id];
-        if (row == null) continue;
-        if (!row.isShared || row.remoteUrl != p.url) {
-          await (localDb.update(localDb.photos)..where((t) => t.id.equals(row.id) & t.tripId.equals(tripId))).write(
-            PhotosCompanion(
-              isShared: const Value(true),
-              remoteUrl: Value(p.url),
-            ),
-          );
-        }
-        if (p.driveFileId.isNotEmpty) {
-          await cleanupJournal?.recordPhotoFile(p.driveFileId, tripId);
-        }
-      }
-    }
 
-    final localShared = await (localDb.select(localDb.photos)
-          ..where((p) => p.tripId.equals(tripId) & p.isShared.equals(true)))
-        .get();
-    if (localShared.isNotEmpty) {
-      final journalFiles = cleanupJournal != null ? (await cleanupJournal!.read()).files : null;
-      final removedIds = <String>[];
-      for (final row in localShared) {
-        if (liveIds.contains(row.id)) continue;
-        if (journalFiles == null) {
-          removedIds.add(row.id);
-        } else {
-          final fileId = row.remoteUrl == null ? null : ThumbnailCacheService.extractGoogleDriveFileId(row.remoteUrl!);
-          if (fileId == null || journalFiles.containsKey(fileId)) {
-            removedIds.add(row.id);
+    final reconciled = await localDb.transaction<bool>(() async {
+      if (_isStopped || !_subcollectionSubs.containsKey('$tripId:photos')) {
+        return false;
+      }
+      final currentTrip = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
+      if (currentTrip == null || currentTrip.sharing != 'group' || currentTrip.deletedAt != null) {
+        return false;
+      }
+
+      if (myServerPhotos.isNotEmpty) {
+        final myIds = [for (final p in myServerPhotos) p.id];
+        final existing = await _queryInChunks(
+          myIds,
+          (chunk) => (localDb.select(localDb.photos)..where((p) => p.tripId.equals(tripId) & p.id.isIn(chunk))).get(),
+        );
+        final existingById = {for (final row in existing) row.id: row};
+        for (final p in myServerPhotos) {
+          final row = existingById[p.id];
+          if (row == null) continue;
+          if (!row.isShared || row.remoteUrl != p.url) {
+            await (localDb.update(localDb.photos)..where((t) => t.id.equals(row.id) & t.tripId.equals(tripId))).write(
+              PhotosCompanion(
+                isShared: const Value(true),
+                remoteUrl: Value(p.url),
+              ),
+            );
           }
         }
       }
-      for (var i = 0; i < removedIds.length; i += _sqlInChunkSize) {
-        final end = i + _sqlInChunkSize > removedIds.length ? removedIds.length : i + _sqlInChunkSize;
-        final chunk = removedIds.sublist(i, end);
-        await (localDb.update(localDb.photos)
-              ..where((p) => p.tripId.equals(tripId) & p.id.isIn(chunk) & p.isShared.equals(true)))
-            .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
+
+      if (localShared.isNotEmpty) {
+        final removedIds = <String>[];
+        for (final row in localShared) {
+          if (liveIds.contains(row.id)) continue;
+          if (journalFiles == null) {
+            removedIds.add(row.id);
+          } else {
+            final fileId = row.remoteUrl == null ? null : ThumbnailCacheService.extractGoogleDriveFileId(row.remoteUrl!);
+            if (fileId == null || journalFiles.containsKey(fileId)) {
+              removedIds.add(row.id);
+            }
+          }
+        }
+        for (var i = 0; i < removedIds.length; i += _sqlInChunkSize) {
+          final end = i + _sqlInChunkSize > removedIds.length ? removedIds.length : i + _sqlInChunkSize;
+          final chunk = removedIds.sublist(i, end);
+          await (localDb.update(localDb.photos)
+                ..where((p) => p.tripId.equals(tripId) & p.id.isIn(chunk) & p.isShared.equals(true)))
+              .write(const PhotosCompanion(isShared: Value(false), remoteUrl: Value(null)));
+        }
       }
+
+      return true;
+    });
+
+    if (!reconciled) return;
+
+    for (final p in myServerPhotos) {
+      if (_isStopped || !_subcollectionSubs.containsKey('$tripId:photos')) return;
+      if (p.driveFileId.isNotEmpty) {
+        await cleanupJournal?.recordPhotoFile(p.driveFileId, tripId);
+      }
+    }
+
+    if (_isStopped || !_subcollectionSubs.containsKey('$tripId:photos')) return;
+    final latestTrip = await (localDb.select(localDb.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
+    if (latestTrip == null || latestTrip.sharing != 'group' || latestTrip.deletedAt != null) {
+      return;
     }
 
     // Clear soft-delete photo retention only after server reconciliation has
