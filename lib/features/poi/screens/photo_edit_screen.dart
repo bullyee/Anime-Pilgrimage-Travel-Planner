@@ -1108,8 +1108,14 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
     if (placeKey == null || !mounted) return;
     final picked = await pickPlaceFrame(context, ref, placeKey);
     if (picked == null || !mounted) return;
-    final path = await framePath(ref, picked) ?? picked.remoteUrl;
-    if (path == null || path.isEmpty || !mounted) return;
+    final path = await framePath(ref, picked);
+    if (!mounted) return;
+    if (path == null || path.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Frame not available.')),
+      );
+      return;
+    }
     _useReference(path, imageId: picked.id, placeKey: placeKey);
   }
 

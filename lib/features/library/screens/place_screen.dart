@@ -397,7 +397,9 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
     final frame = frames[index];
     final path = await _resolveFramePath(frame);
     if (path == null || !mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
+    var deleting = false;
+    late final MaterialPageRoute<void> route;
+    route = MaterialPageRoute<void>(
       builder: (_) => ImageViewer(
         path: path,
         title: frameCaption(frame) ?? 'Anime frame',
@@ -405,16 +407,23 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
           ViewerAction('Take photo', () => shootWithFrames(context, ref, placeKey: _key, frames: frames, index: index), primary: true),
           ViewerAction('Use as cover', () async => _setCover(frame)),
           ViewerAction('Delete', () async {
-            final result = await _place.deleteFrame(frame);
-            if (!mounted) return;
-            _report(result, 'Deleted the frame.');
-            if (result is Success && Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
+            if (deleting) return;
+            deleting = true;
+            try {
+              final result = await _place.deleteFrame(frame);
+              if (!mounted) return;
+              _report(result, 'Deleted the frame.');
+              if (result is Success && route.isCurrent && Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              }
+            } finally {
+              deleting = false;
             }
           }),
         ],
       ),
-    ));
+    );
+    await Navigator.of(context).push(route);
   }
 }
 
