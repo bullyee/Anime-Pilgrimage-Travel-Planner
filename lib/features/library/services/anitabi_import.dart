@@ -240,6 +240,7 @@ class AnitabiImport {
     required List<AnitabiSpot> spots,
     Future<String?> Function(String url)? download,
     PendingFrames? pending,
+    void Function(int completed, int total)? onFrameProgress,
   }) async {
     final owed = pending ?? pendingFrames;
     final label = await places.getOrCreateLabel(kind: 'anime', name: animeName, bangumiId: bangumiId);
@@ -298,6 +299,7 @@ class AnitabiImport {
       animeLabelId: label.id,
       download: download,
       pending: owed,
+      onFrameProgress: onFrameProgress,
     );
     return AnitabiImportSummary(
       added: added,
@@ -314,12 +316,25 @@ class AnitabiImport {
     required String animeLabelId,
     required PendingFrames pending,
     Future<String?> Function(String url)? download,
+    void Function(int completed, int total)? onFrameProgress,
   }) async {
     if (spots.isEmpty) return;
     final client = download == null ? AnitabiApiService.identifiedClient() : null;
-    final fetch = download ?? (url) => AnitabiApiService.downloadReferenceImage(url, client!);
+    var skipPrimary = false;
+    var skipMirror = false;
+    final fetch = download ??
+        (url) => AnitabiApiService.downloadReferenceImage(
+              url,
+              client!,
+              skipPrimary: skipPrimary,
+              skipMirror: skipMirror,
+              onPrimaryBlocked: () => skipPrimary = true,
+              onMirrorBlocked: () => skipMirror = true,
+            );
     final queue = Queue<AnitabiSpot>.from(spots);
     var blocked = false;
+    var completed = 0;
+    final total = spots.length;
 
     Future<void> worker() async {
       while (!blocked && queue.isNotEmpty) {
@@ -355,6 +370,7 @@ class AnitabiImport {
           if (!keepPending) {
             await pending.remove(spot.placeKey);
           }
+          onFrameProgress?.call(++completed, total);
         }
       }
     }

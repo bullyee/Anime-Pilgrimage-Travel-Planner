@@ -93,7 +93,7 @@ jobs:
           test -s android/app/src/main/jniLibs/arm64-v8a/libonnxruntime.so
           python3 - <<'PY'
           import re, subprocess, sys
-          out = subprocess.check_output(['readelf', '-l', 'android/app/src/main/jniLibs/arm64-v8a/libonnxruntime.so'], text=True)
+          out = subprocess.check_output(['readelf', '-lW', 'android/app/src/main/jniLibs/arm64-v8a/libonnxruntime.so'], text=True)
           aligns = [int(m.group(1), 16) for m in re.finditer(r'^\s*LOAD\b.*?(0x[0-9a-fA-F]+)\s*$', out, re.M)]
           assert aligns and all(a >= 0x4000 for a in aligns), f'Unexpected ELF LOAD alignments: {aligns}'
           print('Verified 16 KB alignment for libonnxruntime.so override:', [hex(a) for a in aligns])
@@ -114,7 +114,7 @@ jobs:
           test -s /tmp/apk_ort.so
           python3 - <<'PY'
           import re, subprocess, sys
-          out = subprocess.check_output(['readelf', '-l', '/tmp/apk_ort.so'], text=True)
+          out = subprocess.check_output(['readelf', '-lW', '/tmp/apk_ort.so'], text=True)
           aligns = [int(m.group(1), 16) for m in re.finditer(r'^\s*LOAD\b.*?(0x[0-9a-fA-F]+)\s*$', out, re.M)]
           assert aligns and all(a >= 0x4000 for a in aligns), f'APK libonnxruntime.so not 16 KB aligned: {aligns}'
           print('Verified APK libonnxruntime.so alignments:', [hex(a) for a in aligns])
