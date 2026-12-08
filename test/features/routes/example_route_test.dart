@@ -173,6 +173,7 @@ void main() {
       final animeLabels = await (db.select(db.labels)..where((l) => l.kind.equals('anime'))).get();
       expect(animeLabels.map((l) => l.name), ['響け！ユーフォニアム']);
       final euphoLabel = animeLabels.single;
+      expect(euphoLabel.bangumiId, '115908');
       expect(pictured.animeLabelId, euphoLabel.id);
       final allStops = await repo.getStopsForTrip(trip.id);
       expect(allStops.every((s) => s.source == 'Example route'), isTrue);
@@ -213,6 +214,40 @@ void main() {
       final frame = (await repo.getReferenceImagesForStop(stop.id)).single;
       expect(frame.note, hasLength(100));
       expect(frame.heading, 270);
+    });
+
+    test('a copy reuses existing anime labels by bangumiId and upgrades name-matched labels without bangumiId', () async {
+      // 1. Existing label with different localized name but matching bangumiId (115908).
+      await db.into(db.labels).insert(LabelsCompanion.insert(
+            id: 'existing_eupho',
+            kind: 'anime',
+            name: '吹響吧！上低音號',
+            bangumiId: const Value('115908'),
+          ));
+      final repo = DriftTripRepository(db, null, 'u1');
+      final trip = await copyExampleRoute(db: db, repo: repo, route: sample(), ownerId: 'u1');
+
+      final animeLabels = await (db.select(db.labels)..where((l) => l.kind.equals('anime'))).get();
+      expect(animeLabels.map((l) => l.id), ['existing_eupho']);
+      final allStops = await repo.getStopsForTrip(trip.id);
+      final bridge = allStops.firstWhere((s) => s.name == '宇治橋');
+      final pictured = (await repo.getReferenceImagesForStop(bridge.id)).single;
+      expect(pictured.animeLabelId, 'existing_eupho');
+      final stopLabels = await db.select(db.stopLabels).get();
+      expect(stopLabels.every((sl) => sl.labelId == 'existing_eupho'), isTrue);
+
+      // 2. Existing name-matched label with null bangumiId upgrades in place without creating duplicates.
+      await db.delete(db.stopLabels).go();
+      await db.delete(db.labels).go();
+      await db.into(db.labels).insert(LabelsCompanion.insert(
+            id: 'no_bid_eupho',
+            kind: 'anime',
+            name: '響け！ユーフォニアム',
+          ));
+      await copyExampleRoute(db: db, repo: repo, route: sample(), ownerId: 'u1');
+      final upgraded = await (db.select(db.labels)..where((l) => l.kind.equals('anime'))).get();
+      expect(upgraded.single.id, 'no_bid_eupho');
+      expect(upgraded.single.bangumiId, '115908');
     });
   });
 

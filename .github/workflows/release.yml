@@ -86,7 +86,9 @@ jobs:
       - name: Fetch 16 KB-aligned libonnxruntime.so override
         run: |
           ORT_AAR_URL="https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.26.0/onnxruntime-android-1.26.0.aar"
+          ORT_AAR_SHA256="09c0780ae8d734ef2774bdf498b624729a855e6f9a8e488a0e7398a4e7396032"
           curl -fsSL "$ORT_AAR_URL" -o /tmp/ort.aar
+          echo "${ORT_AAR_SHA256}  /tmp/ort.aar" | sha256sum -c -
           mkdir -p android/app/src/main/jniLibs/arm64-v8a
           unzip -p /tmp/ort.aar jni/arm64-v8a/libonnxruntime.so > android/app/src/main/jniLibs/arm64-v8a/libonnxruntime.so
           rm -f /tmp/ort.aar
