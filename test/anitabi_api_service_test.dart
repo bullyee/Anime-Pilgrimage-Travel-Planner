@@ -248,15 +248,78 @@ void main() {
       expect(requests.map((r) => r.url.host), ['image.anitabi.cn', 'img-tc.anitabi.cn']);
     });
 
-    test('gives up when both hosts refuse, without retrying', () async {
+    test('reports a Cloudflare block when both hosts refuse, without retrying', () async {
       PathProviderPlatform.instance = _FakePathProvider(cache.path);
-      final path = await AnitabiApiService.downloadReferenceImage(url, MockClient((request) async {
-        requests.add(request);
-        return http.Response('blocked', 403);
-      }));
-
-      expect(path, isNull);
+      await expectLater(
+        AnitabiApiService.downloadReferenceImage(url, MockClient((request) async {
+          requests.add(request);
+          return http.Response('blocked', 403);
+        })),
+        throwsA(isA<AnitabiUnavailableException>().having((e) => e.blocked, 'blocked', isTrue)),
+      );
       expect(requests, hasLength(2));
+    });
+
+    test('trips onPrimaryBlocked without throwing when primary 403s and mirror 404s, and skipPrimary skips primary', () async {
+      PathProviderPlatform.instance = _FakePathProvider(cache.path);
+      var primaryBlocked = false;
+      final first = await AnitabiApiService.downloadReferenceImage(
+        url,
+        MockClient((request) async {
+          requests.add(request);
+          return request.url.host == 'image.anitabi.cn'
+              ? http.Response('blocked', 403)
+              : http.Response('missing', 404);
+        }),
+        onPrimaryBlocked: () => primaryBlocked = true,
+      );
+      expect(first, isNull);
+      expect(primaryBlocked, isTrue);
+      expect(requests.map((r) => r.url.host), ['image.anitabi.cn', 'img-tc.anitabi.cn']);
+
+      requests.clear();
+      final second = await AnitabiApiService.downloadReferenceImage(
+        url,
+        MockClient((request) async {
+          requests.add(request);
+          return http.Response.bytes([0xFF, 0xD8, 0xFF], 200);
+        }),
+        skipPrimary: primaryBlocked,
+      );
+      expect(File(second!).existsSync(), isTrue);
+      expect(requests.map((r) => r.url.host), ['img-tc.anitabi.cn']);
+
+      requests.clear();
+      await expectLater(
+        AnitabiApiService.downloadReferenceImage(
+          url,
+          MockClient((request) async {
+            requests.add(request);
+            return http.Response('blocked', 429);
+          }),
+          skipPrimary: true,
+        ),
+        throwsA(isA<AnitabiUnavailableException>().having((e) => e.blocked, 'blocked', isTrue)),
+      );
+      expect(requests.map((r) => r.url.host), ['img-tc.anitabi.cn']);
+    });
+
+    test('does not throw blocked when only mirror 403s after primary 404', () async {
+      PathProviderPlatform.instance = _FakePathProvider(cache.path);
+      var mirrorBlocked = false;
+      final res = await AnitabiApiService.downloadReferenceImage(
+        url,
+        MockClient((request) async {
+          requests.add(request);
+          return request.url.host == 'image.anitabi.cn'
+              ? http.Response('missing', 404)
+              : http.Response('blocked', 403);
+        }),
+        onMirrorBlocked: () => mirrorBlocked = true,
+      );
+      expect(res, isNull);
+      expect(mirrorBlocked, isTrue);
+      expect(requests.map((r) => r.url.host), ['image.anitabi.cn', 'img-tc.anitabi.cn']);
     });
   });
 }

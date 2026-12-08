@@ -305,7 +305,7 @@ void main() {
     expect((await frame('f1')).note, isNull);
   });
 
-  test("merges chained across docs in any order end on the live stop, and wait for it to arrive", () async {
+  test('merges chained across docs in any order end on the live stop, and wait for it to arrive', () async {
     await sharedTrip();
     await localStop('a', 'A');
     await localStop('b', 'B');

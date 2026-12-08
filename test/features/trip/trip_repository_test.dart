@@ -376,6 +376,53 @@ void main() {
       final colNames = cols.map((r) => r.read<String>('name')).toSet();
       expect(colNames, contains('area'));
     });
+
+    test('swapDayBlocks and moveScheduleItems reject cross-trip mutations', () async {
+      final tripA = await tripRepo.createTrip(title: 'Trip A', ownerId: 'u1', dayCount: 1);
+      final tripB = await tripRepo.createTrip(title: 'Trip B', ownerId: 'u1', dayCount: 1);
+      final dayA = (await tripRepo.getDaysForTrip(tripA.id)).single;
+      final dayB = (await tripRepo.getDaysForTrip(tripB.id)).single;
+      final stopA = await tripRepo.createTripOnlySpot(
+        tripId: tripA.id,
+        name: 'Spot A',
+        lat: 34.89,
+        lng: 135.80,
+        addedBy: 'u1',
+      );
+      final stopB = await tripRepo.createTripOnlySpot(
+        tripId: tripB.id,
+        name: 'Spot B',
+        lat: 34.90,
+        lng: 135.81,
+        addedBy: 'u1',
+      );
+      final itemA = await tripRepo.scheduleStop(tripId: tripA.id, stopId: stopA.id, dayId: dayA.id);
+      final itemB = await tripRepo.scheduleStop(tripId: tripB.id, stopId: stopB.id, dayId: dayB.id);
+
+      await expectLater(tripRepo.swapDayBlocks(dayA.id, dayB.id), throwsArgumentError);
+      expect((await tripRepo.getDaysForTrip(tripA.id)).single.sortKey, equals(dayA.sortKey));
+      expect((await tripRepo.getDaysForTrip(tripB.id)).single.sortKey, equals(dayB.sortKey));
+
+      await expectLater(
+        tripRepo.moveScheduleItems(
+          itemIds: [itemA.id, itemB.id],
+          newSortKeys: ['a0', 'a1'],
+          targetDayId: dayA.id,
+        ),
+        throwsArgumentError,
+      );
+
+      await expectLater(
+        tripRepo.moveScheduleItems(
+          itemIds: [itemA.id],
+          newSortKeys: ['a0'],
+          targetDayId: dayB.id,
+        ),
+        throwsArgumentError,
+      );
+      final stillDayA = await (db.select(db.scheduleItems)..where((s) => s.id.equals(itemA.id))).getSingle();
+      expect(stillDayA.dayId, equals(dayA.id));
+    });
   });
 }
 

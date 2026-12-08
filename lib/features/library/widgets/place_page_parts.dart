@@ -1026,7 +1026,7 @@ class ImageViewer extends StatelessWidget {
           Expanded(
             child: InteractiveViewer(
               maxScale: 5,
-              child: Center(child: PlatformImage(path, fit: BoxFit.contain)),
+              child: Center(child: PlatformImage(path, fit: BoxFit.contain, cacheWidth: 2048)),
             ),
           ),
           SafeArea(

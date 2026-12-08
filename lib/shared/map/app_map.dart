@@ -496,7 +496,7 @@ class PinDot extends StatelessWidget {
           ),
           if (pin.estimated)
             IgnorePointer(
-              child: CustomPaint(size: Size.square(size + 4), painter: _DashedRing(color: Colors.white)),
+              child: CustomPaint(size: Size.square(size + 4), painter: const _DashedRing(color: Colors.white)),
             ),
           if (pin.count > 1)
             Positioned(

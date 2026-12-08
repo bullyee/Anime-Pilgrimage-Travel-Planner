@@ -41,6 +41,7 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
   bool _loading = false;
   final _picked = <String>{};
   bool _importing = false;
+  String? _importProgress;
 
   /// Which host the frame thumbnails load from. A refusal from Anitabi's own
   /// image host moves them to its mirror, and a refusal there stops them for
@@ -217,43 +218,69 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
       if (trip == null || !mounted) return;
     }
 
-    setState(() => _importing = true);
+    setState(() {
+      _importing = true;
+      _importProgress = trip != null ? 'Saving spots…' : null;
+    });
     final messenger = ScaffoldMessenger.of(context);
+    final placesRepo = ref.read(placeRepositoryProvider);
+    final stopsController = ref.read(tripStopsControllerProvider.notifier);
     try {
       final summary = await AnitabiImport.importSpots(
-        places: ref.read(placeRepositoryProvider),
+        places: placesRepo,
         bangumiId: subject.id,
         animeName: work.title ?? subject.name,
         spots: spots,
+        onFrameProgress: trip == null
+            ? null
+            : (done, total) {
+                if (mounted) {
+                  setState(() => _importProgress = 'Downloading frames ($done/$total)…');
+                }
+              },
       );
       var addedToTrip = 0;
       if (trip != null) {
-        final result = await ref.read(tripStopsControllerProvider.notifier).addFromLibrary(
+        if (summary.framesPending > 0 && mounted) {
+          setState(() => _importProgress = 'Downloading frames (0/${summary.framesPending})…');
+        }
+        await summary.frames;
+        if (mounted) {
+          setState(() => _importProgress = 'Adding to ${trip!.trip.title}…');
+        }
+        final result = await stopsController.addFromLibrary(
               tripId: trip.trip.id,
               placeKeys: [for (final s in spots) if (s.hasLocation) s.placeKey],
             );
         if (result case Success(:final value)) addedToTrip = value;
       }
+      if (messenger.mounted) {
+        messenger.showSnackBar(SnackBar(
+          content: Text([
+            'Imported ${summary.added} new ${summary.added == 1 ? 'spot' : 'spots'}.',
+            if (summary.alreadySaved > 0) '${summary.alreadySaved} were already in your library.',
+            if (trip != null) 'Added $addedToTrip to ${trip.trip.title}.',
+            if (trip == null && summary.framesPending > 0)
+              '${summary.framesPending} anime ${summary.framesPending == 1 ? 'frame is' : 'frames are'} downloading.',
+          ].join(' ')),
+          duration: const Duration(seconds: 6),
+        ));
+      }
       if (!mounted) return;
-      messenger.showSnackBar(SnackBar(
-        content: Text([
-          'Imported ${summary.added} new ${summary.added == 1 ? 'spot' : 'spots'}.',
-          if (summary.alreadySaved > 0) '${summary.alreadySaved} were already in your library.',
-          if (trip != null) 'Added $addedToTrip to ${trip.trip.title}.',
-          if (summary.framesPending > 0)
-            '${summary.framesPending} anime ${summary.framesPending == 1 ? 'frame is' : 'frames are'} downloading.',
-        ].join(' ')),
-        duration: const Duration(seconds: 6),
-      ));
       if (context.canPop()) {
         context.pop();
       } else {
         context.go('/library');
       }
     } catch (e) {
-      if (mounted) messenger.showSnackBar(SnackBar(content: Text("Couldn't import the spots: $e")));
+      if (messenger.mounted) messenger.showSnackBar(SnackBar(content: Text("Couldn't import the spots: $e")));
     } finally {
-      if (mounted) setState(() => _importing = false);
+      if (mounted) {
+        setState(() {
+          _importing = false;
+          _importProgress = null;
+        });
+      }
     }
   }
 
@@ -421,7 +448,7 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
                 child: FilledButton(
                   key: const Key('anitabiImportButton'),
                   onPressed: _picked.isEmpty || _importing ? null : _import,
-                  child: Text(_importing ? 'Importing…' : 'Import ${_picked.length} ${_picked.length == 1 ? 'spot' : 'spots'}'),
+                  child: Text(_importing ? (_importProgress ?? 'Importing…') : 'Import ${_picked.length} ${_picked.length == 1 ? 'spot' : 'spots'}'),
                 ),
               ),
             ),

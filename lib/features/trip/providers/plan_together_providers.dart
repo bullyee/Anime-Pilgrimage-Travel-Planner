@@ -85,6 +85,7 @@ final deletedStopsProvider = StreamProvider.autoDispose.family<List<TrashEntry>,
     ..where((s) =>
         s.tripId.equals(tripId) &
         s.deletedAt.isNotNull() &
+        s.mergedInto.isNull() &
         s.deletedAt.isBiggerOrEqualValue(_cutoffMs()) &
         s.updatedBy.isNotNull())
     ..orderBy([(s) => OrderingTerm.desc(s.deletedAt)]);

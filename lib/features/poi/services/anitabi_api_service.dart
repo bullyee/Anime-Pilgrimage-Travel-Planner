@@ -42,11 +42,66 @@ class AnitabiApiService {
 
   /// Downloads an Anitabi image into the app's reference images, trying the
   /// image mirror when the official host refuses. Null when neither works;
-  /// it never retries a refusal.
-  static Future<String?> downloadReferenceImage(String url, http.Client client) async {
+  /// throws [AnitabiUnavailableException] with `blocked: true` only when both
+  /// hosts (or the sole host for non-mirror URLs) refuse with HTTP 403/429.
+  ///
+  /// When the primary returns 403/429, [onPrimaryBlocked] is invoked (after
+  /// trying the mirror once for this image) so callers running bulk downloads
+  /// can pass `skipPrimary: true` for the rest of the run. Likewise,
+  /// [onMirrorBlocked] fires when the mirror returns 403/429.
+  static Future<String?> downloadReferenceImage(
+    String url,
+    http.Client client, {
+    bool skipPrimary = false,
+    bool skipMirror = false,
+    void Function()? onPrimaryBlocked,
+    void Function()? onMirrorBlocked,
+  }) async {
     if (kIsWeb) return null;
-    return await downloadCoverImage(url, subdir: 'reference_images', client: client) ??
-        await _downloadFromImageMirror(url, client);
+    final uri = Uri.tryParse(url);
+    final canMirror = uri != null && uri.host == 'image.anitabi.cn';
+
+    int? primaryStatus;
+    var primaryRefused = false;
+    if (!canMirror || !skipPrimary) {
+      final primaryPath = await downloadCoverImage(
+        url,
+        subdir: 'reference_images',
+        client: client,
+        onHttpStatus: (code) => primaryStatus = code,
+      );
+      if (primaryPath != null) return primaryPath;
+      primaryRefused = primaryStatus == 403 || primaryStatus == 429;
+      if (primaryRefused) {
+        onPrimaryBlocked?.call();
+      }
+    }
+
+    int? mirrorStatus;
+    var mirrorRefused = false;
+    if (canMirror && !skipMirror) {
+      final mirrorPath = await downloadCoverImage(
+        uri.replace(host: _imageMirrorHost).toString(),
+        subdir: 'reference_images',
+        client: client,
+        onHttpStatus: (code) => mirrorStatus = code,
+      );
+      if (mirrorPath != null) return mirrorPath;
+      mirrorRefused = mirrorStatus == 403 || mirrorStatus == 429;
+      if (mirrorRefused) {
+        onMirrorBlocked?.call();
+      }
+    }
+
+    final primaryBlocked = skipPrimary || primaryRefused;
+    final mirrorBlocked = skipMirror || mirrorRefused;
+    if ((!canMirror && primaryBlocked) || (canMirror && primaryBlocked && mirrorBlocked)) {
+      throw const AnitabiUnavailableException(
+        blocked: true,
+        message: 'Anitabi image host refused requests.',
+      );
+    }
+    return null;
   }
 
   static Future<Directory> _defaultCacheDir() async {
@@ -56,23 +111,8 @@ class AnitabiApiService {
     return dir;
   }
 
-  /// Anitabi's image mirror. The official image host sits behind the same
-  /// Cloudflare block as the rest of Anitabi, so a refused cover is retried
-  /// here; the reference image keeps the official URL either way.
+  /// Anitabi's image mirror host.
   static const String _imageMirrorHost = 'img-tc.anitabi.cn';
-
-  static Future<String?> _downloadFromImageMirror(
-    String url,
-    http.Client client,
-  ) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null || uri.host != 'image.anitabi.cn') return null;
-    return downloadCoverImage(
-      uri.replace(host: _imageMirrorHost).toString(),
-      subdir: 'reference_images',
-      client: client,
-    );
-  }
 }
 
 /// Stamps every request with [AnitabiApiService.userAgent]: the data

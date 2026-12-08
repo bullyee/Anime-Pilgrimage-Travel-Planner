@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -990,6 +992,74 @@ void main() {
       // Ensure no stops or schedule items were added
       final tripStops = await tripRepo.getStopsForTrip(trip.id);
       expect(tripStops, isEmpty);
+    });
+
+    test('recordShot persists real image bytes in app storage so deleting source temp file preserves photo', () async {
+      final tempDir = await Directory.systemTemp.createTemp('tp_shot_persist_');
+      final srcFile = File('${tempDir.path}/camera_tmp.jpg');
+      final bytes = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4, 0xFF, 0xD9];
+      await srcFile.writeAsBytes(bytes);
+
+      String? persistedPath;
+      addTearDown(() async {
+        if (persistedPath != null) {
+          final persisted = File(persistedPath);
+          if (await persisted.exists()) await persisted.delete();
+        }
+        if (await tempDir.exists()) await tempDir.delete(recursive: true);
+      });
+
+      await placeRepo.upsertPlace(PlacesCompanion.insert(
+        placeKey: 'place_persist',
+        name: 'Persisted Spot',
+        lat: 34.89,
+        lng: 135.80,
+      ));
+
+      final result = await service.recordShot(
+        db,
+        sourceImagePath: srcFile.path,
+        placeKey: 'place_persist',
+      );
+      final savedPath = result.photo.localPath;
+      persistedPath = savedPath;
+
+      expect(savedPath, isNot(equals(srcFile.path)));
+      await srcFile.delete();
+      final persistedFile = File(savedPath);
+      expect(await persistedFile.exists(), isTrue);
+      expect(await persistedFile.readAsBytes(), equals(bytes));
+    });
+
+    test('recordShot propagates file persistence errors instead of falling back to temp path', () async {
+      final tempDir = await Directory.systemTemp.createTemp('tp_shot_fail_');
+      final srcFile = File('${tempDir.path}/camera_tmp.jpg');
+      await srcFile.writeAsBytes([1, 2, 3, 4]);
+      final blockingFile = File('${tempDir.path}/not_a_directory');
+      await blockingFile.writeAsBytes([0]);
+
+      PilgrimageShootingService.debugDocsPathOverride = () async => blockingFile.path;
+      addTearDown(() async {
+        PilgrimageShootingService.debugDocsPathOverride = null;
+        if (await tempDir.exists()) await tempDir.delete(recursive: true);
+      });
+
+      await placeRepo.upsertPlace(PlacesCompanion.insert(
+        placeKey: 'place_fail',
+        name: 'Fail Spot',
+        lat: 34.89,
+        lng: 135.80,
+      ));
+
+      await expectLater(
+        service.recordShot(
+          db,
+          sourceImagePath: srcFile.path,
+          placeKey: 'place_fail',
+        ),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(await db.select(db.photos).get(), isEmpty);
     });
   });
 
