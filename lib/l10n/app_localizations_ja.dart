@@ -952,4 +952,2162 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'モデルコースを見る';
+
+  @override
+  String get commonSave => '保存';
+
+  @override
+  String get commonRemove => '削除';
+
+  @override
+  String get commonRename => '名前を変更';
+
+  @override
+  String get commonClose => '閉じる';
+
+  @override
+  String get commonRestore => '復元';
+
+  @override
+  String get commonBack => '戻る';
+
+  @override
+  String get commonMore => 'その他';
+
+  @override
+  String get commonSearch => '検索';
+
+  @override
+  String get commonNotNow => '今はしない';
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonUndo => '元に戻す';
+
+  @override
+  String get commonAdd => '追加';
+
+  @override
+  String get commonEdit => '編集';
+
+  @override
+  String get tripListTitle => '旅程一覧';
+
+  @override
+  String get tripListRecentlyDeleted => '最近削除した項目';
+
+  @override
+  String get tripListJoin => '旅程に参加';
+
+  @override
+  String get tripListAccount => 'アカウント';
+
+  @override
+  String tripListLoadFailed(String error) {
+    return '旅程を読み込めませんでした：$error';
+  }
+
+  @override
+  String get tripListFilterAll => 'すべて';
+
+  @override
+  String get tripListFilterShared => '共有';
+
+  @override
+  String get tripListFilterPrivate => '非公開';
+
+  @override
+  String get tripListNewTrip => '新しい旅程';
+
+  @override
+  String tripListCreateFailed(String error) {
+    return '旅程を作成できませんでした：$error';
+  }
+
+  @override
+  String get tripListNoShared => '共有中の旅程はまだありません';
+
+  @override
+  String get tripListNoSharedHint => '友達と共有した旅程や、招待から参加した旅程がここに表示されます。';
+
+  @override
+  String get tripListNoPrivate => '非公開の旅程はありません';
+
+  @override
+  String get tripListNoPrivateHint => '自分だけが見られる旅程がここに表示されます。';
+
+  @override
+  String get tripListEmptyTitle => '旅程はまだありません';
+
+  @override
+  String get tripListEmptyBody => '旅程に名前を付けて日付を選び、行きたい場所を追加しましょう。';
+
+  @override
+  String get tripListJoinWithInvite => '招待から旅程に参加';
+
+  @override
+  String get tripListSectionOngoing => '旅行中';
+
+  @override
+  String get tripListSectionComingUp => 'これから';
+
+  @override
+  String get tripListSectionUndated => '日付未定';
+
+  @override
+  String get tripListSectionFinished => '終了';
+
+  @override
+  String get tripCardNoDates => '日付未定';
+
+  @override
+  String get tripCardMembersOnlyYou => '今はあなただけ';
+
+  @override
+  String tripCardMembersOne(String name) {
+    return 'あなたと $name';
+  }
+
+  @override
+  String tripCardMembersTwo(String a, String b) {
+    return 'あなた、$a、$b';
+  }
+
+  @override
+  String tripCardMembersMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あなたとほか $count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripCardShared => '共有';
+
+  @override
+  String tripCardStarts(String date) {
+    return '$date 出発';
+  }
+
+  @override
+  String get tripFormFirstDayHelp => '旅程の初日';
+
+  @override
+  String get tripFormEditTitle => '旅程を編集';
+
+  @override
+  String get tripFormName => '名前';
+
+  @override
+  String get tripFormNameHint => '京都聖地巡礼';
+
+  @override
+  String get tripFormDescription => '説明（任意）';
+
+  @override
+  String get tripFormDescriptionHint => 'どんな旅程か';
+
+  @override
+  String get tripFormStartDate => '開始日';
+
+  @override
+  String get tripFormDecideLater => 'あとで決める';
+
+  @override
+  String get tripFormClearStartDate => '開始日を外す';
+
+  @override
+  String get tripFormDays => '日数';
+
+  @override
+  String get tripFormOneDayFewer => '1日減らす';
+
+  @override
+  String get tripFormOneMoreDay => '1日増やす';
+
+  @override
+  String get tripFormDatesLater => '日付はあとで設定できます。日数はスケジュールで増減できます。';
+
+  @override
+  String tripFormEnds(String date) {
+    return '$date に終了。日数はスケジュールで増減できます。';
+  }
+
+  @override
+  String get tripFormDaysInPlanner => '日数はスケジュールで増減します。';
+
+  @override
+  String get tripFormCreate => '旅程を作成';
+
+  @override
+  String get tripErrorNeedName => '旅程に名前を付けてください。';
+
+  @override
+  String tripErrorDayCount(int max) {
+    return '旅程は 1〜$max 日です。';
+  }
+
+  @override
+  String get tripErrorTripGone => 'この旅程はもうありません。';
+
+  @override
+  String tripErrorPinnedTooEarlyNoDate(int day) {
+    return '$day 日目はもっと前の日付に固定されていて、この開始日より前になります。開始日を早めるか、先にその日の固定を外してください。';
+  }
+
+  @override
+  String tripErrorPinnedTooEarly(int day, String date) {
+    return '$day 日目は $date に固定されていて、この開始日より前になります。開始日を早めるか、先にその日の固定を外してください。';
+  }
+
+  @override
+  String tripErrorDescriptionTooLong(int max) {
+    return '説明は $max 文字までです。';
+  }
+
+  @override
+  String get tripErrorNeedStopName => 'スポットに名前を付けてください。';
+
+  @override
+  String tripErrorNoteTooLong(int max) {
+    return '旅程のメモは $max 文字までです。';
+  }
+
+  @override
+  String get tripErrorNeedSpotName => '場所に名前を付けてください。';
+
+  @override
+  String get tripErrorStopGone => 'このスポットはもう旅程にありません。';
+
+  @override
+  String get tripErrorDuplicateImageLink => 'このスポットにはすでにその画像リンクがあります。';
+
+  @override
+  String get tripErrorFrameNotOnStop => 'ここで削除できるのは、このスポットの比較画像だけです。';
+
+  @override
+  String tripErrorSpotNoteTooLong(int max) {
+    return '撮影位置のメモは $max 文字までです。';
+  }
+
+  @override
+  String get tripErrorGroupNeedsTwo => 'グループにするにはスポットを 2 つ以上選んでください。';
+
+  @override
+  String get tripErrorMergeNeedsTwo => '統合するにはスポットを 2 つ以上選んでください。';
+
+  @override
+  String tripErrorMergedNoteTooLong(int max) {
+    return 'まとめた旅程メモが $max 文字を超えます。先に短くしてください。';
+  }
+
+  @override
+  String get tripErrorKeptStopGone => '残すスポットがなくなっています。';
+
+  @override
+  String get tripErrorNeedGroupName => 'グループに名前を付けてください。';
+
+  @override
+  String tripErrorGroupNameTooLong(int max) {
+    return 'グループ名は $max 文字までです。';
+  }
+
+  @override
+  String get trashEntryDayFallback => 'ある日';
+
+  @override
+  String get trashEntryNoStops => 'スポットの予定なし';
+
+  @override
+  String trashEntryWithOne(String name) {
+    return '$name';
+  }
+
+  @override
+  String trashEntryWithTwo(String a, String b) {
+    return '$a、$b';
+  }
+
+  @override
+  String trashEntryWithMany(String first, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$first ほか $count か所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memberNameSomeone => '誰か';
+
+  @override
+  String get memberNameYou => 'あなた';
+
+  @override
+  String get memberNameFormer => '元メンバー';
+
+  @override
+  String get tripSyncPending => '未同期';
+
+  @override
+  String get tripSyncOffline => 'オフラインです。オンラインに戻ると変更が同期されます';
+
+  @override
+  String get tripSyncError => 'この旅程を同期できませんでした。変更はこの端末に残っています';
+
+  @override
+  String get tripArrivalGetting => 'この旅程の日程とスポットを取得中…';
+
+  @override
+  String tripArrivalDriveFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Google ドライブで共有された比較画像 $count 枚が、まだこの端末にありません。ダウンロードしますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripArrivalDownload => 'ダウンロード';
+
+  @override
+  String get tripArrivalDownloading =>
+      '比較画像をバックグラウンドでダウンロード中です。進み具合は「メンバー」タブで確認できます。';
+
+  @override
+  String tripPlanLoadFailed(String error) {
+    return '旅程を読み込めませんでした：$error';
+  }
+
+  @override
+  String get tripPlanDeleted => 'この旅程は削除されました。';
+
+  @override
+  String tripPlanDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 日間',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripPlanViewOnly => '閲覧のみ';
+
+  @override
+  String get tripPlanEditTrip => '旅程を編集';
+
+  @override
+  String get tripPlanExportGpx => 'ルートを書き出す（GPX）';
+
+  @override
+  String get tripPlanExportGeoJson => 'ルートを書き出す（GeoJSON）';
+
+  @override
+  String get tripPlanRecentlyDeleted => '最近削除した項目';
+
+  @override
+  String get tripPlanDeleteTrip => '旅程を削除';
+
+  @override
+  String get tripPlanLeaveTrip => '旅程から退出';
+
+  @override
+  String get tripPlanPilgrimageMap => '巡礼マップ';
+
+  @override
+  String get tripPlanInvitePeople => 'メンバーを招待';
+
+  @override
+  String tripPlanDeleteTitle(String title) {
+    return '「$title」を削除しますか？';
+  }
+
+  @override
+  String get tripPlanDeleteBodyShared =>
+      '日・スポット・スケジュールもメンバー全員から削除されます。30 日間は「旅行 → 最近削除した項目」から復元できます。';
+
+  @override
+  String get tripPlanDeleteBody =>
+      '日・スポット・スケジュールも削除されます。30 日間は「旅行 → 最近削除した項目」から復元できます。';
+
+  @override
+  String tripPlanDeleteFailed(String error) {
+    return '旅程を削除できませんでした：$error';
+  }
+
+  @override
+  String get tripPlanStillLoading => '旅程の情報を読み込み中です。';
+
+  @override
+  String get tripPlanExportNoCoordinates => 'この旅程には座標のあるスポットがないため、書き出せません。';
+
+  @override
+  String tripPlanExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count か所のスポットを書き出しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripPlanExportedSkipped(int count, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count か所のスポットを書き出しました（座標のない $skipped か所は除外）。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripPlanExportFailed(String error) {
+    return 'ルートを書き出せませんでした：$error';
+  }
+
+  @override
+  String get dayMapLocationOff => 'この端末の位置情報サービスがオフになっています。';
+
+  @override
+  String get dayMapLocationDenied => '位置情報の権限がありません。';
+
+  @override
+  String get dayMapNoLocation => 'GPS の位置を取得できませんでした。';
+
+  @override
+  String dayMapLocationFailed(String error) {
+    return 'GPS の位置を取得できませんでした：$error';
+  }
+
+  @override
+  String dayMapStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count か所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayMapSignInToEdit => '共有旅程を変更するにはログインしてください。';
+
+  @override
+  String get dayMapMarkedVisited => '旅程で訪問済みにしました。';
+
+  @override
+  String get dayMapMarkedVisitedAndLogged => '旅程で訪問済みにし、訪問記録にも追加しました。';
+
+  @override
+  String get dayMapUnmarkedVisited => '訪問済みを取り消しました。';
+
+  @override
+  String dayMapLoadTripFailed(String error) {
+    return '旅程を読み込めませんでした：$error';
+  }
+
+  @override
+  String get dayMapTripUnavailable => 'この旅程は利用できません。';
+
+  @override
+  String dayMapLoadPlanFailed(String error) {
+    return 'プランを読み込めませんでした：$error';
+  }
+
+  @override
+  String get dayMapNoPlan => 'この旅程にはまだプランがありません。';
+
+  @override
+  String get dayMapFitRoute => 'ルート全体を表示';
+
+  @override
+  String get dayMapCenterOnMe => '現在地に移動';
+
+  @override
+  String get dayMapEmptyDayTitle => 'この日はスポットがありません';
+
+  @override
+  String get dayMapEmptyDayBody => 'プランからスポットを追加するか、別の日を選んで巡礼マップを見てください。';
+
+  @override
+  String get dayMapNoStops => 'スポットなし';
+
+  @override
+  String dayMapAllVisited(int count) {
+    return '🎉 $count か所すべて訪問済み！';
+  }
+
+  @override
+  String dayMapVisitedProgress(int done, int total, int left) {
+    return '$total か所中 $done か所訪問 · 残り $left';
+  }
+
+  @override
+  String dayMapDayToday(String day) {
+    return '$day（今日）';
+  }
+
+  @override
+  String dayMapGroupPosition(String group, int position, int total) {
+    return '$group · $total 件中 $position 件目';
+  }
+
+  @override
+  String get dayMapPreviousInGroup => 'グループ内の前のスポット';
+
+  @override
+  String get dayMapNextInGroup => 'グループ内の次のスポット';
+
+  @override
+  String get dayMapVisited => '訪問済み';
+
+  @override
+  String get dayMapMarkVisited => '訪問済みにする';
+
+  @override
+  String get dayMapTakePhoto => '撮影';
+
+  @override
+  String get dayMapStopDetails => 'スポットの詳細';
+
+  @override
+  String tripTrashWhen(String kind, int days, String date) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'today': '今日',
+      'yesterday': '昨日',
+      'ago': '$days 日前に',
+      'other': '$dateに',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashLoadFailed(String error) {
+    return '削除した項目を読み込めませんでした：$error';
+  }
+
+  @override
+  String get tripTrashEmpty =>
+      '過去 30 日間に削除したものはありません。\n削除した日やスポットはここに 30 日間残ります。';
+
+  @override
+  String get tripTrashIntroEditor =>
+      '削除した日やスポットは 30 日間ここに残ります。復元すると、スケジュールごと元の場所に戻ります。';
+
+  @override
+  String get tripTrashIntroViewer =>
+      '削除した日やスポットは 30 日間ここに残ります。旅程を編集できるメンバーが復元できます。';
+
+  @override
+  String get tripTrashRestoredDay => '日を復元しました。';
+
+  @override
+  String tripTrashRestored(String name) {
+    return '「$name」を復元しました。';
+  }
+
+  @override
+  String tripTrashRestoreFailed(String error) {
+    return '復元できませんでした：$error';
+  }
+
+  @override
+  String tripTrashDeletedBy(int left, String who, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$whoが$when削除 · 残り $left 日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashDayTitle(String title) {
+    return '日：$title';
+  }
+
+  @override
+  String get tripTrashTripsTitle => '最近削除した旅程';
+
+  @override
+  String tripTrashTripsLoadFailed(String error) {
+    return '削除した旅程を読み込めませんでした：$error';
+  }
+
+  @override
+  String get tripTrashTripsEmpty => '過去 30 日間に削除した旅程はありません。';
+
+  @override
+  String get tripTrashTripsIntro =>
+      '削除した旅程はここに 30 日間残ります。共有旅程を復元すると、メンバー全員のもとに戻ります。';
+
+  @override
+  String tripTrashRestoredTrip(String title) {
+    return '「$title」を復元しました。';
+  }
+
+  @override
+  String get tripTrashOpen => '開く';
+
+  @override
+  String tripTrashTripRestoreFailed(String error) {
+    return '旅程を復元できませんでした：$error';
+  }
+
+  @override
+  String tripTrashTripDeleted(int left, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$when削除 · 残り $left 日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashTripDeletedShared(int left, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$when削除 · 残り $left 日 · 共有',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripActivityToday => '今日';
+
+  @override
+  String get tripActivityYesterday => '昨日';
+
+  @override
+  String get tripActivityTitle => '変更履歴';
+
+  @override
+  String tripActivityLoadFailed(String error) {
+    return '変更履歴を読み込めませんでした：$error';
+  }
+
+  @override
+  String get tripActivityEmpty =>
+      '過去 30 日間の変更はありません。\n旅程のメンバーが追加・移動・削除をすると、ここに表示されます。';
+
+  @override
+  String tripActivityNotSent(String time) {
+    return '$time · 未送信';
+  }
+
+  @override
+  String get tripActivityTooltipNew => '変更履歴（新着あり）';
+
+  @override
+  String get tripActivityUnreadLabel => '前回見たあとに変更あり';
+
+  @override
+  String get stopFactGettingThere => 'アクセス';
+
+  @override
+  String get stopFactAbout => '概要';
+
+  @override
+  String get stopFactHours => '営業時間';
+
+  @override
+  String get stopFactContact => '連絡先';
+
+  @override
+  String get stopFactLinks => 'リンク';
+
+  @override
+  String get stopSignInToEdit => '共有旅程を編集するにはログインしてください。';
+
+  @override
+  String get stopPlaceNotInLibrary => 'この場所はもうライブラリにありません。';
+
+  @override
+  String stopChangeFailed(String error) {
+    return 'スポットを変更できませんでした：$error';
+  }
+
+  @override
+  String get stopSavedToLibrary => 'ライブラリに保存しました。';
+
+  @override
+  String stopSaveToLibraryFailed(String error) {
+    return 'ライブラリに保存できませんでした：$error';
+  }
+
+  @override
+  String stopSavedAllToLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count か所をライブラリに保存しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stopSaveAllToLibraryFailed(String error) {
+    return 'ライブラリに保存できませんでした：$error';
+  }
+
+  @override
+  String get stopNameRequired => 'スポットの名前を入力してください。';
+
+  @override
+  String get stopSaved => '保存しました。';
+
+  @override
+  String get stopGone => 'このスポットはもう旅程にありません。';
+
+  @override
+  String get stopTripUnavailable => 'この旅程は利用できません。';
+
+  @override
+  String get stopNotOnDay => 'まだどの日にも入っていません';
+
+  @override
+  String get stopEditing => '編集中';
+
+  @override
+  String get stopMenuUploadViaDrive => 'Google ドライブで写真をアップロード';
+
+  @override
+  String get stopMenuAddFrameLink => '比較画像のリンクを追加';
+
+  @override
+  String get stopMenuAddLocalFrame => '端末の比較画像を追加';
+
+  @override
+  String get stopAddToDay => '日に追加';
+
+  @override
+  String get stopMoveToAnotherDay => '別の日に移動';
+
+  @override
+  String get stopBackToBacklog => '未定に戻す';
+
+  @override
+  String get stopTakeOutOfGroup => 'グループから外す';
+
+  @override
+  String get stopRemoveFromTrip => '旅程から削除';
+
+  @override
+  String get stopNoMapsApp => '地図アプリを開けませんでした。';
+
+  @override
+  String get stopInThePlan => 'スケジュール';
+
+  @override
+  String get stopTripNote => '旅程メモ';
+
+  @override
+  String get stopTripNoteHint => '旅程のメンバー全員へのメモ：集合場所、チケットを持っている人など';
+
+  @override
+  String get stopAboutThisSpot => 'このスポットについて';
+
+  @override
+  String get stopFactsFooter =>
+      'この旅程には情報の独自コピーがあります。編集は旅程のメンバー全員に反映され、ライブラリは変わりません。';
+
+  @override
+  String get stopVisitAlreadyToday => '今日の訪問は記録済みです。';
+
+  @override
+  String get stopVisitAddedToday => '今日の訪問を記録しました。';
+
+  @override
+  String get stopMyNote => '自分のメモ';
+
+  @override
+  String get stopMyNoteHint => '自分だけに見えるメモ（どの旅程でも表示）：アングル、機材、次に試したいこと';
+
+  @override
+  String stopSourceCopied(String source) {
+    return '$source · この旅程にコピー済み';
+  }
+
+  @override
+  String get stopFrameNotOnPhone => 'この比較画像はまだ端末にありません。オンラインのときにもう一度お試しください。';
+
+  @override
+  String get stopSignInToChange => '共有旅程を変更するにはログインしてください。';
+
+  @override
+  String stopAddedLocalFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '比較画像を $count 枚追加しました（この端末のみに保存）。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stopUploadingFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '比較画像 $count 枚を Google ドライブにバックグラウンドでアップロード中です。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopAddedFrameLink => 'このスポットに画像リンクを追加しました。';
+
+  @override
+  String get stopAnimeFrame => 'アニメの比較画像';
+
+  @override
+  String get stopFloatFrame => '比較画像をフロート表示';
+
+  @override
+  String get stopRemoveFromStop => 'スポットから削除';
+
+  @override
+  String get stopRemovedFrame => 'スポットから比較画像を削除しました。';
+
+  @override
+  String get stopMarkedVisited => '旅程で訪問済みにしました。';
+
+  @override
+  String get stopUnmarkedVisited => '訪問済みを取り消しました。';
+
+  @override
+  String get stopMarkedVisitedAndAdded => '旅程で訪問済みにし、自分の訪問記録にも追加しました。';
+
+  @override
+  String get stopRenameTitle => 'このスポットの名前を変更';
+
+  @override
+  String stopRenamed(String name) {
+    return '「$name」に名前を変更しました。ライブラリの名前はそのままです。';
+  }
+
+  @override
+  String stopTookOutOfGroup(String name, String group) {
+    return '「$name」を「$group」から外しました。';
+  }
+
+  @override
+  String stopMovedToBacklog(String name) {
+    return '「$name」を未定に戻しました。';
+  }
+
+  @override
+  String stopRemoveTitle(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String get stopRemoveBody => '旅程のメンバー全員から削除されます。ライブラリは変わりません。';
+
+  @override
+  String stopRemoveBodyOnDay(String day) {
+    return '旅程のメンバー全員から削除され、$dayからも外れます。ライブラリは変わりません。';
+  }
+
+  @override
+  String stopRemoved(String name) {
+    return '「$name」を削除しました。';
+  }
+
+  @override
+  String stopAddedToDay(String name, String day) {
+    return '「$name」を$dayに追加しました。';
+  }
+
+  @override
+  String stopMovedToDay(String name, String day) {
+    return '「$name」を$dayに移動しました。';
+  }
+
+  @override
+  String get stopLabel => 'ラベル';
+
+  @override
+  String get stopPlan => 'プラン';
+
+  @override
+  String get stopBacklogHint => 'まだどの日にも入っていません。未定で待機中です。';
+
+  @override
+  String stopMinutes(int minutes) {
+    return '$minutes 分';
+  }
+
+  @override
+  String get stopFixed => '固定';
+
+  @override
+  String get stopVisitedFooter => '訪問済みにすると旅程のメンバー全員に表示され、自分の訪問記録にも追加されます。';
+
+  @override
+  String get stopFirstOfDay => 'その日の最初のスポット';
+
+  @override
+  String stopAfter(String name) {
+    return '「$name」の次';
+  }
+
+  @override
+  String stopAfterWithTravel(String name, int minutes) {
+    return '「$name」の次 · 移動 $minutes 分';
+  }
+
+  @override
+  String get stopVisited => '訪問済み';
+
+  @override
+  String get stopMarkVisited => '訪問済みにする';
+
+  @override
+  String get stopTime => '時間';
+
+  @override
+  String get stopAddTime => '時間を追加（任意）';
+
+  @override
+  String get stopStarts => '開始';
+
+  @override
+  String get stopChangeTime => '時間を変更';
+
+  @override
+  String get stopSetTime => '時間を設定';
+
+  @override
+  String get stopStay => '滞在';
+
+  @override
+  String get stopShorter => '5 分短く';
+
+  @override
+  String get stopLonger => '5 分長く';
+
+  @override
+  String get stopTravelOn => '次への移動';
+
+  @override
+  String get stopLessTravel => '移動を 5 分短く';
+
+  @override
+  String get stopMoreTravel => '移動を 5 分長く';
+
+  @override
+  String stopConflict(String time) {
+    return '前のスポットが終わる（$time）前に始まります。';
+  }
+
+  @override
+  String get stopNotInLibrary => 'ライブラリにありません';
+
+  @override
+  String get stopNotInLibraryBody =>
+      'このスポットをライブラリに保存すると、どの旅程でも自分のメモ・訪問記録・写真を残せます。旅程側のコピーはどちらでも残ります。';
+
+  @override
+  String stopSaveAll(int count) {
+    return 'すべて保存（$count）';
+  }
+
+  @override
+  String get stopSaveToMyLibrary => 'ライブラリに保存';
+
+  @override
+  String get stopInLibrary => 'ライブラリにあります';
+
+  @override
+  String get stopInLibraryBody => 'メモ・訪問記録・写真は自分の場所に属するので、どの旅程にもついてきます。';
+
+  @override
+  String get stopOpenMyPlace => '自分の場所を開く';
+
+  @override
+  String get newSpotLinkNoLocation =>
+      'このリンクには位置情報がありません。Google マップで場所を共有して、そのリンクを貼り付けてください。';
+
+  @override
+  String newSpotNothingFound(String query) {
+    return '「$query」は見つかりませんでした。日本語の名前で試すか、Google マップのリンクを貼り付けてください。';
+  }
+
+  @override
+  String get newSpotSearchCredit => '検索：Nominatim · データ © OpenStreetMap 貢献者';
+
+  @override
+  String get newSpotSearchFailed => '今は検索できません。接続を確認してもう一度お試しください。';
+
+  @override
+  String get newSpotMovedPin => 'ピンを移動しました。';
+
+  @override
+  String newSpotDuplicateTitle(String name) {
+    return '「$name」はすでにライブラリにあります';
+  }
+
+  @override
+  String newSpotDuplicateOpen(int meters) {
+    return 'このピンから $meters m の場所です。もう一つ追加せずに、そちらを開きますか？';
+  }
+
+  @override
+  String newSpotDuplicateUse(int meters) {
+    return 'このピンから $meters m の場所です。新しい場所の代わりに、そちらを旅程に追加しますか？';
+  }
+
+  @override
+  String get newSpotAddNew => '新しく追加';
+
+  @override
+  String get newSpotOpenIt => '開く';
+
+  @override
+  String get newSpotUseIt => 'これを使う';
+
+  @override
+  String newSpotAddedFromLibrary(String name) {
+    return 'ライブラリから「$name」を追加しました。';
+  }
+
+  @override
+  String get newSpotLocationOff => 'この端末の位置情報がオフになっています。';
+
+  @override
+  String get newSpotAllowLocation => '現在地を使うには位置情報へのアクセスを許可してください。';
+
+  @override
+  String get newSpotNoFix => '現在地が見つかりませんでした。開けた場所でもう一度お試しください。';
+
+  @override
+  String newSpotLocateFailed(String error) {
+    return '現在地が見つかりませんでした：$error';
+  }
+
+  @override
+  String get newSpotPlaceNameRequired => '場所の名前を入力してください。';
+
+  @override
+  String get newSpotSpotNameRequired => '場所の名前を入力してください。';
+
+  @override
+  String newSpotAdded(String name) {
+    return '「$name」を追加しました。';
+  }
+
+  @override
+  String newSpotAddFailed(String error) {
+    return '場所を追加できませんでした：$error';
+  }
+
+  @override
+  String newSpotSavedToLibrary(String name) {
+    return '「$name」をライブラリに保存しました。';
+  }
+
+  @override
+  String newSpotSaveFailed(String error) {
+    return '場所を保存できませんでした：$error';
+  }
+
+  @override
+  String get newSpotTitleMove => 'ピンを移動';
+
+  @override
+  String get newSpotTitleSpot => '新しい場所';
+
+  @override
+  String get newSpotTitlePlace => '新しい場所';
+
+  @override
+  String get newSpotSearchHint => '場所を検索、または Google マップのリンクを貼り付け';
+
+  @override
+  String get newSpotUseMyLocation => '現在地を使う';
+
+  @override
+  String newSpotPinAt(String lat, String lng) {
+    return '地図を動かしてピンを場所に合わせてください。ピンの位置：$lat, $lng';
+  }
+
+  @override
+  String get newSpotName => '名前';
+
+  @override
+  String get newSpotAddressOptional => '住所（任意）';
+
+  @override
+  String get newSpotNotesOptional => 'メモ（任意）';
+
+  @override
+  String get newSpotSaveLocation => '位置を保存';
+
+  @override
+  String get newSpotAddToTrip => '旅程に追加';
+
+  @override
+  String get newSpotSaveToLibrary => 'ライブラリに保存';
+
+  @override
+  String libraryPickerAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'スポットを $count か所追加しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryPickerAddFailed(String error) {
+    return 'スポットを追加できませんでした：$error';
+  }
+
+  @override
+  String get libraryPickerTitle => 'ライブラリから追加';
+
+  @override
+  String libraryPickerLoadFailed(String error) {
+    return 'ライブラリを読み込めませんでした：$error';
+  }
+
+  @override
+  String get libraryPickerEmpty =>
+      'ライブラリは空です。保存した場所がここに表示され、どの旅程にも追加できます。今は地図から新しい場所を追加してください。';
+
+  @override
+  String libraryPickerSearchHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count か所から検索',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryPickerAlreadyAgain => '旅程に追加済み。2 つ目のスポットとして追加します';
+
+  @override
+  String get libraryPickerAlready => '旅程に追加済み';
+
+  @override
+  String get libraryPickerSavedPlace => '保存した場所';
+
+  @override
+  String get libraryPickerAddTo => '追加先：';
+
+  @override
+  String get libraryPickerBacklog => '未定';
+
+  @override
+  String get libraryPickerPick => '追加する場所を選択';
+
+  @override
+  String libraryPickerAddStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count か所を追加',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackErrorListMissing => 'この比較画像パックは壊れています：画像リストがありません。';
+
+  @override
+  String get framesPackErrorListUnreadable => 'この比較画像パックは壊れています：画像リストを読み取れません。';
+
+  @override
+  String get framesPackErrorTripGone => 'この旅程はもう存在しません。';
+
+  @override
+  String get framesPackErrorNotAPack => 'このファイルはこのアプリの旅程用比較画像パックではありません。';
+
+  @override
+  String get framesPackErrorNewerVersion =>
+      'この比較画像パックは新しいバージョンのアプリで作られています。アプリを更新してからもう一度お試しください。';
+
+  @override
+  String get framesPackErrorInvalid => 'このファイルは有効な旅程用比較画像パックではありません。';
+
+  @override
+  String get framesPackNotOnWebTitle => 'Web 版では使えません';
+
+  @override
+  String get framesPackShareNotOnWeb =>
+      'オフラインの比較画像パックを共有するには、モバイル版またはデスクトップ版のアプリが必要です。代わりに Google ドライブ同期をお使いください。';
+
+  @override
+  String get framesPackImportNotOnWeb =>
+      'オフラインの比較画像パックを読み込むには、モバイル版またはデスクトップ版のアプリが必要です。';
+
+  @override
+  String get framesPackCantPrepare => '比較画像パックを準備できません';
+
+  @override
+  String get framesPackCantRead => 'この比較画像パックを読み込めません';
+
+  @override
+  String get framesPackNoLocalTitle => '端末だけにある比較画像はありません';
+
+  @override
+  String framesPackAllLinked(String trip) {
+    return '「$trip」の比較画像はすべて画像リンクがあるか、この端末にありません。';
+  }
+
+  @override
+  String get framesPackShareLocal => '端末の比較画像を共有';
+
+  @override
+  String framesPackShareBody(String frames, String stops, String size) {
+    return '$stopsの$frames、約 $size。\n\nこの端末に保存されていて画像リンクのない比較画像だけが含まれます。ファイルを旅程のメンバーに送ると、読み込んでもらえます。';
+  }
+
+  @override
+  String framesPackFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '比較画像 $count 枚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String framesPackStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count か所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackExportShare => '書き出して共有';
+
+  @override
+  String get framesPackPacking => '比較画像をまとめています';
+
+  @override
+  String get framesPackExportFailed => '比較画像を書き出せませんでした';
+
+  @override
+  String get framesPackImportTitle => '端末の比較画像を読み込みますか？';
+
+  @override
+  String framesPackImportFrom(String trip, String frames, String stops) {
+    return '「$trip」から：$stopsの$frames。';
+  }
+
+  @override
+  String framesPackImportFromDated(
+    String date,
+    String trip,
+    String frames,
+    String stops,
+  ) {
+    return '$dateに「$trip」から書き出し：$stopsの$frames。';
+  }
+
+  @override
+  String framesPackImportOtherTrip(String trip) {
+    return '注意：このパックは別の旅程から書き出されたものです。「$trip」で一致するスポットだけが更新されます。';
+  }
+
+  @override
+  String get framesPackImportKeeps => '既存の比較画像はそのままで、重複はスキップされます。';
+
+  @override
+  String get framesPackImport => '読み込む';
+
+  @override
+  String framesPackImporting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '比較画像 $count 枚をバックグラウンドで読み込んでいます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCannotSyncTitle => '旅程に同期できません';
+
+  @override
+  String get framesPackCannotSync =>
+      'Google ドライブ経由で比較画像を同期できるのは、共有旅程のオーナーと編集者だけです。';
+
+  @override
+  String get framesPackSignInTitle => 'ログインが必要です';
+
+  @override
+  String get framesPackSignInToSync =>
+      'Google ドライブで比較画像を同期する前に、Google でログインしてください。';
+
+  @override
+  String framesPackAlreadyUploading(String trip) {
+    return '「$trip」の比較画像はすでにアップロード中です。';
+  }
+
+  @override
+  String get framesPackAllSyncedTitle => 'すべて同期済み';
+
+  @override
+  String get framesPackSyncTitle => '自分の Google ドライブで同期';
+
+  @override
+  String framesPackRelinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '比較画像 $count 枚のドライブのリンクが切れているため、もう一度アップロードします。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String framesPackSyncBody(int count, String trip, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '「$trip」の端末の比較画像 $count 枚を旅程のメンバーと共有します。この端末にある Anitabi のシーンと同じ画像の小さな比較画像（800 px まで）は、その Anitabi のリンクを使います。それ以外は自分の Google ドライブの「$folder」内にあるこの旅程のフォルダにアップロードされ、メンバーが読み込めるよう「リンクを知っている全員が閲覧可」で共有されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackLinkPrivacy =>
+      'リンクを持っている人は誰でもその画像を（フォルダのリンクなら旅程のフォルダを）見られます。このアプリは drive.file 権限を使い、自分で作成したファイルにしかアクセスしません。';
+
+  @override
+  String get framesPackLinkPrivacyShort =>
+      'リンクを持っている人は誰でもその画像を（フォルダのリンクなら旅程のフォルダを）見られます。このアプリは drive.file を使い、自分で作成したファイルにしかアクセスしません。';
+
+  @override
+  String get framesPackDriveRemovalHint =>
+      'ファイルは削除するまで Google ドライブに残ります。旅程の「メンバー」タブ（Google ドライブから自分の比較画像を削除）または設定から削除できます。旅程の削除・共有の停止・退出でも削除されます。';
+
+  @override
+  String get framesPackSyncBackground =>
+      'アップロードはバックグラウンドで行われます。アプリを使い続けても、別のアプリに切り替えても、画面を消しても大丈夫です。';
+
+  @override
+  String get framesPackUploadQuality => 'アップロード画質';
+
+  @override
+  String get framesPackUploadSync => 'アップロードして同期';
+
+  @override
+  String get framesPackDriveConnectFailed => 'Google ドライブに接続できませんでした';
+
+  @override
+  String framesPackUploading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '比較画像 $count 枚をバックグラウンドで Google ドライブにアップロードしています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCheckingLinks => '共有リンクを確認中';
+
+  @override
+  String framesPackCheckedLinks(int done, int total) {
+    return 'ドライブのリンク $total 件中 $done 件を確認しました。ドライブからファイルが消えた比較画像はもう一度アップロードされます。';
+  }
+
+  @override
+  String framesPackAlreadyDownloading(String trip) {
+    return '「$trip」の比較画像はすでにダウンロード中です。';
+  }
+
+  @override
+  String framesPackAllOnPhone(String trip) {
+    return '「$trip」の比較画像はすべてこの端末にあります。';
+  }
+
+  @override
+  String framesPackDownloading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '比較画像 $count 枚をバックグラウンドでダウンロードしています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCannotUploadTitle => '旅程にアップロードできません';
+
+  @override
+  String get framesPackCannotUpload =>
+      'Google ドライブ経由で比較画像をアップロードできるのは、共有旅程のオーナーと編集者だけです。';
+
+  @override
+  String get framesPackSignInToUpload =>
+      'Google ドライブに比較画像をアップロードする前に、Google でログインしてください。';
+
+  @override
+  String get framesPackUploadTitle => '自分の Google ドライブでアップロード';
+
+  @override
+  String framesPackUploadBody(String folder) {
+    return '選んだ写真は自分の Google ドライブの「$folder」内にあるこの旅程のフォルダにアップロードされ、メンバーが見られるよう「リンクを知っている全員が閲覧可」で共有されます。';
+  }
+
+  @override
+  String get framesPackChoosePhotos => '写真を選ぶ';
+
+  @override
+  String tripMembersLoadFailed(String error) {
+    return 'メンバーを読み込めませんでした：$error';
+  }
+
+  @override
+  String get tripMembersSignedOut =>
+      'ログアウトしています。この旅程の同期、メンバーの確認、退出にはログインしてください。';
+
+  @override
+  String get tripMembersPlanTogether => 'みんなで旅程を計画';
+
+  @override
+  String get tripMembersPlanTogetherBody =>
+      'リンク、QR コード、6 文字のコードで友だちを招待できます。編集できるか閲覧だけかはあなたが選べます。';
+
+  @override
+  String get tripMembersInvitePeople => 'メンバーを招待';
+
+  @override
+  String get tripMembersSharedWithTrip => '旅程で共有';
+
+  @override
+  String get tripMembersSharedDaysStops => '日程とスポット';
+
+  @override
+  String get tripMembersSharedTimes => '時間と移動';
+
+  @override
+  String get tripMembersSharedTripNotes => '旅程のメモ';
+
+  @override
+  String get tripMembersSharedSpotFacts => 'スポット情報';
+
+  @override
+  String get tripMembersOnlyYou => '自分だけ';
+
+  @override
+  String get tripMembersPrivateLibrary => 'ライブラリ';
+
+  @override
+  String get tripMembersPrivateNotes => '自分のメモ';
+
+  @override
+  String get tripMembersPrivatePhotos => '写真・訪問記録・ギャラリーの比較画像';
+
+  @override
+  String tripMembersPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersInvite => '招待';
+
+  @override
+  String get tripMembersStopSharing => '共有を停止';
+
+  @override
+  String get tripMembersLeaveTrip => '旅程から退出';
+
+  @override
+  String get tripMembersLeaveNote => '退出時点の旅程のコピーが手元に残ります。同期されなくなるだけです。';
+
+  @override
+  String tripMembersStopSharingTitle(String trip) {
+    return '「$trip」の共有を停止しますか？';
+  }
+
+  @override
+  String get tripMembersFailStopSharing => '共有を停止できませんでした';
+
+  @override
+  String get tripMembersGalleryFrames => 'ギャラリーの比較画像';
+
+  @override
+  String get tripMembersGalleryFramesEditor =>
+      'ギャラリーの比較画像は、Firebase Storage の転送料金を避けるため各端末に保存されます。自分の Google ドライブで同期するか、コンパクトな比較画像ファイルをオフラインで共有してください。';
+
+  @override
+  String get tripMembersGalleryFramesViewer =>
+      'ギャラリーの比較画像は各端末に保存されます。ほかのメンバーが共有した比較画像ファイルを読み込むか、自分の比較画像をオフラインで共有してください。';
+
+  @override
+  String tripMembersFramesNotOnDrive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この端末の比較画像 $count 枚がまだ Google ドライブにありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersRemoveFromDrive => 'Google ドライブから自分の比較画像を削除';
+
+  @override
+  String tripMembersDownloadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '比較画像 $count 枚をオフライン用にダウンロード',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersDownloadFrames => '比較画像をオフライン用にダウンロード';
+
+  @override
+  String get tripMembersImportFrames => '比較画像を読み込む';
+
+  @override
+  String tripMembersLeaveTitle(String trip) {
+    return '「$trip」から退出しますか？';
+  }
+
+  @override
+  String get tripMembersLeaveBody =>
+      '退出時点の旅程のコピーが手元に残ります。同期されなくなるだけです。もう一度参加するには、新しい招待が必要です。';
+
+  @override
+  String get tripMembersLeave => '退出';
+
+  @override
+  String get tripMembersFailLeave => '旅程から退出できませんでした';
+
+  @override
+  String tripMembersLeft(String trip) {
+    return '「$trip」から退出しました。コピーは手元に残っています。';
+  }
+
+  @override
+  String get tripMembersNobodyJoined => 'まだ誰も参加していないので、非公開の旅程に戻るだけです。';
+
+  @override
+  String tripMembersNameList(String names, String last) {
+    return '$namesと$last';
+  }
+
+  @override
+  String get tripMembersNameSeparator => '、';
+
+  @override
+  String tripMembersKeepCopyThen(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$whoの手元には、その時点の旅程のコピーが残ります。同期されなくなるだけです。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripMembersKeepCopyNow(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$whoの手元には、現在の旅程のコピーが残ります。同期されなくなるだけです。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersRoleOwner => 'オーナー';
+
+  @override
+  String get tripMembersRoleEditor => '編集可';
+
+  @override
+  String get tripMembersRoleViewer => '閲覧のみ';
+
+  @override
+  String get tripMembersYou => 'あなた';
+
+  @override
+  String tripMembersChangeRole(String name) {
+    return '$nameの権限を変更';
+  }
+
+  @override
+  String get tripMembersMakeViewOnly => '閲覧のみにする';
+
+  @override
+  String get tripMembersAllowEditing => '編集を許可';
+
+  @override
+  String get tripMembersMakeOwner => 'オーナーにする';
+
+  @override
+  String get tripMembersRemoveFromTrip => '旅程から外す';
+
+  @override
+  String tripMembersFailChangeRole(String name) {
+    return '$nameの権限を変更できませんでした';
+  }
+
+  @override
+  String tripMembersMakeOwnerTitle(String name) {
+    return '$nameをオーナーにしますか？';
+  }
+
+  @override
+  String tripMembersMakeOwnerBody(String name) {
+    return '$nameはメンバーの招待、権限の変更、共有の停止ができるようになります。あなたは旅程に残り、引き続き編集できます。';
+  }
+
+  @override
+  String tripMembersFailMakeOwner(String name) {
+    return '$nameをオーナーにできませんでした';
+  }
+
+  @override
+  String tripMembersRemoveTitle(String name) {
+    return '$nameを旅程から外しますか？';
+  }
+
+  @override
+  String tripMembersRemoveBody(String name) {
+    return '$nameの手元には現在の旅程のコピーが残りますが、同期されなくなります。';
+  }
+
+  @override
+  String tripMembersFailRemove(String name) {
+    return '$nameを外せませんでした';
+  }
+
+  @override
+  String get tripMembersInvitesLoadFailed => '招待を読み込めませんでした。';
+
+  @override
+  String get tripMembersInvites => '招待';
+
+  @override
+  String tripMembersInviteUntil(String role, String date) {
+    return '$role · $dateまで';
+  }
+
+  @override
+  String get tripMembersFailStopInvite => '招待を停止できませんでした';
+
+  @override
+  String get tripMembersStopInvite => '停止';
+
+  @override
+  String tripMembersErrorOffline(String failed) {
+    return '$failed。オフラインのようです。インターネット接続が必要です。';
+  }
+
+  @override
+  String tripMembersErrorTimeout(String failed) {
+    return '$failed。サーバーから応答がありません。接続を確認してもう一度お試しください。';
+  }
+
+  @override
+  String tripMembersErrorDenied(String failed) {
+    return '$failed。このアカウントにはこの旅程でその操作を行う権限がありません。';
+  }
+
+  @override
+  String tripMembersErrorOther(String failed, String error) {
+    return '$failed：$error';
+  }
+
+  @override
+  String plannerStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count か所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerBackupDay => '予備日';
+
+  @override
+  String plannerBackupTitled(String title) {
+    return '予備 · $title';
+  }
+
+  @override
+  String get plannerBackup => '予備';
+
+  @override
+  String plannerFreeDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 日空けて',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNothingPlannedYet => 'まだ予定はありません';
+
+  @override
+  String get plannerAddFromBacklog => '未定から追加';
+
+  @override
+  String get plannerRemoveDay => 'この日を削除';
+
+  @override
+  String get plannerAddStopsToDay => 'この日にスポットを追加';
+
+  @override
+  String get plannerAddStopsHint => '先に場所を追加しましょう。日付や時間はあとからでも大丈夫です。';
+
+  @override
+  String get plannerNothingPlannedForDay => 'この日はまだ予定がありません。';
+
+  @override
+  String get plannerPinnedDate => '日付を固定済み';
+
+  @override
+  String get plannerPinDay => 'この日を日付に固定';
+
+  @override
+  String get plannerDayOptions => 'この日のオプション';
+
+  @override
+  String get plannerNameDay => 'この日に名前を付ける';
+
+  @override
+  String get plannerRenameDay => 'この日の名前を変更';
+
+  @override
+  String get plannerMoveToBackup => '予備日に移す';
+
+  @override
+  String get plannerAddToTripAsLast => '旅程の最終日として追加';
+
+  @override
+  String get plannerRemoveDayMoveFirst => 'この日を削除（先にスポットを移動）';
+
+  @override
+  String get plannerMarkNotVisited => '未訪問にする';
+
+  @override
+  String get plannerMarkVisited => '訪問済みにする';
+
+  @override
+  String plannerGroupSummary(int count, int visited) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count スポット',
+    );
+    return '$_temp0 · 訪問済み $visited';
+  }
+
+  @override
+  String get plannerHideGroupStops => 'スポットを隠す';
+
+  @override
+  String get plannerShowGroupStops => 'スポットを表示';
+
+  @override
+  String plannerMinutes(int minutes) {
+    return '$minutes 分';
+  }
+
+  @override
+  String get plannerMovedStopToBacklogUnnamed => 'スポットを未定に移しました。';
+
+  @override
+  String plannerMovedToBacklog(String name) {
+    return '「$name」を未定に移しました。';
+  }
+
+  @override
+  String plannerMovedGroupToBacklog(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '「$group」（$count スポット）を未定に移しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRemoveDayNotEmpty => '先にこの日のスポットを移動するか、未定に戻してください。';
+
+  @override
+  String plannerRemovedDay(String day) {
+    return '$dayを削除しました。';
+  }
+
+  @override
+  String plannerLoadFailed(String error) {
+    return 'プランを読み込めませんでした：$error';
+  }
+
+  @override
+  String get plannerTripDeleted => 'この旅程は削除されました。';
+
+  @override
+  String plannerSwappedDays(String first, String second) {
+    return '$firstと$secondを入れ替えました。';
+  }
+
+  @override
+  String get plannerBackupDayAdded => '予備日を旅程に追加しました。';
+
+  @override
+  String plannerMovedDayToBackup(String day) {
+    return '$dayを予備日に移しました。';
+  }
+
+  @override
+  String plannerNameDayTitle(String day) {
+    return '$dayに名前を付ける';
+  }
+
+  @override
+  String plannerRenameDayTitle(String day) {
+    return '$dayの名前を変更';
+  }
+
+  @override
+  String get plannerDayNameHint => '例：「宇治」「雨の日」。空欄にすると名前を外します。';
+
+  @override
+  String get plannerAddDayShort => '＋ 日';
+
+  @override
+  String get plannerBacklog => '未定';
+
+  @override
+  String get plannerPreviousDay => '前の日';
+
+  @override
+  String get plannerNextDay => '次の日';
+
+  @override
+  String get plannerDropToBacklog => 'ここにドロップで未定に移動';
+
+  @override
+  String plannerAddDayN(int n) {
+    return '$n 日目を追加';
+  }
+
+  @override
+  String get plannerNewDayNoDate => '旅程の開始日が決まると日付が付きます。';
+
+  @override
+  String plannerNewDayDate(String date) {
+    return '$dateになります。';
+  }
+
+  @override
+  String get plannerAddBackupDay => '予備日を追加';
+
+  @override
+  String get plannerDropForNewDay => 'またはスポットをここにドロップして新しい日を始めます。';
+
+  @override
+  String get plannerAllPlanned => 'すべて予定済み';
+
+  @override
+  String plannerNotPlannedCount(int count) {
+    return '未定 $count';
+  }
+
+  @override
+  String get plannerBacklogEditHint => 'スポットを長押しして日にドラッグします。';
+
+  @override
+  String get plannerBacklogHint => 'まだどの日にも入っていないスポットです。';
+
+  @override
+  String get plannerGridEditHint =>
+      '日を長押しして別の日にドロップすると入れ替わります。日付は位置に残り、固定した日は動きません。';
+
+  @override
+  String get plannerDropToAddToTrip => 'ドロップで旅程に追加';
+
+  @override
+  String get plannerBackupDays => '予備日';
+
+  @override
+  String get plannerNoBackupDays => '予備日はありません。';
+
+  @override
+  String get plannerDropToMakeBackup => 'ドロップで予備日にする';
+
+  @override
+  String get plannerPinnedDayStays => '固定した日は動きません。動かすには 1 日表示で固定を外してください。';
+
+  @override
+  String get plannerNothingPlanned => '予定なし';
+
+  @override
+  String plannerMoreLines(int count) {
+    return 'ほか $count 件';
+  }
+
+  @override
+  String get plannerNotOnDay => 'まだどの日にも入っていません';
+
+  @override
+  String plannerStopNumber(int n) {
+    return '$n 番目のスポット';
+  }
+
+  @override
+  String plannerTimeRangeFixed(String range) {
+    return '$range（時刻固定）';
+  }
+
+  @override
+  String get plannerOwnSpot => '自分で追加した場所';
+
+  @override
+  String plannerSpotFrom(String source) {
+    return '出典：$source';
+  }
+
+  @override
+  String get plannerFactWhen => '日時';
+
+  @override
+  String get plannerFactGroup => 'グループ';
+
+  @override
+  String plannerTookOutOfGroup(String name, String group) {
+    return '「$name」を「$group」から外しました。';
+  }
+
+  @override
+  String get plannerTakeOutOfGroup => 'グループから外す';
+
+  @override
+  String get plannerFactTime => '時間';
+
+  @override
+  String get plannerAddTime => '時間を追加（任意）';
+
+  @override
+  String get plannerFactStarts => '開始';
+
+  @override
+  String get plannerStartFixed => '固定';
+
+  @override
+  String get plannerStartOfDay => '1 日の始まり';
+
+  @override
+  String get plannerStartAfterPrevious => '前のスポットの後';
+
+  @override
+  String get plannerChangeTime => '変更';
+
+  @override
+  String get plannerSetTime => '時間を設定';
+
+  @override
+  String get plannerClearFixedTime => '固定時刻を解除';
+
+  @override
+  String plannerStartsTooEarly(String time) {
+    return '前のスポットが終わる前（$time）に始まります。';
+  }
+
+  @override
+  String get plannerFactStay => '滞在';
+
+  @override
+  String get plannerStayShorter => '5 分短く';
+
+  @override
+  String get plannerStayLonger => '5 分長く';
+
+  @override
+  String get plannerFactTravel => '移動';
+
+  @override
+  String get plannerTravelLess => '移動を 5 分短く';
+
+  @override
+  String get plannerTravelMore => '移動を 5 分長く';
+
+  @override
+  String plannerTravelToNext(int minutes) {
+    return '次のスポットまで $minutes 分';
+  }
+
+  @override
+  String get plannerFactTripNote => '旅程メモ';
+
+  @override
+  String get plannerFactAddress => '住所';
+
+  @override
+  String get plannerFactAbout => '紹介';
+
+  @override
+  String get plannerFactGettingThere => 'アクセス';
+
+  @override
+  String get plannerFactHours => '営業時間';
+
+  @override
+  String get plannerOpenStopPage => 'スポットのページを開く';
+
+  @override
+  String get plannerMoveToBacklog => '未定に移す';
+
+  @override
+  String get plannerRemoveFromTrip => '旅程から削除';
+
+  @override
+  String get plannerMovesWithGroup => 'グループと一緒に移動します。単独で動かすにはグループから外してください。';
+
+  @override
+  String get plannerAddToDay => '日に追加';
+
+  @override
+  String get plannerMoveToAnotherDay => '別の日に移動';
+
+  @override
+  String plannerMovedToDay(String name, String day) {
+    return '「$name」を$dayに移しました。';
+  }
+
+  @override
+  String plannerRemoveStopTitle(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String get plannerRemoveStopBody => '旅程のメンバー全員から消えます。ライブラリは変わりません。';
+
+  @override
+  String plannerRemoveStopBodyOnDay(String day) {
+    return '旅程のメンバー全員から消え、$dayからも外れます。ライブラリは変わりません。';
+  }
+
+  @override
+  String plannerRemovedStop(String name) {
+    return '「$name」を削除しました。';
+  }
+
+  @override
+  String get plannerStartTime => '開始時刻';
+
+  @override
+  String plannerPinPickBetween(String from, String to) {
+    return '$fromから$toまでの日付を選んでください。';
+  }
+
+  @override
+  String plannerPinPickFrom(String date) {
+    return '$date以降の日付を選んでください。';
+  }
+
+  @override
+  String plannerPinPickUntil(String date) {
+    return '$date以前の日付を選んでください。';
+  }
+
+  @override
+  String get plannerPinPickAny => 'どの日付でも選べます。';
+
+  @override
+  String plannerPinNextPinned(String day, String date) {
+    return '$dayは$dateに固定されていて、間の日にもそれぞれ日付が必要です。';
+  }
+
+  @override
+  String plannerPinPickerHelp(String day) {
+    return '$dayを固定する日付';
+  }
+
+  @override
+  String plannerDayPinned(String day, String date) {
+    return '$dayを$dateに固定しました。';
+  }
+
+  @override
+  String plannerChangePinTitle(String day) {
+    return '$dayの日付を変更';
+  }
+
+  @override
+  String plannerPinTitle(String day) {
+    return '$dayを日付に固定';
+  }
+
+  @override
+  String get plannerPinExplain =>
+      '固定した日は日付を保ったまま動きません。イベントや予約に便利です。その後の日はその日付から続きます。';
+
+  @override
+  String get plannerPinRangeEmpty => 'この日は今は固定できません。';
+
+  @override
+  String plannerDayUnpinned(String day) {
+    return '$dayの固定を外しました。';
+  }
+
+  @override
+  String get plannerUnpin => '固定を外す';
+
+  @override
+  String get plannerPickDate => '日付を選ぶ';
+
+  @override
+  String plannerAddToDayTitle(String day) {
+    return '$dayに追加';
+  }
+
+  @override
+  String get plannerBacklogEmpty =>
+      'この旅程のスポットはすべて日に入っています。ライブラリから場所を追加するか、地図で新しい場所を選んでください。';
+
+  @override
+  String get plannerErrorNegativeStay => '滞在時間はマイナスにできません。';
+
+  @override
+  String get plannerErrorNegativeTime => '時刻はマイナスにできません。';
+
+  @override
+  String get plannerErrorNegativeTravel => '移動時間はマイナスにできません。';
+
+  @override
+  String get plannerErrorPinnedDay => '固定した日は動きません。先に固定を外してください。';
 }

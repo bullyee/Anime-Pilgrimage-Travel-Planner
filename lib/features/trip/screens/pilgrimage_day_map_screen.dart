@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../core/utils/platform_media.dart';
 import '../../../core/utils/schedule_logic.dart';
@@ -128,7 +129,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
       if (!await Geolocator.isLocationServiceEnabled()) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Location service is turned off on this device.')),
+            SnackBar(content: Text(context.l10n.dayMapLocationOff)),
           );
         }
         return;
@@ -138,7 +139,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
       if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Location permission denied.')),
+            SnackBar(content: Text(context.l10n.dayMapLocationDenied)),
           );
         }
         return;
@@ -159,13 +160,13 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
         _mapController.move(LatLng(pos.latitude, pos.longitude), 16);
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Couldn't obtain GPS location.")),
+          SnackBar(content: Text(context.l10n.dayMapNoLocation)),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Couldn't obtain GPS location: $e")),
+          SnackBar(content: Text(context.l10n.dayMapLocationFailed('$e'))),
         );
       }
     } finally {
@@ -227,7 +228,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                   child: pin.done ? const Icon(Icons.check, size: 18) : Text(pin.label ?? ''),
                 ),
                 title: Text(pin.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: pin.count > 1 ? Text('${pin.count} stops') : null,
+                subtitle: pin.count > 1 ? Text(context.l10n.dayMapStopCount(pin.count)) : null,
                 onTap: () => Navigator.pop(context, pin),
               ),
           ],
@@ -253,7 +254,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
     if (trip != null && trip.sharing == 'group' && currentUid == guestUserId) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please sign in to make changes to a shared trip.')),
+          SnackBar(content: Text(context.l10n.dayMapSignInToEdit)),
         );
       }
       return;
@@ -282,9 +283,10 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
       }
 
       if (mounted) {
-        final message = !hasPlace
-            ? (newDone ? 'Marked visited for the trip.' : 'No longer marked visited.')
-            : (newDone ? 'Marked visited for the trip, and added to your visits.' : 'No longer marked visited.');
+        final l10n = context.l10n;
+        final message = !newDone
+            ? l10n.dayMapUnmarkedVisited
+            : (hasPlace ? l10n.dayMapMarkedVisitedAndLogged : l10n.dayMapMarkedVisited);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(message),
@@ -342,16 +344,16 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
     return Scaffold(
       body: tripAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("Couldn't load trip: $e")),
+        error: (e, _) => Center(child: Text(context.l10n.dayMapLoadTripFailed('$e'))),
         data: (trip) {
           if (trip == null || trip.deletedAt != null) {
-            return const Center(child: Text('This trip is not available.'));
+            return Center(child: Text(context.l10n.dayMapTripUnavailable));
           }
           return viewAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text("Couldn't load plan: $e")),
+            error: (e, _) => Center(child: Text(context.l10n.dayMapLoadPlanFailed('$e'))),
             data: (view) => view == null
-                ? const Center(child: Text('This trip has no plan yet.'))
+                ? Center(child: Text(context.l10n.dayMapNoPlan))
                 : _buildBody(context, trip, view),
           );
         },
@@ -443,7 +445,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
               if (items.isNotEmpty)
                 FloatingActionButton.small(
                   heroTag: 'fab_fit_stops',
-                  tooltip: 'Fit route on map',
+                  tooltip: context.l10n.dayMapFitRoute,
                   backgroundColor: theme.colorScheme.surface,
                   foregroundColor: theme.colorScheme.onSurface,
                   onPressed: () => _fitStops(items),
@@ -452,7 +454,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
               const SizedBox(height: 8),
               FloatingActionButton.small(
                 heroTag: 'fab_center_me',
-                tooltip: 'Center on my location',
+                tooltip: context.l10n.dayMapCenterOnMe,
                 backgroundColor: theme.colorScheme.surface,
                 foregroundColor: _locating ? p.tea : theme.colorScheme.onSurface,
                 onPressed: _locating ? null : _centerOnMe,
@@ -488,12 +490,12 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                     Icon(Icons.map_outlined, size: 48, color: theme.colorScheme.onSurfaceVariant),
                     const SizedBox(height: 12),
                     Text(
-                      'No stops on this day',
+                      context.l10n.dayMapEmptyDayTitle,
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Add stops from the plan or pick another day to view its pilgrimage map.',
+                      context.l10n.dayMapEmptyDayBody,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
@@ -557,7 +559,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                 child: IconButton(
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () => goUp(context, '/trips/${widget.tripId}'),
-                  tooltip: 'Back',
+                  tooltip: context.l10n.commonBack,
                 ),
               ),
               const SizedBox(width: 8),
@@ -590,10 +592,10 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                             ),
                             Text(
                               totalCount == 0
-                                  ? 'No stops'
+                                  ? context.l10n.dayMapNoStops
                                   : (leftCount == 0
-                                      ? '🎉 All $totalCount visited!'
-                                      : '$doneCount of $totalCount visited · $leftCount left'),
+                                      ? context.l10n.dayMapAllVisited(totalCount)
+                                      : context.l10n.dayMapVisitedProgress(doneCount, totalCount, leftCount)),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: leftCount == 0 ? p.tea : theme.colorScheme.onSurfaceVariant,
                                 fontWeight: leftCount == 0 ? FontWeight.w600 : FontWeight.normal,
@@ -627,7 +629,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                   final isToday = day.date == normalizeDateOnly(DateTime.now());
                   return ChoiceChip(
                     label: Text(
-                      isToday ? '${dayName(day)} (Today)' : dayName(day),
+                      isToday ? context.l10n.dayMapDayToday(dayName(day, context.l10n)) : dayName(day, context.l10n),
                       style: TextStyle(
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                         color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
@@ -710,20 +712,20 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      '${group.group} · ${at + 1} of ${group.items.length}',
+                      context.l10n.dayMapGroupPosition(group.group ?? '', at + 1, group.items.length),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelMedium?.copyWith(color: p.wisteria, fontWeight: FontWeight.w700),
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Previous stop in the group',
+                    tooltip: context.l10n.dayMapPreviousInGroup,
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(Icons.chevron_left),
                     onPressed: at > 0 ? () => _selectStop(group.items[at - 1], move: false) : null,
                   ),
                   IconButton(
-                    tooltip: 'Next stop in the group',
+                    tooltip: context.l10n.dayMapNextInGroup,
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(Icons.chevron_right),
                     onPressed: at < group.items.length - 1 ? () => _selectStop(group.items[at + 1], move: false) : null,
@@ -764,7 +766,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                'Visited',
+                                context.l10n.dayMapVisited,
                                 style: TextStyle(fontSize: 11, color: p.tea, fontWeight: FontWeight.bold),
                               ),
                             ),
@@ -776,7 +778,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                 IconButton(
                   icon: const Icon(Icons.close, size: 20),
                   onPressed: () => setState(() => _selectedStopId = null),
-                  tooltip: 'Close',
+                  tooltip: context.l10n.commonClose,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -899,7 +901,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                     child: FilledButton.icon(
                       onPressed: () => _shootWithStop(stop, frames, _currentFrameIndex),
                       icon: const Icon(Icons.photo_camera, size: 18),
-                      label: const Text('Take photo'),
+                      label: Text(context.l10n.dayMapTakePhoto),
                     ),
                   ),
                   if (canEdit) const SizedBox(width: 8),
@@ -915,7 +917,7 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                           color: item.done ? p.tea : null,
                         ),
                         label: Text(
-                          item.done ? 'Visited' : 'Mark visited',
+                          item.done ? context.l10n.dayMapVisited : context.l10n.dayMapMarkVisited,
                           style: TextStyle(color: item.done ? p.tea : null),
                         ),
                       ),
@@ -929,14 +931,14 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                         color: item.done ? p.tea : null,
                       ),
                       label: Text(
-                        item.done ? 'Visited' : 'Mark visited',
+                        item.done ? context.l10n.dayMapVisited : context.l10n.dayMapMarkVisited,
                         style: TextStyle(color: item.done ? p.tea : null),
                       ),
                     ),
                   const SizedBox(width: 4),
                 ],
                 IconButton(
-                  tooltip: 'Stop details',
+                  tooltip: context.l10n.dayMapStopDetails,
                   icon: const Icon(Icons.arrow_forward_ios, size: 16),
                   onPressed: () async {
                     _stopLocationStream();

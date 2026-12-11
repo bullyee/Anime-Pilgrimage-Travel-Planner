@@ -11,4 +11,8 @@ export '../../l10n/app_localizations.dart';
 extension AppL10nX on BuildContext {
   AppLocalizations get l10n =>
       AppLocalizations.of(this) ?? lookupAppLocalizations(const Locale('en'));
+
+  /// Locale name for `intl`'s `DateFormat` (e.g. `DateFormat.MMMd(context.dateLocale)`),
+  /// so dates follow the UI language. `zh_Hant` falls back to `zh` date symbols.
+  String get dateLocale => Localizations.maybeLocaleOf(this)?.toString() ?? 'en';
 }

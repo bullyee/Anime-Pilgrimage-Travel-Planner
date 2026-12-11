@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/schedule_logic.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../trip/models/stop_group.dart';
@@ -49,30 +50,34 @@ class DayCardActions {
 /// What a group's block on a day is known by while it is open.
 String groupKey(String dayId, String group) => '$dayId/$group';
 
-/// "Day 2", or "Backup day".
-String dayLabel(PlannerDay day) => day.isBackup ? 'Backup day' : 'Day ${day.index + 1}';
+AppLocalizations _orEnglish(AppLocalizations? l10n) => l10n ?? lookupAppLocalizations(const Locale('en'));
+
+/// "Day 2", or "Backup day". These helpers take the UI's [AppLocalizations]
+/// (`context.l10n`) and fall back to English without it.
+String dayLabel(PlannerDay day, [AppLocalizations? l10n]) {
+  final s = _orEnglish(l10n);
+  return day.isBackup ? s.plannerBackupDay : s.placeDayN(day.index + 1);
+}
 
 /// [dayLabel] with the day's title when it has one: "Day 2 · Uji", or
 /// "Backup · Rainy day", so backup days can be told apart.
-String dayName(PlannerDay day) {
+String dayName(PlannerDay day, [AppLocalizations? l10n]) {
   final title = day.day.title?.trim() ?? '';
-  if (title.isEmpty) return dayLabel(day);
-  return day.isBackup ? 'Backup · $title' : '${dayLabel(day)} · $title';
+  if (title.isEmpty) return dayLabel(day, l10n);
+  return day.isBackup ? _orEnglish(l10n).plannerBackupTitled(title) : '${dayLabel(day, l10n)} · $title';
 }
 
 /// "Day 2 · Wed, Nov 4 · Uji": the day, its date and its title, as far as known.
-String dayWithDate(PlannerDay day) => [
-      dayLabel(day),
-      if (day.date != null) DateFormat.MMMEd().format(day.date!),
+/// [locale] is a `DateFormat` locale (`context.dateLocale`).
+String dayWithDate(PlannerDay day, [AppLocalizations? l10n, String? locale]) => [
+      dayLabel(day, l10n),
+      if (day.date != null) DateFormat.MMMEd(locale).format(day.date!),
       if (day.day.title?.trim().isNotEmpty ?? false) day.day.title!.trim(),
     ].join(' · ');
 
 /// Notes the free dates a pin left before [day], or null when there are none.
-String? freeDaysLabel(PlannerDay day) => switch (day.freeDaysBefore) {
-      <= 0 => null,
-      1 => 'After 1 free day',
-      final n => 'After $n free days',
-    };
+String? freeDaysLabel(PlannerDay day, [AppLocalizations? l10n]) =>
+    day.freeDaysBefore <= 0 ? null : _orEnglish(l10n).plannerFreeDaysBefore(day.freeDaysBefore);
 
 /// One day of the single-day view: its date, its stops with times, and, while
 /// editing, the ways to change it.
@@ -143,12 +148,13 @@ class _DayCardState extends State<DayCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final d = widget.day;
     final first = d.items.isEmpty ? null : d.items.first;
     final last = d.items.isEmpty ? null : d.items.last;
-    final stopSummary = d.items.length == 1 ? '1 stop' : '${d.items.length} stops';
+    final stopSummary = l10n.plannerStopCount(d.items.length);
     final meta = first == null
-        ? 'Nothing planned yet'
+        ? l10n.plannerNothingPlannedYet
         : d.hasTimes
             ? '$stopSummary · ${formatTimelineMinutes(first.startMinutes)}–${formatTimelineMinutes(last!.endMinutes)}'
             : stopSummary;
@@ -201,6 +207,7 @@ class _DayCardState extends State<DayCard> {
 
   Widget _list(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final d = widget.day;
     final slot = widget.drag.slot;
     final dragging = widget.drag.active;
@@ -277,13 +284,13 @@ class _DayCardState extends State<DayCard> {
             side: BorderSide(color: theme.trip.tea.withValues(alpha: 0.6), width: 1.5),
           ),
           icon: const Icon(Icons.add),
-          label: const Text('Add from backlog'),
+          label: Text(l10n.plannerAddFromBacklog),
         ),
       ));
       if (d.items.isEmpty) {
         rows.add(TextButton(
           onPressed: () => widget.actions.onRemove(d),
-          child: const Text('Remove this day'),
+          child: Text(l10n.plannerRemoveDay),
         ));
       }
     } else if (d.items.isEmpty) {
@@ -296,17 +303,17 @@ class _DayCardState extends State<DayCard> {
               FilledButton.tonalIcon(
                 onPressed: () => widget.actions.onAddFromBacklog(d),
                 icon: const Icon(Icons.add),
-                label: const Text('Add stops to this day'),
+                label: Text(l10n.plannerAddStopsToDay),
               ),
               const SizedBox(height: 8),
               Text(
-                'Add places now — dates and times are optional.',
+                l10n.plannerAddStopsHint,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ] else
               Text(
-                'Nothing planned for this day yet.',
+                l10n.plannerNothingPlannedForDay,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
@@ -334,18 +341,19 @@ class _DayHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final date = day.date;
     final rawTitle = day.day.title?.trim();
     final customTitle = (rawTitle != null && rawTitle.isNotEmpty) ? rawTitle : null;
     final eyebrow = switch ((day.isBackup, date != null, customTitle != null)) {
-      (true, _, _) => 'BACKUP DAY',
-      (false, true, _) || (false, false, true) => dayLabel(day).toUpperCase(),
+      (true, _, _) => l10n.plannerBackupDay.toUpperCase(),
+      (false, true, _) || (false, false, true) => dayLabel(day, l10n).toUpperCase(),
       (false, false, false) => null,
     };
     final heading = switch ((day.isBackup, date)) {
-      (true, _) => customTitle ?? 'Backup',
-      (false, final d?) => DateFormat.MMMEd().format(d),
-      (false, null) => customTitle ?? dayLabel(day),
+      (true, _) => customTitle ?? l10n.plannerBackup,
+      (false, final d?) => DateFormat.MMMEd(context.dateLocale).format(d),
+      (false, null) => customTitle ?? dayLabel(day, l10n),
     };
     final title = !day.isBackup && date != null ? customTitle : null;
     final p = theme.trip;
@@ -381,7 +389,7 @@ class _DayHeader extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                             decoration: BoxDecoration(color: p.tea, borderRadius: BorderRadius.circular(999)),
                             child: Text(
-                              'TODAY',
+                              l10n.placesToday.toUpperCase(),
                               style: theme.textTheme.labelSmall
                                   ?.copyWith(color: theme.colorScheme.surface, fontWeight: FontWeight.w800, letterSpacing: 1),
                             ),
@@ -390,7 +398,7 @@ class _DayHeader extends StatelessWidget {
                       ],
                     ),
                   Text(heading, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  if (freeDaysLabel(day) case final free?)
+                  if (freeDaysLabel(day, l10n) case final free?)
                     Text(free, style: theme.textTheme.labelLarge?.copyWith(color: p.vermilion)),
                   if (title != null)
                     Text(title, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -399,7 +407,7 @@ class _DayHeader extends StatelessWidget {
             ),
             if (!day.isBackup && (editing || day.isPinned))
               IconButton(
-                tooltip: day.isPinned ? 'Pinned date' : 'Pin this day to a date',
+                tooltip: day.isPinned ? l10n.plannerPinnedDate : l10n.plannerPinDay,
                 onPressed: editing ? () => actions.onPin(day) : null,
                 style: day.isPinned ? IconButton.styleFrom(backgroundColor: p.vermilionSoft) : null,
                 icon: Icon(
@@ -411,7 +419,7 @@ class _DayHeader extends StatelessWidget {
               ),
             if (editing)
               PopupMenuButton<String>(
-                tooltip: 'Day options',
+                tooltip: l10n.plannerDayOptions,
                 onSelected: (value) {
                   switch (value) {
                     case 'backup':
@@ -425,18 +433,18 @@ class _DayHeader extends StatelessWidget {
                   }
                 },
                 itemBuilder: (_) => [
-                  PopupMenuItem(value: 'rename', child: Text(day.day.title == null ? 'Name this day' : 'Rename this day')),
+                  PopupMenuItem(value: 'rename', child: Text(day.day.title == null ? l10n.plannerNameDay : l10n.plannerRenameDay)),
                   if (!day.isBackup)
                     PopupMenuItem(
                       value: 'backup',
                       enabled: !day.isPinned,
-                      child: const Text('Move to backup days'),
+                      child: Text(l10n.plannerMoveToBackup),
                     ),
-                  if (day.isBackup) const PopupMenuItem(value: 'trip', child: Text('Add to the trip as its last day')),
+                  if (day.isBackup) PopupMenuItem(value: 'trip', child: Text(l10n.plannerAddToTripAsLast)),
                   PopupMenuItem(
                     value: 'remove',
                     enabled: day.items.isEmpty,
-                    child: Text(day.items.isEmpty ? 'Remove this day' : 'Remove this day (move its stops first)'),
+                    child: Text(day.items.isEmpty ? l10n.plannerRemoveDay : l10n.plannerRemoveDayMoveFirst),
                   ),
                 ],
               ),
@@ -484,7 +492,7 @@ class StopRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final row = _row(theme);
+    final row = _row(context, theme);
     if (!editing) return row;
     final data = ItemDrag(itemId: item.item.id, stopId: item.stop.id, fromDayId: dayId);
     return LongPressDraggable<PlannerDrag>(
@@ -510,7 +518,7 @@ class StopRow extends StatelessWidget {
     );
   }
 
-  Widget _row(ThemeData theme) {
+  Widget _row(BuildContext context, ThemeData theme) {
     final done = item.done;
     return Material(
       type: MaterialType.transparency,
@@ -572,7 +580,7 @@ class StopRow extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: done ? 'Mark as not visited' : 'Mark as visited',
+                tooltip: done ? context.l10n.plannerMarkNotVisited : context.l10n.plannerMarkVisited,
                 onPressed: onToggleVisited,
                 icon: Icon(
                   done ? Icons.check_circle : Icons.radio_button_unchecked,
@@ -621,7 +629,7 @@ class GroupBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final header = _header(theme);
+    final header = _header(context, theme);
     final data = GroupDrag(
       itemIds: [for (final it in block.items) it.item.id],
       group: block.group!,
@@ -638,7 +646,7 @@ class GroupBlock extends StatelessWidget {
             // Not onDragEnd, which is skipped once this row is disposed (see StopRow).
             onDragCompleted: drag.end,
             onDraggableCanceled: (_, _) => drag.end(),
-            feedback: DragFeedbackCard(title: block.group!, subtitle: stopCount(block.items.length)),
+            feedback: DragFeedbackCard(title: block.group!, subtitle: stopCount(block.items.length, context.l10n)),
             child: header,
           );
     final box = Container(
@@ -658,7 +666,7 @@ class GroupBlock extends StatelessWidget {
     return dimmed ? Opacity(opacity: 0.3, child: box) : box;
   }
 
-  Widget _header(ThemeData theme) {
+  Widget _header(BuildContext context, ThemeData theme) {
     final muted = theme.colorScheme.onSurfaceVariant;
     final visited = block.visited;
     return Material(
@@ -720,7 +728,7 @@ class GroupBlock extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      '${stopCount(block.items.length)} · $visited visited',
+                      context.l10n.plannerGroupSummary(block.items.length, visited),
                       style: theme.textTheme.bodySmall
                           ?.copyWith(color: visited == block.items.length ? theme.trip.tea : muted),
                     ),
@@ -732,7 +740,7 @@ class GroupBlock extends StatelessWidget {
                 height: 40,
                 child: Icon(
                   expanded ? Icons.expand_less : Icons.expand_more,
-                  semanticLabel: expanded ? 'Hide its stops' : 'Show its stops',
+                  semanticLabel: expanded ? context.l10n.plannerHideGroupStops : context.l10n.plannerShowGroupStops,
                   color: muted,
                 ),
               ),
@@ -826,7 +834,7 @@ class _TravelLine extends StatelessWidget {
         children: [
           Icon(Icons.directions_walk, size: 14, color: muted),
           const SizedBox(width: 4),
-          Text('$minutes min', style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+          Text(context.l10n.plannerMinutes(minutes), style: theme.textTheme.bodySmall?.copyWith(color: muted)),
         ],
       ),
     );
