@@ -671,7 +671,9 @@
   "routeLinkCopied": "Link copied.",
   "routeNotFound": "This route isn't available.",
   "routeSpotsNotCopied": "Frames shown by their spot only aren't copied into the trip.",
-  "@routeSpotsNotCopied": {"description": "On an example route's page, when some frames have no picture: copying the route leaves them out."},
+  "@routeSpotsNotCopied": {
+    "description": "On an example route's page, when some frames have no picture: copying the route leaves them out."
+  },
   "routeNoPicture": "Spot only",
   "routeEpisode": "Ep. {episode}",
   "@routeEpisode": {
@@ -689,5 +691,1867 @@
       }
     }
   },
-  "homeSeeRoutes": "See example routes"
+  "homeSeeRoutes": "See example routes",
+  "commonSave": "Save",
+  "commonRemove": "Remove",
+  "commonRename": "Rename",
+  "commonClose": "Close",
+  "commonRestore": "Restore",
+  "commonBack": "Back",
+  "commonMore": "More",
+  "commonSearch": "Search",
+  "commonNotNow": "Not now",
+  "commonOk": "OK",
+  "commonUndo": "Undo",
+  "commonAdd": "Add",
+  "commonEdit": "Edit",
+  "tripListTitle": "My Trips",
+  "tripListRecentlyDeleted": "Recently deleted",
+  "tripListJoin": "Join a trip",
+  "tripListAccount": "Account",
+  "tripListLoadFailed": "Couldn't load your trips: {error}",
+  "@tripListLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripListFilterAll": "All",
+  "tripListFilterShared": "Shared",
+  "tripListFilterPrivate": "Private",
+  "tripListNewTrip": "New trip",
+  "tripListCreateFailed": "Couldn't create the trip: {error}",
+  "@tripListCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripListNoShared": "No shared trips yet",
+  "tripListNoSharedHint": "Trips you share with friends, or join from an invite, show up here.",
+  "tripListNoPrivate": "No private trips",
+  "tripListNoPrivateHint": "Trips only you can see show up here.",
+  "tripListEmptyTitle": "No trips yet",
+  "tripListEmptyBody": "Name your trip and pick the dates, then add the spots you want to visit.",
+  "tripListJoinWithInvite": "Join a trip with an invite",
+  "tripListSectionOngoing": "Ongoing",
+  "tripListSectionComingUp": "Coming up",
+  "tripListSectionUndated": "No dates yet",
+  "tripListSectionFinished": "Finished",
+  "tripCardNoDates": "No dates yet",
+  "tripCardMembersOnlyYou": "Only you so far",
+  "tripCardMembersOne": "You and {name}",
+  "@tripCardMembersOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripCardMembersTwo": "You, {a} and {b}",
+  "@tripCardMembersTwo": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "tripCardMembersMany": "{count, plural, =1{You and 1 other} other{You and {count} others}}",
+  "@tripCardMembersMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripCardShared": "Shared",
+  "tripCardStarts": "Starts {date}",
+  "@tripCardStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tripFormFirstDayHelp": "First day of the trip",
+  "tripFormEditTitle": "Edit trip",
+  "tripFormName": "Name",
+  "tripFormNameHint": "Kyoto pilgrimage",
+  "tripFormDescription": "Description (optional)",
+  "tripFormDescriptionHint": "What the trip is about",
+  "tripFormStartDate": "Start date",
+  "tripFormDecideLater": "Decide later",
+  "tripFormClearStartDate": "Clear the start date",
+  "tripFormDays": "Days",
+  "tripFormOneDayFewer": "One day fewer",
+  "tripFormOneMoreDay": "One more day",
+  "tripFormDatesLater": "You can set the dates later. Days can be added or removed in the planner.",
+  "tripFormEnds": "Ends {date}. Days can be added or removed in the planner.",
+  "@tripFormEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tripFormDaysInPlanner": "Days are added and removed in the planner.",
+  "tripFormCreate": "Create trip",
+  "tripErrorNeedName": "Give the trip a name.",
+  "tripErrorDayCount": "A trip has 1 to {max} days.",
+  "@tripErrorDayCount": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tripErrorTripGone": "This trip no longer exists.",
+  "tripErrorPinnedTooEarlyNoDate": "Day {day} is pinned to an earlier date, which comes too early for this start date. Pick an earlier start date, or unpin that day first.",
+  "@tripErrorPinnedTooEarlyNoDate": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "tripErrorPinnedTooEarly": "Day {day} is pinned to {date}, which comes too early for this start date. Pick an earlier start date, or unpin that day first.",
+  "@tripErrorPinnedTooEarly": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tripErrorDescriptionTooLong": "A description can be up to {max} characters.",
+  "@tripErrorDescriptionTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tripErrorNeedStopName": "Give the stop a name.",
+  "tripErrorNoteTooLong": "A trip note can be at most {max} characters.",
+  "@tripErrorNoteTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tripErrorNeedSpotName": "Give the spot a name.",
+  "tripErrorStopGone": "This stop is no longer in the trip.",
+  "tripErrorDuplicateImageLink": "This stop already has that image link.",
+  "tripErrorFrameNotOnStop": "Only frames attached to this stop can be removed here.",
+  "tripErrorSpotNoteTooLong": "A spot note can be at most {max} characters.",
+  "@tripErrorSpotNoteTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tripErrorGroupNeedsTwo": "Pick at least two stops to group.",
+  "tripErrorMergeNeedsTwo": "Pick at least two stops to merge.",
+  "tripErrorMergedNoteTooLong": "Their trip notes together are longer than {max} characters. Shorten them first.",
+  "@tripErrorMergedNoteTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tripErrorKeptStopGone": "The stop to keep is gone.",
+  "tripErrorNeedGroupName": "Give the group a name.",
+  "tripErrorGroupNameTooLong": "A group name can be at most {max} characters.",
+  "@tripErrorGroupNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEntryDayFallback": "A day",
+  "trashEntryNoStops": "No stops planned",
+  "trashEntryWithOne": "With {name}",
+  "@trashEntryWithOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trashEntryWithTwo": "With {a} and {b}",
+  "@trashEntryWithTwo": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "trashEntryWithMany": "{count, plural, other{With {first} and {count} more}}",
+  "@trashEntryWithMany": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memberNameSomeone": "Someone",
+  "memberNameYou": "You",
+  "memberNameFormer": "A former member",
+  "tripSyncPending": "Not synced yet",
+  "tripSyncOffline": "Offline. Changes sync once you're back online",
+  "tripSyncError": "Couldn't sync this trip. Your changes are kept on this phone",
+  "tripArrivalGetting": "Getting this trip's days and stops…",
+  "tripArrivalDriveFrames": "{count, plural, =1{1 frame shared on Google Drive isn't on this phone yet. Download it?} other{{count} frames shared on Google Drive aren't on this phone yet. Download them?}}",
+  "@tripArrivalDriveFrames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripArrivalDownload": "Download",
+  "tripArrivalDownloading": "Downloading the frames in the background. The Members tab shows how far it is.",
+  "tripPlanLoadFailed": "Couldn't load this trip: {error}",
+  "@tripPlanLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripPlanDeleted": "This trip was deleted.",
+  "tripPlanDayCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@tripPlanDayCount": {
+    "description": "Under the trip's title when it has days but no dates.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripPlanViewOnly": "View only",
+  "tripPlanEditTrip": "Edit trip",
+  "tripPlanExportGpx": "Export route (GPX)",
+  "tripPlanExportGeoJson": "Export route (GeoJSON)",
+  "tripPlanRecentlyDeleted": "Recently deleted",
+  "@tripPlanRecentlyDeleted": {
+    "description": "Trip menu item and page title: the trip's trash."
+  },
+  "tripPlanDeleteTrip": "Delete trip",
+  "tripPlanLeaveTrip": "Leave trip",
+  "tripPlanPilgrimageMap": "Pilgrimage map",
+  "tripPlanInvitePeople": "Invite people",
+  "tripPlanDeleteTitle": "Delete “{title}”?",
+  "@tripPlanDeleteTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tripPlanDeleteBodyShared": "Its days, stops and schedule go too, for everyone in it. For 30 days you can restore it from My Trips → Recently deleted.",
+  "tripPlanDeleteBody": "Its days, stops and schedule go too. For 30 days you can restore it from My Trips → Recently deleted.",
+  "tripPlanDeleteFailed": "Couldn't delete the trip: {error}",
+  "@tripPlanDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripPlanStillLoading": "Trip details are still loading.",
+  "tripPlanExportNoCoordinates": "None of the stops in this trip have coordinates to export.",
+  "tripPlanExported": "{count, plural, =1{Exported 1 stop.} other{Exported {count} stops.}}",
+  "@tripPlanExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripPlanExportedSkipped": "{count, plural, =1{Exported 1 stop ({skipped} without coordinates skipped).} other{Exported {count} stops ({skipped} without coordinates skipped).}}",
+  "@tripPlanExportedSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "tripPlanExportFailed": "Couldn't export route: {error}",
+  "@tripPlanExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dayMapLocationOff": "Location service is turned off on this device.",
+  "dayMapLocationDenied": "Location permission denied.",
+  "dayMapNoLocation": "Couldn't obtain GPS location.",
+  "dayMapLocationFailed": "Couldn't obtain GPS location: {error}",
+  "@dayMapLocationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dayMapStopCount": "{count, plural, =1{1 stop} other{{count} stops}}",
+  "@dayMapStopCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayMapSignInToEdit": "Please sign in to make changes to a shared trip.",
+  "dayMapMarkedVisited": "Marked visited for the trip.",
+  "dayMapMarkedVisitedAndLogged": "Marked visited for the trip, and added to your visits.",
+  "dayMapUnmarkedVisited": "No longer marked visited.",
+  "dayMapLoadTripFailed": "Couldn't load trip: {error}",
+  "@dayMapLoadTripFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dayMapTripUnavailable": "This trip is not available.",
+  "dayMapLoadPlanFailed": "Couldn't load plan: {error}",
+  "@dayMapLoadPlanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dayMapNoPlan": "This trip has no plan yet.",
+  "dayMapFitRoute": "Fit route on map",
+  "dayMapCenterOnMe": "Center on my location",
+  "dayMapEmptyDayTitle": "No stops on this day",
+  "dayMapEmptyDayBody": "Add stops from the plan or pick another day to view its pilgrimage map.",
+  "dayMapNoStops": "No stops",
+  "dayMapAllVisited": "🎉 All {count} visited!",
+  "@dayMapAllVisited": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayMapVisitedProgress": "{done} of {total} visited · {left} left",
+  "@dayMapVisitedProgress": {
+    "description": "Day map header: stops visited so far on the day.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "dayMapDayToday": "{day} (Today)",
+  "@dayMapDayToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dayMapGroupPosition": "{group} · {position} of {total}",
+  "@dayMapGroupPosition": {
+    "description": "Which stop of a group the card shows, e.g. 'Uji · 2 of 5'.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dayMapPreviousInGroup": "Previous stop in the group",
+  "dayMapNextInGroup": "Next stop in the group",
+  "dayMapVisited": "Visited",
+  "dayMapMarkVisited": "Mark visited",
+  "dayMapTakePhoto": "Take photo",
+  "dayMapStopDetails": "Stop details",
+  "tripTrashWhen": "{kind, select, today{today} yesterday{yesterday} ago{{days} days ago} other{on {date}}}",
+  "@tripTrashWhen": {
+    "description": "When something was deleted, slotted into tripTrashDeletedBy / tripTrashTripDeleted. kind is today, yesterday, ago (2-6 days) or date.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTrashLoadFailed": "Couldn't load the deleted items: {error}",
+  "@tripTrashLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTrashEmpty": "Nothing deleted in the last 30 days.\nDeleted days and stops wait here for 30 days.",
+  "tripTrashIntroEditor": "Deleted days and stops stay here for 30 days. Restore puts them back where they were, with their schedule.",
+  "tripTrashIntroViewer": "Deleted days and stops stay here for 30 days. People who can edit the trip can restore them.",
+  "tripTrashRestoredDay": "Restored the day.",
+  "tripTrashRestored": "Restored {name}.",
+  "@tripTrashRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTrashRestoreFailed": "Couldn't restore it: {error}",
+  "@tripTrashRestoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTrashDeletedBy": "{left, plural, =1{{who} deleted it {when} · 1 day left} other{{who} deleted it {when} · {left} days left}}",
+  "@tripTrashDeletedBy": {
+    "description": "Under a deleted day or stop: who deleted it, when (tripTrashWhen), and the days until it's gone for good.",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "who": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTrashDayTitle": "Day: {title}",
+  "@tripTrashDayTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTrashTripsTitle": "Recently deleted trips",
+  "tripTrashTripsLoadFailed": "Couldn't load the deleted trips: {error}",
+  "@tripTrashTripsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTrashTripsEmpty": "No trips deleted in the last 30 days.",
+  "tripTrashTripsIntro": "A deleted trip stays here for 30 days. Restoring a shared trip brings it back for everyone in it.",
+  "tripTrashRestoredTrip": "Restored “{title}”.",
+  "@tripTrashRestoredTrip": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTrashOpen": "Open",
+  "tripTrashTripRestoreFailed": "Couldn't restore the trip: {error}",
+  "@tripTrashTripRestoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTrashTripDeleted": "{left, plural, =1{Deleted {when} · 1 day left} other{Deleted {when} · {left} days left}}",
+  "@tripTrashTripDeleted": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTrashTripDeletedShared": "{left, plural, =1{Deleted {when} · 1 day left · Shared} other{Deleted {when} · {left} days left · Shared}}",
+  "@tripTrashTripDeletedShared": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tripActivityToday": "Today",
+  "tripActivityYesterday": "Yesterday",
+  "tripActivityTitle": "What changed",
+  "tripActivityLoadFailed": "Couldn't load the changes: {error}",
+  "@tripActivityLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripActivityEmpty": "No changes in the last 30 days.\nWhen someone in the trip adds, moves or deletes something, it shows here.",
+  "tripActivityNotSent": "{time} · Not sent yet",
+  "@tripActivityNotSent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tripActivityTooltipNew": "What changed (new)",
+  "tripActivityUnreadLabel": "Changed since you last looked",
+  "stopFactGettingThere": "Getting there",
+  "stopFactAbout": "About",
+  "stopFactHours": "Hours",
+  "stopFactContact": "Contact",
+  "stopFactLinks": "Links",
+  "stopSignInToEdit": "Please sign in to edit a shared trip.",
+  "stopPlaceNotInLibrary": "This place is no longer in your library.",
+  "stopChangeFailed": "Couldn't change the stop: {error}",
+  "@stopChangeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "stopSavedToLibrary": "Saved to your library.",
+  "stopSaveToLibraryFailed": "Couldn't save it to your library: {error}",
+  "@stopSaveToLibraryFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "stopSavedAllToLibrary": "{count, plural, =1{Saved 1 place to your library.} other{Saved {count} places to your library.}}",
+  "@stopSavedAllToLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stopSaveAllToLibraryFailed": "Couldn't save them to your library: {error}",
+  "@stopSaveAllToLibraryFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "stopNameRequired": "Give the stop a name.",
+  "stopSaved": "Saved.",
+  "stopGone": "This stop is no longer in the trip.",
+  "stopTripUnavailable": "This trip is not available.",
+  "stopNotOnDay": "Not on a day yet",
+  "stopEditing": "Editing",
+  "@stopEditing": {
+    "description": "App bar title on a stop's page while it is in edit mode."
+  },
+  "stopMenuUploadViaDrive": "Upload photo via Google Drive",
+  "stopMenuAddFrameLink": "Add frame link",
+  "stopMenuAddLocalFrame": "Add local frame",
+  "stopAddToDay": "Add to a day",
+  "stopMoveToAnotherDay": "Move to another day",
+  "stopBackToBacklog": "Back to the backlog",
+  "stopTakeOutOfGroup": "Take out of the group",
+  "stopRemoveFromTrip": "Remove from the trip",
+  "stopNoMapsApp": "Couldn't open a maps app.",
+  "stopInThePlan": "In the plan",
+  "@stopInThePlan": {
+    "description": "Action button on a stop's page that opens the trip's schedule."
+  },
+  "stopTripNote": "Trip note",
+  "stopTripNoteHint": "A note for everyone in the trip: where to meet, who has the tickets",
+  "stopAboutThisSpot": "About this spot",
+  "stopFactsFooter": "This trip has its own copy of the facts. Edits change it for everyone in the trip, not your library.",
+  "stopVisitAlreadyToday": "Today is on record already.",
+  "stopVisitAddedToday": "Added a visit for today.",
+  "stopMyNote": "My note",
+  "stopMyNoteHint": "Notes only you can see, in every trip: angles, gear, what to try next time",
+  "stopSourceCopied": "{source} · copied into this trip",
+  "@stopSourceCopied": {
+    "description": "Source line of a stop: where its facts came from.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "stopFrameNotOnPhone": "This frame isn't on this phone yet. Try again when you're online.",
+  "stopSignInToChange": "Please sign in to make changes to a shared trip.",
+  "stopAddedLocalFrames": "{count, plural, =1{Added 1 frame (saved on this phone only).} other{Added {count} frames (saved on this phone only).}}",
+  "@stopAddedLocalFrames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stopUploadingFrames": "{count, plural, =1{Uploading 1 frame to Google Drive in the background.} other{Uploading {count} frames to Google Drive in the background.}}",
+  "@stopUploadingFrames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stopAddedFrameLink": "Added image link to this stop.",
+  "stopAnimeFrame": "Anime frame",
+  "stopFloatFrame": "Float frame",
+  "@stopFloatFrame": {
+    "description": "Shows the frame in a small floating window over other apps (the camera)."
+  },
+  "stopRemoveFromStop": "Remove from stop",
+  "stopRemovedFrame": "Removed frame from stop.",
+  "stopMarkedVisited": "Marked visited for the trip.",
+  "stopUnmarkedVisited": "No longer marked visited.",
+  "stopMarkedVisitedAndAdded": "Marked visited for the trip, and added to your visits.",
+  "stopRenameTitle": "Rename this stop",
+  "stopRenamed": "Renamed to {name}. Your library keeps its own name.",
+  "@stopRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stopTookOutOfGroup": "Took {name} out of {group}.",
+  "@stopTookOutOfGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "stopMovedToBacklog": "Moved {name} to the backlog.",
+  "@stopMovedToBacklog": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stopRemoveTitle": "Remove “{name}”?",
+  "@stopRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stopRemoveBody": "It goes for everyone in the trip. Your library is not changed.",
+  "stopRemoveBodyOnDay": "It goes for everyone in the trip, and comes off {day}. Your library is not changed.",
+  "@stopRemoveBodyOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "stopRemoved": "Removed {name}.",
+  "@stopRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stopAddedToDay": "Added {name} to {day}.",
+  "@stopAddedToDay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "stopMovedToDay": "Moved {name} to {day}.",
+  "@stopMovedToDay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "stopLabel": "Label",
+  "@stopLabel": {
+    "description": "Chip that adds a label (anime, tag or region) to a stop in edit mode."
+  },
+  "stopPlan": "Plan",
+  "@stopPlan": {
+    "description": "Heading of the section showing the stop's day, times and visited state."
+  },
+  "stopBacklogHint": "Not on a day yet. It waits in the backlog.",
+  "stopMinutes": "{minutes} min",
+  "@stopMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "stopFixed": "fixed",
+  "@stopFixed": {
+    "description": "After a start time: the user set this time, so it doesn't follow the stop before."
+  },
+  "stopVisitedFooter": "Marking it visited shows for everyone in the trip, and also adds a visit to your own history.",
+  "stopFirstOfDay": "First stop of the day",
+  "stopAfter": "After {name}",
+  "@stopAfter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stopAfterWithTravel": "After {name} · {minutes} min on the way",
+  "@stopAfterWithTravel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "stopVisited": "Visited",
+  "stopMarkVisited": "Mark visited",
+  "stopTime": "Time",
+  "stopAddTime": "Add time (optional)",
+  "stopStarts": "Starts",
+  "stopChangeTime": "Change time",
+  "stopSetTime": "Set a time",
+  "stopStay": "Stay",
+  "stopShorter": "5 minutes shorter",
+  "stopLonger": "5 minutes longer",
+  "stopTravelOn": "Travel on",
+  "@stopTravelOn": {
+    "description": "Row label: minutes of travel from this stop to the next one."
+  },
+  "stopLessTravel": "5 minutes less travel",
+  "stopMoreTravel": "5 minutes more travel",
+  "stopConflict": "Starts before the stop before it is done ({time}).",
+  "@stopConflict": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stopNotInLibrary": "Not in your library",
+  "stopNotInLibraryBody": "Save this spot to your library for a note, visits and photos of your own, in every trip. The trip keeps its own copy either way.",
+  "stopSaveAll": "Save all {count}",
+  "@stopSaveAll": {
+    "description": "Saves every stop of the trip that isn't in the library; count is always 2 or more.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stopSaveToMyLibrary": "Save to my library",
+  "stopInLibrary": "In your library",
+  "stopInLibraryBody": "Your note, visits and photos belong to your place, so they follow you to every trip.",
+  "stopOpenMyPlace": "Open my place",
+  "newSpotLinkNoLocation": "That link has no location in it. Share the place from Google Maps and paste that link.",
+  "newSpotNothingFound": "Nothing found for “{query}”. Try the name in Japanese, or paste a Google Maps link.",
+  "@newSpotNothingFound": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "newSpotSearchCredit": "Search by Nominatim · data © OpenStreetMap contributors",
+  "newSpotSearchFailed": "Couldn't search right now. Check the connection and try again.",
+  "newSpotMovedPin": "Moved the pin.",
+  "newSpotDuplicateTitle": "“{name}” is already in your library",
+  "@newSpotDuplicateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newSpotDuplicateOpen": "It is {meters} m from this pin. Open it instead of adding a second one?",
+  "@newSpotDuplicateOpen": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "newSpotDuplicateUse": "It is {meters} m from this pin. Add it to the trip instead of a new spot?",
+  "@newSpotDuplicateUse": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "newSpotAddNew": "Add a new one",
+  "newSpotOpenIt": "Open it",
+  "newSpotUseIt": "Use it",
+  "newSpotAddedFromLibrary": "Added {name} from your library.",
+  "@newSpotAddedFromLibrary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newSpotLocationOff": "Location is turned off on this device.",
+  "newSpotAllowLocation": "Allow location access to use your position.",
+  "newSpotNoFix": "Couldn't find your position. Try again in the open.",
+  "newSpotLocateFailed": "Couldn't find your position: {error}",
+  "@newSpotLocateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "newSpotPlaceNameRequired": "Give the place a name.",
+  "newSpotSpotNameRequired": "Give the spot a name.",
+  "newSpotAdded": "Added {name}.",
+  "@newSpotAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newSpotAddFailed": "Couldn't add the spot: {error}",
+  "@newSpotAddFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "newSpotSavedToLibrary": "Saved {name} to your library.",
+  "@newSpotSavedToLibrary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newSpotSaveFailed": "Couldn't save the place: {error}",
+  "@newSpotSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "newSpotTitleMove": "Move the pin",
+  "newSpotTitleSpot": "New spot",
+  "newSpotTitlePlace": "New place",
+  "newSpotSearchHint": "Search a place, or paste a Google Maps link",
+  "newSpotUseMyLocation": "Use my location",
+  "newSpotPinAt": "Move the map so the pin sits on the spot. Pin at {lat}, {lng}",
+  "@newSpotPinAt": {
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "lng": {
+        "type": "String"
+      }
+    }
+  },
+  "newSpotName": "Name",
+  "newSpotAddressOptional": "Address (optional)",
+  "newSpotNotesOptional": "Notes (optional)",
+  "newSpotSaveLocation": "Save location",
+  "newSpotAddToTrip": "Add to trip",
+  "newSpotSaveToLibrary": "Save to library",
+  "libraryPickerAdded": "{count, plural, =1{Added 1 stop.} other{Added {count} stops.}}",
+  "@libraryPickerAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryPickerAddFailed": "Couldn't add the stops: {error}",
+  "@libraryPickerAddFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryPickerTitle": "Add from library",
+  "libraryPickerLoadFailed": "Couldn't load your library: {error}",
+  "@libraryPickerLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryPickerEmpty": "Your library is empty. Places you save show up here, so you can add them to any trip. For now, add a new spot from the map instead.",
+  "libraryPickerSearchHint": "{count, plural, =1{Search 1 place} other{Search {count} places}}",
+  "@libraryPickerSearchHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryPickerAlreadyAgain": "Already in this trip, added again as a second stop",
+  "libraryPickerAlready": "Already in this trip",
+  "libraryPickerSavedPlace": "Saved place",
+  "libraryPickerAddTo": "Add to:",
+  "libraryPickerBacklog": "Backlog",
+  "@libraryPickerBacklog": {
+    "description": "Choice: add the picked places to the trip without putting them on a day."
+  },
+  "libraryPickerPick": "Pick places to add",
+  "libraryPickerAddStops": "{count, plural, =1{Add 1 stop} other{Add {count} stops}}",
+  "@libraryPickerAddStops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "framesPackErrorListMissing": "This frame pack is damaged: its frame list is missing.",
+  "framesPackErrorListUnreadable": "This frame pack is damaged: its frame list is unreadable.",
+  "framesPackErrorTripGone": "This trip is no longer available.",
+  "framesPackErrorNotAPack": "This file isn't a trip frames pack from this app.",
+  "framesPackErrorNewerVersion": "This frame pack is from a newer version of the app. Update the app, then try again.",
+  "framesPackErrorInvalid": "This file isn't a valid trip frames pack.",
+  "framesPackNotOnWebTitle": "Not available on Web",
+  "framesPackShareNotOnWeb": "Sharing offline frame pack files requires the mobile or desktop app. Use Google Drive sync instead.",
+  "framesPackImportNotOnWeb": "Importing offline frame pack files requires the mobile or desktop app.",
+  "framesPackCantPrepare": "Can't prepare frames pack",
+  "framesPackCantRead": "Can't read this frame pack",
+  "framesPackNoLocalTitle": "No local-only frames",
+  "framesPackAllLinked": "Every frame in \"{trip}\" already has an image link or is not on this device.",
+  "@framesPackAllLinked": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPackShareLocal": "Share local frames",
+  "framesPackShareBody": "{frames} across {stops}, about {size}.\n\nOnly frames stored on this device without an image link are included. Send the file to your trip members so they can import them.",
+  "@framesPackShareBody": {
+    "description": "Share local frames dialog. frames = framesPackFrames, stops = framesPackStops, size like \"3.2 MB\".",
+    "placeholders": {
+      "frames": {
+        "type": "String"
+      },
+      "stops": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPackFrames": "{count, plural, =1{1 frame} other{{count} frames}}",
+  "@framesPackFrames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "framesPackStops": "{count, plural, =1{1 stop} other{{count} stops}}",
+  "@framesPackStops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "framesPackExportShare": "Export & share",
+  "framesPackPacking": "Packing frames",
+  "framesPackExportFailed": "Couldn't export frames",
+  "framesPackImportTitle": "Import local frames?",
+  "framesPackImportFrom": "From \"{trip}\": {frames} for {stops}.",
+  "@framesPackImportFrom": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      },
+      "frames": {
+        "type": "String"
+      },
+      "stops": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPackImportFromDated": "Exported on {date} from \"{trip}\": {frames} for {stops}.",
+  "@framesPackImportFromDated": {
+    "description": "date is a formatted date with weekday and year.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "trip": {
+        "type": "String"
+      },
+      "frames": {
+        "type": "String"
+      },
+      "stops": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPackImportOtherTrip": "Note: this pack was exported from a different trip; only matching spots in \"{trip}\" will be updated.",
+  "@framesPackImportOtherTrip": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPackImportKeeps": "Existing frames stay untouched and duplicates are skipped.",
+  "framesPackImport": "Import",
+  "framesPackImporting": "{count, plural, =1{Importing 1 frame in the background.} other{Importing {count} frames in the background.}}",
+  "@framesPackImporting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "framesPackCannotSyncTitle": "Cannot sync to trip",
+  "framesPackCannotSync": "Only owners and editors of a shared trip can sync frames via Google Drive.",
+  "framesPackSignInTitle": "Sign in required",
+  "framesPackSignInToSync": "Please sign in with Google before syncing frames through Google Drive.",
+  "framesPackAlreadyUploading": "Already uploading the frames of \"{trip}\".",
+  "@framesPackAlreadyUploading": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPackAllSyncedTitle": "All frames synced",
+  "framesPackSyncTitle": "Sync via my Google Drive",
+  "framesPackRelinked": "{count, plural, =1{1 frame's Drive link no longer works, so it is uploaded again.} other{{count} frames' Drive links no longer work, so they are uploaded again.}}",
+  "@framesPackRelinked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "framesPackSyncBody": "{count, plural, =1{1 local frame in \"{trip}\" will be shared with trip members. A small frame (up to 800 px) that is the same image as an Anitabi scene already on this phone uses that Anitabi link. The rest are uploaded to a folder for this trip in \"{folder}\" in your own Google Drive, shared as \"anyone with the link can view\" so trip members can load them.} other{{count} local frames in \"{trip}\" will be shared with trip members. A small frame (up to 800 px) that is the same image as an Anitabi scene already on this phone uses that Anitabi link. The rest are uploaded to a folder for this trip in \"{folder}\" in your own Google Drive, shared as \"anyone with the link can view\" so trip members can load them.}}",
+  "@framesPackSyncBody": {
+    "description": "folder is the app folder name in Google Drive.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "trip": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPackLinkPrivacy": "Anyone holding a link can view that image (or, with the folder's link, the trip's folder). Trip Planner uses the drive.file permission and only accesses files it creates.",
+  "framesPackLinkPrivacyShort": "Anyone holding a link can view that image (or, with the folder's link, the trip's folder). Trip Planner uses drive.file and only accesses files it creates.",
+  "framesPackDriveRemovalHint": "The files stay in your Google Drive until you remove them: in the trip's Members tab (Remove my frames from Google Drive) or in Settings. Deleting, unsharing or leaving the trip removes them too.",
+  "@framesPackDriveRemovalHint": {
+    "description": "Same text as driveRemovalHint in the sync feature."
+  },
+  "framesPackSyncBackground": "The upload runs in the background: you can keep using the app, switch apps or turn the screen off.",
+  "framesPackUploadQuality": "Upload quality",
+  "framesPackUploadSync": "Upload & sync",
+  "framesPackDriveConnectFailed": "Couldn't connect to Google Drive",
+  "framesPackUploading": "{count, plural, =1{Uploading 1 frame to Google Drive in the background.} other{Uploading {count} frames to Google Drive in the background.}}",
+  "@framesPackUploading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "framesPackCheckingLinks": "Checking shared links",
+  "framesPackCheckedLinks": "Checked {done} of {total} Drive links. Frames whose file is gone from Drive will be uploaded again.",
+  "@framesPackCheckedLinks": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "framesPackAlreadyDownloading": "Already downloading the frames of \"{trip}\".",
+  "@framesPackAlreadyDownloading": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPackAllOnPhone": "Every frame in \"{trip}\" is already on this phone.",
+  "@framesPackAllOnPhone": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPackDownloading": "{count, plural, =1{Downloading 1 frame in the background.} other{Downloading {count} frames in the background.}}",
+  "@framesPackDownloading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "framesPackCannotUploadTitle": "Cannot upload to trip",
+  "framesPackCannotUpload": "Only owners and editors of a shared trip can upload frames via Google Drive.",
+  "framesPackSignInToUpload": "Please sign in with Google before uploading frames to Google Drive.",
+  "framesPackUploadTitle": "Upload via my Google Drive",
+  "framesPackUploadBody": "Selected photos will be uploaded to a folder for this trip in \"{folder}\" in your own Google Drive, shared as \"anyone with the link can view\" so trip members can see them.",
+  "@framesPackUploadBody": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "framesPackChoosePhotos": "Choose photos",
+  "tripMembersLoadFailed": "Couldn't load who's in this trip: {error}",
+  "@tripMembersLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersSignedOut": "You're signed out. Sign in to sync this trip, see who's in it, or leave it.",
+  "tripMembersPlanTogether": "Plan this trip together",
+  "tripMembersPlanTogetherBody": "Invite friends with a link, a QR code or a 6-letter code. You choose whether they can edit or only view.",
+  "tripMembersInvitePeople": "Invite people",
+  "tripMembersSharedWithTrip": "Shared with the trip",
+  "tripMembersSharedDaysStops": "Days and stops",
+  "tripMembersSharedTimes": "Times and travel",
+  "tripMembersSharedTripNotes": "Trip notes",
+  "tripMembersSharedSpotFacts": "Spot facts",
+  "tripMembersOnlyYou": "Only you",
+  "tripMembersPrivateLibrary": "Your library",
+  "tripMembersPrivateNotes": "My notes",
+  "tripMembersPrivatePhotos": "Photos, visits & gallery frames",
+  "tripMembersPeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
+  "@tripMembersPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripMembersInvite": "Invite",
+  "tripMembersStopSharing": "Stop sharing",
+  "tripMembersLeaveTrip": "Leave trip",
+  "tripMembersLeaveNote": "You keep your own copy of the trip, as it is when you leave. It just stops syncing.",
+  "tripMembersStopSharingTitle": "Stop sharing {trip}?",
+  "@tripMembersStopSharingTitle": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersFailStopSharing": "Couldn't stop sharing",
+  "@tripMembersFailStopSharing": {
+    "description": "Start of an error message; tripMembersError* adds the reason."
+  },
+  "tripMembersGalleryFrames": "Custom gallery frames",
+  "tripMembersGalleryFramesEditor": "Gallery frames stay on each phone to avoid Firebase Storage egress fees. Sync them through your own Google Drive, or share a compact frames file offline.",
+  "tripMembersGalleryFramesViewer": "Gallery frames stay on each phone. Import a frames file shared by another trip member, or share your own local frames offline.",
+  "tripMembersFramesNotOnDrive": "{count, plural, =1{1 frame on this phone isn't on Google Drive yet.} other{{count} frames on this phone aren't on Google Drive yet.}}",
+  "@tripMembersFramesNotOnDrive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripMembersRemoveFromDrive": "Remove my frames from Google Drive",
+  "tripMembersDownloadCount": "{count, plural, =1{Download 1 frame for offline} other{Download {count} frames for offline}}",
+  "@tripMembersDownloadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripMembersDownloadFrames": "Download frames for offline",
+  "tripMembersImportFrames": "Import local frames",
+  "tripMembersLeaveTitle": "Leave {trip}?",
+  "@tripMembersLeaveTitle": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersLeaveBody": "You keep your own copy of the trip, as it is when you leave. It just stops syncing. To join again, you need a new invite.",
+  "tripMembersLeave": "Leave",
+  "tripMembersFailLeave": "Couldn't leave the trip",
+  "tripMembersLeft": "You left {trip}. Your copy is still here.",
+  "@tripMembersLeft": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersNobodyJoined": "Nobody else has joined, so it just becomes private again.",
+  "tripMembersNameList": "{names} and {last}",
+  "@tripMembersNameList": {
+    "description": "A list of member names: names = all but the last, joined with tripMembersNameSeparator.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersNameSeparator": ", ",
+  "@tripMembersNameSeparator": {
+    "description": "Separator between member names in a list."
+  },
+  "tripMembersKeepCopyThen": "{count, plural, =1{{who} keeps their own copy of the trip, as it is then. It just stops syncing.} other{{who} keep their own copy of the trip, as it is then. It just stops syncing.}}",
+  "@tripMembersKeepCopyThen": {
+    "description": "Under the Stop sharing button. who = member name(s), count = how many.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersKeepCopyNow": "{count, plural, =1{{who} keeps their own copy of the trip, as it is now. It just stops syncing.} other{{who} keep their own copy of the trip, as it is now. It just stops syncing.}}",
+  "@tripMembersKeepCopyNow": {
+    "description": "In the Stop sharing confirmation. who = member name(s), count = how many.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersRoleOwner": "Owner",
+  "tripMembersRoleEditor": "Can edit",
+  "tripMembersRoleViewer": "Can view",
+  "tripMembersYou": "You",
+  "@tripMembersYou": {
+    "description": "The user in the member list."
+  },
+  "tripMembersChangeRole": "Change what {name} can do",
+  "@tripMembersChangeRole": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersMakeViewOnly": "Make view only",
+  "tripMembersAllowEditing": "Allow editing",
+  "tripMembersMakeOwner": "Make owner",
+  "tripMembersRemoveFromTrip": "Remove from trip",
+  "tripMembersFailChangeRole": "Couldn't change what {name} can do",
+  "@tripMembersFailChangeRole": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersMakeOwnerTitle": "Make {name} the owner?",
+  "@tripMembersMakeOwnerTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersMakeOwnerBody": "{name} can then invite people, change what the others can do, and stop sharing. You stay in the trip and can still edit it.",
+  "@tripMembersMakeOwnerBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersFailMakeOwner": "Couldn't make {name} the owner",
+  "@tripMembersFailMakeOwner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersRemoveTitle": "Remove {name} from the trip?",
+  "@tripMembersRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersRemoveBody": "{name} keeps a copy of the trip as it is now, but it stops syncing.",
+  "@tripMembersRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersFailRemove": "Couldn't remove {name}",
+  "@tripMembersFailRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersInvitesLoadFailed": "Couldn't load your invites.",
+  "tripMembersInvites": "Invites",
+  "tripMembersInviteUntil": "{role} · until {date}",
+  "@tripMembersInviteUntil": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersFailStopInvite": "Couldn't stop the invite",
+  "tripMembersStopInvite": "Stop",
+  "@tripMembersStopInvite": {
+    "description": "Button that stops an open invite."
+  },
+  "tripMembersErrorOffline": "{failed}. You seem to be offline, and it needs a connection.",
+  "@tripMembersErrorOffline": {
+    "description": "failed is a tripMembersFail* message, such as \"Couldn't stop sharing\".",
+    "placeholders": {
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersErrorTimeout": "{failed}. The server didn't answer, so check your connection and try again.",
+  "@tripMembersErrorTimeout": {
+    "placeholders": {
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersErrorDenied": "{failed}. Your account isn't allowed to do that in this trip.",
+  "@tripMembersErrorDenied": {
+    "placeholders": {
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "tripMembersErrorOther": "{failed}: {error}",
+  "@tripMembersErrorOther": {
+    "placeholders": {
+      "failed": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerStopCount": "{count, plural, =1{1 stop} other{{count} stops}}",
+  "@plannerStopCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerBackupDay": "Backup day",
+  "@plannerBackupDay": {
+    "description": "A day kept aside, not yet part of the trip dates."
+  },
+  "plannerBackupTitled": "Backup · {title}",
+  "@plannerBackupTitled": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerBackup": "Backup",
+  "plannerFreeDaysBefore": "{count, plural, =1{After 1 free day} other{After {count} free days}}",
+  "@plannerFreeDaysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerNothingPlannedYet": "Nothing planned yet",
+  "plannerAddFromBacklog": "Add from backlog",
+  "@plannerAddFromBacklog": {
+    "description": "Backlog = the trip's stops that are on no day yet."
+  },
+  "plannerRemoveDay": "Remove this day",
+  "plannerAddStopsToDay": "Add stops to this day",
+  "plannerAddStopsHint": "Add places now — dates and times are optional.",
+  "plannerNothingPlannedForDay": "Nothing planned for this day yet.",
+  "plannerPinnedDate": "Pinned date",
+  "plannerPinDay": "Pin this day to a date",
+  "plannerDayOptions": "Day options",
+  "plannerNameDay": "Name this day",
+  "plannerRenameDay": "Rename this day",
+  "plannerMoveToBackup": "Move to backup days",
+  "plannerAddToTripAsLast": "Add to the trip as its last day",
+  "plannerRemoveDayMoveFirst": "Remove this day (move its stops first)",
+  "plannerMarkNotVisited": "Mark as not visited",
+  "plannerMarkVisited": "Mark as visited",
+  "plannerGroupSummary": "{count, plural, =1{1 stop} other{{count} stops}} · {visited} visited",
+  "@plannerGroupSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "visited": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerHideGroupStops": "Hide its stops",
+  "plannerShowGroupStops": "Show its stops",
+  "plannerMinutes": "{minutes} min",
+  "@plannerMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerMovedStopToBacklogUnnamed": "Moved the stop to the backlog.",
+  "plannerMovedToBacklog": "Moved {name} to the backlog.",
+  "@plannerMovedToBacklog": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerMovedGroupToBacklog": "{count, plural, =1{Moved {group} (1 stop) to the backlog.} other{Moved {group} ({count} stops) to the backlog.}}",
+  "@plannerMovedGroupToBacklog": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerRemoveDayNotEmpty": "Move this day's stops first, or put them back in the backlog.",
+  "plannerRemovedDay": "Removed {day}.",
+  "@plannerRemovedDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerLoadFailed": "Couldn't load the plan: {error}",
+  "@plannerLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerTripDeleted": "This trip was deleted.",
+  "plannerSwappedDays": "Swapped {first} and {second}.",
+  "@plannerSwappedDays": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerBackupDayAdded": "Added the backup day to the trip.",
+  "plannerMovedDayToBackup": "Moved {day} to the backup days.",
+  "@plannerMovedDayToBackup": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerNameDayTitle": "Name {day}",
+  "@plannerNameDayTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerRenameDayTitle": "Rename {day}",
+  "@plannerRenameDayTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerDayNameHint": "For example \"Uji\" or \"Rainy day\". Leave it empty to take the name off.",
+  "plannerAddDayShort": "+ Day",
+  "@plannerAddDayShort": {
+    "description": "Short tab label for the page that adds a day."
+  },
+  "plannerBacklog": "Backlog",
+  "@plannerBacklog": {
+    "description": "The trip's stops that are on no day yet."
+  },
+  "plannerPreviousDay": "Previous day",
+  "plannerNextDay": "Next day",
+  "plannerDropToBacklog": "Drop here to move it to the backlog",
+  "plannerAddDayN": "Add Day {n}",
+  "@plannerAddDayN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerNewDayNoDate": "It gets a date once the trip has a start date.",
+  "plannerNewDayDate": "It would be {date}.",
+  "@plannerNewDayDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerAddBackupDay": "Add a backup day",
+  "plannerDropForNewDay": "Or drop a stop here to start a new day with it.",
+  "plannerAllPlanned": "All planned",
+  "plannerNotPlannedCount": "{count} not planned",
+  "@plannerNotPlannedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerBacklogEditHint": "Hold a stop and drag it onto a day.",
+  "plannerBacklogHint": "Stops in this trip that are not on a day yet.",
+  "plannerGridEditHint": "Hold a day and drop it on another to swap them. The dates stay with their places. Pinned days stay where they are.",
+  "plannerDropToAddToTrip": "Drop to add it to the trip",
+  "plannerBackupDays": "Backup days",
+  "plannerNoBackupDays": "No backup days.",
+  "plannerDropToMakeBackup": "Drop to make it a backup day",
+  "plannerPinnedDayStays": "Pinned days stay in place. Unpin it in the day view to move it.",
+  "plannerNothingPlanned": "Nothing planned",
+  "plannerMoreLines": "+{count} more",
+  "@plannerMoreLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerNotOnDay": "Not on a day yet",
+  "plannerStopNumber": "Stop #{n}",
+  "@plannerStopNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerTimeRangeFixed": "{range} (fixed time)",
+  "@plannerTimeRangeFixed": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerOwnSpot": "Your own spot",
+  "plannerSpotFrom": "From {source}",
+  "@plannerSpotFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerFactWhen": "When",
+  "plannerFactGroup": "Group",
+  "plannerTookOutOfGroup": "Took {name} out of {group}.",
+  "@plannerTookOutOfGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerTakeOutOfGroup": "Take out of the group",
+  "plannerFactTime": "Time",
+  "plannerAddTime": "Add time (optional)",
+  "plannerFactStarts": "Starts",
+  "plannerStartFixed": "fixed",
+  "plannerStartOfDay": "start of the day",
+  "plannerStartAfterPrevious": "after the stop before",
+  "plannerChangeTime": "Change",
+  "plannerSetTime": "Set a time",
+  "plannerClearFixedTime": "Clear the fixed time",
+  "plannerStartsTooEarly": "Starts before the stop before it is done ({time}).",
+  "@plannerStartsTooEarly": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerFactStay": "Stay",
+  "plannerStayShorter": "5 minutes shorter",
+  "plannerStayLonger": "5 minutes longer",
+  "plannerFactTravel": "Travel on",
+  "plannerTravelLess": "5 minutes less travel",
+  "plannerTravelMore": "5 minutes more travel",
+  "plannerTravelToNext": "{minutes} min to the next stop",
+  "@plannerTravelToNext": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerFactTripNote": "Trip note",
+  "plannerFactAddress": "Address",
+  "plannerFactAbout": "About",
+  "plannerFactGettingThere": "Getting there",
+  "plannerFactHours": "Hours",
+  "plannerOpenStopPage": "Open stop page",
+  "plannerMoveToBacklog": "Move to backlog",
+  "plannerRemoveFromTrip": "Remove from the trip",
+  "plannerMovesWithGroup": "It moves with its group. Take it out of the group to move it on its own.",
+  "plannerAddToDay": "Add to a day",
+  "plannerMoveToAnotherDay": "Move to another day",
+  "plannerMovedToDay": "Moved {name} to {day}.",
+  "@plannerMovedToDay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerRemoveStopTitle": "Remove “{name}”?",
+  "@plannerRemoveStopTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerRemoveStopBody": "It goes for everyone in the trip. Your library is not changed.",
+  "plannerRemoveStopBodyOnDay": "It goes for everyone in the trip, and comes off {day}. Your library is not changed.",
+  "@plannerRemoveStopBodyOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerRemovedStop": "Removed {name}.",
+  "@plannerRemovedStop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerStartTime": "Start time",
+  "plannerPinPickBetween": "Pick a date between {from} and {to}.",
+  "@plannerPinPickBetween": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPinPickFrom": "Pick a date on {date} or later.",
+  "@plannerPinPickFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPinPickUntil": "Pick a date on {date} or earlier.",
+  "@plannerPinPickUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPinPickAny": "Pick a date on any date.",
+  "plannerPinNextPinned": "{day} is pinned to {date}, and the days in between need dates of their own.",
+  "@plannerPinNextPinned": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPinPickerHelp": "Pin {day} to",
+  "@plannerPinPickerHelp": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerDayPinned": "{day} is pinned to {date}.",
+  "@plannerDayPinned": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerChangePinTitle": "Change the date of {day}",
+  "@plannerChangePinTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPinTitle": "Pin {day} to a date",
+  "@plannerPinTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPinExplain": "A pinned day keeps its date and stays in place, for events and reservations. The days after it continue from that date.",
+  "plannerPinRangeEmpty": "This day can't be pinned right now.",
+  "plannerDayUnpinned": "{day} is no longer pinned.",
+  "@plannerDayUnpinned": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerUnpin": "Unpin",
+  "plannerPickDate": "Pick a date",
+  "plannerAddToDayTitle": "Add to {day}",
+  "@plannerAddToDayTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerBacklogEmpty": "Every stop in this trip is on a day. Add places from your library or pick a new spot on the map.",
+  "plannerErrorNegativeStay": "A stay can't be negative.",
+  "plannerErrorNegativeTime": "A time can't be negative.",
+  "plannerErrorNegativeTravel": "Travel time can't be negative.",
+  "plannerErrorPinnedDay": "Pinned days stay in place. Unpin the day first."
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/schedule_logic.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../models/planner_view.dart';
@@ -40,6 +41,7 @@ class PlannerGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final next = view.nextDayDate;
 
     Widget grid(List<Widget> children) => GridView.count(
@@ -59,7 +61,7 @@ class PlannerGrid extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'Hold a day and drop it on another to swap them. The dates stay with their places. Pinned days stay where they are.',
+              l10n.plannerGridEditHint,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
@@ -68,19 +70,19 @@ class PlannerGrid extends StatelessWidget {
           if (editing)
             _AddTile(
               key: const Key('addDayTile'),
-              label: 'Add Day ${view.datedDays.length + 1}',
-              detail: next == null ? null : DateFormat.MMMEd().format(next),
-              dropHint: 'Drop to add it to the trip',
+              label: l10n.plannerAddDayN(view.datedDays.length + 1),
+              detail: next == null ? null : DateFormat.MMMEd(context.dateLocale).format(next),
+              dropHint: l10n.plannerDropToAddToTrip,
               accepts: (id) => view.dayById(id)?.isBackup ?? false,
               onDrop: (id) => onMoveToTrip(view.dayById(id)!),
               onTap: onAddDay,
             ),
         ]),
-        const _Divider(label: 'Backup days'),
+        _Divider(label: l10n.plannerBackupDays),
         if (!editing && view.backupDays.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text('No backup days.', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(l10n.plannerNoBackupDays, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           )
         else
           grid([
@@ -88,8 +90,8 @@ class PlannerGrid extends StatelessWidget {
             if (editing)
               _AddTile(
                 key: const Key('addBackupTile'),
-                label: 'Add a backup day',
-                dropHint: 'Drop to make it a backup day',
+                label: l10n.plannerAddBackupDay,
+                dropHint: l10n.plannerDropToMakeBackup,
                 accepts: (id) {
                   final d = view.dayById(id);
                   return d != null && !d.isBackup && !d.isPinned;
@@ -98,15 +100,15 @@ class PlannerGrid extends StatelessWidget {
                 onTap: onAddBackup,
               ),
           ]),
-        const _Divider(label: 'Backlog'),
+        _Divider(label: l10n.plannerBacklog),
         grid([
           _Tile(
             dashed: true,
             current: false,
             onTap: onOpenBacklog,
             child: _Summary(
-              title: 'Backlog',
-              detail: view.backlog.isEmpty ? 'All planned' : '${view.backlog.length} not planned',
+              title: l10n.plannerBacklog,
+              detail: view.backlog.isEmpty ? l10n.plannerAllPlanned : l10n.plannerNotPlannedCount(view.backlog.length),
               lines: [for (final s in view.backlog) s.name],
             ),
           ),
@@ -116,17 +118,18 @@ class PlannerGrid extends StatelessWidget {
   }
 
   Widget _block(BuildContext context, PlannerDay day) {
+    final l10n = context.l10n;
     final date = day.date;
     final rawTitle = day.day.title?.trim();
     final title = (rawTitle != null && rawTitle.isNotEmpty) ? rawTitle : null;
     final detailParts = <String>[
-      if (date != null) DateFormat.MMMEd().format(date),
+      if (date != null) DateFormat.MMMEd(context.dateLocale).format(date),
       ?title,
     ];
     final summary = _Summary(
-      title: day.isBackup ? 'Backup' : dayLabel(day),
+      title: day.isBackup ? l10n.plannerBackup : dayLabel(day, l10n),
       detail: day.isBackup ? title : (detailParts.isEmpty ? null : detailParts.join(' · ')),
-      note: freeDaysLabel(day),
+      note: freeDaysLabel(day, l10n),
       pinned: day.isPinned,
       pinConflict: day.pinConflict,
       lines: [for (final it in day.items) it.stop.name],
@@ -138,7 +141,7 @@ class PlannerGrid extends StatelessWidget {
       today: !day.isBackup && date == normalizeDateOnly(DateTime.now()),
       onTap: () => onOpenDay(day),
       onLongPress: editing && day.isPinned
-          ? () => onNotice('Pinned days stay in place. Unpin it in the day view to move it.')
+          ? () => onNotice(l10n.plannerPinnedDayStays)
           : null,
       child: summary,
     );
@@ -214,7 +217,7 @@ class _Summary extends StatelessWidget {
         if (detail case final d? when d.isNotEmpty) Text(d, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
         if (note != null) Text(note!, style: theme.textTheme.bodySmall?.copyWith(color: p.vermilion)),
         const SizedBox(height: 6),
-        if (lines.isEmpty) Text('Nothing planned', style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+        if (lines.isEmpty) Text(context.l10n.plannerNothingPlanned, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
         for (final line in lines.take(2))
           Row(
             children: [
@@ -227,7 +230,7 @@ class _Summary extends StatelessWidget {
               Expanded(child: Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium)),
             ],
           ),
-        if (lines.length > 2) Text('+${lines.length - 2} more', style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+        if (lines.length > 2) Text(context.l10n.plannerMoreLines(lines.length - 2), style: theme.textTheme.bodySmall?.copyWith(color: muted)),
       ],
     );
   }

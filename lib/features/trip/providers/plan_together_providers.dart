@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/locale_provider.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../sharing/providers/group_sharing_providers.dart';
@@ -45,6 +46,7 @@ int _cutoffMs() => DateTime.now().subtract(trashWindow).millisecondsSinceEpoch;
 /// purged them (no deleter), aren't listed.
 final deletedDaysProvider = StreamProvider.autoDispose.family<List<TrashEntry>, String>((ref, tripId) {
   final db = ref.watch(databaseProvider);
+  final l10n = ref.watch(appL10nProvider);
   final query = db.select(db.tripDays)
     ..where((d) =>
         d.tripId.equals(tripId) &
@@ -68,8 +70,13 @@ final deletedDaysProvider = StreamProvider.autoDispose.family<List<TrashEntry>, 
         kind: 'day',
         id: day.id,
         tripId: tripId,
-        title: title == null || title.isEmpty ? 'A day' : title,
-        detail: names.isEmpty ? 'No stops planned' : 'With ${stopNames(names)}',
+        title: title == null || title.isEmpty ? l10n.trashEntryDayFallback : title,
+        detail: switch (names) {
+          [] => l10n.trashEntryNoStops,
+          [final a] => l10n.trashEntryWithOne(a),
+          [final a, final b] => l10n.trashEntryWithTwo(a, b),
+          _ => l10n.trashEntryWithMany(names.first, names.length - 1),
+        },
         deletedAt: day.deletedAt!,
         deletedBy: day.updatedBy,
       ));
@@ -131,11 +138,12 @@ final deletedTripsProvider = StreamProvider.autoDispose<List<Trip>>((ref) {
 /// "you", a member's name, or "someone" for [userId].
 final memberNameProvider = Provider.autoDispose.family<String, ({String tripId, String? userId})>((ref, key) {
   final me = ref.watch(currentUserIdProvider);
-  if (key.userId == null || key.userId!.isEmpty) return 'Someone';
-  if (key.userId == me) return 'You';
+  final l10n = ref.watch(appL10nProvider);
+  if (key.userId == null || key.userId!.isEmpty) return l10n.memberNameSomeone;
+  if (key.userId == me) return l10n.memberNameYou;
   final members = ref.watch(tripMembersProvider(key.tripId)).valueOrNull;
   final name = members?.where((m) => m.userId == key.userId).firstOrNull?.displayName.trim();
-  return name == null || name.isEmpty ? 'A former member' : name;
+  return name == null || name.isEmpty ? l10n.memberNameFormer : name;
 });
 
 /// The trip's activity log (What changed), newest first.

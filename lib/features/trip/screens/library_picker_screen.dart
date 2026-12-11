@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../library/providers/place_providers.dart';
 import '../../library/widgets/spot_thumb.dart';
@@ -42,7 +43,7 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
     switch (result) {
       case Success(:final value):
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(value == 1 ? 'Added 1 stop.' : 'Added $value stops.')),
+          SnackBar(content: Text(context.l10n.libraryPickerAdded(value))),
         );
         if (context.canPop()) {
           context.pop();
@@ -50,13 +51,14 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
           context.go('/trips/${widget.tripId}/stops');
         }
       case Failure(:final error):
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Couldn't add the stops: $error")));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.libraryPickerAddFailed(error))));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final placesAsync = ref.watch(placesListProvider('saved'));
     final inTrip = {
       for (final s in ref.watch(tripStopsProvider(widget.tripId)).valueOrNull ?? const <Stop>[]) s.placeKey,
@@ -66,18 +68,17 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
     final validTargetDayId = _targetDayId != null && days.any((d) => d.day.id == _targetDayId) ? _targetDayId : null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add from library')),
+      appBar: AppBar(title: Text(l10n.libraryPickerTitle)),
       body: placesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("Couldn't load your library: $e")),
+        error: (e, _) => Center(child: Text(l10n.libraryPickerLoadFailed('$e'))),
         data: (places) {
           if (places.isEmpty) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(
-                  'Your library is empty. Places you save show up here, so you can add them to any trip. '
-                  'For now, add a new spot from the map instead.',
+                  l10n.libraryPickerEmpty,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
@@ -94,7 +95,7 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
                 child: TextField(
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.search),
-                    hintText: 'Search ${places.length} places',
+                    hintText: l10n.libraryPickerSearchHint(places.length),
                     isDense: true,
                   ),
                   onChanged: (v) => setState(() => _query = v),
@@ -131,8 +132,8 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
                       title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                       subtitle: Text(
                         already
-                            ? (picked ? 'Already in this trip, added again as a second stop' : 'Already in this trip')
-                            : (place.address ?? place.source ?? 'Saved place'),
+                            ? (picked ? l10n.libraryPickerAlreadyAgain : l10n.libraryPickerAlready)
+                            : (place.address ?? place.source ?? l10n.libraryPickerSavedPlace),
                       ),
                     );
                   },
@@ -155,19 +156,19 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
                   child: Row(
                     children: [
                       Text(
-                        'Add to:',
+                        l10n.libraryPickerAddTo,
                         style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                       const SizedBox(width: 8),
                       ChoiceChip(
-                        label: const Text('Backlog'),
+                        label: Text(l10n.libraryPickerBacklog),
                         selected: validTargetDayId == null,
                         onSelected: _saving ? null : (_) => setState(() => _targetDayId = null),
                       ),
                       for (final d in days) ...[
                         const SizedBox(width: 6),
                         ChoiceChip(
-                          label: Text(dayName(d)),
+                          label: Text(dayName(d, context.l10n)),
                           selected: validTargetDayId == d.day.id,
                           onSelected: _saving ? null : (_) => setState(() => _targetDayId = d.day.id),
                         ),
@@ -179,11 +180,7 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
               ],
               FilledButton(
                 onPressed: _selected.isEmpty || _saving ? null : () => _add(validTargetDayId),
-                child: Text(_selected.isEmpty
-                    ? 'Pick places to add'
-                    : _selected.length == 1
-                        ? 'Add 1 stop'
-                        : 'Add ${_selected.length} stops'),
+                child: Text(_selected.isEmpty ? l10n.libraryPickerPick : l10n.libraryPickerAddStops(_selected.length)),
               ),
             ],
           ),

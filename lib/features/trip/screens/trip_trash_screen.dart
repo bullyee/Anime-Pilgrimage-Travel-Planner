@@ -4,19 +4,25 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../sharing/providers/group_sharing_providers.dart';
 import '../providers/plan_together_providers.dart';
 import '../providers/trip_providers.dart';
 import '../../../shared/widgets/up_button.dart';
 
-/// "today", "yesterday", "3 days ago", or the date.
-String deletedWhen(DateTime at, {DateTime? now}) {
+/// "today", "yesterday", "3 days ago", or the date, in the UI language: the
+/// "when" that [AppLocalizations.tripTrashDeletedBy] and friends slot in.
+String deletedWhen(BuildContext context, DateTime at, {DateTime? now}) {
   final today = DateUtils.dateOnly(now ?? DateTime.now());
   final days = today.difference(DateUtils.dateOnly(at)).inDays;
-  if (days <= 0) return 'today';
-  if (days == 1) return 'yesterday';
-  if (days < 7) return '$days days ago';
-  return 'on ${DateFormat.MMMd().format(at)}';
+  final kind = days <= 0
+      ? 'today'
+      : days == 1
+          ? 'yesterday'
+          : days < 7
+              ? 'ago'
+              : 'date';
+  return context.l10n.tripTrashWhen(kind, days, DateFormat.MMMd(context.dateLocale).format(at));
 }
 
 /// A trip's trash: the days and stops deleted in the last 30 days, with who
@@ -40,7 +46,7 @@ class TripTrashScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Recently deleted'),
+            Text(context.l10n.tripPlanRecentlyDeleted),
             if (trip != null)
               Text(trip.title,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -51,12 +57,12 @@ class TripTrashScreen extends ConsumerWidget {
       ),
       body: trash.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("Couldn't load the deleted items: $e")),
+        error: (e, _) => Center(child: Text(context.l10n.tripTrashLoadFailed('$e'))),
         data: (entries) {
           if (entries.isEmpty) {
-            return const _Empty(
+            return _Empty(
               icon: Icons.delete_outline,
-              text: 'Nothing deleted in the last 30 days.\nDeleted days and stops wait here for 30 days.',
+              text: context.l10n.tripTrashEmpty,
             );
           }
           return ListView(
@@ -65,9 +71,7 @@ class TripTrashScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Text(
-                  canEdit
-                      ? 'Deleted days and stops stay here for 30 days. Restore puts them back where they were, with their schedule.'
-                      : 'Deleted days and stops stay here for 30 days. People who can edit the trip can restore them.',
+                  canEdit ? context.l10n.tripTrashIntroEditor : context.l10n.tripTrashIntroViewer,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
@@ -97,6 +101,7 @@ class _TrashTileState extends ConsumerState<_TrashTile> {
     final entry = widget.entry;
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     try {
       final repo = ref.read(tripRepositoryProvider);
       if (entry.kind == 'day') {
@@ -104,9 +109,10 @@ class _TrashTileState extends ConsumerState<_TrashTile> {
       } else {
         await repo.restoreStop(entry.id, window: trashWindow);
       }
-      messenger.showSnackBar(SnackBar(content: Text('Restored ${entry.kind == 'day' ? 'the day' : entry.title}.')));
+      messenger.showSnackBar(
+          SnackBar(content: Text(entry.kind == 'day' ? l10n.tripTrashRestoredDay : l10n.tripTrashRestored(entry.title))));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text("Couldn't restore it: $e")));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.tripTrashRestoreFailed('$e'))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -120,18 +126,19 @@ class _TrashTileState extends ConsumerState<_TrashTile> {
     final left = entry.daysLeft(DateTime.now());
     final lines = [
       if (entry.detail != null && entry.detail!.isNotEmpty) entry.detail!,
-      '$who deleted it ${deletedWhen(entry.deletedAt)} · ${left == 1 ? '1 day' : '$left days'} left',
+      context.l10n.tripTrashDeletedBy(left, who, deletedWhen(context, entry.deletedAt)),
     ];
     return ListTile(
       key: Key('trash_${entry.id}'),
       leading: Icon(entry.kind == 'day' ? Icons.calendar_today_outlined : Icons.place_outlined),
-      title: Text(entry.kind == 'day' ? 'Day: ${entry.title}' : entry.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(entry.kind == 'day' ? context.l10n.tripTrashDayTitle(entry.title) : entry.title,
+          maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(lines.join('\n'), style: theme.textTheme.bodySmall),
       isThreeLine: lines.length > 1,
       trailing: widget.canRestore
           ? (_busy
               ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
-              : TextButton(onPressed: _restore, child: const Text('Restore')))
+              : TextButton(onPressed: _restore, child: Text(context.l10n.commonRestore)))
           : null,
     );
   }
@@ -147,13 +154,13 @@ class DeletedTripsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final trips = ref.watch(deletedTripsProvider);
     return Scaffold(
-      appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/trips'), title: const Text('Recently deleted trips')),
+      appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/trips'), title: Text(context.l10n.tripTrashTripsTitle)),
       body: trips.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("Couldn't load the deleted trips: $e")),
+        error: (e, _) => Center(child: Text(context.l10n.tripTrashTripsLoadFailed('$e'))),
         data: (list) {
           if (list.isEmpty) {
-            return const _Empty(icon: Icons.delete_outline, text: 'No trips deleted in the last 30 days.');
+            return _Empty(icon: Icons.delete_outline, text: context.l10n.tripTrashTripsEmpty);
           }
           return ListView(
             padding: const EdgeInsets.only(bottom: 24),
@@ -161,7 +168,7 @@ class DeletedTripsScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Text(
-                  'A deleted trip stays here for 30 days. Restoring a shared trip brings it back for everyone in it.',
+                  context.l10n.tripTrashTripsIntro,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
@@ -191,14 +198,15 @@ class _DeletedTripTileState extends ConsumerState<_DeletedTripTile> {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final l10n = context.l10n;
     try {
       await ref.read(tripRepositoryProvider).restoreTrip(trip.id, window: trashWindow);
       messenger.showSnackBar(SnackBar(
-        content: Text('Restored “${trip.title}”.'),
-        action: SnackBarAction(label: 'Open', onPressed: () => router.push('/trips/${trip.id}')),
+        content: Text(l10n.tripTrashRestoredTrip(trip.title)),
+        action: SnackBarAction(label: l10n.tripTrashOpen, onPressed: () => router.push('/trips/${trip.id}')),
       ));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text("Couldn't restore the trip: $e")));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.tripTrashTripRestoreFailed('$e'))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -214,11 +222,13 @@ class _DeletedTripTileState extends ConsumerState<_DeletedTripTile> {
       leading: Icon(shared ? Icons.group_outlined : Icons.luggage_outlined),
       title: Text(trip.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        'Deleted ${deletedWhen(trip.deletedAt!)} · ${left == 1 ? '1 day' : '$left days'} left${shared ? ' · Shared' : ''}',
+        shared
+            ? context.l10n.tripTrashTripDeletedShared(left, deletedWhen(context, trip.deletedAt!))
+            : context.l10n.tripTrashTripDeleted(left, deletedWhen(context, trip.deletedAt!)),
       ),
       trailing: _busy
           ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
-          : TextButton(onPressed: _restore, child: const Text('Restore')),
+          : TextButton(onPressed: _restore, child: Text(context.l10n.commonRestore)),
     );
   }
 }

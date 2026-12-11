@@ -948,6 +948,2144 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get commonSave => '儲存';
+
+  @override
+  String get commonRemove => '移除';
+
+  @override
+  String get commonRename => '重新命名';
+
+  @override
+  String get commonClose => '關閉';
+
+  @override
+  String get commonRestore => '還原';
+
+  @override
+  String get commonBack => '返回';
+
+  @override
+  String get commonMore => '更多';
+
+  @override
+  String get commonSearch => '搜尋';
+
+  @override
+  String get commonNotNow => '先不要';
+
+  @override
+  String get commonOk => '確定';
+
+  @override
+  String get commonUndo => '復原';
+
+  @override
+  String get commonAdd => '新增';
+
+  @override
+  String get commonEdit => '編輯';
+
+  @override
+  String get tripListTitle => '我的行程';
+
+  @override
+  String get tripListRecentlyDeleted => '最近刪除';
+
+  @override
+  String get tripListJoin => '加入行程';
+
+  @override
+  String get tripListAccount => '帳號';
+
+  @override
+  String tripListLoadFailed(String error) {
+    return '載入不了你的行程：$error';
+  }
+
+  @override
+  String get tripListFilterAll => '全部';
+
+  @override
+  String get tripListFilterShared => '共享';
+
+  @override
+  String get tripListFilterPrivate => '私人';
+
+  @override
+  String get tripListNewTrip => '新行程';
+
+  @override
+  String tripListCreateFailed(String error) {
+    return '建立不了行程：$error';
+  }
+
+  @override
+  String get tripListNoShared => '還沒有共享行程';
+
+  @override
+  String get tripListNoSharedHint => '和朋友共享、或用邀請加入的行程會出現在這裡。';
+
+  @override
+  String get tripListNoPrivate => '沒有私人行程';
+
+  @override
+  String get tripListNoPrivateHint => '只有你看得到的行程會出現在這裡。';
+
+  @override
+  String get tripListEmptyTitle => '還沒有行程';
+
+  @override
+  String get tripListEmptyBody => '幫行程取個名字、選好日期，再加入想去的地點。';
+
+  @override
+  String get tripListJoinWithInvite => '用邀請加入行程';
+
+  @override
+  String get tripListSectionOngoing => '進行中';
+
+  @override
+  String get tripListSectionComingUp => '即將出發';
+
+  @override
+  String get tripListSectionUndated => '還沒定日期';
+
+  @override
+  String get tripListSectionFinished => '已結束';
+
+  @override
+  String get tripCardNoDates => '還沒定日期';
+
+  @override
+  String get tripCardMembersOnlyYou => '目前只有你';
+
+  @override
+  String tripCardMembersOne(String name) {
+    return '你和 $name';
+  }
+
+  @override
+  String tripCardMembersTwo(String a, String b) {
+    return '你、$a 和 $b';
+  }
+
+  @override
+  String tripCardMembersMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你和其他 $count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripCardShared => '共享';
+
+  @override
+  String tripCardStarts(String date) {
+    return '$date 出發';
+  }
+
+  @override
+  String get tripFormFirstDayHelp => '行程第一天';
+
+  @override
+  String get tripFormEditTitle => '編輯行程';
+
+  @override
+  String get tripFormName => '名稱';
+
+  @override
+  String get tripFormNameHint => '京都聖地巡禮';
+
+  @override
+  String get tripFormDescription => '說明（可以不填）';
+
+  @override
+  String get tripFormDescriptionHint => '這趟行程的主題';
+
+  @override
+  String get tripFormStartDate => '出發日';
+
+  @override
+  String get tripFormDecideLater => '之後再決定';
+
+  @override
+  String get tripFormClearStartDate => '拿掉出發日';
+
+  @override
+  String get tripFormDays => '天數';
+
+  @override
+  String get tripFormOneDayFewer => '少一天';
+
+  @override
+  String get tripFormOneMoreDay => '多一天';
+
+  @override
+  String get tripFormDatesLater => '日期可以之後再設。天數可以在時間表裡增減。';
+
+  @override
+  String tripFormEnds(String date) {
+    return '$date 結束。天數可以在時間表裡增減。';
+  }
+
+  @override
+  String get tripFormDaysInPlanner => '天數在時間表裡增減。';
+
+  @override
+  String get tripFormCreate => '建立行程';
+
+  @override
+  String get tripErrorNeedName => '幫行程取個名字。';
+
+  @override
+  String tripErrorDayCount(int max) {
+    return '行程可以有 1 到 $max 天。';
+  }
+
+  @override
+  String get tripErrorTripGone => '這趟行程已經不在了。';
+
+  @override
+  String tripErrorPinnedTooEarlyNoDate(int day) {
+    return '第 $day 天固定在更早的日期，比這個出發日還早。請選更早的出發日，或先取消固定那一天。';
+  }
+
+  @override
+  String tripErrorPinnedTooEarly(int day, String date) {
+    return '第 $day 天固定在 $date，比這個出發日還早。請選更早的出發日，或先取消固定那一天。';
+  }
+
+  @override
+  String tripErrorDescriptionTooLong(int max) {
+    return '說明最多 $max 個字。';
+  }
+
+  @override
+  String get tripErrorNeedStopName => '幫站點取個名字。';
+
+  @override
+  String tripErrorNoteTooLong(int max) {
+    return '行程筆記最多 $max 個字。';
+  }
+
+  @override
+  String get tripErrorNeedSpotName => '幫地點取個名字。';
+
+  @override
+  String get tripErrorStopGone => '這個站點已經不在行程裡了。';
+
+  @override
+  String get tripErrorDuplicateImageLink => '這個站點已經有這個圖片連結了。';
+
+  @override
+  String get tripErrorFrameNotOnStop => '這裡只能移除這個站點的參考圖。';
+
+  @override
+  String tripErrorSpotNoteTooLong(int max) {
+    return '機位備註最多 $max 個字。';
+  }
+
+  @override
+  String get tripErrorGroupNeedsTwo => '至少選兩個站點才能分組。';
+
+  @override
+  String get tripErrorMergeNeedsTwo => '至少選兩個站點才能合併。';
+
+  @override
+  String tripErrorMergedNoteTooLong(int max) {
+    return '合併後的行程筆記會超過 $max 個字，請先縮短。';
+  }
+
+  @override
+  String get tripErrorKeptStopGone => '要保留的站點已經不在了。';
+
+  @override
+  String get tripErrorNeedGroupName => '幫群組取個名字。';
+
+  @override
+  String tripErrorGroupNameTooLong(int max) {
+    return '群組名稱最多 $max 個字。';
+  }
+
+  @override
+  String get trashEntryDayFallback => '某一天';
+
+  @override
+  String get trashEntryNoStops => '沒有排站點';
+
+  @override
+  String trashEntryWithOne(String name) {
+    return '有 $name';
+  }
+
+  @override
+  String trashEntryWithTwo(String a, String b) {
+    return '有 $a 和 $b';
+  }
+
+  @override
+  String trashEntryWithMany(String first, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $first 等 $count 個以上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memberNameSomeone => '有人';
+
+  @override
+  String get memberNameYou => '你';
+
+  @override
+  String get memberNameFormer => '已離開的成員';
+
+  @override
+  String get tripSyncPending => '還沒同步';
+
+  @override
+  String get tripSyncOffline => '離線中。恢復連線後會同步變更';
+
+  @override
+  String get tripSyncError => '無法同步這趟行程。你的變更還保留在這支手機上';
+
+  @override
+  String get tripArrivalGetting => '正在取得這趟行程的天數和站點…';
+
+  @override
+  String tripArrivalDriveFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 張分享在 Google 雲端硬碟的參考圖還不在這支手機上，要下載嗎？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripArrivalDownload => '下載';
+
+  @override
+  String get tripArrivalDownloading => '正在背景下載參考圖，進度可以在「成員」分頁查看。';
+
+  @override
+  String tripPlanLoadFailed(String error) {
+    return '無法載入這趟行程：$error';
+  }
+
+  @override
+  String get tripPlanDeleted => '這趟行程已刪除。';
+
+  @override
+  String tripPlanDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripPlanViewOnly => '僅供檢視';
+
+  @override
+  String get tripPlanEditTrip => '編輯行程';
+
+  @override
+  String get tripPlanExportGpx => '匯出路線（GPX）';
+
+  @override
+  String get tripPlanExportGeoJson => '匯出路線（GeoJSON）';
+
+  @override
+  String get tripPlanRecentlyDeleted => '最近刪除';
+
+  @override
+  String get tripPlanDeleteTrip => '刪除行程';
+
+  @override
+  String get tripPlanLeaveTrip => '退出行程';
+
+  @override
+  String get tripPlanPilgrimageMap => '巡禮地圖';
+
+  @override
+  String get tripPlanInvitePeople => '邀請成員';
+
+  @override
+  String tripPlanDeleteTitle(String title) {
+    return '刪除「$title」？';
+  }
+
+  @override
+  String get tripPlanDeleteBodyShared =>
+      '裡面的天數、站點和日程也會一起刪除，所有成員都看不到。30 天內可以到「我的行程 → 最近刪除」還原。';
+
+  @override
+  String get tripPlanDeleteBody => '裡面的天數、站點和日程也會一起刪除。30 天內可以到「我的行程 → 最近刪除」還原。';
+
+  @override
+  String tripPlanDeleteFailed(String error) {
+    return '無法刪除行程：$error';
+  }
+
+  @override
+  String get tripPlanStillLoading => '行程資料還在載入。';
+
+  @override
+  String get tripPlanExportNoCoordinates => '這趟行程的站點都沒有座標，沒辦法匯出。';
+
+  @override
+  String tripPlanExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已匯出 $count 個站點。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripPlanExportedSkipped(int count, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已匯出 $count 個站點（略過 $skipped 個沒有座標的站點）。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripPlanExportFailed(String error) {
+    return '無法匯出路線：$error';
+  }
+
+  @override
+  String get dayMapLocationOff => '這台裝置的定位服務已關閉。';
+
+  @override
+  String get dayMapLocationDenied => '沒有定位權限。';
+
+  @override
+  String get dayMapNoLocation => '無法取得 GPS 位置。';
+
+  @override
+  String dayMapLocationFailed(String error) {
+    return '無法取得 GPS 位置：$error';
+  }
+
+  @override
+  String dayMapStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個站點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayMapSignInToEdit => '請先登入才能修改共享行程。';
+
+  @override
+  String get dayMapMarkedVisited => '已在行程中標為去過。';
+
+  @override
+  String get dayMapMarkedVisitedAndLogged => '已在行程中標為去過，也記進你的造訪紀錄。';
+
+  @override
+  String get dayMapUnmarkedVisited => '已取消「去過」。';
+
+  @override
+  String dayMapLoadTripFailed(String error) {
+    return '無法載入行程：$error';
+  }
+
+  @override
+  String get dayMapTripUnavailable => '無法開啟這趟行程。';
+
+  @override
+  String dayMapLoadPlanFailed(String error) {
+    return '無法載入日程：$error';
+  }
+
+  @override
+  String get dayMapNoPlan => '這趟行程還沒有日程。';
+
+  @override
+  String get dayMapFitRoute => '顯示整條路線';
+
+  @override
+  String get dayMapCenterOnMe => '移到我的位置';
+
+  @override
+  String get dayMapEmptyDayTitle => '這天沒有站點';
+
+  @override
+  String get dayMapEmptyDayBody => '從日程加入站點，或選另一天來看它的巡禮地圖。';
+
+  @override
+  String get dayMapNoStops => '沒有站點';
+
+  @override
+  String dayMapAllVisited(int count) {
+    return '🎉 $count 個都去過了！';
+  }
+
+  @override
+  String dayMapVisitedProgress(int done, int total, int left) {
+    return '去過 $done／$total · 還剩 $left';
+  }
+
+  @override
+  String dayMapDayToday(String day) {
+    return '$day（今天）';
+  }
+
+  @override
+  String dayMapGroupPosition(String group, int position, int total) {
+    return '$group · 第 $position／$total 站';
+  }
+
+  @override
+  String get dayMapPreviousInGroup => '群組中的上一站';
+
+  @override
+  String get dayMapNextInGroup => '群組中的下一站';
+
+  @override
+  String get dayMapVisited => '去過';
+
+  @override
+  String get dayMapMarkVisited => '標為去過';
+
+  @override
+  String get dayMapTakePhoto => '拍照';
+
+  @override
+  String get dayMapStopDetails => '站點詳情';
+
+  @override
+  String tripTrashWhen(String kind, int days, String date) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'today': '今天',
+      'yesterday': '昨天',
+      'ago': '$days 天前',
+      'other': '$date',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashLoadFailed(String error) {
+    return '無法載入已刪除的項目：$error';
+  }
+
+  @override
+  String get tripTrashEmpty => '過去 30 天沒有刪除任何東西。\n刪除的天數和站點會在這裡保留 30 天。';
+
+  @override
+  String get tripTrashIntroEditor => '刪除的天數和站點會保留 30 天。還原後會放回原本的位置，日程也會一起回來。';
+
+  @override
+  String get tripTrashIntroViewer => '刪除的天數和站點會保留 30 天。能編輯行程的成員可以還原。';
+
+  @override
+  String get tripTrashRestoredDay => '已還原這一天。';
+
+  @override
+  String tripTrashRestored(String name) {
+    return '已還原「$name」。';
+  }
+
+  @override
+  String tripTrashRestoreFailed(String error) {
+    return '無法還原：$error';
+  }
+
+  @override
+  String tripTrashDeletedBy(int left, String who, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$who $when刪除 · 還剩 $left 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashDayTitle(String title) {
+    return '天：$title';
+  }
+
+  @override
+  String get tripTrashTripsTitle => '最近刪除的行程';
+
+  @override
+  String tripTrashTripsLoadFailed(String error) {
+    return '無法載入已刪除的行程：$error';
+  }
+
+  @override
+  String get tripTrashTripsEmpty => '過去 30 天沒有刪除任何行程。';
+
+  @override
+  String get tripTrashTripsIntro => '刪除的行程會在這裡保留 30 天。還原共享行程後，所有成員都會再看到它。';
+
+  @override
+  String tripTrashRestoredTrip(String title) {
+    return '已還原「$title」。';
+  }
+
+  @override
+  String get tripTrashOpen => '打開';
+
+  @override
+  String tripTrashTripRestoreFailed(String error) {
+    return '無法還原行程：$error';
+  }
+
+  @override
+  String tripTrashTripDeleted(int left, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$when刪除 · 還剩 $left 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashTripDeletedShared(int left, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$when刪除 · 還剩 $left 天 · 共享',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripActivityToday => '今天';
+
+  @override
+  String get tripActivityYesterday => '昨天';
+
+  @override
+  String get tripActivityTitle => '動態';
+
+  @override
+  String tripActivityLoadFailed(String error) {
+    return '無法載入動態：$error';
+  }
+
+  @override
+  String get tripActivityEmpty => '過去 30 天沒有變更。\n行程成員新增、移動或刪除東西時，會顯示在這裡。';
+
+  @override
+  String tripActivityNotSent(String time) {
+    return '$time · 還沒送出';
+  }
+
+  @override
+  String get tripActivityTooltipNew => '動態（有新的）';
+
+  @override
+  String get tripActivityUnreadLabel => '你上次查看後有變更';
+
+  @override
+  String get stopFactGettingThere => '交通';
+
+  @override
+  String get stopFactAbout => '簡介';
+
+  @override
+  String get stopFactHours => '營業時間';
+
+  @override
+  String get stopFactContact => '聯絡方式';
+
+  @override
+  String get stopFactLinks => '連結';
+
+  @override
+  String get stopSignInToEdit => '請先登入才能編輯共享行程。';
+
+  @override
+  String get stopPlaceNotInLibrary => '這個地點已經不在你的景點庫了。';
+
+  @override
+  String stopChangeFailed(String error) {
+    return '無法修改站點：$error';
+  }
+
+  @override
+  String get stopSavedToLibrary => '已存到你的景點庫。';
+
+  @override
+  String stopSaveToLibraryFailed(String error) {
+    return '無法存到你的景點庫：$error';
+  }
+
+  @override
+  String stopSavedAllToLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已把 $count 個地點存到你的景點庫。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stopSaveAllToLibraryFailed(String error) {
+    return '無法存到你的景點庫：$error';
+  }
+
+  @override
+  String get stopNameRequired => '請替站點取個名字。';
+
+  @override
+  String get stopSaved => '已儲存。';
+
+  @override
+  String get stopGone => '這個站點已經不在行程裡了。';
+
+  @override
+  String get stopTripUnavailable => '無法開啟這趟行程。';
+
+  @override
+  String get stopNotOnDay => '還沒排進任何一天';
+
+  @override
+  String get stopEditing => '編輯中';
+
+  @override
+  String get stopMenuUploadViaDrive => '透過 Google 雲端硬碟上傳相片';
+
+  @override
+  String get stopMenuAddFrameLink => '加入參考圖連結';
+
+  @override
+  String get stopMenuAddLocalFrame => '加入本機參考圖';
+
+  @override
+  String get stopAddToDay => '排進某一天';
+
+  @override
+  String get stopMoveToAnotherDay => '移到別天';
+
+  @override
+  String get stopBackToBacklog => '放回待排';
+
+  @override
+  String get stopTakeOutOfGroup => '移出群組';
+
+  @override
+  String get stopRemoveFromTrip => '從行程移除';
+
+  @override
+  String get stopNoMapsApp => '無法開啟地圖 App。';
+
+  @override
+  String get stopInThePlan => '看時間表';
+
+  @override
+  String get stopTripNote => '行程筆記';
+
+  @override
+  String get stopTripNoteHint => '給行程所有成員的筆記：在哪集合、票在誰身上';
+
+  @override
+  String get stopAboutThisSpot => '關於這個地點';
+
+  @override
+  String get stopFactsFooter => '這趟行程有自己的一份資料，修改會套用到行程所有成員，不會改到你的景點庫。';
+
+  @override
+  String get stopVisitAlreadyToday => '今天已經記錄過了。';
+
+  @override
+  String get stopVisitAddedToday => '已記錄今天的造訪。';
+
+  @override
+  String get stopMyNote => '我的筆記';
+
+  @override
+  String get stopMyNoteHint => '只有你看得到，每趟行程都會顯示：角度、器材、下次想試的';
+
+  @override
+  String stopSourceCopied(String source) {
+    return '$source · 已複製到這趟行程';
+  }
+
+  @override
+  String get stopFrameNotOnPhone => '這張參考圖還沒下載到手機，連上網路後再試一次。';
+
+  @override
+  String get stopSignInToChange => '請先登入才能修改共享行程。';
+
+  @override
+  String stopAddedLocalFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已加入 $count 張參考圖（只存在這支手機）。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stopUploadingFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在背景上傳 $count 張參考圖到 Google 雲端硬碟。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopAddedFrameLink => '已在這個站點加入圖片連結。';
+
+  @override
+  String get stopAnimeFrame => '動畫參考圖';
+
+  @override
+  String get stopFloatFrame => '浮動顯示參考圖';
+
+  @override
+  String get stopRemoveFromStop => '從站點移除';
+
+  @override
+  String get stopRemovedFrame => '已從站點移除參考圖。';
+
+  @override
+  String get stopMarkedVisited => '已在行程中標為去過。';
+
+  @override
+  String get stopUnmarkedVisited => '已取消「去過」。';
+
+  @override
+  String get stopMarkedVisitedAndAdded => '已在行程中標為去過，也加進你的造訪紀錄。';
+
+  @override
+  String get stopRenameTitle => '重新命名這個站點';
+
+  @override
+  String stopRenamed(String name) {
+    return '已改名為「$name」，景點庫裡的名字不變。';
+  }
+
+  @override
+  String stopTookOutOfGroup(String name, String group) {
+    return '已把「$name」移出「$group」。';
+  }
+
+  @override
+  String stopMovedToBacklog(String name) {
+    return '已把「$name」放回待排。';
+  }
+
+  @override
+  String stopRemoveTitle(String name) {
+    return '移除「$name」？';
+  }
+
+  @override
+  String get stopRemoveBody => '行程所有成員都會看不到它。你的景點庫不會變動。';
+
+  @override
+  String stopRemoveBodyOnDay(String day) {
+    return '行程所有成員都會看不到它，也會從$day拿掉。你的景點庫不會變動。';
+  }
+
+  @override
+  String stopRemoved(String name) {
+    return '已移除「$name」。';
+  }
+
+  @override
+  String stopAddedToDay(String name, String day) {
+    return '已把「$name」加到$day。';
+  }
+
+  @override
+  String stopMovedToDay(String name, String day) {
+    return '已把「$name」移到$day。';
+  }
+
+  @override
+  String get stopLabel => '標籤';
+
+  @override
+  String get stopPlan => '安排';
+
+  @override
+  String get stopBacklogHint => '還沒排進任何一天，先放在待排。';
+
+  @override
+  String stopMinutes(int minutes) {
+    return '$minutes 分鐘';
+  }
+
+  @override
+  String get stopFixed => '固定';
+
+  @override
+  String get stopVisitedFooter => '標為去過後，行程所有成員都看得到，也會加進你自己的造訪紀錄。';
+
+  @override
+  String get stopFirstOfDay => '當天第一站';
+
+  @override
+  String stopAfter(String name) {
+    return '接在「$name」之後';
+  }
+
+  @override
+  String stopAfterWithTravel(String name, int minutes) {
+    return '接在「$name」之後 · 路上 $minutes 分鐘';
+  }
+
+  @override
+  String get stopVisited => '去過';
+
+  @override
+  String get stopMarkVisited => '標為去過';
+
+  @override
+  String get stopTime => '時間';
+
+  @override
+  String get stopAddTime => '加上時間（可不填）';
+
+  @override
+  String get stopStarts => '開始';
+
+  @override
+  String get stopChangeTime => '改時間';
+
+  @override
+  String get stopSetTime => '設定時間';
+
+  @override
+  String get stopStay => '停留';
+
+  @override
+  String get stopShorter => '少 5 分鐘';
+
+  @override
+  String get stopLonger => '多 5 分鐘';
+
+  @override
+  String get stopTravelOn => '到下一站';
+
+  @override
+  String get stopLessTravel => '移動少 5 分鐘';
+
+  @override
+  String get stopMoreTravel => '移動多 5 分鐘';
+
+  @override
+  String stopConflict(String time) {
+    return '上一站還沒結束（$time）就開始了。';
+  }
+
+  @override
+  String get stopNotInLibrary => '不在你的景點庫';
+
+  @override
+  String get stopNotInLibraryBody =>
+      '把這個地點存到景點庫，就能在每趟行程留下自己的筆記、造訪紀錄和相片。不管存不存，行程都會保留自己的一份。';
+
+  @override
+  String stopSaveAll(int count) {
+    return '全部儲存（$count）';
+  }
+
+  @override
+  String get stopSaveToMyLibrary => '存到我的景點庫';
+
+  @override
+  String get stopInLibrary => '在你的景點庫';
+
+  @override
+  String get stopInLibraryBody => '你的筆記、造訪紀錄和相片屬於你的地點，所以每趟行程都看得到。';
+
+  @override
+  String get stopOpenMyPlace => '打開我的地點';
+
+  @override
+  String get newSpotLinkNoLocation => '這個連結裡沒有位置。請從 Google 地圖分享地點，再貼上那個連結。';
+
+  @override
+  String newSpotNothingFound(String query) {
+    return '找不到「$query」。試試日文名稱，或貼上 Google 地圖連結。';
+  }
+
+  @override
+  String get newSpotSearchCredit => '搜尋：Nominatim · 資料 © OpenStreetMap 貢獻者';
+
+  @override
+  String get newSpotSearchFailed => '現在無法搜尋，請確認網路後再試一次。';
+
+  @override
+  String get newSpotMovedPin => '已移動圖釘。';
+
+  @override
+  String newSpotDuplicateTitle(String name) {
+    return '「$name」已經在你的景點庫';
+  }
+
+  @override
+  String newSpotDuplicateOpen(int meters) {
+    return '它離這個圖釘 $meters 公尺。要直接打開它，而不是再新增一個嗎？';
+  }
+
+  @override
+  String newSpotDuplicateUse(int meters) {
+    return '它離這個圖釘 $meters 公尺。要把它加進行程，而不是新增地點嗎？';
+  }
+
+  @override
+  String get newSpotAddNew => '新增一個';
+
+  @override
+  String get newSpotOpenIt => '打開它';
+
+  @override
+  String get newSpotUseIt => '用這個';
+
+  @override
+  String newSpotAddedFromLibrary(String name) {
+    return '已從景點庫加入「$name」。';
+  }
+
+  @override
+  String get newSpotLocationOff => '這台裝置的定位已關閉。';
+
+  @override
+  String get newSpotAllowLocation => '請允許存取位置資訊，才能使用你的位置。';
+
+  @override
+  String get newSpotNoFix => '找不到你的位置，到空曠處再試一次。';
+
+  @override
+  String newSpotLocateFailed(String error) {
+    return '找不到你的位置：$error';
+  }
+
+  @override
+  String get newSpotPlaceNameRequired => '請替地點取個名字。';
+
+  @override
+  String get newSpotSpotNameRequired => '請替地點取個名字。';
+
+  @override
+  String newSpotAdded(String name) {
+    return '已加入「$name」。';
+  }
+
+  @override
+  String newSpotAddFailed(String error) {
+    return '無法加入地點：$error';
+  }
+
+  @override
+  String newSpotSavedToLibrary(String name) {
+    return '已把「$name」存到你的景點庫。';
+  }
+
+  @override
+  String newSpotSaveFailed(String error) {
+    return '無法儲存地點：$error';
+  }
+
+  @override
+  String get newSpotTitleMove => '移動圖釘';
+
+  @override
+  String get newSpotTitleSpot => '新地點';
+
+  @override
+  String get newSpotTitlePlace => '新地點';
+
+  @override
+  String get newSpotSearchHint => '搜尋地點，或貼上 Google 地圖連結';
+
+  @override
+  String get newSpotUseMyLocation => '用我的位置';
+
+  @override
+  String newSpotPinAt(String lat, String lng) {
+    return '移動地圖，讓圖釘對準地點。圖釘位置：$lat, $lng';
+  }
+
+  @override
+  String get newSpotName => '名稱';
+
+  @override
+  String get newSpotAddressOptional => '地址（可不填）';
+
+  @override
+  String get newSpotNotesOptional => '筆記（可不填）';
+
+  @override
+  String get newSpotSaveLocation => '儲存位置';
+
+  @override
+  String get newSpotAddToTrip => '加進行程';
+
+  @override
+  String get newSpotSaveToLibrary => '存到景點庫';
+
+  @override
+  String libraryPickerAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已加入 $count 個站點。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryPickerAddFailed(String error) {
+    return '無法加入站點：$error';
+  }
+
+  @override
+  String get libraryPickerTitle => '從景點庫加入';
+
+  @override
+  String libraryPickerLoadFailed(String error) {
+    return '無法載入你的景點庫：$error';
+  }
+
+  @override
+  String get libraryPickerEmpty =>
+      '你的景點庫是空的。存過的地點會出現在這裡，可以加進任何行程。現在可以先從地圖新增地點。';
+
+  @override
+  String libraryPickerSearchHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '在 $count 個地點中搜尋',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryPickerAlreadyAgain => '已在行程中，會再加一個站點';
+
+  @override
+  String get libraryPickerAlready => '已在行程中';
+
+  @override
+  String get libraryPickerSavedPlace => '存過的地點';
+
+  @override
+  String get libraryPickerAddTo => '加到：';
+
+  @override
+  String get libraryPickerBacklog => '待排';
+
+  @override
+  String get libraryPickerPick => '選要加入的地點';
+
+  @override
+  String libraryPickerAddStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '加入 $count 個站點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackErrorListMissing => '參考圖包已損毀：缺少參考圖清單。';
+
+  @override
+  String get framesPackErrorListUnreadable => '參考圖包已損毀：參考圖清單無法讀取。';
+
+  @override
+  String get framesPackErrorTripGone => '這個行程已經不存在了。';
+
+  @override
+  String get framesPackErrorNotAPack => '這個檔案不是本應用程式匯出的行程參考圖包。';
+
+  @override
+  String get framesPackErrorNewerVersion => '這個參考圖包來自較新版本的應用程式，請先更新應用程式再試一次。';
+
+  @override
+  String get framesPackErrorInvalid => '這個檔案不是有效的行程參考圖包。';
+
+  @override
+  String get framesPackNotOnWebTitle => '網頁版無法使用';
+
+  @override
+  String get framesPackShareNotOnWeb =>
+      '分享離線參考圖包需要手機或電腦版應用程式，請改用 Google 雲端硬碟同步。';
+
+  @override
+  String get framesPackImportNotOnWeb => '匯入離線參考圖包需要手機或電腦版應用程式。';
+
+  @override
+  String get framesPackCantPrepare => '無法準備參考圖包';
+
+  @override
+  String get framesPackCantRead => '無法讀取這個參考圖包';
+
+  @override
+  String get framesPackNoLocalTitle => '沒有只存在本機的參考圖';
+
+  @override
+  String framesPackAllLinked(String trip) {
+    return '「$trip」的每張參考圖都已經有圖片連結，或不在這台裝置上。';
+  }
+
+  @override
+  String get framesPackShareLocal => '分享本機參考圖';
+
+  @override
+  String framesPackShareBody(String frames, String stops, String size) {
+    return '$frames，分布在 $stops，約 $size。\n\n只會包含存在這台裝置上、沒有圖片連結的參考圖。把檔案傳給行程成員，他們就能匯入。';
+  }
+
+  @override
+  String framesPackFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 張參考圖',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String framesPackStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個站點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackExportShare => '匯出並分享';
+
+  @override
+  String get framesPackPacking => '正在打包參考圖';
+
+  @override
+  String get framesPackExportFailed => '無法匯出參考圖';
+
+  @override
+  String get framesPackImportTitle => '要匯入本機參考圖嗎？';
+
+  @override
+  String framesPackImportFrom(String trip, String frames, String stops) {
+    return '來自「$trip」：$frames，對應 $stops。';
+  }
+
+  @override
+  String framesPackImportFromDated(
+    String date,
+    String trip,
+    String frames,
+    String stops,
+  ) {
+    return '$date 從「$trip」匯出：$frames，對應 $stops。';
+  }
+
+  @override
+  String framesPackImportOtherTrip(String trip) {
+    return '注意：這個參考圖包是從另一個行程匯出的，只會更新「$trip」中相符的站點。';
+  }
+
+  @override
+  String get framesPackImportKeeps => '現有的參考圖不會變動，重複的會略過。';
+
+  @override
+  String get framesPackImport => '匯入';
+
+  @override
+  String framesPackImporting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在背景匯入 $count 張參考圖。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCannotSyncTitle => '無法同步到行程';
+
+  @override
+  String get framesPackCannotSync => '只有共享行程的擁有者和編輯者可以透過 Google 雲端硬碟同步參考圖。';
+
+  @override
+  String get framesPackSignInTitle => '需要登入';
+
+  @override
+  String get framesPackSignInToSync => '請先用 Google 帳號登入，才能透過 Google 雲端硬碟同步參考圖。';
+
+  @override
+  String framesPackAlreadyUploading(String trip) {
+    return '已經在上傳「$trip」的參考圖。';
+  }
+
+  @override
+  String get framesPackAllSyncedTitle => '參考圖都已同步';
+
+  @override
+  String get framesPackSyncTitle => '用我的 Google 雲端硬碟同步';
+
+  @override
+  String framesPackRelinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 張參考圖的雲端硬碟連結已失效，會重新上傳。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String framesPackSyncBody(int count, String trip, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '「$trip」的 $count 張本機參考圖會分享給行程成員。不超過 800 px 的小圖如果和這支手機上已有的 Anitabi 場景是同一張圖，就直接使用該 Anitabi 連結。其餘的會上傳到你自己 Google 雲端硬碟「$folder」裡這個行程的資料夾，並設為「知道連結的任何人都能檢視」，讓行程成員可以載入。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackLinkPrivacy =>
+      '任何拿到連結的人都能檢視該圖片（拿到資料夾連結則能檢視整個行程資料夾）。本應用程式使用 drive.file 權限，只會存取自己建立的檔案。';
+
+  @override
+  String get framesPackLinkPrivacyShort =>
+      '任何拿到連結的人都能檢視該圖片（拿到資料夾連結則能檢視整個行程資料夾）。本應用程式使用 drive.file，只會存取自己建立的檔案。';
+
+  @override
+  String get framesPackDriveRemovalHint =>
+      '這些檔案會留在你的 Google 雲端硬碟，直到你移除為止：可以在行程的「成員」分頁（從 Google 雲端硬碟移除我的參考圖）或「設定」中移除。刪除行程、停止共享或離開行程時也會一併移除。';
+
+  @override
+  String get framesPackSyncBackground => '上傳會在背景進行：你可以繼續使用應用程式、切換到其他應用程式或關閉螢幕。';
+
+  @override
+  String get framesPackUploadQuality => '上傳畫質';
+
+  @override
+  String get framesPackUploadSync => '上傳並同步';
+
+  @override
+  String get framesPackDriveConnectFailed => '無法連線到 Google 雲端硬碟';
+
+  @override
+  String framesPackUploading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在背景上傳 $count 張參考圖到 Google 雲端硬碟。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCheckingLinks => '正在檢查分享連結';
+
+  @override
+  String framesPackCheckedLinks(int done, int total) {
+    return '已檢查 $done／$total 個雲端硬碟連結。檔案已從雲端硬碟消失的參考圖會重新上傳。';
+  }
+
+  @override
+  String framesPackAlreadyDownloading(String trip) {
+    return '已經在下載「$trip」的參考圖。';
+  }
+
+  @override
+  String framesPackAllOnPhone(String trip) {
+    return '「$trip」的參考圖都已經在這支手機上了。';
+  }
+
+  @override
+  String framesPackDownloading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在背景下載 $count 張參考圖。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCannotUploadTitle => '無法上傳到行程';
+
+  @override
+  String get framesPackCannotUpload => '只有共享行程的擁有者和編輯者可以透過 Google 雲端硬碟上傳參考圖。';
+
+  @override
+  String get framesPackSignInToUpload =>
+      '請先用 Google 帳號登入，才能把參考圖上傳到 Google 雲端硬碟。';
+
+  @override
+  String get framesPackUploadTitle => '透過我的 Google 雲端硬碟上傳';
+
+  @override
+  String framesPackUploadBody(String folder) {
+    return '選取的相片會上傳到你自己 Google 雲端硬碟「$folder」裡這個行程的資料夾，並設為「知道連結的任何人都能檢視」，讓行程成員可以看到。';
+  }
+
+  @override
+  String get framesPackChoosePhotos => '選擇相片';
+
+  @override
+  String tripMembersLoadFailed(String error) {
+    return '無法載入行程成員：$error';
+  }
+
+  @override
+  String get tripMembersSignedOut => '你已登出。登入後才能同步這個行程、查看成員或離開行程。';
+
+  @override
+  String get tripMembersPlanTogether => '一起規劃這趟行程';
+
+  @override
+  String get tripMembersPlanTogetherBody =>
+      '用連結、QR 碼或 6 碼代碼邀請朋友，由你決定他們可以編輯還是只能檢視。';
+
+  @override
+  String get tripMembersInvitePeople => '邀請成員';
+
+  @override
+  String get tripMembersSharedWithTrip => '和行程成員共享';
+
+  @override
+  String get tripMembersSharedDaysStops => '天數與站點';
+
+  @override
+  String get tripMembersSharedTimes => '時間與交通';
+
+  @override
+  String get tripMembersSharedTripNotes => '行程筆記';
+
+  @override
+  String get tripMembersSharedSpotFacts => '地點資訊';
+
+  @override
+  String get tripMembersOnlyYou => '只有你';
+
+  @override
+  String get tripMembersPrivateLibrary => '你的景點庫';
+
+  @override
+  String get tripMembersPrivateNotes => '我的筆記';
+
+  @override
+  String get tripMembersPrivatePhotos => '相片、造訪紀錄與相簿參考圖';
+
+  @override
+  String tripMembersPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersInvite => '邀請';
+
+  @override
+  String get tripMembersStopSharing => '停止共享';
+
+  @override
+  String get tripMembersLeaveTrip => '退出行程';
+
+  @override
+  String get tripMembersLeaveNote => '你會保留一份離開當下的行程副本，只是不再同步。';
+
+  @override
+  String tripMembersStopSharingTitle(String trip) {
+    return '要停止共享「$trip」嗎？';
+  }
+
+  @override
+  String get tripMembersFailStopSharing => '無法停止共享';
+
+  @override
+  String get tripMembersGalleryFrames => '自訂相簿參考圖';
+
+  @override
+  String get tripMembersGalleryFramesEditor =>
+      '相簿參考圖會存在每支手機上，以免產生 Firebase Storage 流量費用。可以透過你自己的 Google 雲端硬碟同步，或離線分享精簡的參考圖檔案。';
+
+  @override
+  String get tripMembersGalleryFramesViewer =>
+      '相簿參考圖會存在每支手機上。可以匯入其他成員分享的參考圖檔案，或離線分享你自己的本機參考圖。';
+
+  @override
+  String tripMembersFramesNotOnDrive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '這支手機上有 $count 張參考圖還沒上傳到 Google 雲端硬碟。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersRemoveFromDrive => '從 Google 雲端硬碟移除我的參考圖';
+
+  @override
+  String tripMembersDownloadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '下載 $count 張參考圖供離線使用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersDownloadFrames => '下載參考圖供離線使用';
+
+  @override
+  String get tripMembersImportFrames => '匯入本機參考圖';
+
+  @override
+  String tripMembersLeaveTitle(String trip) {
+    return '要離開「$trip」嗎？';
+  }
+
+  @override
+  String get tripMembersLeaveBody => '你會保留一份離開當下的行程副本，只是不再同步。之後要再加入，需要新的邀請。';
+
+  @override
+  String get tripMembersLeave => '離開';
+
+  @override
+  String get tripMembersFailLeave => '無法離開行程';
+
+  @override
+  String tripMembersLeft(String trip) {
+    return '你已離開「$trip」，你的副本還在。';
+  }
+
+  @override
+  String get tripMembersNobodyJoined => '還沒有其他人加入，所以行程會直接變回私人行程。';
+
+  @override
+  String tripMembersNameList(String names, String last) {
+    return '$names和$last';
+  }
+
+  @override
+  String get tripMembersNameSeparator => '、';
+
+  @override
+  String tripMembersKeepCopyThen(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who會保留一份當時的行程副本，只是不再同步。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripMembersKeepCopyNow(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who會保留一份目前的行程副本，只是不再同步。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersRoleOwner => '擁有者';
+
+  @override
+  String get tripMembersRoleEditor => '可編輯';
+
+  @override
+  String get tripMembersRoleViewer => '可檢視';
+
+  @override
+  String get tripMembersYou => '你';
+
+  @override
+  String tripMembersChangeRole(String name) {
+    return '變更 $name 的權限';
+  }
+
+  @override
+  String get tripMembersMakeViewOnly => '改為只能檢視';
+
+  @override
+  String get tripMembersAllowEditing => '允許編輯';
+
+  @override
+  String get tripMembersMakeOwner => '設為擁有者';
+
+  @override
+  String get tripMembersRemoveFromTrip => '從行程移除';
+
+  @override
+  String tripMembersFailChangeRole(String name) {
+    return '無法變更 $name 的權限';
+  }
+
+  @override
+  String tripMembersMakeOwnerTitle(String name) {
+    return '要把 $name 設為擁有者嗎？';
+  }
+
+  @override
+  String tripMembersMakeOwnerBody(String name) {
+    return '$name 之後就能邀請成員、變更其他人的權限，以及停止共享。你會留在行程中，也還能編輯。';
+  }
+
+  @override
+  String tripMembersFailMakeOwner(String name) {
+    return '無法把 $name 設為擁有者';
+  }
+
+  @override
+  String tripMembersRemoveTitle(String name) {
+    return '要把 $name 從行程移除嗎？';
+  }
+
+  @override
+  String tripMembersRemoveBody(String name) {
+    return '$name 會保留一份目前的行程副本，但不再同步。';
+  }
+
+  @override
+  String tripMembersFailRemove(String name) {
+    return '無法移除 $name';
+  }
+
+  @override
+  String get tripMembersInvitesLoadFailed => '無法載入你的邀請。';
+
+  @override
+  String get tripMembersInvites => '邀請';
+
+  @override
+  String tripMembersInviteUntil(String role, String date) {
+    return '$role · 到 $date 為止';
+  }
+
+  @override
+  String get tripMembersFailStopInvite => '無法停用邀請';
+
+  @override
+  String get tripMembersStopInvite => '停用';
+
+  @override
+  String tripMembersErrorOffline(String failed) {
+    return '$failed。你好像離線了，這個動作需要網路連線。';
+  }
+
+  @override
+  String tripMembersErrorTimeout(String failed) {
+    return '$failed。伺服器沒有回應，請檢查網路連線後再試一次。';
+  }
+
+  @override
+  String tripMembersErrorDenied(String failed) {
+    return '$failed。你的帳號在這個行程中沒有權限這麼做。';
+  }
+
+  @override
+  String tripMembersErrorOther(String failed, String error) {
+    return '$failed：$error';
+  }
+
+  @override
+  String plannerStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個站點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerBackupDay => '備案日';
+
+  @override
+  String plannerBackupTitled(String title) {
+    return '備案 · $title';
+  }
+
+  @override
+  String get plannerBackup => '備案';
+
+  @override
+  String plannerFreeDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '前面空 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNothingPlannedYet => '還沒有安排';
+
+  @override
+  String get plannerAddFromBacklog => '從待排加入';
+
+  @override
+  String get plannerRemoveDay => '刪除這一天';
+
+  @override
+  String get plannerAddStopsToDay => '加站點到這天';
+
+  @override
+  String get plannerAddStopsHint => '先把地點加進來，日期和時間可以之後再說。';
+
+  @override
+  String get plannerNothingPlannedForDay => '這天還沒有安排。';
+
+  @override
+  String get plannerPinnedDate => '已固定日期';
+
+  @override
+  String get plannerPinDay => '把這天固定在某個日期';
+
+  @override
+  String get plannerDayOptions => '這天的選項';
+
+  @override
+  String get plannerNameDay => '幫這天取名';
+
+  @override
+  String get plannerRenameDay => '重新命名這天';
+
+  @override
+  String get plannerMoveToBackup => '移到備案日';
+
+  @override
+  String get plannerAddToTripAsLast => '加到行程，當最後一天';
+
+  @override
+  String get plannerRemoveDayMoveFirst => '刪除這一天（先移走站點）';
+
+  @override
+  String get plannerMarkNotVisited => '標成還沒去';
+
+  @override
+  String get plannerMarkVisited => '標成去過了';
+
+  @override
+  String plannerGroupSummary(int count, int visited) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個站點',
+    );
+    return '$_temp0 · 去過 $visited';
+  }
+
+  @override
+  String get plannerHideGroupStops => '收起站點';
+
+  @override
+  String get plannerShowGroupStops => '展開站點';
+
+  @override
+  String plannerMinutes(int minutes) {
+    return '$minutes 分鐘';
+  }
+
+  @override
+  String get plannerMovedStopToBacklogUnnamed => '已把站點移到待排。';
+
+  @override
+  String plannerMovedToBacklog(String name) {
+    return '已把「$name」移到待排。';
+  }
+
+  @override
+  String plannerMovedGroupToBacklog(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已把「$group」（$count 個站點）移到待排。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRemoveDayNotEmpty => '請先移走這天的站點，或放回待排。';
+
+  @override
+  String plannerRemovedDay(String day) {
+    return '已刪除$day。';
+  }
+
+  @override
+  String plannerLoadFailed(String error) {
+    return '載入不了行程：$error';
+  }
+
+  @override
+  String get plannerTripDeleted => '這趟行程已刪除。';
+
+  @override
+  String plannerSwappedDays(String first, String second) {
+    return '已對調$first和$second。';
+  }
+
+  @override
+  String get plannerBackupDayAdded => '已把備案日加進行程。';
+
+  @override
+  String plannerMovedDayToBackup(String day) {
+    return '已把$day移到備案日。';
+  }
+
+  @override
+  String plannerNameDayTitle(String day) {
+    return '幫$day取名';
+  }
+
+  @override
+  String plannerRenameDayTitle(String day) {
+    return '重新命名$day';
+  }
+
+  @override
+  String get plannerDayNameHint => '例如「宇治」或「雨天備案」。留空就會拿掉名字。';
+
+  @override
+  String get plannerAddDayShort => '＋ 一天';
+
+  @override
+  String get plannerBacklog => '待排';
+
+  @override
+  String get plannerPreviousDay => '前一天';
+
+  @override
+  String get plannerNextDay => '後一天';
+
+  @override
+  String get plannerDropToBacklog => '放到這裡就會移到待排';
+
+  @override
+  String plannerAddDayN(int n) {
+    return '新增第 $n 天';
+  }
+
+  @override
+  String get plannerNewDayNoDate => '行程有開始日期後，這天就會有日期。';
+
+  @override
+  String plannerNewDayDate(String date) {
+    return '會是 $date。';
+  }
+
+  @override
+  String get plannerAddBackupDay => '新增備案日';
+
+  @override
+  String get plannerDropForNewDay => '或把站點拖到這裡，用它開新的一天。';
+
+  @override
+  String get plannerAllPlanned => '都排好了';
+
+  @override
+  String plannerNotPlannedCount(int count) {
+    return '$count 個還沒排';
+  }
+
+  @override
+  String get plannerBacklogEditHint => '長按站點，拖到某一天。';
+
+  @override
+  String get plannerBacklogHint => '這趟行程裡還沒排進某一天的站點。';
+
+  @override
+  String get plannerGridEditHint => '長按一天、放到另一天上就能對調。日期留在原位，固定日期的天不會動。';
+
+  @override
+  String get plannerDropToAddToTrip => '放下就加進行程';
+
+  @override
+  String get plannerBackupDays => '備案日';
+
+  @override
+  String get plannerNoBackupDays => '沒有備案日。';
+
+  @override
+  String get plannerDropToMakeBackup => '放下就變成備案日';
+
+  @override
+  String get plannerPinnedDayStays => '固定日期的天不會移動。要移動的話，請在單日檢視取消固定。';
+
+  @override
+  String get plannerNothingPlanned => '沒有安排';
+
+  @override
+  String plannerMoreLines(int count) {
+    return '還有 $count 個';
+  }
+
+  @override
+  String get plannerNotOnDay => '還沒排進某一天';
+
+  @override
+  String plannerStopNumber(int n) {
+    return '第 $n 站';
+  }
+
+  @override
+  String plannerTimeRangeFixed(String range) {
+    return '$range（固定時間）';
+  }
+
+  @override
+  String get plannerOwnSpot => '你自己加的地點';
+
+  @override
+  String plannerSpotFrom(String source) {
+    return '來源：$source';
+  }
+
+  @override
+  String get plannerFactWhen => '時間';
+
+  @override
+  String get plannerFactGroup => '群組';
+
+  @override
+  String plannerTookOutOfGroup(String name, String group) {
+    return '已把「$name」移出「$group」。';
+  }
+
+  @override
+  String get plannerTakeOutOfGroup => '移出群組';
+
+  @override
+  String get plannerFactTime => '時間';
+
+  @override
+  String get plannerAddTime => '加上時間（可不填）';
+
+  @override
+  String get plannerFactStarts => '開始';
+
+  @override
+  String get plannerStartFixed => '固定';
+
+  @override
+  String get plannerStartOfDay => '一天的開始';
+
+  @override
+  String get plannerStartAfterPrevious => '接在前一站之後';
+
+  @override
+  String get plannerChangeTime => '更改';
+
+  @override
+  String get plannerSetTime => '設定時間';
+
+  @override
+  String get plannerClearFixedTime => '取消固定時間';
+
+  @override
+  String plannerStartsTooEarly(String time) {
+    return '前一站還沒結束（$time）就開始了。';
+  }
+
+  @override
+  String get plannerFactStay => '停留';
+
+  @override
+  String get plannerStayShorter => '少 5 分鐘';
+
+  @override
+  String get plannerStayLonger => '多 5 分鐘';
+
+  @override
+  String get plannerFactTravel => '移動';
+
+  @override
+  String get plannerTravelLess => '移動少 5 分鐘';
+
+  @override
+  String get plannerTravelMore => '移動多 5 分鐘';
+
+  @override
+  String plannerTravelToNext(int minutes) {
+    return '到下一站 $minutes 分鐘';
+  }
+
+  @override
+  String get plannerFactTripNote => '行程筆記';
+
+  @override
+  String get plannerFactAddress => '地址';
+
+  @override
+  String get plannerFactAbout => '介紹';
+
+  @override
+  String get plannerFactGettingThere => '交通';
+
+  @override
+  String get plannerFactHours => '營業時間';
+
+  @override
+  String get plannerOpenStopPage => '打開站點頁面';
+
+  @override
+  String get plannerMoveToBacklog => '移到待排';
+
+  @override
+  String get plannerRemoveFromTrip => '從行程移除';
+
+  @override
+  String get plannerMovesWithGroup => '它會跟著群組一起移動。要單獨移動，請先移出群組。';
+
+  @override
+  String get plannerAddToDay => '加到某一天';
+
+  @override
+  String get plannerMoveToAnotherDay => '移到別天';
+
+  @override
+  String plannerMovedToDay(String name, String day) {
+    return '已把「$name」移到$day。';
+  }
+
+  @override
+  String plannerRemoveStopTitle(String name) {
+    return '移除「$name」？';
+  }
+
+  @override
+  String get plannerRemoveStopBody => '行程中的所有人都會看不到它。你的景點庫不受影響。';
+
+  @override
+  String plannerRemoveStopBodyOnDay(String day) {
+    return '行程中的所有人都會看不到它，也會從$day拿掉。你的景點庫不受影響。';
+  }
+
+  @override
+  String plannerRemovedStop(String name) {
+    return '已移除「$name」。';
+  }
+
+  @override
+  String get plannerStartTime => '開始時間';
+
+  @override
+  String plannerPinPickBetween(String from, String to) {
+    return '請選 $from 到 $to 之間的日期。';
+  }
+
+  @override
+  String plannerPinPickFrom(String date) {
+    return '請選 $date 或之後的日期。';
+  }
+
+  @override
+  String plannerPinPickUntil(String date) {
+    return '請選 $date 或之前的日期。';
+  }
+
+  @override
+  String get plannerPinPickAny => '任何日期都可以。';
+
+  @override
+  String plannerPinNextPinned(String day, String date) {
+    return '$day固定在 $date，中間的每一天都需要有自己的日期。';
+  }
+
+  @override
+  String plannerPinPickerHelp(String day) {
+    return '把$day固定在';
+  }
+
+  @override
+  String plannerDayPinned(String day, String date) {
+    return '$day已固定在 $date。';
+  }
+
+  @override
+  String plannerChangePinTitle(String day) {
+    return '更改$day的日期';
+  }
+
+  @override
+  String plannerPinTitle(String day) {
+    return '把$day固定在某個日期';
+  }
+
+  @override
+  String get plannerPinExplain => '固定日期的天會保留日期、不會移動，適合活動或預約。之後的天會從那個日期接著排。';
+
+  @override
+  String get plannerPinRangeEmpty => '這天現在沒辦法固定。';
+
+  @override
+  String plannerDayUnpinned(String day) {
+    return '$day已取消固定。';
+  }
+
+  @override
+  String get plannerUnpin => '取消固定';
+
+  @override
+  String get plannerPickDate => '選日期';
+
+  @override
+  String plannerAddToDayTitle(String day) {
+    return '加到$day';
+  }
+
+  @override
+  String get plannerBacklogEmpty => '這趟行程的站點都排好了。可以從景點庫加地點，或在地圖上選新地點。';
+
+  @override
+  String get plannerErrorNegativeStay => '停留時間不能是負的。';
+
+  @override
+  String get plannerErrorNegativeTime => '時間不能是負的。';
+
+  @override
+  String get plannerErrorNegativeTravel => '移動時間不能是負的。';
+
+  @override
+  String get plannerErrorPinnedDay => '固定日期的天不會移動，請先取消固定。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1894,4 +4032,2142 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get commonSave => '儲存';
+
+  @override
+  String get commonRemove => '移除';
+
+  @override
+  String get commonRename => '重新命名';
+
+  @override
+  String get commonClose => '關閉';
+
+  @override
+  String get commonRestore => '還原';
+
+  @override
+  String get commonBack => '返回';
+
+  @override
+  String get commonMore => '更多';
+
+  @override
+  String get commonSearch => '搜尋';
+
+  @override
+  String get commonNotNow => '先不要';
+
+  @override
+  String get commonOk => '確定';
+
+  @override
+  String get commonUndo => '復原';
+
+  @override
+  String get commonAdd => '新增';
+
+  @override
+  String get commonEdit => '編輯';
+
+  @override
+  String get tripListTitle => '我的行程';
+
+  @override
+  String get tripListRecentlyDeleted => '最近刪除';
+
+  @override
+  String get tripListJoin => '加入行程';
+
+  @override
+  String get tripListAccount => '帳號';
+
+  @override
+  String tripListLoadFailed(String error) {
+    return '載入不了你的行程：$error';
+  }
+
+  @override
+  String get tripListFilterAll => '全部';
+
+  @override
+  String get tripListFilterShared => '共享';
+
+  @override
+  String get tripListFilterPrivate => '私人';
+
+  @override
+  String get tripListNewTrip => '新行程';
+
+  @override
+  String tripListCreateFailed(String error) {
+    return '建立不了行程：$error';
+  }
+
+  @override
+  String get tripListNoShared => '還沒有共享行程';
+
+  @override
+  String get tripListNoSharedHint => '和朋友共享、或用邀請加入的行程會出現在這裡。';
+
+  @override
+  String get tripListNoPrivate => '沒有私人行程';
+
+  @override
+  String get tripListNoPrivateHint => '只有你看得到的行程會出現在這裡。';
+
+  @override
+  String get tripListEmptyTitle => '還沒有行程';
+
+  @override
+  String get tripListEmptyBody => '幫行程取個名字、選好日期，再加入想去的地點。';
+
+  @override
+  String get tripListJoinWithInvite => '用邀請加入行程';
+
+  @override
+  String get tripListSectionOngoing => '進行中';
+
+  @override
+  String get tripListSectionComingUp => '即將出發';
+
+  @override
+  String get tripListSectionUndated => '還沒定日期';
+
+  @override
+  String get tripListSectionFinished => '已結束';
+
+  @override
+  String get tripCardNoDates => '還沒定日期';
+
+  @override
+  String get tripCardMembersOnlyYou => '目前只有你';
+
+  @override
+  String tripCardMembersOne(String name) {
+    return '你和 $name';
+  }
+
+  @override
+  String tripCardMembersTwo(String a, String b) {
+    return '你、$a 和 $b';
+  }
+
+  @override
+  String tripCardMembersMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你和其他 $count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripCardShared => '共享';
+
+  @override
+  String tripCardStarts(String date) {
+    return '$date 出發';
+  }
+
+  @override
+  String get tripFormFirstDayHelp => '行程第一天';
+
+  @override
+  String get tripFormEditTitle => '編輯行程';
+
+  @override
+  String get tripFormName => '名稱';
+
+  @override
+  String get tripFormNameHint => '京都聖地巡禮';
+
+  @override
+  String get tripFormDescription => '說明（可以不填）';
+
+  @override
+  String get tripFormDescriptionHint => '這趟行程的主題';
+
+  @override
+  String get tripFormStartDate => '出發日';
+
+  @override
+  String get tripFormDecideLater => '之後再決定';
+
+  @override
+  String get tripFormClearStartDate => '拿掉出發日';
+
+  @override
+  String get tripFormDays => '天數';
+
+  @override
+  String get tripFormOneDayFewer => '少一天';
+
+  @override
+  String get tripFormOneMoreDay => '多一天';
+
+  @override
+  String get tripFormDatesLater => '日期可以之後再設。天數可以在時間表裡增減。';
+
+  @override
+  String tripFormEnds(String date) {
+    return '$date 結束。天數可以在時間表裡增減。';
+  }
+
+  @override
+  String get tripFormDaysInPlanner => '天數在時間表裡增減。';
+
+  @override
+  String get tripFormCreate => '建立行程';
+
+  @override
+  String get tripErrorNeedName => '幫行程取個名字。';
+
+  @override
+  String tripErrorDayCount(int max) {
+    return '行程可以有 1 到 $max 天。';
+  }
+
+  @override
+  String get tripErrorTripGone => '這趟行程已經不在了。';
+
+  @override
+  String tripErrorPinnedTooEarlyNoDate(int day) {
+    return '第 $day 天固定在更早的日期，比這個出發日還早。請選更早的出發日，或先取消固定那一天。';
+  }
+
+  @override
+  String tripErrorPinnedTooEarly(int day, String date) {
+    return '第 $day 天固定在 $date，比這個出發日還早。請選更早的出發日，或先取消固定那一天。';
+  }
+
+  @override
+  String tripErrorDescriptionTooLong(int max) {
+    return '說明最多 $max 個字。';
+  }
+
+  @override
+  String get tripErrorNeedStopName => '幫站點取個名字。';
+
+  @override
+  String tripErrorNoteTooLong(int max) {
+    return '行程筆記最多 $max 個字。';
+  }
+
+  @override
+  String get tripErrorNeedSpotName => '幫地點取個名字。';
+
+  @override
+  String get tripErrorStopGone => '這個站點已經不在行程裡了。';
+
+  @override
+  String get tripErrorDuplicateImageLink => '這個站點已經有這個圖片連結了。';
+
+  @override
+  String get tripErrorFrameNotOnStop => '這裡只能移除這個站點的參考圖。';
+
+  @override
+  String tripErrorSpotNoteTooLong(int max) {
+    return '機位備註最多 $max 個字。';
+  }
+
+  @override
+  String get tripErrorGroupNeedsTwo => '至少選兩個站點才能分組。';
+
+  @override
+  String get tripErrorMergeNeedsTwo => '至少選兩個站點才能合併。';
+
+  @override
+  String tripErrorMergedNoteTooLong(int max) {
+    return '合併後的行程筆記會超過 $max 個字，請先縮短。';
+  }
+
+  @override
+  String get tripErrorKeptStopGone => '要保留的站點已經不在了。';
+
+  @override
+  String get tripErrorNeedGroupName => '幫群組取個名字。';
+
+  @override
+  String tripErrorGroupNameTooLong(int max) {
+    return '群組名稱最多 $max 個字。';
+  }
+
+  @override
+  String get trashEntryDayFallback => '某一天';
+
+  @override
+  String get trashEntryNoStops => '沒有排站點';
+
+  @override
+  String trashEntryWithOne(String name) {
+    return '有 $name';
+  }
+
+  @override
+  String trashEntryWithTwo(String a, String b) {
+    return '有 $a 和 $b';
+  }
+
+  @override
+  String trashEntryWithMany(String first, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $first 等 $count 個以上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memberNameSomeone => '有人';
+
+  @override
+  String get memberNameYou => '你';
+
+  @override
+  String get memberNameFormer => '已離開的成員';
+
+  @override
+  String get tripSyncPending => '還沒同步';
+
+  @override
+  String get tripSyncOffline => '離線中。恢復連線後會同步變更';
+
+  @override
+  String get tripSyncError => '無法同步這趟行程。你的變更還保留在這支手機上';
+
+  @override
+  String get tripArrivalGetting => '正在取得這趟行程的天數和站點…';
+
+  @override
+  String tripArrivalDriveFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 張分享在 Google 雲端硬碟的參考圖還不在這支手機上，要下載嗎？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripArrivalDownload => '下載';
+
+  @override
+  String get tripArrivalDownloading => '正在背景下載參考圖，進度可以在「成員」分頁查看。';
+
+  @override
+  String tripPlanLoadFailed(String error) {
+    return '無法載入這趟行程：$error';
+  }
+
+  @override
+  String get tripPlanDeleted => '這趟行程已刪除。';
+
+  @override
+  String tripPlanDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripPlanViewOnly => '僅供檢視';
+
+  @override
+  String get tripPlanEditTrip => '編輯行程';
+
+  @override
+  String get tripPlanExportGpx => '匯出路線（GPX）';
+
+  @override
+  String get tripPlanExportGeoJson => '匯出路線（GeoJSON）';
+
+  @override
+  String get tripPlanRecentlyDeleted => '最近刪除';
+
+  @override
+  String get tripPlanDeleteTrip => '刪除行程';
+
+  @override
+  String get tripPlanLeaveTrip => '退出行程';
+
+  @override
+  String get tripPlanPilgrimageMap => '巡禮地圖';
+
+  @override
+  String get tripPlanInvitePeople => '邀請成員';
+
+  @override
+  String tripPlanDeleteTitle(String title) {
+    return '刪除「$title」？';
+  }
+
+  @override
+  String get tripPlanDeleteBodyShared =>
+      '裡面的天數、站點和日程也會一起刪除，所有成員都看不到。30 天內可以到「我的行程 → 最近刪除」還原。';
+
+  @override
+  String get tripPlanDeleteBody => '裡面的天數、站點和日程也會一起刪除。30 天內可以到「我的行程 → 最近刪除」還原。';
+
+  @override
+  String tripPlanDeleteFailed(String error) {
+    return '無法刪除行程：$error';
+  }
+
+  @override
+  String get tripPlanStillLoading => '行程資料還在載入。';
+
+  @override
+  String get tripPlanExportNoCoordinates => '這趟行程的站點都沒有座標，沒辦法匯出。';
+
+  @override
+  String tripPlanExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已匯出 $count 個站點。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripPlanExportedSkipped(int count, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已匯出 $count 個站點（略過 $skipped 個沒有座標的站點）。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripPlanExportFailed(String error) {
+    return '無法匯出路線：$error';
+  }
+
+  @override
+  String get dayMapLocationOff => '這台裝置的定位服務已關閉。';
+
+  @override
+  String get dayMapLocationDenied => '沒有定位權限。';
+
+  @override
+  String get dayMapNoLocation => '無法取得 GPS 位置。';
+
+  @override
+  String dayMapLocationFailed(String error) {
+    return '無法取得 GPS 位置：$error';
+  }
+
+  @override
+  String dayMapStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個站點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayMapSignInToEdit => '請先登入才能修改共享行程。';
+
+  @override
+  String get dayMapMarkedVisited => '已在行程中標為去過。';
+
+  @override
+  String get dayMapMarkedVisitedAndLogged => '已在行程中標為去過，也記進你的造訪紀錄。';
+
+  @override
+  String get dayMapUnmarkedVisited => '已取消「去過」。';
+
+  @override
+  String dayMapLoadTripFailed(String error) {
+    return '無法載入行程：$error';
+  }
+
+  @override
+  String get dayMapTripUnavailable => '無法開啟這趟行程。';
+
+  @override
+  String dayMapLoadPlanFailed(String error) {
+    return '無法載入日程：$error';
+  }
+
+  @override
+  String get dayMapNoPlan => '這趟行程還沒有日程。';
+
+  @override
+  String get dayMapFitRoute => '顯示整條路線';
+
+  @override
+  String get dayMapCenterOnMe => '移到我的位置';
+
+  @override
+  String get dayMapEmptyDayTitle => '這天沒有站點';
+
+  @override
+  String get dayMapEmptyDayBody => '從日程加入站點，或選另一天來看它的巡禮地圖。';
+
+  @override
+  String get dayMapNoStops => '沒有站點';
+
+  @override
+  String dayMapAllVisited(int count) {
+    return '🎉 $count 個都去過了！';
+  }
+
+  @override
+  String dayMapVisitedProgress(int done, int total, int left) {
+    return '去過 $done／$total · 還剩 $left';
+  }
+
+  @override
+  String dayMapDayToday(String day) {
+    return '$day（今天）';
+  }
+
+  @override
+  String dayMapGroupPosition(String group, int position, int total) {
+    return '$group · 第 $position／$total 站';
+  }
+
+  @override
+  String get dayMapPreviousInGroup => '群組中的上一站';
+
+  @override
+  String get dayMapNextInGroup => '群組中的下一站';
+
+  @override
+  String get dayMapVisited => '去過';
+
+  @override
+  String get dayMapMarkVisited => '標為去過';
+
+  @override
+  String get dayMapTakePhoto => '拍照';
+
+  @override
+  String get dayMapStopDetails => '站點詳情';
+
+  @override
+  String tripTrashWhen(String kind, int days, String date) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'today': '今天',
+      'yesterday': '昨天',
+      'ago': '$days 天前',
+      'other': '$date',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashLoadFailed(String error) {
+    return '無法載入已刪除的項目：$error';
+  }
+
+  @override
+  String get tripTrashEmpty => '過去 30 天沒有刪除任何東西。\n刪除的天數和站點會在這裡保留 30 天。';
+
+  @override
+  String get tripTrashIntroEditor => '刪除的天數和站點會保留 30 天。還原後會放回原本的位置，日程也會一起回來。';
+
+  @override
+  String get tripTrashIntroViewer => '刪除的天數和站點會保留 30 天。能編輯行程的成員可以還原。';
+
+  @override
+  String get tripTrashRestoredDay => '已還原這一天。';
+
+  @override
+  String tripTrashRestored(String name) {
+    return '已還原「$name」。';
+  }
+
+  @override
+  String tripTrashRestoreFailed(String error) {
+    return '無法還原：$error';
+  }
+
+  @override
+  String tripTrashDeletedBy(int left, String who, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$who $when刪除 · 還剩 $left 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashDayTitle(String title) {
+    return '天：$title';
+  }
+
+  @override
+  String get tripTrashTripsTitle => '最近刪除的行程';
+
+  @override
+  String tripTrashTripsLoadFailed(String error) {
+    return '無法載入已刪除的行程：$error';
+  }
+
+  @override
+  String get tripTrashTripsEmpty => '過去 30 天沒有刪除任何行程。';
+
+  @override
+  String get tripTrashTripsIntro => '刪除的行程會在這裡保留 30 天。還原共享行程後，所有成員都會再看到它。';
+
+  @override
+  String tripTrashRestoredTrip(String title) {
+    return '已還原「$title」。';
+  }
+
+  @override
+  String get tripTrashOpen => '打開';
+
+  @override
+  String tripTrashTripRestoreFailed(String error) {
+    return '無法還原行程：$error';
+  }
+
+  @override
+  String tripTrashTripDeleted(int left, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$when刪除 · 還剩 $left 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashTripDeletedShared(int left, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$when刪除 · 還剩 $left 天 · 共享',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripActivityToday => '今天';
+
+  @override
+  String get tripActivityYesterday => '昨天';
+
+  @override
+  String get tripActivityTitle => '動態';
+
+  @override
+  String tripActivityLoadFailed(String error) {
+    return '無法載入動態：$error';
+  }
+
+  @override
+  String get tripActivityEmpty => '過去 30 天沒有變更。\n行程成員新增、移動或刪除東西時，會顯示在這裡。';
+
+  @override
+  String tripActivityNotSent(String time) {
+    return '$time · 還沒送出';
+  }
+
+  @override
+  String get tripActivityTooltipNew => '動態（有新的）';
+
+  @override
+  String get tripActivityUnreadLabel => '你上次查看後有變更';
+
+  @override
+  String get stopFactGettingThere => '交通';
+
+  @override
+  String get stopFactAbout => '簡介';
+
+  @override
+  String get stopFactHours => '營業時間';
+
+  @override
+  String get stopFactContact => '聯絡方式';
+
+  @override
+  String get stopFactLinks => '連結';
+
+  @override
+  String get stopSignInToEdit => '請先登入才能編輯共享行程。';
+
+  @override
+  String get stopPlaceNotInLibrary => '這個地點已經不在你的景點庫了。';
+
+  @override
+  String stopChangeFailed(String error) {
+    return '無法修改站點：$error';
+  }
+
+  @override
+  String get stopSavedToLibrary => '已存到你的景點庫。';
+
+  @override
+  String stopSaveToLibraryFailed(String error) {
+    return '無法存到你的景點庫：$error';
+  }
+
+  @override
+  String stopSavedAllToLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已把 $count 個地點存到你的景點庫。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stopSaveAllToLibraryFailed(String error) {
+    return '無法存到你的景點庫：$error';
+  }
+
+  @override
+  String get stopNameRequired => '請替站點取個名字。';
+
+  @override
+  String get stopSaved => '已儲存。';
+
+  @override
+  String get stopGone => '這個站點已經不在行程裡了。';
+
+  @override
+  String get stopTripUnavailable => '無法開啟這趟行程。';
+
+  @override
+  String get stopNotOnDay => '還沒排進任何一天';
+
+  @override
+  String get stopEditing => '編輯中';
+
+  @override
+  String get stopMenuUploadViaDrive => '透過 Google 雲端硬碟上傳相片';
+
+  @override
+  String get stopMenuAddFrameLink => '加入參考圖連結';
+
+  @override
+  String get stopMenuAddLocalFrame => '加入本機參考圖';
+
+  @override
+  String get stopAddToDay => '排進某一天';
+
+  @override
+  String get stopMoveToAnotherDay => '移到別天';
+
+  @override
+  String get stopBackToBacklog => '放回待排';
+
+  @override
+  String get stopTakeOutOfGroup => '移出群組';
+
+  @override
+  String get stopRemoveFromTrip => '從行程移除';
+
+  @override
+  String get stopNoMapsApp => '無法開啟地圖 App。';
+
+  @override
+  String get stopInThePlan => '看時間表';
+
+  @override
+  String get stopTripNote => '行程筆記';
+
+  @override
+  String get stopTripNoteHint => '給行程所有成員的筆記：在哪集合、票在誰身上';
+
+  @override
+  String get stopAboutThisSpot => '關於這個地點';
+
+  @override
+  String get stopFactsFooter => '這趟行程有自己的一份資料，修改會套用到行程所有成員，不會改到你的景點庫。';
+
+  @override
+  String get stopVisitAlreadyToday => '今天已經記錄過了。';
+
+  @override
+  String get stopVisitAddedToday => '已記錄今天的造訪。';
+
+  @override
+  String get stopMyNote => '我的筆記';
+
+  @override
+  String get stopMyNoteHint => '只有你看得到，每趟行程都會顯示：角度、器材、下次想試的';
+
+  @override
+  String stopSourceCopied(String source) {
+    return '$source · 已複製到這趟行程';
+  }
+
+  @override
+  String get stopFrameNotOnPhone => '這張參考圖還沒下載到手機，連上網路後再試一次。';
+
+  @override
+  String get stopSignInToChange => '請先登入才能修改共享行程。';
+
+  @override
+  String stopAddedLocalFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已加入 $count 張參考圖（只存在這支手機）。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stopUploadingFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在背景上傳 $count 張參考圖到 Google 雲端硬碟。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopAddedFrameLink => '已在這個站點加入圖片連結。';
+
+  @override
+  String get stopAnimeFrame => '動畫參考圖';
+
+  @override
+  String get stopFloatFrame => '浮動顯示參考圖';
+
+  @override
+  String get stopRemoveFromStop => '從站點移除';
+
+  @override
+  String get stopRemovedFrame => '已從站點移除參考圖。';
+
+  @override
+  String get stopMarkedVisited => '已在行程中標為去過。';
+
+  @override
+  String get stopUnmarkedVisited => '已取消「去過」。';
+
+  @override
+  String get stopMarkedVisitedAndAdded => '已在行程中標為去過，也加進你的造訪紀錄。';
+
+  @override
+  String get stopRenameTitle => '重新命名這個站點';
+
+  @override
+  String stopRenamed(String name) {
+    return '已改名為「$name」，景點庫裡的名字不變。';
+  }
+
+  @override
+  String stopTookOutOfGroup(String name, String group) {
+    return '已把「$name」移出「$group」。';
+  }
+
+  @override
+  String stopMovedToBacklog(String name) {
+    return '已把「$name」放回待排。';
+  }
+
+  @override
+  String stopRemoveTitle(String name) {
+    return '移除「$name」？';
+  }
+
+  @override
+  String get stopRemoveBody => '行程所有成員都會看不到它。你的景點庫不會變動。';
+
+  @override
+  String stopRemoveBodyOnDay(String day) {
+    return '行程所有成員都會看不到它，也會從$day拿掉。你的景點庫不會變動。';
+  }
+
+  @override
+  String stopRemoved(String name) {
+    return '已移除「$name」。';
+  }
+
+  @override
+  String stopAddedToDay(String name, String day) {
+    return '已把「$name」加到$day。';
+  }
+
+  @override
+  String stopMovedToDay(String name, String day) {
+    return '已把「$name」移到$day。';
+  }
+
+  @override
+  String get stopLabel => '標籤';
+
+  @override
+  String get stopPlan => '安排';
+
+  @override
+  String get stopBacklogHint => '還沒排進任何一天，先放在待排。';
+
+  @override
+  String stopMinutes(int minutes) {
+    return '$minutes 分鐘';
+  }
+
+  @override
+  String get stopFixed => '固定';
+
+  @override
+  String get stopVisitedFooter => '標為去過後，行程所有成員都看得到，也會加進你自己的造訪紀錄。';
+
+  @override
+  String get stopFirstOfDay => '當天第一站';
+
+  @override
+  String stopAfter(String name) {
+    return '接在「$name」之後';
+  }
+
+  @override
+  String stopAfterWithTravel(String name, int minutes) {
+    return '接在「$name」之後 · 路上 $minutes 分鐘';
+  }
+
+  @override
+  String get stopVisited => '去過';
+
+  @override
+  String get stopMarkVisited => '標為去過';
+
+  @override
+  String get stopTime => '時間';
+
+  @override
+  String get stopAddTime => '加上時間（可不填）';
+
+  @override
+  String get stopStarts => '開始';
+
+  @override
+  String get stopChangeTime => '改時間';
+
+  @override
+  String get stopSetTime => '設定時間';
+
+  @override
+  String get stopStay => '停留';
+
+  @override
+  String get stopShorter => '少 5 分鐘';
+
+  @override
+  String get stopLonger => '多 5 分鐘';
+
+  @override
+  String get stopTravelOn => '到下一站';
+
+  @override
+  String get stopLessTravel => '移動少 5 分鐘';
+
+  @override
+  String get stopMoreTravel => '移動多 5 分鐘';
+
+  @override
+  String stopConflict(String time) {
+    return '上一站還沒結束（$time）就開始了。';
+  }
+
+  @override
+  String get stopNotInLibrary => '不在你的景點庫';
+
+  @override
+  String get stopNotInLibraryBody =>
+      '把這個地點存到景點庫，就能在每趟行程留下自己的筆記、造訪紀錄和相片。不管存不存，行程都會保留自己的一份。';
+
+  @override
+  String stopSaveAll(int count) {
+    return '全部儲存（$count）';
+  }
+
+  @override
+  String get stopSaveToMyLibrary => '存到我的景點庫';
+
+  @override
+  String get stopInLibrary => '在你的景點庫';
+
+  @override
+  String get stopInLibraryBody => '你的筆記、造訪紀錄和相片屬於你的地點，所以每趟行程都看得到。';
+
+  @override
+  String get stopOpenMyPlace => '打開我的地點';
+
+  @override
+  String get newSpotLinkNoLocation => '這個連結裡沒有位置。請從 Google 地圖分享地點，再貼上那個連結。';
+
+  @override
+  String newSpotNothingFound(String query) {
+    return '找不到「$query」。試試日文名稱，或貼上 Google 地圖連結。';
+  }
+
+  @override
+  String get newSpotSearchCredit => '搜尋：Nominatim · 資料 © OpenStreetMap 貢獻者';
+
+  @override
+  String get newSpotSearchFailed => '現在無法搜尋，請確認網路後再試一次。';
+
+  @override
+  String get newSpotMovedPin => '已移動圖釘。';
+
+  @override
+  String newSpotDuplicateTitle(String name) {
+    return '「$name」已經在你的景點庫';
+  }
+
+  @override
+  String newSpotDuplicateOpen(int meters) {
+    return '它離這個圖釘 $meters 公尺。要直接打開它，而不是再新增一個嗎？';
+  }
+
+  @override
+  String newSpotDuplicateUse(int meters) {
+    return '它離這個圖釘 $meters 公尺。要把它加進行程，而不是新增地點嗎？';
+  }
+
+  @override
+  String get newSpotAddNew => '新增一個';
+
+  @override
+  String get newSpotOpenIt => '打開它';
+
+  @override
+  String get newSpotUseIt => '用這個';
+
+  @override
+  String newSpotAddedFromLibrary(String name) {
+    return '已從景點庫加入「$name」。';
+  }
+
+  @override
+  String get newSpotLocationOff => '這台裝置的定位已關閉。';
+
+  @override
+  String get newSpotAllowLocation => '請允許存取位置資訊，才能使用你的位置。';
+
+  @override
+  String get newSpotNoFix => '找不到你的位置，到空曠處再試一次。';
+
+  @override
+  String newSpotLocateFailed(String error) {
+    return '找不到你的位置：$error';
+  }
+
+  @override
+  String get newSpotPlaceNameRequired => '請替地點取個名字。';
+
+  @override
+  String get newSpotSpotNameRequired => '請替地點取個名字。';
+
+  @override
+  String newSpotAdded(String name) {
+    return '已加入「$name」。';
+  }
+
+  @override
+  String newSpotAddFailed(String error) {
+    return '無法加入地點：$error';
+  }
+
+  @override
+  String newSpotSavedToLibrary(String name) {
+    return '已把「$name」存到你的景點庫。';
+  }
+
+  @override
+  String newSpotSaveFailed(String error) {
+    return '無法儲存地點：$error';
+  }
+
+  @override
+  String get newSpotTitleMove => '移動圖釘';
+
+  @override
+  String get newSpotTitleSpot => '新地點';
+
+  @override
+  String get newSpotTitlePlace => '新地點';
+
+  @override
+  String get newSpotSearchHint => '搜尋地點，或貼上 Google 地圖連結';
+
+  @override
+  String get newSpotUseMyLocation => '用我的位置';
+
+  @override
+  String newSpotPinAt(String lat, String lng) {
+    return '移動地圖，讓圖釘對準地點。圖釘位置：$lat, $lng';
+  }
+
+  @override
+  String get newSpotName => '名稱';
+
+  @override
+  String get newSpotAddressOptional => '地址（可不填）';
+
+  @override
+  String get newSpotNotesOptional => '筆記（可不填）';
+
+  @override
+  String get newSpotSaveLocation => '儲存位置';
+
+  @override
+  String get newSpotAddToTrip => '加進行程';
+
+  @override
+  String get newSpotSaveToLibrary => '存到景點庫';
+
+  @override
+  String libraryPickerAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已加入 $count 個站點。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryPickerAddFailed(String error) {
+    return '無法加入站點：$error';
+  }
+
+  @override
+  String get libraryPickerTitle => '從景點庫加入';
+
+  @override
+  String libraryPickerLoadFailed(String error) {
+    return '無法載入你的景點庫：$error';
+  }
+
+  @override
+  String get libraryPickerEmpty =>
+      '你的景點庫是空的。存過的地點會出現在這裡，可以加進任何行程。現在可以先從地圖新增地點。';
+
+  @override
+  String libraryPickerSearchHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '在 $count 個地點中搜尋',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryPickerAlreadyAgain => '已在行程中，會再加一個站點';
+
+  @override
+  String get libraryPickerAlready => '已在行程中';
+
+  @override
+  String get libraryPickerSavedPlace => '存過的地點';
+
+  @override
+  String get libraryPickerAddTo => '加到：';
+
+  @override
+  String get libraryPickerBacklog => '待排';
+
+  @override
+  String get libraryPickerPick => '選要加入的地點';
+
+  @override
+  String libraryPickerAddStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '加入 $count 個站點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackErrorListMissing => '參考圖包已損毀：缺少參考圖清單。';
+
+  @override
+  String get framesPackErrorListUnreadable => '參考圖包已損毀：參考圖清單無法讀取。';
+
+  @override
+  String get framesPackErrorTripGone => '這個行程已經不存在了。';
+
+  @override
+  String get framesPackErrorNotAPack => '這個檔案不是本應用程式匯出的行程參考圖包。';
+
+  @override
+  String get framesPackErrorNewerVersion => '這個參考圖包來自較新版本的應用程式，請先更新應用程式再試一次。';
+
+  @override
+  String get framesPackErrorInvalid => '這個檔案不是有效的行程參考圖包。';
+
+  @override
+  String get framesPackNotOnWebTitle => '網頁版無法使用';
+
+  @override
+  String get framesPackShareNotOnWeb =>
+      '分享離線參考圖包需要手機或電腦版應用程式，請改用 Google 雲端硬碟同步。';
+
+  @override
+  String get framesPackImportNotOnWeb => '匯入離線參考圖包需要手機或電腦版應用程式。';
+
+  @override
+  String get framesPackCantPrepare => '無法準備參考圖包';
+
+  @override
+  String get framesPackCantRead => '無法讀取這個參考圖包';
+
+  @override
+  String get framesPackNoLocalTitle => '沒有只存在本機的參考圖';
+
+  @override
+  String framesPackAllLinked(String trip) {
+    return '「$trip」的每張參考圖都已經有圖片連結，或不在這台裝置上。';
+  }
+
+  @override
+  String get framesPackShareLocal => '分享本機參考圖';
+
+  @override
+  String framesPackShareBody(String frames, String stops, String size) {
+    return '$frames，分布在 $stops，約 $size。\n\n只會包含存在這台裝置上、沒有圖片連結的參考圖。把檔案傳給行程成員，他們就能匯入。';
+  }
+
+  @override
+  String framesPackFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 張參考圖',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String framesPackStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個站點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackExportShare => '匯出並分享';
+
+  @override
+  String get framesPackPacking => '正在打包參考圖';
+
+  @override
+  String get framesPackExportFailed => '無法匯出參考圖';
+
+  @override
+  String get framesPackImportTitle => '要匯入本機參考圖嗎？';
+
+  @override
+  String framesPackImportFrom(String trip, String frames, String stops) {
+    return '來自「$trip」：$frames，對應 $stops。';
+  }
+
+  @override
+  String framesPackImportFromDated(
+    String date,
+    String trip,
+    String frames,
+    String stops,
+  ) {
+    return '$date 從「$trip」匯出：$frames，對應 $stops。';
+  }
+
+  @override
+  String framesPackImportOtherTrip(String trip) {
+    return '注意：這個參考圖包是從另一個行程匯出的，只會更新「$trip」中相符的站點。';
+  }
+
+  @override
+  String get framesPackImportKeeps => '現有的參考圖不會變動，重複的會略過。';
+
+  @override
+  String get framesPackImport => '匯入';
+
+  @override
+  String framesPackImporting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在背景匯入 $count 張參考圖。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCannotSyncTitle => '無法同步到行程';
+
+  @override
+  String get framesPackCannotSync => '只有共享行程的擁有者和編輯者可以透過 Google 雲端硬碟同步參考圖。';
+
+  @override
+  String get framesPackSignInTitle => '需要登入';
+
+  @override
+  String get framesPackSignInToSync => '請先用 Google 帳號登入，才能透過 Google 雲端硬碟同步參考圖。';
+
+  @override
+  String framesPackAlreadyUploading(String trip) {
+    return '已經在上傳「$trip」的參考圖。';
+  }
+
+  @override
+  String get framesPackAllSyncedTitle => '參考圖都已同步';
+
+  @override
+  String get framesPackSyncTitle => '用我的 Google 雲端硬碟同步';
+
+  @override
+  String framesPackRelinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 張參考圖的雲端硬碟連結已失效，會重新上傳。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String framesPackSyncBody(int count, String trip, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '「$trip」的 $count 張本機參考圖會分享給行程成員。不超過 800 px 的小圖如果和這支手機上已有的 Anitabi 場景是同一張圖，就直接使用該 Anitabi 連結。其餘的會上傳到你自己 Google 雲端硬碟「$folder」裡這個行程的資料夾，並設為「知道連結的任何人都能檢視」，讓行程成員可以載入。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackLinkPrivacy =>
+      '任何拿到連結的人都能檢視該圖片（拿到資料夾連結則能檢視整個行程資料夾）。本應用程式使用 drive.file 權限，只會存取自己建立的檔案。';
+
+  @override
+  String get framesPackLinkPrivacyShort =>
+      '任何拿到連結的人都能檢視該圖片（拿到資料夾連結則能檢視整個行程資料夾）。本應用程式使用 drive.file，只會存取自己建立的檔案。';
+
+  @override
+  String get framesPackDriveRemovalHint =>
+      '這些檔案會留在你的 Google 雲端硬碟，直到你移除為止：可以在行程的「成員」分頁（從 Google 雲端硬碟移除我的參考圖）或「設定」中移除。刪除行程、停止共享或離開行程時也會一併移除。';
+
+  @override
+  String get framesPackSyncBackground => '上傳會在背景進行：你可以繼續使用應用程式、切換到其他應用程式或關閉螢幕。';
+
+  @override
+  String get framesPackUploadQuality => '上傳畫質';
+
+  @override
+  String get framesPackUploadSync => '上傳並同步';
+
+  @override
+  String get framesPackDriveConnectFailed => '無法連線到 Google 雲端硬碟';
+
+  @override
+  String framesPackUploading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在背景上傳 $count 張參考圖到 Google 雲端硬碟。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCheckingLinks => '正在檢查分享連結';
+
+  @override
+  String framesPackCheckedLinks(int done, int total) {
+    return '已檢查 $done／$total 個雲端硬碟連結。檔案已從雲端硬碟消失的參考圖會重新上傳。';
+  }
+
+  @override
+  String framesPackAlreadyDownloading(String trip) {
+    return '已經在下載「$trip」的參考圖。';
+  }
+
+  @override
+  String framesPackAllOnPhone(String trip) {
+    return '「$trip」的參考圖都已經在這支手機上了。';
+  }
+
+  @override
+  String framesPackDownloading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在背景下載 $count 張參考圖。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCannotUploadTitle => '無法上傳到行程';
+
+  @override
+  String get framesPackCannotUpload => '只有共享行程的擁有者和編輯者可以透過 Google 雲端硬碟上傳參考圖。';
+
+  @override
+  String get framesPackSignInToUpload =>
+      '請先用 Google 帳號登入，才能把參考圖上傳到 Google 雲端硬碟。';
+
+  @override
+  String get framesPackUploadTitle => '透過我的 Google 雲端硬碟上傳';
+
+  @override
+  String framesPackUploadBody(String folder) {
+    return '選取的相片會上傳到你自己 Google 雲端硬碟「$folder」裡這個行程的資料夾，並設為「知道連結的任何人都能檢視」，讓行程成員可以看到。';
+  }
+
+  @override
+  String get framesPackChoosePhotos => '選擇相片';
+
+  @override
+  String tripMembersLoadFailed(String error) {
+    return '無法載入行程成員：$error';
+  }
+
+  @override
+  String get tripMembersSignedOut => '你已登出。登入後才能同步這個行程、查看成員或離開行程。';
+
+  @override
+  String get tripMembersPlanTogether => '一起規劃這趟行程';
+
+  @override
+  String get tripMembersPlanTogetherBody =>
+      '用連結、QR 碼或 6 碼代碼邀請朋友，由你決定他們可以編輯還是只能檢視。';
+
+  @override
+  String get tripMembersInvitePeople => '邀請成員';
+
+  @override
+  String get tripMembersSharedWithTrip => '和行程成員共享';
+
+  @override
+  String get tripMembersSharedDaysStops => '天數與站點';
+
+  @override
+  String get tripMembersSharedTimes => '時間與交通';
+
+  @override
+  String get tripMembersSharedTripNotes => '行程筆記';
+
+  @override
+  String get tripMembersSharedSpotFacts => '地點資訊';
+
+  @override
+  String get tripMembersOnlyYou => '只有你';
+
+  @override
+  String get tripMembersPrivateLibrary => '你的景點庫';
+
+  @override
+  String get tripMembersPrivateNotes => '我的筆記';
+
+  @override
+  String get tripMembersPrivatePhotos => '相片、造訪紀錄與相簿參考圖';
+
+  @override
+  String tripMembersPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersInvite => '邀請';
+
+  @override
+  String get tripMembersStopSharing => '停止共享';
+
+  @override
+  String get tripMembersLeaveTrip => '退出行程';
+
+  @override
+  String get tripMembersLeaveNote => '你會保留一份離開當下的行程副本，只是不再同步。';
+
+  @override
+  String tripMembersStopSharingTitle(String trip) {
+    return '要停止共享「$trip」嗎？';
+  }
+
+  @override
+  String get tripMembersFailStopSharing => '無法停止共享';
+
+  @override
+  String get tripMembersGalleryFrames => '自訂相簿參考圖';
+
+  @override
+  String get tripMembersGalleryFramesEditor =>
+      '相簿參考圖會存在每支手機上，以免產生 Firebase Storage 流量費用。可以透過你自己的 Google 雲端硬碟同步，或離線分享精簡的參考圖檔案。';
+
+  @override
+  String get tripMembersGalleryFramesViewer =>
+      '相簿參考圖會存在每支手機上。可以匯入其他成員分享的參考圖檔案，或離線分享你自己的本機參考圖。';
+
+  @override
+  String tripMembersFramesNotOnDrive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '這支手機上有 $count 張參考圖還沒上傳到 Google 雲端硬碟。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersRemoveFromDrive => '從 Google 雲端硬碟移除我的參考圖';
+
+  @override
+  String tripMembersDownloadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '下載 $count 張參考圖供離線使用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersDownloadFrames => '下載參考圖供離線使用';
+
+  @override
+  String get tripMembersImportFrames => '匯入本機參考圖';
+
+  @override
+  String tripMembersLeaveTitle(String trip) {
+    return '要離開「$trip」嗎？';
+  }
+
+  @override
+  String get tripMembersLeaveBody => '你會保留一份離開當下的行程副本，只是不再同步。之後要再加入，需要新的邀請。';
+
+  @override
+  String get tripMembersLeave => '離開';
+
+  @override
+  String get tripMembersFailLeave => '無法離開行程';
+
+  @override
+  String tripMembersLeft(String trip) {
+    return '你已離開「$trip」，你的副本還在。';
+  }
+
+  @override
+  String get tripMembersNobodyJoined => '還沒有其他人加入，所以行程會直接變回私人行程。';
+
+  @override
+  String tripMembersNameList(String names, String last) {
+    return '$names和$last';
+  }
+
+  @override
+  String get tripMembersNameSeparator => '、';
+
+  @override
+  String tripMembersKeepCopyThen(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who會保留一份當時的行程副本，只是不再同步。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripMembersKeepCopyNow(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who會保留一份目前的行程副本，只是不再同步。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersRoleOwner => '擁有者';
+
+  @override
+  String get tripMembersRoleEditor => '可編輯';
+
+  @override
+  String get tripMembersRoleViewer => '可檢視';
+
+  @override
+  String get tripMembersYou => '你';
+
+  @override
+  String tripMembersChangeRole(String name) {
+    return '變更 $name 的權限';
+  }
+
+  @override
+  String get tripMembersMakeViewOnly => '改為只能檢視';
+
+  @override
+  String get tripMembersAllowEditing => '允許編輯';
+
+  @override
+  String get tripMembersMakeOwner => '設為擁有者';
+
+  @override
+  String get tripMembersRemoveFromTrip => '從行程移除';
+
+  @override
+  String tripMembersFailChangeRole(String name) {
+    return '無法變更 $name 的權限';
+  }
+
+  @override
+  String tripMembersMakeOwnerTitle(String name) {
+    return '要把 $name 設為擁有者嗎？';
+  }
+
+  @override
+  String tripMembersMakeOwnerBody(String name) {
+    return '$name 之後就能邀請成員、變更其他人的權限，以及停止共享。你會留在行程中，也還能編輯。';
+  }
+
+  @override
+  String tripMembersFailMakeOwner(String name) {
+    return '無法把 $name 設為擁有者';
+  }
+
+  @override
+  String tripMembersRemoveTitle(String name) {
+    return '要把 $name 從行程移除嗎？';
+  }
+
+  @override
+  String tripMembersRemoveBody(String name) {
+    return '$name 會保留一份目前的行程副本，但不再同步。';
+  }
+
+  @override
+  String tripMembersFailRemove(String name) {
+    return '無法移除 $name';
+  }
+
+  @override
+  String get tripMembersInvitesLoadFailed => '無法載入你的邀請。';
+
+  @override
+  String get tripMembersInvites => '邀請';
+
+  @override
+  String tripMembersInviteUntil(String role, String date) {
+    return '$role · 到 $date 為止';
+  }
+
+  @override
+  String get tripMembersFailStopInvite => '無法停用邀請';
+
+  @override
+  String get tripMembersStopInvite => '停用';
+
+  @override
+  String tripMembersErrorOffline(String failed) {
+    return '$failed。你好像離線了，這個動作需要網路連線。';
+  }
+
+  @override
+  String tripMembersErrorTimeout(String failed) {
+    return '$failed。伺服器沒有回應，請檢查網路連線後再試一次。';
+  }
+
+  @override
+  String tripMembersErrorDenied(String failed) {
+    return '$failed。你的帳號在這個行程中沒有權限這麼做。';
+  }
+
+  @override
+  String tripMembersErrorOther(String failed, String error) {
+    return '$failed：$error';
+  }
+
+  @override
+  String plannerStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個站點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerBackupDay => '備案日';
+
+  @override
+  String plannerBackupTitled(String title) {
+    return '備案 · $title';
+  }
+
+  @override
+  String get plannerBackup => '備案';
+
+  @override
+  String plannerFreeDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '前面空 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNothingPlannedYet => '還沒有安排';
+
+  @override
+  String get plannerAddFromBacklog => '從待排加入';
+
+  @override
+  String get plannerRemoveDay => '刪除這一天';
+
+  @override
+  String get plannerAddStopsToDay => '加站點到這天';
+
+  @override
+  String get plannerAddStopsHint => '先把地點加進來，日期和時間可以之後再說。';
+
+  @override
+  String get plannerNothingPlannedForDay => '這天還沒有安排。';
+
+  @override
+  String get plannerPinnedDate => '已固定日期';
+
+  @override
+  String get plannerPinDay => '把這天固定在某個日期';
+
+  @override
+  String get plannerDayOptions => '這天的選項';
+
+  @override
+  String get plannerNameDay => '幫這天取名';
+
+  @override
+  String get plannerRenameDay => '重新命名這天';
+
+  @override
+  String get plannerMoveToBackup => '移到備案日';
+
+  @override
+  String get plannerAddToTripAsLast => '加到行程，當最後一天';
+
+  @override
+  String get plannerRemoveDayMoveFirst => '刪除這一天（先移走站點）';
+
+  @override
+  String get plannerMarkNotVisited => '標成還沒去';
+
+  @override
+  String get plannerMarkVisited => '標成去過了';
+
+  @override
+  String plannerGroupSummary(int count, int visited) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個站點',
+    );
+    return '$_temp0 · 去過 $visited';
+  }
+
+  @override
+  String get plannerHideGroupStops => '收起站點';
+
+  @override
+  String get plannerShowGroupStops => '展開站點';
+
+  @override
+  String plannerMinutes(int minutes) {
+    return '$minutes 分鐘';
+  }
+
+  @override
+  String get plannerMovedStopToBacklogUnnamed => '已把站點移到待排。';
+
+  @override
+  String plannerMovedToBacklog(String name) {
+    return '已把「$name」移到待排。';
+  }
+
+  @override
+  String plannerMovedGroupToBacklog(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已把「$group」（$count 個站點）移到待排。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRemoveDayNotEmpty => '請先移走這天的站點，或放回待排。';
+
+  @override
+  String plannerRemovedDay(String day) {
+    return '已刪除$day。';
+  }
+
+  @override
+  String plannerLoadFailed(String error) {
+    return '載入不了行程：$error';
+  }
+
+  @override
+  String get plannerTripDeleted => '這趟行程已刪除。';
+
+  @override
+  String plannerSwappedDays(String first, String second) {
+    return '已對調$first和$second。';
+  }
+
+  @override
+  String get plannerBackupDayAdded => '已把備案日加進行程。';
+
+  @override
+  String plannerMovedDayToBackup(String day) {
+    return '已把$day移到備案日。';
+  }
+
+  @override
+  String plannerNameDayTitle(String day) {
+    return '幫$day取名';
+  }
+
+  @override
+  String plannerRenameDayTitle(String day) {
+    return '重新命名$day';
+  }
+
+  @override
+  String get plannerDayNameHint => '例如「宇治」或「雨天備案」。留空就會拿掉名字。';
+
+  @override
+  String get plannerAddDayShort => '＋ 一天';
+
+  @override
+  String get plannerBacklog => '待排';
+
+  @override
+  String get plannerPreviousDay => '前一天';
+
+  @override
+  String get plannerNextDay => '後一天';
+
+  @override
+  String get plannerDropToBacklog => '放到這裡就會移到待排';
+
+  @override
+  String plannerAddDayN(int n) {
+    return '新增第 $n 天';
+  }
+
+  @override
+  String get plannerNewDayNoDate => '行程有開始日期後，這天就會有日期。';
+
+  @override
+  String plannerNewDayDate(String date) {
+    return '會是 $date。';
+  }
+
+  @override
+  String get plannerAddBackupDay => '新增備案日';
+
+  @override
+  String get plannerDropForNewDay => '或把站點拖到這裡，用它開新的一天。';
+
+  @override
+  String get plannerAllPlanned => '都排好了';
+
+  @override
+  String plannerNotPlannedCount(int count) {
+    return '$count 個還沒排';
+  }
+
+  @override
+  String get plannerBacklogEditHint => '長按站點，拖到某一天。';
+
+  @override
+  String get plannerBacklogHint => '這趟行程裡還沒排進某一天的站點。';
+
+  @override
+  String get plannerGridEditHint => '長按一天、放到另一天上就能對調。日期留在原位，固定日期的天不會動。';
+
+  @override
+  String get plannerDropToAddToTrip => '放下就加進行程';
+
+  @override
+  String get plannerBackupDays => '備案日';
+
+  @override
+  String get plannerNoBackupDays => '沒有備案日。';
+
+  @override
+  String get plannerDropToMakeBackup => '放下就變成備案日';
+
+  @override
+  String get plannerPinnedDayStays => '固定日期的天不會移動。要移動的話，請在單日檢視取消固定。';
+
+  @override
+  String get plannerNothingPlanned => '沒有安排';
+
+  @override
+  String plannerMoreLines(int count) {
+    return '還有 $count 個';
+  }
+
+  @override
+  String get plannerNotOnDay => '還沒排進某一天';
+
+  @override
+  String plannerStopNumber(int n) {
+    return '第 $n 站';
+  }
+
+  @override
+  String plannerTimeRangeFixed(String range) {
+    return '$range（固定時間）';
+  }
+
+  @override
+  String get plannerOwnSpot => '你自己加的地點';
+
+  @override
+  String plannerSpotFrom(String source) {
+    return '來源：$source';
+  }
+
+  @override
+  String get plannerFactWhen => '時間';
+
+  @override
+  String get plannerFactGroup => '群組';
+
+  @override
+  String plannerTookOutOfGroup(String name, String group) {
+    return '已把「$name」移出「$group」。';
+  }
+
+  @override
+  String get plannerTakeOutOfGroup => '移出群組';
+
+  @override
+  String get plannerFactTime => '時間';
+
+  @override
+  String get plannerAddTime => '加上時間（可不填）';
+
+  @override
+  String get plannerFactStarts => '開始';
+
+  @override
+  String get plannerStartFixed => '固定';
+
+  @override
+  String get plannerStartOfDay => '一天的開始';
+
+  @override
+  String get plannerStartAfterPrevious => '接在前一站之後';
+
+  @override
+  String get plannerChangeTime => '更改';
+
+  @override
+  String get plannerSetTime => '設定時間';
+
+  @override
+  String get plannerClearFixedTime => '取消固定時間';
+
+  @override
+  String plannerStartsTooEarly(String time) {
+    return '前一站還沒結束（$time）就開始了。';
+  }
+
+  @override
+  String get plannerFactStay => '停留';
+
+  @override
+  String get plannerStayShorter => '少 5 分鐘';
+
+  @override
+  String get plannerStayLonger => '多 5 分鐘';
+
+  @override
+  String get plannerFactTravel => '移動';
+
+  @override
+  String get plannerTravelLess => '移動少 5 分鐘';
+
+  @override
+  String get plannerTravelMore => '移動多 5 分鐘';
+
+  @override
+  String plannerTravelToNext(int minutes) {
+    return '到下一站 $minutes 分鐘';
+  }
+
+  @override
+  String get plannerFactTripNote => '行程筆記';
+
+  @override
+  String get plannerFactAddress => '地址';
+
+  @override
+  String get plannerFactAbout => '介紹';
+
+  @override
+  String get plannerFactGettingThere => '交通';
+
+  @override
+  String get plannerFactHours => '營業時間';
+
+  @override
+  String get plannerOpenStopPage => '打開站點頁面';
+
+  @override
+  String get plannerMoveToBacklog => '移到待排';
+
+  @override
+  String get plannerRemoveFromTrip => '從行程移除';
+
+  @override
+  String get plannerMovesWithGroup => '它會跟著群組一起移動。要單獨移動，請先移出群組。';
+
+  @override
+  String get plannerAddToDay => '加到某一天';
+
+  @override
+  String get plannerMoveToAnotherDay => '移到別天';
+
+  @override
+  String plannerMovedToDay(String name, String day) {
+    return '已把「$name」移到$day。';
+  }
+
+  @override
+  String plannerRemoveStopTitle(String name) {
+    return '移除「$name」？';
+  }
+
+  @override
+  String get plannerRemoveStopBody => '行程中的所有人都會看不到它。你的景點庫不受影響。';
+
+  @override
+  String plannerRemoveStopBodyOnDay(String day) {
+    return '行程中的所有人都會看不到它，也會從$day拿掉。你的景點庫不受影響。';
+  }
+
+  @override
+  String plannerRemovedStop(String name) {
+    return '已移除「$name」。';
+  }
+
+  @override
+  String get plannerStartTime => '開始時間';
+
+  @override
+  String plannerPinPickBetween(String from, String to) {
+    return '請選 $from 到 $to 之間的日期。';
+  }
+
+  @override
+  String plannerPinPickFrom(String date) {
+    return '請選 $date 或之後的日期。';
+  }
+
+  @override
+  String plannerPinPickUntil(String date) {
+    return '請選 $date 或之前的日期。';
+  }
+
+  @override
+  String get plannerPinPickAny => '任何日期都可以。';
+
+  @override
+  String plannerPinNextPinned(String day, String date) {
+    return '$day固定在 $date，中間的每一天都需要有自己的日期。';
+  }
+
+  @override
+  String plannerPinPickerHelp(String day) {
+    return '把$day固定在';
+  }
+
+  @override
+  String plannerDayPinned(String day, String date) {
+    return '$day已固定在 $date。';
+  }
+
+  @override
+  String plannerChangePinTitle(String day) {
+    return '更改$day的日期';
+  }
+
+  @override
+  String plannerPinTitle(String day) {
+    return '把$day固定在某個日期';
+  }
+
+  @override
+  String get plannerPinExplain => '固定日期的天會保留日期、不會移動，適合活動或預約。之後的天會從那個日期接著排。';
+
+  @override
+  String get plannerPinRangeEmpty => '這天現在沒辦法固定。';
+
+  @override
+  String plannerDayUnpinned(String day) {
+    return '$day已取消固定。';
+  }
+
+  @override
+  String get plannerUnpin => '取消固定';
+
+  @override
+  String get plannerPickDate => '選日期';
+
+  @override
+  String plannerAddToDayTitle(String day) {
+    return '加到$day';
+  }
+
+  @override
+  String get plannerBacklogEmpty => '這趟行程的站點都排好了。可以從景點庫加地點，或在地圖上選新地點。';
+
+  @override
+  String get plannerErrorNegativeStay => '停留時間不能是負的。';
+
+  @override
+  String get plannerErrorNegativeTime => '時間不能是負的。';
+
+  @override
+  String get plannerErrorNegativeTravel => '移動時間不能是負的。';
+
+  @override
+  String get plannerErrorPinnedDay => '固定日期的天不會移動，請先取消固定。';
 }

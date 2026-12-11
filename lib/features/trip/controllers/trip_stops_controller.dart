@@ -2,7 +2,9 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/locale_provider.dart';
 import '../../../core/utils/app_result.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../library/controllers/place_controller.dart' show PlaceFacts;
 import '../../library/models/frames.dart' show validateFrameImageUrl;
@@ -86,7 +88,7 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
   /// Renames a stop in its trip. The library place keeps its name.
   Future<AppResult<void>> renameStop(String stopId, String name) {
     final trimmed = name.trim();
-    if (trimmed.isEmpty) return Future.value(const Failure('Give the stop a name.'));
+    if (trimmed.isEmpty) return Future.value(Failure(_l10n.tripErrorNeedStopName));
     return _run(() => ref.read(tripRepositoryProvider).updateStop(StopsCompanion(id: Value(stopId), name: Value(trimmed))));
   }
 
@@ -95,7 +97,7 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
   Future<AppResult<void>> setNote(String stopId, String note) {
     final trimmed = note.trim();
     if (trimmed.length > maxTripNoteLength) {
-      return Future.value(const Failure('A trip note can be at most $maxTripNoteLength characters.'));
+      return Future.value(Failure(_l10n.tripErrorNoteTooLong(maxTripNoteLength)));
     }
     return _run(() => ref
         .read(tripRepositoryProvider)
@@ -106,7 +108,7 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
   /// The library place keeps its own.
   Future<AppResult<void>> updateFacts(String stopId, PlaceFacts facts) {
     final name = facts.name.trim();
-    if (name.isEmpty) return Future.value(const Failure('Give the stop a name.'));
+    if (name.isEmpty) return Future.value(Failure(_l10n.tripErrorNeedStopName));
     String? clean(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
     return _run(() => ref.read(tripRepositoryProvider).updateStop(StopsCompanion(
           id: Value(stopId),
@@ -131,7 +133,7 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
     String? description,
   }) async {
     final trimmed = name.trim();
-    if (trimmed.isEmpty) return const Failure('Give the spot a name.');
+    if (trimmed.isEmpty) return Failure(_l10n.tripErrorNeedSpotName);
     String? clean(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
     return _run(() => ref.read(tripRepositoryProvider).createTripOnlySpot(
           tripId: tripId,
@@ -163,11 +165,11 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
       final tripRepo = ref.read(tripRepositoryProvider);
       final stop = await tripRepo.getStop(stopId);
       if (stop == null || stop.deletedAt != null) {
-        throw const _Refusal('This stop is no longer in the trip.');
+        throw _Refusal(_l10n.tripErrorStopGone);
       }
       final existing = await tripRepo.getReferenceImagesForStop(stopId);
       if (existing.any((f) => f.remoteUrl == validUrl)) {
-        throw const _Refusal('This stop already has that image link.');
+        throw _Refusal(_l10n.tripErrorDuplicateImageLink);
       }
       return ref.read(placeRepositoryProvider).addReferenceImage(
             stopId: stopId,
@@ -183,7 +185,7 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
   /// dirty so collaborators see the removal.
   Future<AppResult<void>> removeFrame(String stopId, NewReferenceImage frame) {
     if (frame.stopId != stopId) {
-      return Future.value(const Failure('Only frames attached to this stop can be removed here.'));
+      return Future.value(Failure(_l10n.tripErrorFrameNotOnStop));
     }
     return _run(() => ref.read(placeRepositoryProvider).deleteReferenceImage(frame.id, expectedStopId: stopId));
   }
@@ -203,7 +205,7 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
   Future<AppResult<void>> setFrameNote(String tripId, List<NewReferenceImage> frames, String note) {
     final trimmed = note.trim();
     if (trimmed.length > maxFrameNoteLength) {
-      return Future.value(const Failure('A spot note can be at most $maxFrameNoteLength characters.'));
+      return Future.value(Failure(_l10n.tripErrorSpotNoteTooLong(maxFrameNoteLength)));
     }
     return _run(() => ref.read(tripRepositoryProvider).setFrameShots(
           tripId: tripId,
@@ -223,7 +225,7 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
   }) {
     final trimmed = name.trim();
     if (_checkGroupName(trimmed) case final failure?) return Future.value(failure);
-    if (stopIds.length < 2) return Future.value(const Failure('Pick at least two stops to group.'));
+    if (stopIds.length < 2) return Future.value(Failure(_l10n.tripErrorGroupNeedsTwo));
     return _run(() async {
       final repo = ref.read(tripRepositoryProvider);
       final left = _groupsOf(await repo.getStopsForTrip(tripId), stopIds);
@@ -271,16 +273,15 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
   /// others' notes, labels, frames, group and days; the others are removed.
   Future<AppResult<void>> mergeStops({required String keepId, required List<String> stopIds}) {
     final others = [for (final id in stopIds) if (id != keepId) id];
-    if (others.isEmpty) return Future.value(const Failure('Pick at least two stops to merge.'));
+    if (others.isEmpty) return Future.value(Failure(_l10n.tripErrorMergeNeedsTwo));
     return _run(() async {
       final repo = ref.read(tripRepositoryProvider);
       final kept = await repo.getStop(keepId);
       final notes = [for (final id in others) (await repo.getStop(id))?.note];
       if ((mergedStopNote(kept?.note, notes)?.length ?? 0) > maxTripNoteLength) {
-        throw const _Refusal('Their trip notes together are longer than $maxTripNoteLength characters. '
-            'Shorten them first.');
+        throw _Refusal(_l10n.tripErrorMergedNoteTooLong(maxTripNoteLength));
       }
-      if (kept == null) throw const _Refusal('The stop to keep is gone.');
+      if (kept == null) throw _Refusal(_l10n.tripErrorKeptStopGone);
       final groups = _groupsOf(await repo.getStopsForTrip(kept.tripId), stopIds);
       await repo.mergeStops(keepId: keepId, otherIds: others);
       // The others' groups may be down to one stop, and the kept stop's
@@ -290,9 +291,9 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
   }
 
   Failure<void>? _checkGroupName(String trimmed) {
-    if (trimmed.isEmpty) return const Failure('Give the group a name.');
+    if (trimmed.isEmpty) return Failure(_l10n.tripErrorNeedGroupName);
     if (trimmed.length > maxGroupNameLength) {
-      return const Failure('A group name can be at most $maxGroupNameLength characters.');
+      return Failure(_l10n.tripErrorGroupNameTooLong(maxGroupNameLength));
     }
     return null;
   }
@@ -330,6 +331,9 @@ class TripStopsController extends Notifier<AsyncValue<void>> {
       }
     }
   }
+
+  /// Messages in the UI language: these failures end up in snack bars.
+  AppLocalizations get _l10n => ref.read(appL10nProvider);
 
   Future<AppResult<T>> _run<T>(Future<T> Function() action) async {
     state = const AsyncLoading();
