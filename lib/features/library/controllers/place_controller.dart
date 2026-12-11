@@ -1,7 +1,8 @@
+import 'dart:async' show unawaited;
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,7 +14,9 @@ import '../../../core/database/database.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../core/utils/platform_media.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../poi/services/background_photo_save.dart' show galleryAlbum;
+import '../../sync/providers/sync_v2_providers.dart';
 import '../../trip/controllers/trips_controller.dart' show isoDate;
 import '../models/frames.dart';
 import '../providers/place_providers.dart';
@@ -46,6 +49,7 @@ final placeControllerProvider = NotifierProvider<PlaceController, AsyncValue<voi
 
 class PlaceController extends Notifier<AsyncValue<void>> {
   static const _uuid = Uuid();
+  static const _guestUserId = 'guest_local_user';
 
   @override
   AsyncValue<void> build() => const AsyncData(null);
@@ -181,7 +185,18 @@ class PlaceController extends Notifier<AsyncValue<void>> {
   Future<AppResult<void>> deletePhoto(Photo photo) {
     return _run(() async {
       await ref.read(placeRepositoryProvider).deletePhoto(photo.id);
-      await _deleteFile(photo.localPath);
+      if (photo.isShared && photo.tripId != null && ref.read(currentUserIdProvider) != _guestUserId) {
+        // Delete local row first so offline writes or already-removed cloud
+        // docs never block or fail local library deletion.
+        unawaited(
+          ref
+              .read(firestoreSyncV2ServiceProvider)
+              .deleteTripPhoto(tripId: photo.tripId!, photoId: photo.id)
+              .catchError((Object e, StackTrace s) {
+            debugPrint('[PlaceController] Background deleteTripPhoto failed for ${photo.id}: $e');
+          }),
+        );
+      }
     });
   }
 

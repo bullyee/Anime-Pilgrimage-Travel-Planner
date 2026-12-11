@@ -212,6 +212,37 @@ service cloud.firestore {
         && (!('avatarUrl' in data) || data.avatarUrl == null || (data.avatarUrl is string && data.avatarUrl.size() <= 1000));
     }
 
+    function isActiveSharedTrip(tripId) {
+      let tripDoc = getTripDocV2(tripId);
+      return tripDoc != null
+        && ('sharing' in tripDoc.data) && tripDoc.data.sharing == 'group'
+        && tripDoc.data.get('deletedAt', null) == null;
+    }
+
+    function isTripPhotoSafe(docId, tripId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'id', 'tripId', 'placeKey', 'stopId', 'dayId',
+          'driveFileId', 'url', 'caption', 'uploadedBy', 'uploadedByName',
+          'takenAt', 'createdAt', 'updatedAt'
+        ])
+        && data.id == docId
+        && data.tripId == tripId
+        && data.driveFileId is string
+        && data.driveFileId.matches('^[A-Za-z0-9_-]{1,200}$')
+        && data.url is string && data.url.size() <= 1000
+        && data.url == 'https://drive.google.com/uc?export=download&id=' + data.driveFileId
+        && data.uploadedBy is string && data.uploadedBy.size() > 0 && data.uploadedBy.size() <= 128
+        && (!('placeKey' in data) || data.placeKey == null || (data.placeKey is string && data.placeKey.size() <= 200))
+        && (!('stopId' in data) || data.stopId == null || (data.stopId is string && data.stopId.size() <= 100))
+        && (!('dayId' in data) || data.dayId == null || (data.dayId is string && data.dayId.size() <= 100))
+        && (!('caption' in data) || data.caption == null || (data.caption is string && data.caption.size() <= 500))
+        && (!('uploadedByName' in data) || data.uploadedByName == null || (data.uploadedByName is string && data.uploadedByName.size() <= 100))
+        && (!('takenAt' in data) || data.takenAt == null || data.takenAt is timestamp)
+        && data.createdAt is timestamp && data.createdAt < request.time + duration.value(1, 'd')
+        && data.updatedAt is timestamp && data.updatedAt < request.time + duration.value(2, 'd');
+    }
+
     function isCreatorStillActive(tripId, creatorUid) {
       let tripPath = /databases/$(database)/documents/tripsV2/$(tripId);
       let memberPath = /databases/$(database)/documents/tripsV2/$(tripId)/members/$(creatorUid);
@@ -382,6 +413,41 @@ service cloud.firestore {
           && isActivitySafe(tripId, activityId);
         allow update: if false;
         allow delete: if isAuthenticated() && isTripOwner(tripId) && isExpiredActivity();
+      }
+
+      // --- Shared Trip Photos (Google Drive links; opt-in per photo) ---
+      match /photos/{photoId} {
+        allow read: if isAuthenticated() && isTripMemberV2(tripId);
+
+        allow create: if isAuthenticated()
+          && isTripMemberV2(tripId)
+          && isTripEditorOrOwner(tripId)
+          && isActiveSharedTrip(tripId)
+          && request.resource.data.uploadedBy == request.auth.uid
+          && isTripPhotoSafe(photoId, tripId);
+
+        allow update: if isAuthenticated()
+          && isTripMemberV2(tripId)
+          && isTripEditorOrOwner(tripId)
+          && isActiveSharedTrip(tripId)
+          && resource.data.uploadedBy == request.auth.uid
+          && request.resource.data.uploadedBy == resource.data.uploadedBy
+          && request.resource.data.driveFileId == resource.data.driveFileId
+          && request.resource.data.url == resource.data.url
+          && request.resource.data.createdAt == resource.data.createdAt
+          && isLwwValid()
+          && isTripPhotoSafe(photoId, tripId);
+
+        // Sharer can always remove their own shared photo (even if demoted or after leaving),
+        // and the trip owner can delete photo rows when moderating, deleting, or unsharing the trip.
+        // Idempotent delete when `resource == null` is restricted to current trip members.
+        allow delete: if isAuthenticated() && (
+          (resource == null && isTripMemberV2(tripId)) ||
+          (resource != null && (
+            resource.data.uploadedBy == request.auth.uid ||
+            isTripOwner(tripId)
+          ))
+        );
       }
     }
 

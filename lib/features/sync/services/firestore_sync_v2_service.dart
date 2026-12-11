@@ -1,7 +1,9 @@
 import 'dart:collection';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import '../../../../core/database/database.dart';
+import '../../trip/models/trip_photo.dart';
 
 /// A snapshot of user trips from [FirestoreSyncV2Service], carrying whether it originated from local cache.
 class UserTripsSnapshot {
@@ -9,6 +11,14 @@ class UserTripsSnapshot {
   final bool isFromCache;
 
   const UserTripsSnapshot({required this.trips, this.isFromCache = false});
+}
+
+/// A snapshot of `tripsV2/{tripId}/photos` from [FirestoreSyncV2Service], carrying whether it came from local cache.
+class TripPhotosSnapshot {
+  final List<TripPhoto> photos;
+  final bool isFromCache;
+
+  const TripPhotosSnapshot({required this.photos, this.isFromCache = false});
 }
 
 /// Returns [data] with its `id` set to the Firestore document ID [docId].
@@ -449,5 +459,101 @@ class FirestoreSyncV2Service {
               snapshot.docs.map((doc) => withDocumentId(doc.id, doc.data())).toList(),
               isFromCache: snapshot.metadata.isFromCache,
             ));
+  }
+
+  /// Writes a new shared photo document to `tripsV2/{tripId}/photos/{photoId}`.
+  Future<void> recordTripPhoto(TripPhoto photo) async {
+    await _db
+        .collection('tripsV2')
+        .doc(photo.tripId)
+        .collection('photos')
+        .doc(photo.id)
+        .set(photo.toMap());
+  }
+
+  /// Updates an existing shared photo document in `tripsV2/{tripId}/photos/{photoId}`.
+  Future<void> updateTripPhoto(TripPhoto photo) async {
+    await _db
+        .collection('tripsV2')
+        .doc(photo.tripId)
+        .collection('photos')
+        .doc(photo.id)
+        .set(photo.toMap());
+  }
+
+  /// Hard-deletes a single shared photo document from `tripsV2/{tripId}/photos/{photoId}`.
+  Future<void> deleteTripPhoto({required String tripId, required String photoId}) async {
+    await _db
+        .collection('tripsV2')
+        .doc(tripId)
+        .collection('photos')
+        .doc(photoId)
+        .delete();
+  }
+
+  /// Hard-deletes all shared photo documents under `tripsV2/{tripId}/photos`.
+  Future<int> deleteAllTripPhotos(String tripId) async {
+    final snapshot = await _db
+        .collection('tripsV2')
+        .doc(tripId)
+        .collection('photos')
+        .get(const GetOptions(source: Source.server));
+    if (snapshot.docs.isEmpty) return 0;
+    const chunkSize = 450;
+    for (var start = 0; start < snapshot.docs.length; start += chunkSize) {
+      final batch = _db.batch();
+      for (final doc in snapshot.docs.skip(start).take(chunkSize)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+    return snapshot.docs.length;
+  }
+
+  /// Watches active shared photos for [tripId], newest first.
+  Stream<List<TripPhoto>> watchTripPhotos(String tripId) {
+    return _db
+        .collection('tripsV2')
+        .doc(tripId)
+        .collection('photos')
+        .snapshots()
+        .map((snapshot) => _sortedTripPhotos(snapshot));
+  }
+
+  /// Watches active shared photos for [tripId] along with cache metadata,
+  /// skipping snapshots with pending local writes so sync reconciliation only
+  /// acts on server-confirmed state.
+  Stream<TripPhotosSnapshot> watchTripPhotosSnapshot(String tripId) {
+    return _db
+        .collection('tripsV2')
+        .doc(tripId)
+        .collection('photos')
+        .snapshots(includeMetadataChanges: true)
+        .where((snapshot) => !snapshot.metadata.hasPendingWrites)
+        .map(
+          (snapshot) => TripPhotosSnapshot(
+            photos: _sortedTripPhotos(snapshot),
+            isFromCache: snapshot.metadata.isFromCache,
+          ),
+        );
+  }
+
+  static List<TripPhoto> _sortedTripPhotos(QuerySnapshot<Map<String, dynamic>> snapshot) {
+    final list = <TripPhoto>[];
+    for (final doc in snapshot.docs) {
+      try {
+        list.add(TripPhoto.fromMap(withDocumentId(doc.id, doc.data())));
+      } catch (e) {
+        debugPrint('[FirestoreSyncV2] Skipping malformed trip photo ${doc.id}: $e');
+      }
+    }
+    list.sort((a, b) {
+      final byDisplay = b.displayTime.compareTo(a.displayTime);
+      if (byDisplay != 0) return byDisplay;
+      final byCreated = b.createdAt.compareTo(a.createdAt);
+      if (byCreated != 0) return byCreated;
+      return a.id.compareTo(b.id);
+    });
+    return list;
   }
 }
