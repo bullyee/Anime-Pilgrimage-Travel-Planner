@@ -321,5 +321,19 @@ void main() {
       expect(mirrorBlocked, isTrue);
       expect(requests.map((r) => r.url.host), ['image.anitabi.cn', 'img-tc.anitabi.cn']);
     });
+
+    test('skipPrimary does not treat non-mirror 404 as blocked', () async {
+      PathProviderPlatform.instance = _FakePathProvider(cache.path);
+      final res = await AnitabiApiService.downloadReferenceImage(
+        'https://cdn.example.com/points/1/a.jpg',
+        MockClient((request) async {
+          requests.add(request);
+          return http.Response('missing', 404);
+        }),
+        skipPrimary: true,
+      );
+      expect(res, isNull);
+      expect(requests.map((r) => r.url.host), ['cdn.example.com']);
+    });
   });
 }

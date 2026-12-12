@@ -72,7 +72,7 @@ class AnitabiApiService {
       );
       if (primaryPath != null) return primaryPath;
       primaryRefused = primaryStatus == 403 || primaryStatus == 429;
-      if (primaryRefused) {
+      if (primaryRefused && canMirror) {
         onPrimaryBlocked?.call();
       }
     }
@@ -93,7 +93,7 @@ class AnitabiApiService {
       }
     }
 
-    final primaryBlocked = skipPrimary || primaryRefused;
+    final primaryBlocked = (canMirror && skipPrimary) || primaryRefused;
     final mirrorBlocked = skipMirror || mirrorRefused;
     if ((!canMirror && primaryBlocked) || (canMirror && primaryBlocked && mirrorBlocked)) {
       throw const AnitabiUnavailableException(
