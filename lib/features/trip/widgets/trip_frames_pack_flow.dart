@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../../core/utils/archive_isolate.dart';
 import '../../../core/utils/platform_media.dart';
@@ -21,7 +23,6 @@ import '../../sync/providers/frame_transfer_providers.dart';
 import '../../sync/services/frame_transfer_jobs.dart';
 import '../../sync/services/frame_transfer_queue.dart';
 import '../../sync/services/google_drive_frame_service.dart';
-import '../../sync/widgets/drive_cleanup_flow.dart' show driveRemovalHint;
 import '../../sync/widgets/drive_upload_quality_picker.dart';
 import '../services/trip_frames_pack_service.dart';
 
@@ -34,15 +35,25 @@ void _tellQueued(BuildContext context, String text) {
   ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
 }
 
+/// A frames pack problem in the UI language; other archive errors as they are.
+String _packErrorText(AppLocalizations l10n, BackupFormatException e) {
+  if (e is! FramesPackFormatException) return e.message;
+  return switch (e.problem) {
+    FramesPackProblem.listMissing => l10n.framesPackErrorListMissing,
+    FramesPackProblem.listUnreadable => l10n.framesPackErrorListUnreadable,
+    FramesPackProblem.tripGone => l10n.framesPackErrorTripGone,
+    FramesPackProblem.notAPack => l10n.framesPackErrorNotAPack,
+    FramesPackProblem.newerVersion => l10n.framesPackErrorNewerVersion,
+    FramesPackProblem.invalid => l10n.framesPackErrorInvalid,
+  };
+}
+
 /// Members tab → Share local frames: exports only the local-only stop frames in [trip]
 /// into a `.pilgrimage-frames` file and hands it to the system share sheet.
 Future<void> shareTripLocalFrames(BuildContext context, WidgetRef ref, Trip trip) async {
+  final l10n = context.l10n;
   if (kIsWeb) {
-    await tellArchiveMessage(
-      context,
-      'Not available on Web',
-      'Sharing offline frame pack files requires the mobile or desktop app. Use Google Drive sync instead.',
-    );
+    await tellArchiveMessage(context, l10n.framesPackNotOnWebTitle, l10n.framesPackShareNotOnWeb);
     return;
   }
   final svc = ref.read(tripFramesPackServiceProvider);
@@ -51,32 +62,29 @@ Future<void> shareTripLocalFrames(BuildContext context, WidgetRef ref, Trip trip
   try {
     contents = await svc.describeExport(db, trip.id);
   } on BackupFormatException catch (e) {
-    if (context.mounted) await tellArchiveMessage(context, "Can't prepare frames pack", e.message);
+    if (context.mounted) await tellArchiveMessage(context, l10n.framesPackCantPrepare, _packErrorText(l10n, e));
     return;
   }
   if (!context.mounted) return;
   if (contents.frames == 0) {
-    await tellArchiveMessage(
-      context,
-      'No local-only frames',
-      'Every frame in "${trip.title}" already has an image link or is not on this device.',
-    );
+    await tellArchiveMessage(context, l10n.framesPackNoLocalTitle, l10n.framesPackAllLinked(trip.title));
     return;
   }
 
   final go = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Share local frames'),
+      title: Text(l10n.framesPackShareLocal),
       content: Text(
-        '${contents.frames} ${contents.frames == 1 ? 'frame' : 'frames'} across '
-        '${contents.stops} ${contents.stops == 1 ? 'stop' : 'stops'}, about ${formatBytes(contents.bytes)}.\n\n'
-        'Only frames stored on this device without an image link are included. '
-        'Send the file to your trip members so they can import them.',
+        l10n.framesPackShareBody(
+          l10n.framesPackFrames(contents.frames),
+          l10n.framesPackStops(contents.stops),
+          formatBytes(contents.bytes),
+        ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Export & share')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.framesPackExportShare)),
       ],
     ),
   );
@@ -93,8 +101,8 @@ Future<void> shareTripLocalFrames(BuildContext context, WidgetRef ref, Trip trip
   if (!context.mounted) return;
   final file = await runArchiveWithProgress<File>(
     context,
-    title: 'Packing frames',
-    failure: "Couldn't export frames",
+    title: l10n.framesPackPacking,
+    failure: l10n.framesPackExportFailed,
     run: (onProgress, cancel) => svc.exportFramesPack(
       db,
       tripId: trip.id,
@@ -110,12 +118,9 @@ Future<void> shareTripLocalFrames(BuildContext context, WidgetRef ref, Trip trip
 /// Members tab → Import local frames: picks a `.pilgrimage-frames` file and attaches
 /// its frames to matching stops of [trip].
 Future<void> importTripLocalFrames(BuildContext context, WidgetRef ref, Trip trip) async {
+  final l10n = context.l10n;
   if (kIsWeb) {
-    await tellArchiveMessage(
-      context,
-      'Not available on Web',
-      'Importing offline frame pack files requires the mobile or desktop app.',
-    );
+    await tellArchiveMessage(context, l10n.framesPackNotOnWebTitle, l10n.framesPackImportNotOnWeb);
     return;
   }
   final svc = ref.read(tripFramesPackServiceProvider);
@@ -125,7 +130,7 @@ Future<void> importTripLocalFrames(BuildContext context, WidgetRef ref, Trip tri
   try {
     contents = await svc.readContents(File(path));
   } on BackupFormatException catch (e) {
-    if (context.mounted) await tellArchiveMessage(context, "Can't read this frame pack", e.message);
+    if (context.mounted) await tellArchiveMessage(context, l10n.framesPackCantRead, _packErrorText(l10n, e));
     return;
   }
   if (!context.mounted) return;
@@ -135,17 +140,25 @@ Future<void> importTripLocalFrames(BuildContext context, WidgetRef ref, Trip tri
   final go = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Import local frames?'),
+      title: Text(l10n.framesPackImportTitle),
       content: Text(
-        '${when == null ? 'From' : 'Exported on ${MaterialLocalizations.of(context).formatMediumDate(when)}, ${when.year} from'} '
-        '"${contents.tripTitle}": ${contents.frames} ${contents.frames == 1 ? 'frame' : 'frames'} '
-        'for ${contents.stops} ${contents.stops == 1 ? 'stop' : 'stops'}.\n\n'
-        '${otherTrip ? 'Note: this pack was exported from a different trip; only matching spots in "${trip.title}" will be updated.\n\n' : ''}'
-        'Existing frames stay untouched and duplicates are skipped.',
+        [
+          when == null
+              ? l10n.framesPackImportFrom(
+                  contents.tripTitle, l10n.framesPackFrames(contents.frames), l10n.framesPackStops(contents.stops))
+              : l10n.framesPackImportFromDated(
+                  DateFormat.yMMMEd(context.dateLocale).format(when),
+                  contents.tripTitle,
+                  l10n.framesPackFrames(contents.frames),
+                  l10n.framesPackStops(contents.stops),
+                ),
+          if (otherTrip) l10n.framesPackImportOtherTrip(trip.title),
+          l10n.framesPackImportKeeps,
+        ].join('\n\n'),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Import')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.framesPackImport)),
       ],
     ),
   );
@@ -155,7 +168,7 @@ Future<void> importTripLocalFrames(BuildContext context, WidgetRef ref, Trip tri
   ref.read(frameTransferQueueProvider.notifier).enqueue(
         framesPackImportJob(db: db, packs: svc, trip: trip, zip: File(path)),
       );
-  _tellQueued(context, 'Importing ${contents.frames} ${contents.frames == 1 ? 'frame' : 'frames'} in the background.');
+  _tellQueued(context, l10n.framesPackImporting(contents.frames));
 }
 
 /// Uploads all local-only frames on [trip] through the signed-in user's Google
@@ -165,25 +178,18 @@ Future<void> importTripLocalFrames(BuildContext context, WidgetRef ref, Trip tri
 ///
 /// [confirm] false skips the explanation (Resume after an interrupted run).
 Future<void> syncTripLocalFramesViaDrive(BuildContext context, WidgetRef ref, Trip trip, {bool confirm = true}) async {
+  final l10n = context.l10n;
   final canEdit = ref.read(canEditTripProvider(trip.id));
   if (!canUploadTripFramesToDrive(trip, canEdit: canEdit)) {
-    await tellArchiveMessage(
-      context,
-      'Cannot sync to trip',
-      'Only owners and editors of a shared trip can sync frames via Google Drive.',
-    );
+    await tellArchiveMessage(context, l10n.framesPackCannotSyncTitle, l10n.framesPackCannotSync);
     return;
   }
   if (ref.read(currentUserIdProvider) == guestUserId) {
-    await tellArchiveMessage(
-      context,
-      'Sign in required',
-      'Please sign in with Google before syncing frames through Google Drive.',
-    );
+    await tellArchiveMessage(context, l10n.framesPackSignInTitle, l10n.framesPackSignInToSync);
     return;
   }
   if (ref.read(frameTransferQueueProvider).jobFor(trip.id, TransferKind.driveUpload) != null) {
-    _tellQueued(context, 'Already uploading the frames of "${trip.title}".');
+    _tellQueued(context, l10n.framesPackAlreadyUploading(trip.title));
     return;
   }
   final db = ref.read(databaseProvider);
@@ -193,11 +199,7 @@ Future<void> syncTripLocalFramesViaDrive(BuildContext context, WidgetRef ref, Tr
   final count = await svc.countTripLocalFrames(db, trip.id);
   if (!context.mounted) return;
   if (count == 0) {
-    await tellArchiveMessage(
-      context,
-      'All frames synced',
-      'Every frame in "${trip.title}" already has an image link or is not on this device.',
-    );
+    await tellArchiveMessage(context, l10n.framesPackAllSyncedTitle, l10n.framesPackAllLinked(trip.title));
     return;
   }
 
@@ -205,33 +207,32 @@ Future<void> syncTripLocalFramesViaDrive(BuildContext context, WidgetRef ref, Tr
     final go = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sync via my Google Drive'),
+        title: Text(l10n.framesPackSyncTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${relinked > 0 ? '$relinked ${relinked == 1 ? "frame's Drive link no longer works, so it is" : "frames' Drive links no longer work, so they are"} uploaded again. ' : ''}'
-                '$count local ${count == 1 ? 'frame' : 'frames'} in "${trip.title}" will be shared with trip members. '
-                'A small frame (up to 800 px) that is the same image as an Anitabi scene already on this phone '
-                'uses that Anitabi link. The rest are uploaded to a folder for this trip in '
-                '"${GoogleDriveFrameService.appFolderName}" in your own Google Drive, shared as '
-                '"anyone with the link can view" so trip members can load them.\n\n'
-                "Anyone holding a link can view that image (or, with the folder's link, the trip's folder). "
-                'Trip Planner uses the drive.file permission and only accesses files it creates.\n\n'
-                '$driveRemovalHint\n\n'
-                'The upload runs in the background: you can keep using the app, switch apps or turn the screen off.',
+                [
+                  [
+                    if (relinked > 0) l10n.framesPackRelinked(relinked),
+                    l10n.framesPackSyncBody(count, trip.title, GoogleDriveFrameService.appFolderName),
+                  ].join(' '),
+                  l10n.framesPackLinkPrivacy,
+                  l10n.framesPackDriveRemovalHint,
+                  l10n.framesPackSyncBackground,
+                ].join('\n\n'),
               ),
               const SizedBox(height: 12),
-              Text('Upload quality', style: Theme.of(context).textTheme.titleSmall),
+              Text(l10n.framesPackUploadQuality, style: Theme.of(context).textTheme.titleSmall),
               const DriveUploadQualityOptions(),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Upload & sync')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.framesPackUploadSync)),
         ],
       ),
     );
@@ -244,14 +245,14 @@ Future<void> syncTripLocalFramesViaDrive(BuildContext context, WidgetRef ref, Tr
   } on AuthCancelledException {
     return;
   } catch (e) {
-    if (context.mounted) await tellArchiveMessage(context, "Couldn't connect to Google Drive", '$e');
+    if (context.mounted) await tellArchiveMessage(context, l10n.framesPackDriveConnectFailed, '$e');
     return;
   }
   if (!context.mounted) return;
   ref.read(frameTransferQueueProvider.notifier).enqueue(
         driveUploadJob(db: db, drive: svc, trip: trip, canEdit: canEdit),
       );
-  _tellQueued(context, 'Uploading $count ${count == 1 ? 'frame' : 'frames'} to Google Drive in the background.');
+  _tellQueued(context, l10n.framesPackUploading(count));
 }
 
 /// Before an upload: frames of [trip] whose Drive link is gone (the file was
@@ -269,6 +270,7 @@ Future<int> _resetGoneLinks(BuildContext context, WidgetRef ref, AppDatabase db,
     return 0;
   }
   if (ids.isEmpty || !context.mounted) return 0;
+  final l10n = context.l10n;
   final progress = ValueNotifier<int>(0);
   final navigator = Navigator.of(context, rootNavigator: true);
   showDialog<void>(
@@ -277,7 +279,7 @@ Future<int> _resetGoneLinks(BuildContext context, WidgetRef ref, AppDatabase db,
     builder: (context) => PopScope(
       canPop: false,
       child: AlertDialog(
-        title: const Text('Checking shared links'),
+        title: Text(l10n.framesPackCheckingLinks),
         content: ValueListenableBuilder<int>(
           valueListenable: progress,
           builder: (context, done, _) => Column(
@@ -286,7 +288,7 @@ Future<int> _resetGoneLinks(BuildContext context, WidgetRef ref, AppDatabase db,
             children: [
               LinearProgressIndicator(value: ids.isEmpty ? null : done / ids.length),
               const SizedBox(height: 12),
-              Text('Checked $done of ${ids.length} Drive links. Frames whose file is gone from Drive will be uploaded again.'),
+              Text(l10n.framesPackCheckedLinks(done, ids.length)),
             ],
           ),
         ),
@@ -305,9 +307,10 @@ Future<int> _resetGoneLinks(BuildContext context, WidgetRef ref, AppDatabase db,
 /// Members tab → Download frames for offline: brings every linked frame of
 /// [trip] that isn't on this phone into the cache, in the background.
 Future<void> downloadTripFramesForOffline(BuildContext context, WidgetRef ref, Trip trip) async {
+  final l10n = context.l10n;
   final queue = ref.read(frameTransferQueueProvider.notifier);
   if (ref.read(frameTransferQueueProvider).jobFor(trip.id, TransferKind.download) != null) {
-    _tellQueued(context, 'Already downloading the frames of "${trip.title}".');
+    _tellQueued(context, l10n.framesPackAlreadyDownloading(trip.title));
     return;
   }
   final db = ref.read(databaseProvider);
@@ -315,11 +318,11 @@ Future<void> downloadTripFramesForOffline(BuildContext context, WidgetRef ref, T
   final urls = await downloader.pendingUrls(db, trip.id);
   if (!context.mounted) return;
   if (urls.isEmpty) {
-    _tellQueued(context, 'Every frame in "${trip.title}" is already on this phone.');
+    _tellQueued(context, l10n.framesPackAllOnPhone(trip.title));
     return;
   }
   queue.enqueue(frameDownloadJob(db: db, downloader: downloader, tripId: trip.id, tripTitle: trip.title));
-  _tellQueued(context, 'Downloading ${urls.length} ${urls.length == 1 ? 'frame' : 'frames'} in the background.');
+  _tellQueued(context, l10n.framesPackDownloading(urls.length));
 }
 
 Future<List<String>> _stagePickedFrames(List<XFile> picked) async {
@@ -379,49 +382,41 @@ Future<int> uploadStopGalleryFramesViaDrive(
   required Trip trip,
   required String stopId,
 }) async {
+  final l10n = context.l10n;
   final canEdit = ref.read(canEditTripProvider(trip.id));
   if (!canUploadTripFramesToDrive(trip, canEdit: canEdit)) {
-    await tellArchiveMessage(
-      context,
-      'Cannot upload to trip',
-      'Only owners and editors of a shared trip can upload frames via Google Drive.',
-    );
+    await tellArchiveMessage(context, l10n.framesPackCannotUploadTitle, l10n.framesPackCannotUpload);
     return 0;
   }
   if (ref.read(currentUserIdProvider) == guestUserId) {
-    await tellArchiveMessage(
-      context,
-      'Sign in required',
-      'Please sign in with Google before uploading frames to Google Drive.',
-    );
+    await tellArchiveMessage(context, l10n.framesPackSignInTitle, l10n.framesPackSignInToUpload);
     return 0;
   }
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Upload via my Google Drive'),
+      title: Text(l10n.framesPackUploadTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Selected photos will be uploaded to a folder for this trip in '
-              '"${GoogleDriveFrameService.appFolderName}" in your own Google Drive, shared as "anyone with the link can view" '
-              'so trip members can see them.\n\n'
-              "Anyone holding a link can view that image (or, with the folder's link, the trip's folder). "
-              'Trip Planner uses drive.file and only accesses files it creates.\n\n'
-              '$driveRemovalHint',
+            Text(
+              [
+                l10n.framesPackUploadBody(GoogleDriveFrameService.appFolderName),
+                l10n.framesPackLinkPrivacyShort,
+                l10n.framesPackDriveRemovalHint,
+              ].join('\n\n'),
             ),
             const SizedBox(height: 12),
-            Text('Upload quality', style: Theme.of(context).textTheme.titleSmall),
+            Text(l10n.framesPackUploadQuality, style: Theme.of(context).textTheme.titleSmall),
             const DriveUploadQualityOptions(),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Choose photos')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.framesPackChoosePhotos)),
       ],
     ),
   );
@@ -437,7 +432,7 @@ Future<int> uploadStopGalleryFramesViaDrive(
   } on AuthCancelledException {
     return 0;
   } catch (e) {
-    if (context.mounted) await tellArchiveMessage(context, "Couldn't connect to Google Drive", '$e');
+    if (context.mounted) await tellArchiveMessage(context, l10n.framesPackDriveConnectFailed, '$e');
     return 0;
   }
 

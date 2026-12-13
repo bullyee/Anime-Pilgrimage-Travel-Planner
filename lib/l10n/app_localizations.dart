@@ -1576,6 +1576,3281 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See example routes'**
   String get homeSeeRoutes;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// No description provided for @commonRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get commonRemove;
+
+  /// No description provided for @commonRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get commonRename;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
+
+  /// No description provided for @commonRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get commonRestore;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @commonMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get commonMore;
+
+  /// No description provided for @commonSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get commonSearch;
+
+  /// No description provided for @commonNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get commonNotNow;
+
+  /// No description provided for @commonOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get commonOk;
+
+  /// No description provided for @commonUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get commonAdd;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// No description provided for @tripListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Trips'**
+  String get tripListTitle;
+
+  /// No description provided for @tripListRecentlyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get tripListRecentlyDeleted;
+
+  /// No description provided for @tripListJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a trip'**
+  String get tripListJoin;
+
+  /// No description provided for @tripListAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get tripListAccount;
+
+  /// No description provided for @tripListLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your trips: {error}'**
+  String tripListLoadFailed(String error);
+
+  /// No description provided for @tripListFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tripListFilterAll;
+
+  /// No description provided for @tripListFilterShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get tripListFilterShared;
+
+  /// No description provided for @tripListFilterPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get tripListFilterPrivate;
+
+  /// No description provided for @tripListNewTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'New trip'**
+  String get tripListNewTrip;
+
+  /// No description provided for @tripListCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the trip: {error}'**
+  String tripListCreateFailed(String error);
+
+  /// No description provided for @tripListNoShared.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared trips yet'**
+  String get tripListNoShared;
+
+  /// No description provided for @tripListNoSharedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips you share with friends, or join from an invite, show up here.'**
+  String get tripListNoSharedHint;
+
+  /// No description provided for @tripListNoPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'No private trips'**
+  String get tripListNoPrivate;
+
+  /// No description provided for @tripListNoPrivateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips only you can see show up here.'**
+  String get tripListNoPrivateHint;
+
+  /// No description provided for @tripListEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips yet'**
+  String get tripListEmptyTitle;
+
+  /// No description provided for @tripListEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Name your trip and pick the dates, then add the spots you want to visit.'**
+  String get tripListEmptyBody;
+
+  /// No description provided for @tripListJoinWithInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a trip with an invite'**
+  String get tripListJoinWithInvite;
+
+  /// No description provided for @tripListSectionOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get tripListSectionOngoing;
+
+  /// No description provided for @tripListSectionComingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get tripListSectionComingUp;
+
+  /// No description provided for @tripListSectionUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'No dates yet'**
+  String get tripListSectionUndated;
+
+  /// No description provided for @tripListSectionFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get tripListSectionFinished;
+
+  /// No description provided for @tripCardNoDates.
+  ///
+  /// In en, this message translates to:
+  /// **'No dates yet'**
+  String get tripCardNoDates;
+
+  /// No description provided for @tripCardMembersOnlyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you so far'**
+  String get tripCardMembersOnlyYou;
+
+  /// No description provided for @tripCardMembersOne.
+  ///
+  /// In en, this message translates to:
+  /// **'You and {name}'**
+  String tripCardMembersOne(String name);
+
+  /// No description provided for @tripCardMembersTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'You, {a} and {b}'**
+  String tripCardMembersTwo(String a, String b);
+
+  /// No description provided for @tripCardMembersMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You and 1 other} other{You and {count} others}}'**
+  String tripCardMembersMany(int count);
+
+  /// No description provided for @tripCardShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get tripCardShared;
+
+  /// No description provided for @tripCardStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String tripCardStarts(String date);
+
+  /// No description provided for @tripFormFirstDayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'First day of the trip'**
+  String get tripFormFirstDayHelp;
+
+  /// No description provided for @tripFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit trip'**
+  String get tripFormEditTitle;
+
+  /// No description provided for @tripFormName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get tripFormName;
+
+  /// No description provided for @tripFormNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kyoto pilgrimage'**
+  String get tripFormNameHint;
+
+  /// No description provided for @tripFormDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get tripFormDescription;
+
+  /// No description provided for @tripFormDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What the trip is about'**
+  String get tripFormDescriptionHint;
+
+  /// No description provided for @tripFormStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get tripFormStartDate;
+
+  /// No description provided for @tripFormDecideLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide later'**
+  String get tripFormDecideLater;
+
+  /// No description provided for @tripFormClearStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the start date'**
+  String get tripFormClearStartDate;
+
+  /// No description provided for @tripFormDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get tripFormDays;
+
+  /// No description provided for @tripFormOneDayFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'One day fewer'**
+  String get tripFormOneDayFewer;
+
+  /// No description provided for @tripFormOneMoreDay.
+  ///
+  /// In en, this message translates to:
+  /// **'One more day'**
+  String get tripFormOneMoreDay;
+
+  /// No description provided for @tripFormDatesLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can set the dates later. Days can be added or removed in the planner.'**
+  String get tripFormDatesLater;
+
+  /// No description provided for @tripFormEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}. Days can be added or removed in the planner.'**
+  String tripFormEnds(String date);
+
+  /// No description provided for @tripFormDaysInPlanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Days are added and removed in the planner.'**
+  String get tripFormDaysInPlanner;
+
+  /// No description provided for @tripFormCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create trip'**
+  String get tripFormCreate;
+
+  /// No description provided for @tripErrorNeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the trip a name.'**
+  String get tripErrorNeedName;
+
+  /// No description provided for @tripErrorDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'A trip has 1 to {max} days.'**
+  String tripErrorDayCount(int max);
+
+  /// No description provided for @tripErrorTripGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip no longer exists.'**
+  String get tripErrorTripGone;
+
+  /// No description provided for @tripErrorPinnedTooEarlyNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} is pinned to an earlier date, which comes too early for this start date. Pick an earlier start date, or unpin that day first.'**
+  String tripErrorPinnedTooEarlyNoDate(int day);
+
+  /// No description provided for @tripErrorPinnedTooEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} is pinned to {date}, which comes too early for this start date. Pick an earlier start date, or unpin that day first.'**
+  String tripErrorPinnedTooEarly(int day, String date);
+
+  /// No description provided for @tripErrorDescriptionTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'A description can be up to {max} characters.'**
+  String tripErrorDescriptionTooLong(int max);
+
+  /// No description provided for @tripErrorNeedStopName.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the stop a name.'**
+  String get tripErrorNeedStopName;
+
+  /// No description provided for @tripErrorNoteTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'A trip note can be at most {max} characters.'**
+  String tripErrorNoteTooLong(int max);
+
+  /// No description provided for @tripErrorNeedSpotName.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the spot a name.'**
+  String get tripErrorNeedSpotName;
+
+  /// No description provided for @tripErrorStopGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This stop is no longer in the trip.'**
+  String get tripErrorStopGone;
+
+  /// No description provided for @tripErrorDuplicateImageLink.
+  ///
+  /// In en, this message translates to:
+  /// **'This stop already has that image link.'**
+  String get tripErrorDuplicateImageLink;
+
+  /// No description provided for @tripErrorFrameNotOnStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Only frames attached to this stop can be removed here.'**
+  String get tripErrorFrameNotOnStop;
+
+  /// No description provided for @tripErrorSpotNoteTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'A spot note can be at most {max} characters.'**
+  String tripErrorSpotNoteTooLong(int max);
+
+  /// No description provided for @tripErrorGroupNeedsTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least two stops to group.'**
+  String get tripErrorGroupNeedsTwo;
+
+  /// No description provided for @tripErrorMergeNeedsTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least two stops to merge.'**
+  String get tripErrorMergeNeedsTwo;
+
+  /// No description provided for @tripErrorMergedNoteTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Their trip notes together are longer than {max} characters. Shorten them first.'**
+  String tripErrorMergedNoteTooLong(int max);
+
+  /// No description provided for @tripErrorKeptStopGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The stop to keep is gone.'**
+  String get tripErrorKeptStopGone;
+
+  /// No description provided for @tripErrorNeedGroupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the group a name.'**
+  String get tripErrorNeedGroupName;
+
+  /// No description provided for @tripErrorGroupNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'A group name can be at most {max} characters.'**
+  String tripErrorGroupNameTooLong(int max);
+
+  /// No description provided for @trashEntryDayFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'A day'**
+  String get trashEntryDayFallback;
+
+  /// No description provided for @trashEntryNoStops.
+  ///
+  /// In en, this message translates to:
+  /// **'No stops planned'**
+  String get trashEntryNoStops;
+
+  /// No description provided for @trashEntryWithOne.
+  ///
+  /// In en, this message translates to:
+  /// **'With {name}'**
+  String trashEntryWithOne(String name);
+
+  /// No description provided for @trashEntryWithTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'With {a} and {b}'**
+  String trashEntryWithTwo(String a, String b);
+
+  /// No description provided for @trashEntryWithMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{With {first} and {count} more}}'**
+  String trashEntryWithMany(String first, int count);
+
+  /// No description provided for @memberNameSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get memberNameSomeone;
+
+  /// No description provided for @memberNameYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get memberNameYou;
+
+  /// No description provided for @memberNameFormer.
+  ///
+  /// In en, this message translates to:
+  /// **'A former member'**
+  String get memberNameFormer;
+
+  /// No description provided for @tripSyncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get tripSyncPending;
+
+  /// No description provided for @tripSyncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Changes sync once you\'re back online'**
+  String get tripSyncOffline;
+
+  /// No description provided for @tripSyncError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync this trip. Your changes are kept on this phone'**
+  String get tripSyncError;
+
+  /// No description provided for @tripArrivalGetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting this trip\'s days and stops…'**
+  String get tripArrivalGetting;
+
+  /// No description provided for @tripArrivalDriveFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 frame shared on Google Drive isn\'t on this phone yet. Download it?} other{{count} frames shared on Google Drive aren\'t on this phone yet. Download them?}}'**
+  String tripArrivalDriveFrames(int count);
+
+  /// No description provided for @tripArrivalDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get tripArrivalDownload;
+
+  /// No description provided for @tripArrivalDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the frames in the background. The Members tab shows how far it is.'**
+  String get tripArrivalDownloading;
+
+  /// No description provided for @tripPlanLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this trip: {error}'**
+  String tripPlanLoadFailed(String error);
+
+  /// No description provided for @tripPlanDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip was deleted.'**
+  String get tripPlanDeleted;
+
+  /// Under the trip's title when it has days but no dates.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String tripPlanDayCount(int count);
+
+  /// No description provided for @tripPlanViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get tripPlanViewOnly;
+
+  /// No description provided for @tripPlanEditTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit trip'**
+  String get tripPlanEditTrip;
+
+  /// No description provided for @tripPlanExportGpx.
+  ///
+  /// In en, this message translates to:
+  /// **'Export route (GPX)'**
+  String get tripPlanExportGpx;
+
+  /// No description provided for @tripPlanExportGeoJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Export route (GeoJSON)'**
+  String get tripPlanExportGeoJson;
+
+  /// Trip menu item and page title: the trip's trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get tripPlanRecentlyDeleted;
+
+  /// No description provided for @tripPlanDeleteTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete trip'**
+  String get tripPlanDeleteTrip;
+
+  /// No description provided for @tripPlanLeaveTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave trip'**
+  String get tripPlanLeaveTrip;
+
+  /// No description provided for @tripPlanPilgrimageMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pilgrimage map'**
+  String get tripPlanPilgrimageMap;
+
+  /// No description provided for @tripPlanInvitePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite people'**
+  String get tripPlanInvitePeople;
+
+  /// No description provided for @tripPlanDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String tripPlanDeleteTitle(String title);
+
+  /// No description provided for @tripPlanDeleteBodyShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Its days, stops and schedule go too, for everyone in it. For 30 days you can restore it from My Trips → Recently deleted.'**
+  String get tripPlanDeleteBodyShared;
+
+  /// No description provided for @tripPlanDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its days, stops and schedule go too. For 30 days you can restore it from My Trips → Recently deleted.'**
+  String get tripPlanDeleteBody;
+
+  /// No description provided for @tripPlanDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the trip: {error}'**
+  String tripPlanDeleteFailed(String error);
+
+  /// No description provided for @tripPlanStillLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip details are still loading.'**
+  String get tripPlanStillLoading;
+
+  /// No description provided for @tripPlanExportNoCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the stops in this trip have coordinates to export.'**
+  String get tripPlanExportNoCoordinates;
+
+  /// No description provided for @tripPlanExported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported 1 stop.} other{Exported {count} stops.}}'**
+  String tripPlanExported(int count);
+
+  /// No description provided for @tripPlanExportedSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported 1 stop ({skipped} without coordinates skipped).} other{Exported {count} stops ({skipped} without coordinates skipped).}}'**
+  String tripPlanExportedSkipped(int count, int skipped);
+
+  /// No description provided for @tripPlanExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export route: {error}'**
+  String tripPlanExportFailed(String error);
+
+  /// No description provided for @dayMapLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location service is turned off on this device.'**
+  String get dayMapLocationOff;
+
+  /// No description provided for @dayMapLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied.'**
+  String get dayMapLocationDenied;
+
+  /// No description provided for @dayMapNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t obtain GPS location.'**
+  String get dayMapNoLocation;
+
+  /// No description provided for @dayMapLocationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t obtain GPS location: {error}'**
+  String dayMapLocationFailed(String error);
+
+  /// No description provided for @dayMapStopCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stop} other{{count} stops}}'**
+  String dayMapStopCount(int count);
+
+  /// No description provided for @dayMapSignInToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to make changes to a shared trip.'**
+  String get dayMapSignInToEdit;
+
+  /// No description provided for @dayMapMarkedVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked visited for the trip.'**
+  String get dayMapMarkedVisited;
+
+  /// No description provided for @dayMapMarkedVisitedAndLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked visited for the trip, and added to your visits.'**
+  String get dayMapMarkedVisitedAndLogged;
+
+  /// No description provided for @dayMapUnmarkedVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer marked visited.'**
+  String get dayMapUnmarkedVisited;
+
+  /// No description provided for @dayMapLoadTripFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load trip: {error}'**
+  String dayMapLoadTripFailed(String error);
+
+  /// No description provided for @dayMapTripUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is not available.'**
+  String get dayMapTripUnavailable;
+
+  /// No description provided for @dayMapLoadPlanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load plan: {error}'**
+  String dayMapLoadPlanFailed(String error);
+
+  /// No description provided for @dayMapNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has no plan yet.'**
+  String get dayMapNoPlan;
+
+  /// No description provided for @dayMapFitRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit route on map'**
+  String get dayMapFitRoute;
+
+  /// No description provided for @dayMapCenterOnMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Center on my location'**
+  String get dayMapCenterOnMe;
+
+  /// No description provided for @dayMapEmptyDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No stops on this day'**
+  String get dayMapEmptyDayTitle;
+
+  /// No description provided for @dayMapEmptyDayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stops from the plan or pick another day to view its pilgrimage map.'**
+  String get dayMapEmptyDayBody;
+
+  /// No description provided for @dayMapNoStops.
+  ///
+  /// In en, this message translates to:
+  /// **'No stops'**
+  String get dayMapNoStops;
+
+  /// No description provided for @dayMapAllVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 All {count} visited!'**
+  String dayMapAllVisited(int count);
+
+  /// Day map header: stops visited so far on the day.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} visited · {left} left'**
+  String dayMapVisitedProgress(int done, int total, int left);
+
+  /// No description provided for @dayMapDayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} (Today)'**
+  String dayMapDayToday(String day);
+
+  /// Which stop of a group the card shows, e.g. 'Uji · 2 of 5'.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} · {position} of {total}'**
+  String dayMapGroupPosition(String group, int position, int total);
+
+  /// No description provided for @dayMapPreviousInGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous stop in the group'**
+  String get dayMapPreviousInGroup;
+
+  /// No description provided for @dayMapNextInGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Next stop in the group'**
+  String get dayMapNextInGroup;
+
+  /// No description provided for @dayMapVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Visited'**
+  String get dayMapVisited;
+
+  /// No description provided for @dayMapMarkVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark visited'**
+  String get dayMapMarkVisited;
+
+  /// No description provided for @dayMapTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get dayMapTakePhoto;
+
+  /// No description provided for @dayMapStopDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop details'**
+  String get dayMapStopDetails;
+
+  /// When something was deleted, slotted into tripTrashDeletedBy / tripTrashTripDeleted. kind is today, yesterday, ago (2-6 days) or date.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, today{today} yesterday{yesterday} ago{{days} days ago} other{on {date}}}'**
+  String tripTrashWhen(String kind, int days, String date);
+
+  /// No description provided for @tripTrashLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the deleted items: {error}'**
+  String tripTrashLoadFailed(String error);
+
+  /// No description provided for @tripTrashEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing deleted in the last 30 days.\nDeleted days and stops wait here for 30 days.'**
+  String get tripTrashEmpty;
+
+  /// No description provided for @tripTrashIntroEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted days and stops stay here for 30 days. Restore puts them back where they were, with their schedule.'**
+  String get tripTrashIntroEditor;
+
+  /// No description provided for @tripTrashIntroViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted days and stops stay here for 30 days. People who can edit the trip can restore them.'**
+  String get tripTrashIntroViewer;
+
+  /// No description provided for @tripTrashRestoredDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored the day.'**
+  String get tripTrashRestoredDay;
+
+  /// No description provided for @tripTrashRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {name}.'**
+  String tripTrashRestored(String name);
+
+  /// No description provided for @tripTrashRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore it: {error}'**
+  String tripTrashRestoreFailed(String error);
+
+  /// Under a deleted day or stop: who deleted it, when (tripTrashWhen), and the days until it's gone for good.
+  ///
+  /// In en, this message translates to:
+  /// **'{left, plural, =1{{who} deleted it {when} · 1 day left} other{{who} deleted it {when} · {left} days left}}'**
+  String tripTrashDeletedBy(int left, String who, String when);
+
+  /// No description provided for @tripTrashDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day: {title}'**
+  String tripTrashDayTitle(String title);
+
+  /// No description provided for @tripTrashTripsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted trips'**
+  String get tripTrashTripsTitle;
+
+  /// No description provided for @tripTrashTripsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the deleted trips: {error}'**
+  String tripTrashTripsLoadFailed(String error);
+
+  /// No description provided for @tripTrashTripsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips deleted in the last 30 days.'**
+  String get tripTrashTripsEmpty;
+
+  /// No description provided for @tripTrashTripsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A deleted trip stays here for 30 days. Restoring a shared trip brings it back for everyone in it.'**
+  String get tripTrashTripsIntro;
+
+  /// No description provided for @tripTrashRestoredTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored “{title}”.'**
+  String tripTrashRestoredTrip(String title);
+
+  /// No description provided for @tripTrashOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get tripTrashOpen;
+
+  /// No description provided for @tripTrashTripRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore the trip: {error}'**
+  String tripTrashTripRestoreFailed(String error);
+
+  /// No description provided for @tripTrashTripDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{left, plural, =1{Deleted {when} · 1 day left} other{Deleted {when} · {left} days left}}'**
+  String tripTrashTripDeleted(int left, String when);
+
+  /// No description provided for @tripTrashTripDeletedShared.
+  ///
+  /// In en, this message translates to:
+  /// **'{left, plural, =1{Deleted {when} · 1 day left · Shared} other{Deleted {when} · {left} days left · Shared}}'**
+  String tripTrashTripDeletedShared(int left, String when);
+
+  /// No description provided for @tripActivityToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tripActivityToday;
+
+  /// No description provided for @tripActivityYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get tripActivityYesterday;
+
+  /// No description provided for @tripActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed'**
+  String get tripActivityTitle;
+
+  /// No description provided for @tripActivityLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the changes: {error}'**
+  String tripActivityLoadFailed(String error);
+
+  /// No description provided for @tripActivityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes in the last 30 days.\nWhen someone in the trip adds, moves or deletes something, it shows here.'**
+  String get tripActivityEmpty;
+
+  /// No description provided for @tripActivityNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · Not sent yet'**
+  String tripActivityNotSent(String time);
+
+  /// No description provided for @tripActivityTooltipNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed (new)'**
+  String get tripActivityTooltipNew;
+
+  /// No description provided for @tripActivityUnreadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed since you last looked'**
+  String get tripActivityUnreadLabel;
+
+  /// No description provided for @stopFactGettingThere.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting there'**
+  String get stopFactGettingThere;
+
+  /// No description provided for @stopFactAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get stopFactAbout;
+
+  /// No description provided for @stopFactHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get stopFactHours;
+
+  /// No description provided for @stopFactContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get stopFactContact;
+
+  /// No description provided for @stopFactLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get stopFactLinks;
+
+  /// No description provided for @stopSignInToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to edit a shared trip.'**
+  String get stopSignInToEdit;
+
+  /// No description provided for @stopPlaceNotInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'This place is no longer in your library.'**
+  String get stopPlaceNotInLibrary;
+
+  /// No description provided for @stopChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the stop: {error}'**
+  String stopChangeFailed(String error);
+
+  /// No description provided for @stopSavedToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your library.'**
+  String get stopSavedToLibrary;
+
+  /// No description provided for @stopSaveToLibraryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save it to your library: {error}'**
+  String stopSaveToLibraryFailed(String error);
+
+  /// No description provided for @stopSavedAllToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saved 1 place to your library.} other{Saved {count} places to your library.}}'**
+  String stopSavedAllToLibrary(int count);
+
+  /// No description provided for @stopSaveAllToLibraryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save them to your library: {error}'**
+  String stopSaveAllToLibraryFailed(String error);
+
+  /// No description provided for @stopNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the stop a name.'**
+  String get stopNameRequired;
+
+  /// No description provided for @stopSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get stopSaved;
+
+  /// No description provided for @stopGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This stop is no longer in the trip.'**
+  String get stopGone;
+
+  /// No description provided for @stopTripUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is not available.'**
+  String get stopTripUnavailable;
+
+  /// No description provided for @stopNotOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on a day yet'**
+  String get stopNotOnDay;
+
+  /// App bar title on a stop's page while it is in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing'**
+  String get stopEditing;
+
+  /// No description provided for @stopMenuUploadViaDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photo via Google Drive'**
+  String get stopMenuUploadViaDrive;
+
+  /// No description provided for @stopMenuAddFrameLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Add frame link'**
+  String get stopMenuAddFrameLink;
+
+  /// No description provided for @stopMenuAddLocalFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Add local frame'**
+  String get stopMenuAddLocalFrame;
+
+  /// No description provided for @stopAddToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a day'**
+  String get stopAddToDay;
+
+  /// No description provided for @stopMoveToAnotherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another day'**
+  String get stopMoveToAnotherDay;
+
+  /// No description provided for @stopBackToBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the backlog'**
+  String get stopBackToBacklog;
+
+  /// No description provided for @stopTakeOutOfGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the group'**
+  String get stopTakeOutOfGroup;
+
+  /// No description provided for @stopRemoveFromTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the trip'**
+  String get stopRemoveFromTrip;
+
+  /// No description provided for @stopNoMapsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open a maps app.'**
+  String get stopNoMapsApp;
+
+  /// Action button on a stop's page that opens the trip's schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'In the plan'**
+  String get stopInThePlan;
+
+  /// No description provided for @stopTripNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip note'**
+  String get stopTripNote;
+
+  /// No description provided for @stopTripNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A note for everyone in the trip: where to meet, who has the tickets'**
+  String get stopTripNoteHint;
+
+  /// No description provided for @stopAboutThisSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'About this spot'**
+  String get stopAboutThisSpot;
+
+  /// No description provided for @stopFactsFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has its own copy of the facts. Edits change it for everyone in the trip, not your library.'**
+  String get stopFactsFooter;
+
+  /// No description provided for @stopVisitAlreadyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is on record already.'**
+  String get stopVisitAlreadyToday;
+
+  /// No description provided for @stopVisitAddedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Added a visit for today.'**
+  String get stopVisitAddedToday;
+
+  /// No description provided for @stopMyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'My note'**
+  String get stopMyNote;
+
+  /// No description provided for @stopMyNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes only you can see, in every trip: angles, gear, what to try next time'**
+  String get stopMyNoteHint;
+
+  /// Source line of a stop: where its facts came from.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} · copied into this trip'**
+  String stopSourceCopied(String source);
+
+  /// No description provided for @stopFrameNotOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This frame isn\'t on this phone yet. Try again when you\'re online.'**
+  String get stopFrameNotOnPhone;
+
+  /// No description provided for @stopSignInToChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to make changes to a shared trip.'**
+  String get stopSignInToChange;
+
+  /// No description provided for @stopAddedLocalFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added 1 frame (saved on this phone only).} other{Added {count} frames (saved on this phone only).}}'**
+  String stopAddedLocalFrames(int count);
+
+  /// No description provided for @stopUploadingFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Uploading 1 frame to Google Drive in the background.} other{Uploading {count} frames to Google Drive in the background.}}'**
+  String stopUploadingFrames(int count);
+
+  /// No description provided for @stopAddedFrameLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Added image link to this stop.'**
+  String get stopAddedFrameLink;
+
+  /// No description provided for @stopAnimeFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Anime frame'**
+  String get stopAnimeFrame;
+
+  /// Shows the frame in a small floating window over other apps (the camera).
+  ///
+  /// In en, this message translates to:
+  /// **'Float frame'**
+  String get stopFloatFrame;
+
+  /// No description provided for @stopRemoveFromStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from stop'**
+  String get stopRemoveFromStop;
+
+  /// No description provided for @stopRemovedFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed frame from stop.'**
+  String get stopRemovedFrame;
+
+  /// No description provided for @stopMarkedVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked visited for the trip.'**
+  String get stopMarkedVisited;
+
+  /// No description provided for @stopUnmarkedVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer marked visited.'**
+  String get stopUnmarkedVisited;
+
+  /// No description provided for @stopMarkedVisitedAndAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked visited for the trip, and added to your visits.'**
+  String get stopMarkedVisitedAndAdded;
+
+  /// No description provided for @stopRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename this stop'**
+  String get stopRenameTitle;
+
+  /// No description provided for @stopRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed to {name}. Your library keeps its own name.'**
+  String stopRenamed(String name);
+
+  /// No description provided for @stopTookOutOfGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Took {name} out of {group}.'**
+  String stopTookOutOfGroup(String name, String group);
+
+  /// No description provided for @stopMovedToBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {name} to the backlog.'**
+  String stopMovedToBacklog(String name);
+
+  /// No description provided for @stopRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{name}”?'**
+  String stopRemoveTitle(String name);
+
+  /// No description provided for @stopRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes for everyone in the trip. Your library is not changed.'**
+  String get stopRemoveBody;
+
+  /// No description provided for @stopRemoveBodyOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes for everyone in the trip, and comes off {day}. Your library is not changed.'**
+  String stopRemoveBodyOnDay(String day);
+
+  /// No description provided for @stopRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {name}.'**
+  String stopRemoved(String name);
+
+  /// No description provided for @stopAddedToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name} to {day}.'**
+  String stopAddedToDay(String name, String day);
+
+  /// No description provided for @stopMovedToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {name} to {day}.'**
+  String stopMovedToDay(String name, String day);
+
+  /// Chip that adds a label (anime, tag or region) to a stop in edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get stopLabel;
+
+  /// Heading of the section showing the stop's day, times and visited state.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get stopPlan;
+
+  /// No description provided for @stopBacklogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on a day yet. It waits in the backlog.'**
+  String get stopBacklogHint;
+
+  /// No description provided for @stopMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String stopMinutes(int minutes);
+
+  /// After a start time: the user set this time, so it doesn't follow the stop before.
+  ///
+  /// In en, this message translates to:
+  /// **'fixed'**
+  String get stopFixed;
+
+  /// No description provided for @stopVisitedFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Marking it visited shows for everyone in the trip, and also adds a visit to your own history.'**
+  String get stopVisitedFooter;
+
+  /// No description provided for @stopFirstOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'First stop of the day'**
+  String get stopFirstOfDay;
+
+  /// No description provided for @stopAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After {name}'**
+  String stopAfter(String name);
+
+  /// No description provided for @stopAfterWithTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'After {name} · {minutes} min on the way'**
+  String stopAfterWithTravel(String name, int minutes);
+
+  /// No description provided for @stopVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Visited'**
+  String get stopVisited;
+
+  /// No description provided for @stopMarkVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark visited'**
+  String get stopMarkVisited;
+
+  /// No description provided for @stopTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get stopTime;
+
+  /// No description provided for @stopAddTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time (optional)'**
+  String get stopAddTime;
+
+  /// No description provided for @stopStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get stopStarts;
+
+  /// No description provided for @stopChangeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get stopChangeTime;
+
+  /// No description provided for @stopSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a time'**
+  String get stopSetTime;
+
+  /// No description provided for @stopStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get stopStay;
+
+  /// No description provided for @stopShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes shorter'**
+  String get stopShorter;
+
+  /// No description provided for @stopLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes longer'**
+  String get stopLonger;
+
+  /// Row label: minutes of travel from this stop to the next one.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel on'**
+  String get stopTravelOn;
+
+  /// No description provided for @stopLessTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes less travel'**
+  String get stopLessTravel;
+
+  /// No description provided for @stopMoreTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes more travel'**
+  String get stopMoreTravel;
+
+  /// No description provided for @stopConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts before the stop before it is done ({time}).'**
+  String stopConflict(String time);
+
+  /// No description provided for @stopNotInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your library'**
+  String get stopNotInLibrary;
+
+  /// No description provided for @stopNotInLibraryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this spot to your library for a note, visits and photos of your own, in every trip. The trip keeps its own copy either way.'**
+  String get stopNotInLibraryBody;
+
+  /// Saves every stop of the trip that isn't in the library; count is always 2 or more.
+  ///
+  /// In en, this message translates to:
+  /// **'Save all {count}'**
+  String stopSaveAll(int count);
+
+  /// No description provided for @stopSaveToMyLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to my library'**
+  String get stopSaveToMyLibrary;
+
+  /// No description provided for @stopInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'In your library'**
+  String get stopInLibrary;
+
+  /// No description provided for @stopInLibraryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your note, visits and photos belong to your place, so they follow you to every trip.'**
+  String get stopInLibraryBody;
+
+  /// No description provided for @stopOpenMyPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my place'**
+  String get stopOpenMyPlace;
+
+  /// No description provided for @newSpotLinkNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'That link has no location in it. Share the place from Google Maps and paste that link.'**
+  String get newSpotLinkNoLocation;
+
+  /// No description provided for @newSpotNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found for “{query}”. Try the name in Japanese, or paste a Google Maps link.'**
+  String newSpotNothingFound(String query);
+
+  /// No description provided for @newSpotSearchCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by Nominatim · data © OpenStreetMap contributors'**
+  String get newSpotSearchCredit;
+
+  /// No description provided for @newSpotSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t search right now. Check the connection and try again.'**
+  String get newSpotSearchFailed;
+
+  /// No description provided for @newSpotMovedPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved the pin.'**
+  String get newSpotMovedPin;
+
+  /// No description provided for @newSpotDuplicateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is already in your library'**
+  String newSpotDuplicateTitle(String name);
+
+  /// No description provided for @newSpotDuplicateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'It is {meters} m from this pin. Open it instead of adding a second one?'**
+  String newSpotDuplicateOpen(int meters);
+
+  /// No description provided for @newSpotDuplicateUse.
+  ///
+  /// In en, this message translates to:
+  /// **'It is {meters} m from this pin. Add it to the trip instead of a new spot?'**
+  String newSpotDuplicateUse(int meters);
+
+  /// No description provided for @newSpotAddNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new one'**
+  String get newSpotAddNew;
+
+  /// No description provided for @newSpotOpenIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it'**
+  String get newSpotOpenIt;
+
+  /// No description provided for @newSpotUseIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Use it'**
+  String get newSpotUseIt;
+
+  /// No description provided for @newSpotAddedFromLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name} from your library.'**
+  String newSpotAddedFromLibrary(String name);
+
+  /// No description provided for @newSpotLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off on this device.'**
+  String get newSpotLocationOff;
+
+  /// No description provided for @newSpotAllowLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access to use your position.'**
+  String get newSpotAllowLocation;
+
+  /// No description provided for @newSpotNoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t find your position. Try again in the open.'**
+  String get newSpotNoFix;
+
+  /// No description provided for @newSpotLocateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t find your position: {error}'**
+  String newSpotLocateFailed(String error);
+
+  /// No description provided for @newSpotPlaceNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the place a name.'**
+  String get newSpotPlaceNameRequired;
+
+  /// No description provided for @newSpotSpotNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the spot a name.'**
+  String get newSpotSpotNameRequired;
+
+  /// No description provided for @newSpotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name}.'**
+  String newSpotAdded(String name);
+
+  /// No description provided for @newSpotAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add the spot: {error}'**
+  String newSpotAddFailed(String error);
+
+  /// No description provided for @newSpotSavedToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name} to your library.'**
+  String newSpotSavedToLibrary(String name);
+
+  /// No description provided for @newSpotSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the place: {error}'**
+  String newSpotSaveFailed(String error);
+
+  /// No description provided for @newSpotTitleMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the pin'**
+  String get newSpotTitleMove;
+
+  /// No description provided for @newSpotTitleSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'New spot'**
+  String get newSpotTitleSpot;
+
+  /// No description provided for @newSpotTitlePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'New place'**
+  String get newSpotTitlePlace;
+
+  /// No description provided for @newSpotSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a place, or paste a Google Maps link'**
+  String get newSpotSearchHint;
+
+  /// No description provided for @newSpotUseMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get newSpotUseMyLocation;
+
+  /// No description provided for @newSpotPinAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map so the pin sits on the spot. Pin at {lat}, {lng}'**
+  String newSpotPinAt(String lat, String lng);
+
+  /// No description provided for @newSpotName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get newSpotName;
+
+  /// No description provided for @newSpotAddressOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (optional)'**
+  String get newSpotAddressOptional;
+
+  /// No description provided for @newSpotNotesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get newSpotNotesOptional;
+
+  /// No description provided for @newSpotSaveLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Save location'**
+  String get newSpotSaveLocation;
+
+  /// No description provided for @newSpotAddToTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to trip'**
+  String get newSpotAddToTrip;
+
+  /// No description provided for @newSpotSaveToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to library'**
+  String get newSpotSaveToLibrary;
+
+  /// No description provided for @libraryPickerAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added 1 stop.} other{Added {count} stops.}}'**
+  String libraryPickerAdded(int count);
+
+  /// No description provided for @libraryPickerAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add the stops: {error}'**
+  String libraryPickerAddFailed(String error);
+
+  /// No description provided for @libraryPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from library'**
+  String get libraryPickerTitle;
+
+  /// No description provided for @libraryPickerLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your library: {error}'**
+  String libraryPickerLoadFailed(String error);
+
+  /// No description provided for @libraryPickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library is empty. Places you save show up here, so you can add them to any trip. For now, add a new spot from the map instead.'**
+  String get libraryPickerEmpty;
+
+  /// No description provided for @libraryPickerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Search 1 place} other{Search {count} places}}'**
+  String libraryPickerSearchHint(int count);
+
+  /// No description provided for @libraryPickerAlreadyAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in this trip, added again as a second stop'**
+  String get libraryPickerAlreadyAgain;
+
+  /// No description provided for @libraryPickerAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in this trip'**
+  String get libraryPickerAlready;
+
+  /// No description provided for @libraryPickerSavedPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved place'**
+  String get libraryPickerSavedPlace;
+
+  /// No description provided for @libraryPickerAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to:'**
+  String get libraryPickerAddTo;
+
+  /// Choice: add the picked places to the trip without putting them on a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Backlog'**
+  String get libraryPickerBacklog;
+
+  /// No description provided for @libraryPickerPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick places to add'**
+  String get libraryPickerPick;
+
+  /// No description provided for @libraryPickerAddStops.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 stop} other{Add {count} stops}}'**
+  String libraryPickerAddStops(int count);
+
+  /// No description provided for @framesPackErrorListMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This frame pack is damaged: its frame list is missing.'**
+  String get framesPackErrorListMissing;
+
+  /// No description provided for @framesPackErrorListUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This frame pack is damaged: its frame list is unreadable.'**
+  String get framesPackErrorListUnreadable;
+
+  /// No description provided for @framesPackErrorTripGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is no longer available.'**
+  String get framesPackErrorTripGone;
+
+  /// No description provided for @framesPackErrorNotAPack.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a trip frames pack from this app.'**
+  String get framesPackErrorNotAPack;
+
+  /// No description provided for @framesPackErrorNewerVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This frame pack is from a newer version of the app. Update the app, then try again.'**
+  String get framesPackErrorNewerVersion;
+
+  /// No description provided for @framesPackErrorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a valid trip frames pack.'**
+  String get framesPackErrorInvalid;
+
+  /// No description provided for @framesPackNotOnWebTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on Web'**
+  String get framesPackNotOnWebTitle;
+
+  /// No description provided for @framesPackShareNotOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing offline frame pack files requires the mobile or desktop app. Use Google Drive sync instead.'**
+  String get framesPackShareNotOnWeb;
+
+  /// No description provided for @framesPackImportNotOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing offline frame pack files requires the mobile or desktop app.'**
+  String get framesPackImportNotOnWeb;
+
+  /// No description provided for @framesPackCantPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t prepare frames pack'**
+  String get framesPackCantPrepare;
+
+  /// No description provided for @framesPackCantRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t read this frame pack'**
+  String get framesPackCantRead;
+
+  /// No description provided for @framesPackNoLocalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No local-only frames'**
+  String get framesPackNoLocalTitle;
+
+  /// No description provided for @framesPackAllLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Every frame in \"{trip}\" already has an image link or is not on this device.'**
+  String framesPackAllLinked(String trip);
+
+  /// No description provided for @framesPackShareLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Share local frames'**
+  String get framesPackShareLocal;
+
+  /// Share local frames dialog. frames = framesPackFrames, stops = framesPackStops, size like "3.2 MB".
+  ///
+  /// In en, this message translates to:
+  /// **'{frames} across {stops}, about {size}.\n\nOnly frames stored on this device without an image link are included. Send the file to your trip members so they can import them.'**
+  String framesPackShareBody(String frames, String stops, String size);
+
+  /// No description provided for @framesPackFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 frame} other{{count} frames}}'**
+  String framesPackFrames(int count);
+
+  /// No description provided for @framesPackStops.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stop} other{{count} stops}}'**
+  String framesPackStops(int count);
+
+  /// No description provided for @framesPackExportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Export & share'**
+  String get framesPackExportShare;
+
+  /// No description provided for @framesPackPacking.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing frames'**
+  String get framesPackPacking;
+
+  /// No description provided for @framesPackExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export frames'**
+  String get framesPackExportFailed;
+
+  /// No description provided for @framesPackImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import local frames?'**
+  String get framesPackImportTitle;
+
+  /// No description provided for @framesPackImportFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From \"{trip}\": {frames} for {stops}.'**
+  String framesPackImportFrom(String trip, String frames, String stops);
+
+  /// date is a formatted date with weekday and year.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported on {date} from \"{trip}\": {frames} for {stops}.'**
+  String framesPackImportFromDated(
+    String date,
+    String trip,
+    String frames,
+    String stops,
+  );
+
+  /// No description provided for @framesPackImportOtherTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: this pack was exported from a different trip; only matching spots in \"{trip}\" will be updated.'**
+  String framesPackImportOtherTrip(String trip);
+
+  /// No description provided for @framesPackImportKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing frames stay untouched and duplicates are skipped.'**
+  String get framesPackImportKeeps;
+
+  /// No description provided for @framesPackImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get framesPackImport;
+
+  /// No description provided for @framesPackImporting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Importing 1 frame in the background.} other{Importing {count} frames in the background.}}'**
+  String framesPackImporting(int count);
+
+  /// No description provided for @framesPackCannotSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot sync to trip'**
+  String get framesPackCannotSyncTitle;
+
+  /// No description provided for @framesPackCannotSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Only owners and editors of a shared trip can sync frames via Google Drive.'**
+  String get framesPackCannotSync;
+
+  /// No description provided for @framesPackSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in required'**
+  String get framesPackSignInTitle;
+
+  /// No description provided for @framesPackSignInToSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in with Google before syncing frames through Google Drive.'**
+  String get framesPackSignInToSync;
+
+  /// No description provided for @framesPackAlreadyUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Already uploading the frames of \"{trip}\".'**
+  String framesPackAlreadyUploading(String trip);
+
+  /// No description provided for @framesPackAllSyncedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All frames synced'**
+  String get framesPackAllSyncedTitle;
+
+  /// No description provided for @framesPackSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync via my Google Drive'**
+  String get framesPackSyncTitle;
+
+  /// No description provided for @framesPackRelinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 frame\'s Drive link no longer works, so it is uploaded again.} other{{count} frames\' Drive links no longer work, so they are uploaded again.}}'**
+  String framesPackRelinked(int count);
+
+  /// folder is the app folder name in Google Drive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 local frame in \"{trip}\" will be shared with trip members. A small frame (up to 800 px) that is the same image as an Anitabi scene already on this phone uses that Anitabi link. The rest are uploaded to a folder for this trip in \"{folder}\" in your own Google Drive, shared as \"anyone with the link can view\" so trip members can load them.} other{{count} local frames in \"{trip}\" will be shared with trip members. A small frame (up to 800 px) that is the same image as an Anitabi scene already on this phone uses that Anitabi link. The rest are uploaded to a folder for this trip in \"{folder}\" in your own Google Drive, shared as \"anyone with the link can view\" so trip members can load them.}}'**
+  String framesPackSyncBody(int count, String trip, String folder);
+
+  /// No description provided for @framesPackLinkPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone holding a link can view that image (or, with the folder\'s link, the trip\'s folder). Trip Planner uses the drive.file permission and only accesses files it creates.'**
+  String get framesPackLinkPrivacy;
+
+  /// No description provided for @framesPackLinkPrivacyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone holding a link can view that image (or, with the folder\'s link, the trip\'s folder). Trip Planner uses drive.file and only accesses files it creates.'**
+  String get framesPackLinkPrivacyShort;
+
+  /// Same text as driveRemovalHint in the sync feature.
+  ///
+  /// In en, this message translates to:
+  /// **'The files stay in your Google Drive until you remove them: in the trip\'s Members tab (Remove my frames from Google Drive) or in Settings. Deleting, unsharing or leaving the trip removes them too.'**
+  String get framesPackDriveRemovalHint;
+
+  /// No description provided for @framesPackSyncBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'The upload runs in the background: you can keep using the app, switch apps or turn the screen off.'**
+  String get framesPackSyncBackground;
+
+  /// No description provided for @framesPackUploadQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload quality'**
+  String get framesPackUploadQuality;
+
+  /// No description provided for @framesPackUploadSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload & sync'**
+  String get framesPackUploadSync;
+
+  /// No description provided for @framesPackDriveConnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect to Google Drive'**
+  String get framesPackDriveConnectFailed;
+
+  /// No description provided for @framesPackUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Uploading 1 frame to Google Drive in the background.} other{Uploading {count} frames to Google Drive in the background.}}'**
+  String framesPackUploading(int count);
+
+  /// No description provided for @framesPackCheckingLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking shared links'**
+  String get framesPackCheckingLinks;
+
+  /// No description provided for @framesPackCheckedLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {done} of {total} Drive links. Frames whose file is gone from Drive will be uploaded again.'**
+  String framesPackCheckedLinks(int done, int total);
+
+  /// No description provided for @framesPackAlreadyDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Already downloading the frames of \"{trip}\".'**
+  String framesPackAlreadyDownloading(String trip);
+
+  /// No description provided for @framesPackAllOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every frame in \"{trip}\" is already on this phone.'**
+  String framesPackAllOnPhone(String trip);
+
+  /// No description provided for @framesPackDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Downloading 1 frame in the background.} other{Downloading {count} frames in the background.}}'**
+  String framesPackDownloading(int count);
+
+  /// No description provided for @framesPackCannotUploadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot upload to trip'**
+  String get framesPackCannotUploadTitle;
+
+  /// No description provided for @framesPackCannotUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Only owners and editors of a shared trip can upload frames via Google Drive.'**
+  String get framesPackCannotUpload;
+
+  /// No description provided for @framesPackSignInToUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in with Google before uploading frames to Google Drive.'**
+  String get framesPackSignInToUpload;
+
+  /// No description provided for @framesPackUploadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload via my Google Drive'**
+  String get framesPackUploadTitle;
+
+  /// No description provided for @framesPackUploadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected photos will be uploaded to a folder for this trip in \"{folder}\" in your own Google Drive, shared as \"anyone with the link can view\" so trip members can see them.'**
+  String framesPackUploadBody(String folder);
+
+  /// No description provided for @framesPackChoosePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos'**
+  String get framesPackChoosePhotos;
+
+  /// No description provided for @tripMembersLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load who\'s in this trip: {error}'**
+  String tripMembersLoadFailed(String error);
+
+  /// No description provided for @tripMembersSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed out. Sign in to sync this trip, see who\'s in it, or leave it.'**
+  String get tripMembersSignedOut;
+
+  /// No description provided for @tripMembersPlanTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan this trip together'**
+  String get tripMembersPlanTogether;
+
+  /// No description provided for @tripMembersPlanTogetherBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends with a link, a QR code or a 6-letter code. You choose whether they can edit or only view.'**
+  String get tripMembersPlanTogetherBody;
+
+  /// No description provided for @tripMembersInvitePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite people'**
+  String get tripMembersInvitePeople;
+
+  /// No description provided for @tripMembersSharedWithTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with the trip'**
+  String get tripMembersSharedWithTrip;
+
+  /// No description provided for @tripMembersSharedDaysStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Days and stops'**
+  String get tripMembersSharedDaysStops;
+
+  /// No description provided for @tripMembersSharedTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Times and travel'**
+  String get tripMembersSharedTimes;
+
+  /// No description provided for @tripMembersSharedTripNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip notes'**
+  String get tripMembersSharedTripNotes;
+
+  /// No description provided for @tripMembersSharedSpotFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot facts'**
+  String get tripMembersSharedSpotFacts;
+
+  /// No description provided for @tripMembersOnlyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you'**
+  String get tripMembersOnlyYou;
+
+  /// No description provided for @tripMembersPrivateLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library'**
+  String get tripMembersPrivateLibrary;
+
+  /// No description provided for @tripMembersPrivateNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'My notes'**
+  String get tripMembersPrivateNotes;
+
+  /// No description provided for @tripMembersPrivatePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, visits & gallery frames'**
+  String get tripMembersPrivatePhotos;
+
+  /// No description provided for @tripMembersPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String tripMembersPeopleCount(int count);
+
+  /// No description provided for @tripMembersInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get tripMembersInvite;
+
+  /// No description provided for @tripMembersStopSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get tripMembersStopSharing;
+
+  /// No description provided for @tripMembersLeaveTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave trip'**
+  String get tripMembersLeaveTrip;
+
+  /// No description provided for @tripMembersLeaveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep your own copy of the trip, as it is when you leave. It just stops syncing.'**
+  String get tripMembersLeaveNote;
+
+  /// No description provided for @tripMembersStopSharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing {trip}?'**
+  String tripMembersStopSharingTitle(String trip);
+
+  /// Start of an error message; tripMembersError* adds the reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t stop sharing'**
+  String get tripMembersFailStopSharing;
+
+  /// No description provided for @tripMembersGalleryFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom gallery frames'**
+  String get tripMembersGalleryFrames;
+
+  /// No description provided for @tripMembersGalleryFramesEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery frames stay on each phone to avoid Firebase Storage egress fees. Sync them through your own Google Drive, or share a compact frames file offline.'**
+  String get tripMembersGalleryFramesEditor;
+
+  /// No description provided for @tripMembersGalleryFramesViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery frames stay on each phone. Import a frames file shared by another trip member, or share your own local frames offline.'**
+  String get tripMembersGalleryFramesViewer;
+
+  /// No description provided for @tripMembersFramesNotOnDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 frame on this phone isn\'t on Google Drive yet.} other{{count} frames on this phone aren\'t on Google Drive yet.}}'**
+  String tripMembersFramesNotOnDrive(int count);
+
+  /// No description provided for @tripMembersRemoveFromDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove my frames from Google Drive'**
+  String get tripMembersRemoveFromDrive;
+
+  /// No description provided for @tripMembersDownloadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Download 1 frame for offline} other{Download {count} frames for offline}}'**
+  String tripMembersDownloadCount(int count);
+
+  /// No description provided for @tripMembersDownloadFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Download frames for offline'**
+  String get tripMembersDownloadFrames;
+
+  /// No description provided for @tripMembersImportFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Import local frames'**
+  String get tripMembersImportFrames;
+
+  /// No description provided for @tripMembersLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {trip}?'**
+  String tripMembersLeaveTitle(String trip);
+
+  /// No description provided for @tripMembersLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep your own copy of the trip, as it is when you leave. It just stops syncing. To join again, you need a new invite.'**
+  String get tripMembersLeaveBody;
+
+  /// No description provided for @tripMembersLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get tripMembersLeave;
+
+  /// No description provided for @tripMembersFailLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t leave the trip'**
+  String get tripMembersFailLeave;
+
+  /// No description provided for @tripMembersLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'You left {trip}. Your copy is still here.'**
+  String tripMembersLeft(String trip);
+
+  /// No description provided for @tripMembersNobodyJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else has joined, so it just becomes private again.'**
+  String get tripMembersNobodyJoined;
+
+  /// A list of member names: names = all but the last, joined with tripMembersNameSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} and {last}'**
+  String tripMembersNameList(String names, String last);
+
+  /// Separator between member names in a list.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get tripMembersNameSeparator;
+
+  /// Under the Stop sharing button. who = member name(s), count = how many.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{who} keeps their own copy of the trip, as it is then. It just stops syncing.} other{{who} keep their own copy of the trip, as it is then. It just stops syncing.}}'**
+  String tripMembersKeepCopyThen(int count, String who);
+
+  /// In the Stop sharing confirmation. who = member name(s), count = how many.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{who} keeps their own copy of the trip, as it is now. It just stops syncing.} other{{who} keep their own copy of the trip, as it is now. It just stops syncing.}}'**
+  String tripMembersKeepCopyNow(int count, String who);
+
+  /// No description provided for @tripMembersRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get tripMembersRoleOwner;
+
+  /// No description provided for @tripMembersRoleEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Can edit'**
+  String get tripMembersRoleEditor;
+
+  /// No description provided for @tripMembersRoleViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Can view'**
+  String get tripMembersRoleViewer;
+
+  /// The user in the member list.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get tripMembersYou;
+
+  /// No description provided for @tripMembersChangeRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Change what {name} can do'**
+  String tripMembersChangeRole(String name);
+
+  /// No description provided for @tripMembersMakeViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Make view only'**
+  String get tripMembersMakeViewOnly;
+
+  /// No description provided for @tripMembersAllowEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow editing'**
+  String get tripMembersAllowEditing;
+
+  /// No description provided for @tripMembersMakeOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Make owner'**
+  String get tripMembersMakeOwner;
+
+  /// No description provided for @tripMembersRemoveFromTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from trip'**
+  String get tripMembersRemoveFromTrip;
+
+  /// No description provided for @tripMembersFailChangeRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change what {name} can do'**
+  String tripMembersFailChangeRole(String name);
+
+  /// No description provided for @tripMembersMakeOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} the owner?'**
+  String tripMembersMakeOwnerTitle(String name);
+
+  /// No description provided for @tripMembersMakeOwnerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can then invite people, change what the others can do, and stop sharing. You stay in the trip and can still edit it.'**
+  String tripMembersMakeOwnerBody(String name);
+
+  /// No description provided for @tripMembersFailMakeOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make {name} the owner'**
+  String tripMembersFailMakeOwner(String name);
+
+  /// No description provided for @tripMembersRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the trip?'**
+  String tripMembersRemoveTitle(String name);
+
+  /// No description provided for @tripMembersRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} keeps a copy of the trip as it is now, but it stops syncing.'**
+  String tripMembersRemoveBody(String name);
+
+  /// No description provided for @tripMembersFailRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove {name}'**
+  String tripMembersFailRemove(String name);
+
+  /// No description provided for @tripMembersInvitesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your invites.'**
+  String get tripMembersInvitesLoadFailed;
+
+  /// No description provided for @tripMembersInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites'**
+  String get tripMembersInvites;
+
+  /// No description provided for @tripMembersInviteUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} · until {date}'**
+  String tripMembersInviteUntil(String role, String date);
+
+  /// No description provided for @tripMembersFailStopInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t stop the invite'**
+  String get tripMembersFailStopInvite;
+
+  /// Button that stops an open invite.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get tripMembersStopInvite;
+
+  /// failed is a tripMembersFail* message, such as "Couldn't stop sharing".
+  ///
+  /// In en, this message translates to:
+  /// **'{failed}. You seem to be offline, and it needs a connection.'**
+  String tripMembersErrorOffline(String failed);
+
+  /// No description provided for @tripMembersErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'{failed}. The server didn\'t answer, so check your connection and try again.'**
+  String tripMembersErrorTimeout(String failed);
+
+  /// No description provided for @tripMembersErrorDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'{failed}. Your account isn\'t allowed to do that in this trip.'**
+  String tripMembersErrorDenied(String failed);
+
+  /// No description provided for @tripMembersErrorOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{failed}: {error}'**
+  String tripMembersErrorOther(String failed, String error);
+
+  /// No description provided for @plannerStopCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stop} other{{count} stops}}'**
+  String plannerStopCount(int count);
+
+  /// A day kept aside, not yet part of the trip dates.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup day'**
+  String get plannerBackupDay;
+
+  /// No description provided for @plannerBackupTitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup · {title}'**
+  String plannerBackupTitled(String title);
+
+  /// No description provided for @plannerBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get plannerBackup;
+
+  /// No description provided for @plannerFreeDaysBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{After 1 free day} other{After {count} free days}}'**
+  String plannerFreeDaysBefore(int count);
+
+  /// No description provided for @plannerNothingPlannedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned yet'**
+  String get plannerNothingPlannedYet;
+
+  /// Backlog = the trip's stops that are on no day yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from backlog'**
+  String get plannerAddFromBacklog;
+
+  /// No description provided for @plannerRemoveDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this day'**
+  String get plannerRemoveDay;
+
+  /// No description provided for @plannerAddStopsToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stops to this day'**
+  String get plannerAddStopsToDay;
+
+  /// No description provided for @plannerAddStopsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add places now — dates and times are optional.'**
+  String get plannerAddStopsHint;
+
+  /// No description provided for @plannerNothingPlannedForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for this day yet.'**
+  String get plannerNothingPlannedForDay;
+
+  /// No description provided for @plannerPinnedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned date'**
+  String get plannerPinnedDate;
+
+  /// No description provided for @plannerPinDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin this day to a date'**
+  String get plannerPinDay;
+
+  /// No description provided for @plannerDayOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Day options'**
+  String get plannerDayOptions;
+
+  /// No description provided for @plannerNameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this day'**
+  String get plannerNameDay;
+
+  /// No description provided for @plannerRenameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename this day'**
+  String get plannerRenameDay;
+
+  /// No description provided for @plannerMoveToBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to backup days'**
+  String get plannerMoveToBackup;
+
+  /// No description provided for @plannerAddToTripAsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the trip as its last day'**
+  String get plannerAddToTripAsLast;
+
+  /// No description provided for @plannerRemoveDayMoveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this day (move its stops first)'**
+  String get plannerRemoveDayMoveFirst;
+
+  /// No description provided for @plannerMarkNotVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as not visited'**
+  String get plannerMarkNotVisited;
+
+  /// No description provided for @plannerMarkVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as visited'**
+  String get plannerMarkVisited;
+
+  /// No description provided for @plannerGroupSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stop} other{{count} stops}} · {visited} visited'**
+  String plannerGroupSummary(int count, int visited);
+
+  /// No description provided for @plannerHideGroupStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide its stops'**
+  String get plannerHideGroupStops;
+
+  /// No description provided for @plannerShowGroupStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Show its stops'**
+  String get plannerShowGroupStops;
+
+  /// No description provided for @plannerMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String plannerMinutes(int minutes);
+
+  /// No description provided for @plannerMovedStopToBacklogUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved the stop to the backlog.'**
+  String get plannerMovedStopToBacklogUnnamed;
+
+  /// No description provided for @plannerMovedToBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {name} to the backlog.'**
+  String plannerMovedToBacklog(String name);
+
+  /// No description provided for @plannerMovedGroupToBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Moved {group} (1 stop) to the backlog.} other{Moved {group} ({count} stops) to the backlog.}}'**
+  String plannerMovedGroupToBacklog(int count, String group);
+
+  /// No description provided for @plannerRemoveDayNotEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Move this day\'s stops first, or put them back in the backlog.'**
+  String get plannerRemoveDayNotEmpty;
+
+  /// No description provided for @plannerRemovedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {day}.'**
+  String plannerRemovedDay(String day);
+
+  /// No description provided for @plannerLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the plan: {error}'**
+  String plannerLoadFailed(String error);
+
+  /// No description provided for @plannerTripDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip was deleted.'**
+  String get plannerTripDeleted;
+
+  /// No description provided for @plannerSwappedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped {first} and {second}.'**
+  String plannerSwappedDays(String first, String second);
+
+  /// No description provided for @plannerBackupDayAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added the backup day to the trip.'**
+  String get plannerBackupDayAdded;
+
+  /// No description provided for @plannerMovedDayToBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {day} to the backup days.'**
+  String plannerMovedDayToBackup(String day);
+
+  /// No description provided for @plannerNameDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name {day}'**
+  String plannerNameDayTitle(String day);
+
+  /// No description provided for @plannerRenameDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {day}'**
+  String plannerRenameDayTitle(String day);
+
+  /// No description provided for @plannerDayNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example \"Uji\" or \"Rainy day\". Leave it empty to take the name off.'**
+  String get plannerDayNameHint;
+
+  /// Short tab label for the page that adds a day.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Day'**
+  String get plannerAddDayShort;
+
+  /// The trip's stops that are on no day yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Backlog'**
+  String get plannerBacklog;
+
+  /// No description provided for @plannerPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get plannerPreviousDay;
+
+  /// No description provided for @plannerNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get plannerNextDay;
+
+  /// No description provided for @plannerDropToBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop here to move it to the backlog'**
+  String get plannerDropToBacklog;
+
+  /// No description provided for @plannerAddDayN.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Day {n}'**
+  String plannerAddDayN(int n);
+
+  /// No description provided for @plannerNewDayNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'It gets a date once the trip has a start date.'**
+  String get plannerNewDayNoDate;
+
+  /// No description provided for @plannerNewDayDate.
+  ///
+  /// In en, this message translates to:
+  /// **'It would be {date}.'**
+  String plannerNewDayDate(String date);
+
+  /// No description provided for @plannerAddBackupDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a backup day'**
+  String get plannerAddBackupDay;
+
+  /// No description provided for @plannerDropForNewDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Or drop a stop here to start a new day with it.'**
+  String get plannerDropForNewDay;
+
+  /// No description provided for @plannerAllPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'All planned'**
+  String get plannerAllPlanned;
+
+  /// No description provided for @plannerNotPlannedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not planned'**
+  String plannerNotPlannedCount(int count);
+
+  /// No description provided for @plannerBacklogEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a stop and drag it onto a day.'**
+  String get plannerBacklogEditHint;
+
+  /// No description provided for @plannerBacklogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops in this trip that are not on a day yet.'**
+  String get plannerBacklogHint;
+
+  /// No description provided for @plannerGridEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a day and drop it on another to swap them. The dates stay with their places. Pinned days stay where they are.'**
+  String get plannerGridEditHint;
+
+  /// No description provided for @plannerDropToAddToTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to add it to the trip'**
+  String get plannerDropToAddToTrip;
+
+  /// No description provided for @plannerBackupDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup days'**
+  String get plannerBackupDays;
+
+  /// No description provided for @plannerNoBackupDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup days.'**
+  String get plannerNoBackupDays;
+
+  /// No description provided for @plannerDropToMakeBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to make it a backup day'**
+  String get plannerDropToMakeBackup;
+
+  /// No description provided for @plannerPinnedDayStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned days stay in place. Unpin it in the day view to move it.'**
+  String get plannerPinnedDayStays;
+
+  /// No description provided for @plannerNothingPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned'**
+  String get plannerNothingPlanned;
+
+  /// No description provided for @plannerMoreLines.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String plannerMoreLines(int count);
+
+  /// No description provided for @plannerNotOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on a day yet'**
+  String get plannerNotOnDay;
+
+  /// No description provided for @plannerStopNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop #{n}'**
+  String plannerStopNumber(int n);
+
+  /// No description provided for @plannerTimeRangeFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'{range} (fixed time)'**
+  String plannerTimeRangeFixed(String range);
+
+  /// No description provided for @plannerOwnSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own spot'**
+  String get plannerOwnSpot;
+
+  /// No description provided for @plannerSpotFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {source}'**
+  String plannerSpotFrom(String source);
+
+  /// No description provided for @plannerFactWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get plannerFactWhen;
+
+  /// No description provided for @plannerFactGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get plannerFactGroup;
+
+  /// No description provided for @plannerTookOutOfGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Took {name} out of {group}.'**
+  String plannerTookOutOfGroup(String name, String group);
+
+  /// No description provided for @plannerTakeOutOfGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the group'**
+  String get plannerTakeOutOfGroup;
+
+  /// No description provided for @plannerFactTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get plannerFactTime;
+
+  /// No description provided for @plannerAddTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time (optional)'**
+  String get plannerAddTime;
+
+  /// No description provided for @plannerFactStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get plannerFactStarts;
+
+  /// No description provided for @plannerStartFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'fixed'**
+  String get plannerStartFixed;
+
+  /// No description provided for @plannerStartOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'start of the day'**
+  String get plannerStartOfDay;
+
+  /// No description provided for @plannerStartAfterPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'after the stop before'**
+  String get plannerStartAfterPrevious;
+
+  /// No description provided for @plannerChangeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get plannerChangeTime;
+
+  /// No description provided for @plannerSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a time'**
+  String get plannerSetTime;
+
+  /// No description provided for @plannerClearFixedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the fixed time'**
+  String get plannerClearFixedTime;
+
+  /// No description provided for @plannerStartsTooEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts before the stop before it is done ({time}).'**
+  String plannerStartsTooEarly(String time);
+
+  /// No description provided for @plannerFactStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get plannerFactStay;
+
+  /// No description provided for @plannerStayShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes shorter'**
+  String get plannerStayShorter;
+
+  /// No description provided for @plannerStayLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes longer'**
+  String get plannerStayLonger;
+
+  /// No description provided for @plannerFactTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel on'**
+  String get plannerFactTravel;
+
+  /// No description provided for @plannerTravelLess.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes less travel'**
+  String get plannerTravelLess;
+
+  /// No description provided for @plannerTravelMore.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes more travel'**
+  String get plannerTravelMore;
+
+  /// No description provided for @plannerTravelToNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min to the next stop'**
+  String plannerTravelToNext(int minutes);
+
+  /// No description provided for @plannerFactTripNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip note'**
+  String get plannerFactTripNote;
+
+  /// No description provided for @plannerFactAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get plannerFactAddress;
+
+  /// No description provided for @plannerFactAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get plannerFactAbout;
+
+  /// No description provided for @plannerFactGettingThere.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting there'**
+  String get plannerFactGettingThere;
+
+  /// No description provided for @plannerFactHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get plannerFactHours;
+
+  /// No description provided for @plannerOpenStopPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open stop page'**
+  String get plannerOpenStopPage;
+
+  /// No description provided for @plannerMoveToBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to backlog'**
+  String get plannerMoveToBacklog;
+
+  /// No description provided for @plannerRemoveFromTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the trip'**
+  String get plannerRemoveFromTrip;
+
+  /// No description provided for @plannerMovesWithGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'It moves with its group. Take it out of the group to move it on its own.'**
+  String get plannerMovesWithGroup;
+
+  /// No description provided for @plannerAddToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a day'**
+  String get plannerAddToDay;
+
+  /// No description provided for @plannerMoveToAnotherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another day'**
+  String get plannerMoveToAnotherDay;
+
+  /// No description provided for @plannerMovedToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {name} to {day}.'**
+  String plannerMovedToDay(String name, String day);
+
+  /// No description provided for @plannerRemoveStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{name}”?'**
+  String plannerRemoveStopTitle(String name);
+
+  /// No description provided for @plannerRemoveStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes for everyone in the trip. Your library is not changed.'**
+  String get plannerRemoveStopBody;
+
+  /// No description provided for @plannerRemoveStopBodyOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes for everyone in the trip, and comes off {day}. Your library is not changed.'**
+  String plannerRemoveStopBodyOnDay(String day);
+
+  /// No description provided for @plannerRemovedStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {name}.'**
+  String plannerRemovedStop(String name);
+
+  /// No description provided for @plannerStartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get plannerStartTime;
+
+  /// No description provided for @plannerPinPickBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date between {from} and {to}.'**
+  String plannerPinPickBetween(String from, String to);
+
+  /// No description provided for @plannerPinPickFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date on {date} or later.'**
+  String plannerPinPickFrom(String date);
+
+  /// No description provided for @plannerPinPickUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date on {date} or earlier.'**
+  String plannerPinPickUntil(String date);
+
+  /// No description provided for @plannerPinPickAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date on any date.'**
+  String get plannerPinPickAny;
+
+  /// No description provided for @plannerPinNextPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} is pinned to {date}, and the days in between need dates of their own.'**
+  String plannerPinNextPinned(String day, String date);
+
+  /// No description provided for @plannerPinPickerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin {day} to'**
+  String plannerPinPickerHelp(String day);
+
+  /// No description provided for @plannerDayPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} is pinned to {date}.'**
+  String plannerDayPinned(String day, String date);
+
+  /// No description provided for @plannerChangePinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the date of {day}'**
+  String plannerChangePinTitle(String day);
+
+  /// No description provided for @plannerPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin {day} to a date'**
+  String plannerPinTitle(String day);
+
+  /// No description provided for @plannerPinExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'A pinned day keeps its date and stays in place, for events and reservations. The days after it continue from that date.'**
+  String get plannerPinExplain;
+
+  /// No description provided for @plannerPinRangeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This day can\'t be pinned right now.'**
+  String get plannerPinRangeEmpty;
+
+  /// No description provided for @plannerDayUnpinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} is no longer pinned.'**
+  String plannerDayUnpinned(String day);
+
+  /// No description provided for @plannerUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get plannerUnpin;
+
+  /// No description provided for @plannerPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get plannerPickDate;
+
+  /// No description provided for @plannerAddToDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {day}'**
+  String plannerAddToDayTitle(String day);
+
+  /// No description provided for @plannerBacklogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Every stop in this trip is on a day. Add places from your library or pick a new spot on the map.'**
+  String get plannerBacklogEmpty;
+
+  /// No description provided for @plannerErrorNegativeStay.
+  ///
+  /// In en, this message translates to:
+  /// **'A stay can\'t be negative.'**
+  String get plannerErrorNegativeStay;
+
+  /// No description provided for @plannerErrorNegativeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'A time can\'t be negative.'**
+  String get plannerErrorNegativeTime;
+
+  /// No description provided for @plannerErrorNegativeTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel time can\'t be negative.'**
+  String get plannerErrorNegativeTravel;
+
+  /// No description provided for @plannerErrorPinnedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned days stay in place. Unpin the day first.'**
+  String get plannerErrorPinnedDay;
 }
 
 class _AppLocalizationsDelegate
