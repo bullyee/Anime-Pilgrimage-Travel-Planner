@@ -48,11 +48,6 @@ class SyncEngineServiceV2 {
         str.contains('permission_denied') ||
         str.contains('invalid-argument') ||
         str.contains('invalid_argument') ||
-        str.contains('failed-precondition') ||
-        str.contains('failed_precondition') ||
-        str.contains('unauthenticated') ||
-        str.contains('not-found') ||
-        str.contains('not_found') ||
         str.contains('out-of-range') ||
         str.contains('out_of_range');
   }

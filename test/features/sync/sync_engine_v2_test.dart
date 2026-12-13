@@ -1419,8 +1419,8 @@ void main() {
       expect(syncEngine.getTripSyncStatus('trip_backoff'), TripSyncStatus.synced);
       expect(syncEngine.consecutiveOfflineFailures, 0);
 
-      // Permanent errors such as failed-precondition / unauthenticated set TripSyncStatus.error without retry
-      fakeFirestore.commitError = Exception('[cloud_firestore/failed-precondition] index missing');
+      // Truly permanent errors (permission-denied / invalid-argument) set TripSyncStatus.error without retry
+      fakeFirestore.commitError = Exception('[cloud_firestore/permission-denied] rules denied');
       await (db.update(db.trips)..where((t) => t.id.equals('trip_backoff'))).write(
         TripsCompanion(
           title: const Value('Perm Error'),
@@ -1434,6 +1434,38 @@ void main() {
       }
       expect(syncEngine.getTripSyncStatus('trip_backoff'), TripSyncStatus.error);
       expect(syncEngine.consecutiveOfflineFailures, 0);
+    });
+
+    test('treats unauthenticated, not-found, and failed-precondition as transient and retries to synced', () async {
+      syncEngine.startSync();
+      for (final code in ['unauthenticated', 'not-found', 'failed-precondition']) {
+        final tripId = 'trip_transient_$code';
+        fakeFirestore.commitError = Exception('[cloud_firestore/$code] transient');
+        await db.into(db.trips).insert(
+              TripsCompanion.insert(
+                id: tripId,
+                title: 'Transient $code',
+                ownerId: currentUserId,
+                sharing: const Value('group'),
+                syncStatus: const Value(1),
+              ),
+            );
+
+        for (var i = 0; i < 40; i++) {
+          if (syncEngine.getTripSyncStatus(tripId) == TripSyncStatus.offline) break;
+          await Future.delayed(const Duration(milliseconds: 50));
+        }
+        expect(syncEngine.getTripSyncStatus(tripId), TripSyncStatus.offline, reason: '$code should remain retryable');
+        expect(syncEngine.consecutiveOfflineFailures, greaterThanOrEqualTo(1));
+
+        fakeFirestore.commitError = null;
+        for (var i = 0; i < 60; i++) {
+          if (syncEngine.getTripSyncStatus(tripId) == TripSyncStatus.synced) break;
+          await Future.delayed(const Duration(milliseconds: 50));
+        }
+        expect(syncEngine.getTripSyncStatus(tripId), TripSyncStatus.synced, reason: '$code should recover on retry');
+        expect(syncEngine.consecutiveOfflineFailures, 0);
+      }
     });
   });
 }
