@@ -2,6 +2,7 @@ import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image/image.dart' as img;
 
 /// Per-pixel filter work is split across this many worker isolates. 4 is a
@@ -82,6 +83,12 @@ Future<void> processPixelBands({
     pixels.lengthInBytes >= width * height * channels,
     'Pixel buffer size (${pixels.lengthInBytes}) is smaller than width * height * channels (${width * height * channels})',
   );
+  if (kIsWeb) {
+    final totalBytes = width * height * channels;
+    final out = bandFn(pixels.sublist(0, totalBytes), channels, width, 0, height);
+    pixels.setRange(0, out.length, out);
+    return;
+  }
   final bytesPerRow = width * channels;
 
   // Ceil so the last band picks up any remainder rows.

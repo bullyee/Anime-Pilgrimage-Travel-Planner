@@ -22,6 +22,7 @@ Future<String?> downloadCoverImage(
   String url, {
   String subdir = 'poi_covers',
   http.Client? client,
+  void Function(int statusCode)? onHttpStatus,
 }) async {
   if (url.isEmpty || kIsWeb) return null;
 
@@ -32,6 +33,7 @@ Future<String?> downloadCoverImage(
     final response = await httpClient
         .get(Uri.parse(url))
         .timeout(const Duration(seconds: 10));
+    onHttpStatus?.call(response.statusCode);
     if (response.statusCode != 200) return null;
     if (response.bodyBytes.isEmpty) return null;
 

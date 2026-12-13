@@ -451,7 +451,7 @@ void main() {
       expect(places.every((p) => placeHasAnyLabel(p, labels, const {})), isTrue);
     });
 
-    test("todaySection finds the day dated today, and buildTripPlacesView leaves the rest to Unsorted", () {
+    test('todaySection finds the day dated today, and buildTripPlacesView leaves the rest to Unsorted', () {
       final trip = Trip(
         id: 't',
         title: 'T',
@@ -476,6 +476,35 @@ void main() {
       expect(view.todaySection(DateTime(2027, 6, 20)), isNull);
       expect([for (final p in view.unsorted.places) p.id], ['b']);
       expect(view.sectionOf('b')!.isUnsorted, isTrue);
+    });
+
+    test('buildTripPlacesView merges duplicate schedules of the same stop on one day into one TripPlace', () {
+      final trip = Trip(
+        id: 't',
+        title: 'T',
+        ownerId: 'u1',
+        startDate: '2027-06-19',
+        dayCount: 1,
+        sharing: 'private',
+        createdAt: t0,
+        updatedAt: t0,
+        syncStatus: 0,
+      );
+      final day = TripDay(id: 'd1', tripId: 't', sortKey: 'a0', updatedAt: t0, syncStatus: 0);
+      final view = buildTripPlacesView(buildPlannerView(
+        trip: trip,
+        days: [day],
+        stops: [stop('a')],
+        items: [
+          ScheduleItem(id: 'i1', tripId: 't', stopId: 'a', dayId: 'd1', sortKey: 'a0', stayMinutes: 60, transitMinutes: 0, status: 'planned', updatedAt: t0, syncStatus: 0),
+          ScheduleItem(id: 'i2', tripId: 't', stopId: 'a', dayId: 'd1', sortKey: 'a1', stayMinutes: 60, transitMinutes: 0, status: 'planned', updatedAt: t0, syncStatus: 0),
+        ],
+      ));
+      final places = view.days.single.places;
+      expect(places, hasLength(1));
+      expect(places.single.id, 'a');
+      expect(places.single.stops, hasLength(1));
+      expect(places.single.itemIds, ['i1', 'i2']);
     });
   });
 }

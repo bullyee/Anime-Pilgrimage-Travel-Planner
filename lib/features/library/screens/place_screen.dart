@@ -46,6 +46,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
   /// What edit mode is changing, or null outside it.
   EditDraft? _draft;
   String? _nameError;
+  bool _saving = false;
 
   String get _key => widget.placeKey;
   PlaceController get _place => ref.read(placeControllerProvider.notifier);
@@ -90,23 +91,29 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
       });
 
   Future<void> _done() async {
-    final draft = _draft!;
+    final draft = _draft;
+    if (_saving || draft == null) return;
     if (!draft.changed) return _leaveEdit();
     if (draft.name.text.trim().isEmpty) {
       setState(() => _nameError = 'Give the place a name.');
       return;
     }
-    if (draft.factsChanged) {
-      final result = await _place.updateFacts(_key, draft.facts);
-      if (result is Failure) return _report(result);
+    setState(() => _saving = true);
+    try {
+      if (draft.factsChanged) {
+        final result = await _place.updateFacts(_key, draft.facts);
+        if (result is Failure) return _report(result);
+      }
+      if (draft.noteChanged('mine')) {
+        final result = await _place.setNote(_key, draft.notes['mine']!.text);
+        if (result is Failure) return _report(result);
+      }
+      if (!mounted) return;
+      _leaveEdit();
+      _report(const Success(null), 'Saved.');
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
-    if (draft.noteChanged('mine')) {
-      final result = await _place.setNote(_key, draft.notes['mine']!.text);
-      if (result is Failure) return _report(result);
-    }
-    if (!mounted) return;
-    _leaveEdit();
-    _report(const Success(null), 'Saved.');
   }
 
   Future<void> _cancel() async {
@@ -390,7 +397,9 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
     final frame = frames[index];
     final path = await _resolveFramePath(frame);
     if (path == null || !mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
+    var deleting = false;
+    late final MaterialPageRoute<void> route;
+    route = MaterialPageRoute<void>(
       builder: (_) => ImageViewer(
         path: path,
         title: frameCaption(frame) ?? 'Anime frame',
@@ -398,12 +407,23 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
           ViewerAction('Take photo', () => shootWithFrames(context, ref, placeKey: _key, frames: frames, index: index), primary: true),
           ViewerAction('Use as cover', () async => _setCover(frame)),
           ViewerAction('Delete', () async {
-            Navigator.of(context).pop();
-            _report(await _place.deleteFrame(frame), 'Deleted the frame.');
+            if (deleting) return;
+            deleting = true;
+            try {
+              final result = await _place.deleteFrame(frame);
+              if (!mounted) return;
+              _report(result, 'Deleted the frame.');
+              if (result is Success && route.isCurrent && Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              }
+            } finally {
+              deleting = false;
+            }
           }),
         ],
       ),
-    ));
+    );
+    await Navigator.of(context).push(route);
   }
 }
 

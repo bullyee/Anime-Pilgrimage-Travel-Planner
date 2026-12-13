@@ -9,7 +9,6 @@ import '../../../core/database/database.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../../shared/map/app_map.dart';
-import '../../../shared/map/map_pins.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/up_button.dart';
 import '../../auth/providers/auth_provider.dart';

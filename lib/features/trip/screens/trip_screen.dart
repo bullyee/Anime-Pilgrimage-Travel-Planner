@@ -276,7 +276,7 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
     final labels = await (db.select(db.labels)..where((l) => l.kind.equals('anime'))).get();
     final anime = {for (final l in labels) l.id: l.name};
     if (!mounted) return;
-    final used = <String>{for (final f in frames) if (anime[f.animeLabelId] case final a?) a};
+    final used = <String>{for (final f in frames) ?anime[f.animeLabelId]};
     final export = exportExampleRoute(trip: trip, view: view, frames: frames, animeOfLabel: anime, anime: used.toList());
     final route = export.route;
     try {

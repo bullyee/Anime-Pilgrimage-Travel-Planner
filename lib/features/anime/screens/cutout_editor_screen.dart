@@ -8,9 +8,9 @@ import '../widgets/isnet_cutout_panel.dart';
 import '../widgets/mlkit_cutout_panel.dart';
 
 /// Whether the current platform supports ML Kit subject segmentation.
-/// Desktop (Windows, macOS, Linux) and web do not support ML Kit.
-bool get mlkitCutoutSupported =>
-    !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+/// iOS plugin in `google_mlkit_subject_segmentation` is an unimplemented stub,
+/// and desktop/web are unsupported, so only Android is enabled.
+bool get mlkitCutoutSupported => !kIsWeb && Platform.isAndroid;
 
 /// Cuts a transparent-PNG subject out of [sourcePath] (e.g. an anime reference
 /// frame) and pops the result bytes back to the caller via `Navigator.pop`.

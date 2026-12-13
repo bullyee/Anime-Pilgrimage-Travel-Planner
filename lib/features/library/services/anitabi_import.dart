@@ -240,6 +240,7 @@ class AnitabiImport {
     required List<AnitabiSpot> spots,
     Future<String?> Function(String url)? download,
     PendingFrames? pending,
+    void Function(int completed, int total)? onFrameProgress,
   }) async {
     final owed = pending ?? pendingFrames;
     final label = await places.getOrCreateLabel(kind: 'anime', name: animeName, bangumiId: bangumiId);
@@ -298,6 +299,7 @@ class AnitabiImport {
       animeLabelId: label.id,
       download: download,
       pending: owed,
+      onFrameProgress: onFrameProgress,
     );
     return AnitabiImportSummary(
       added: added,
@@ -314,15 +316,30 @@ class AnitabiImport {
     required String animeLabelId,
     required PendingFrames pending,
     Future<String?> Function(String url)? download,
+    void Function(int completed, int total)? onFrameProgress,
   }) async {
     if (spots.isEmpty) return;
     final client = download == null ? AnitabiApiService.identifiedClient() : null;
-    final fetch = download ?? (url) => AnitabiApiService.downloadReferenceImage(url, client!);
+    var skipPrimary = false;
+    var skipMirror = false;
+    final fetch = download ??
+        (url) => AnitabiApiService.downloadReferenceImage(
+              url,
+              client!,
+              skipPrimary: skipPrimary,
+              skipMirror: skipMirror,
+              onPrimaryBlocked: () => skipPrimary = true,
+              onMirrorBlocked: () => skipMirror = true,
+            );
     final queue = Queue<AnitabiSpot>.from(spots);
+    var blocked = false;
+    var completed = 0;
+    final total = spots.length;
 
     Future<void> worker() async {
-      while (queue.isNotEmpty) {
+      while (!blocked && queue.isNotEmpty) {
         final spot = queue.removeFirst();
+        var keepPending = false;
         try {
           String? path;
           if (download != null || !kIsWeb) {
@@ -339,13 +356,21 @@ class AnitabiImport {
             source: spot.origin ?? 'Anitabi',
             sourceUrl: spot.originUrl,
           );
+        } on AnitabiUnavailableException catch (e) {
+          if (e.blocked) {
+            blocked = true;
+            keepPending = true;
+          }
+          debugPrint('[AnitabiImport] Frame for ${spot.placeKey} blocked/unavailable: $e');
         } catch (e) {
           // One frame that fails to arrive leaves its place without one.
           debugPrint('[AnitabiImport] Frame for ${spot.placeKey} failed: $e');
         } finally {
-          // Finished, arrived or not: a refused frame isn't asked for again.
           _downloading.remove(spot.placeKey);
-          await pending.remove(spot.placeKey);
+          if (!keepPending) {
+            await pending.remove(spot.placeKey);
+          }
+          onFrameProgress?.call(++completed, total);
         }
       }
     }
@@ -353,6 +378,9 @@ class AnitabiImport {
     try {
       await Future.wait([for (var i = 0; i < _concurrency; i++) worker()]);
     } finally {
+      while (queue.isNotEmpty) {
+        _downloading.remove(queue.removeFirst().placeKey);
+      }
       client?.close();
     }
   }
