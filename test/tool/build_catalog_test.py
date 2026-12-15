@@ -340,6 +340,92 @@ class BuildCatalogTest(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+    def test_single_host_retry_prevents_mixed_snapshot(self) -> None:
+        stale_g, stale_g0, _ = _make_sample_dataset(version="v-stale")
+        good_g, good_g0, good_g1 = _make_sample_dataset(version="v-good")
+
+        class _Handler(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+                return
+
+            def do_GET(self) -> None:  # noqa: N802
+                if self.path == "/h1/g.json":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(stale_g)
+                    return
+                if self.path == "/h1/g0.json":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(stale_g0)
+                    return
+                if self.path == "/h1/g1.json":
+                    self.send_response(500)
+                    self.end_headers()
+                    return
+                if self.path == "/h2/g.json":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(good_g)
+                    return
+                if self.path == "/h2/g0.json":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(good_g0)
+                    return
+                if self.path == "/h2/g1.json":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(good_g1)
+                    return
+                self.send_response(404)
+                self.end_headers()
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            out_dir = self.root / "consistent_site"
+            summary = bc.build_catalog(
+                output_dir=out_dir,
+                base_urls=[
+                    f"http://127.0.0.1:{port}/h1",
+                    f"http://127.0.0.1:{port}/h2",
+                ],
+                min_works=3,
+                min_spots=4,
+                request_delay=0.0,
+            )
+            self.assertEqual(summary["datasetVersion"], "v-good")
+            self.assertTrue(summary["upstreamHost"].endswith("/h2"))
+            on_disk_g = json.loads(
+                (out_dir / "catalog" / "d" / "g.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(on_disk_g[2], "v-good")
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_cross_page_work_mismatch_rejected(self) -> None:
+        in_dir = self.root / "input_mismatch"
+        out_dir = self.root / "site_mismatch"
+        in_dir.mkdir()
+        g_bytes, _, _ = _make_sample_dataset()
+        wrong_page = json.dumps([[888888, [], [["x", "Unrelated"]]]]).encode("utf-8")
+        (in_dir / "g.json").write_bytes(g_bytes)
+        (in_dir / "g0.json").write_bytes(wrong_page)
+        (in_dir / "g1.json").write_bytes(wrong_page)
+
+        with self.assertRaises(bc.CatalogValidationError):
+            bc.build_catalog(
+                output_dir=out_dir,
+                input_dir=in_dir,
+                min_works=3,
+                min_spots=4,
+            )
+        self.assertFalse(out_dir.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

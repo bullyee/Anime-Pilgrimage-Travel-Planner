@@ -318,6 +318,21 @@ class SpatialGridClient {
     final parsed = _parseCell(utf8.decode(fetchedBytes));
     if (parsed == null) return null;
 
+    final fileName = p.basename(file.path);
+    try {
+      await for (final old in dir.list()) {
+        final name = p.basename(old.path);
+        if (old is File &&
+            name != fileName &&
+            name.startsWith('spatial_cell_$cellId.') &&
+            name.endsWith('.json')) {
+          await old.delete();
+        }
+      }
+    } catch (_) {
+      // Best-effort pruning of superseded cell shards.
+    }
+
     await file.writeAsBytes(fetchedBytes, flush: true);
     _memCells
       ..removeWhere((k, _) => k.startsWith('$cellId.'))

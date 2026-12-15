@@ -107,51 +107,62 @@ class UpstreamFetcher:
         self.active_host: str | None = None
         self._requests_sent = 0
 
-    def fetch_json_array_bytes(self, filename: str) -> tuple[bytes, str]:
-        """Fetches a static JSON array file across mirrors, returning (bytes, host)."""
+    def fetch_from_host(self, host_idx: int, filename: str) -> bytes:
+        """Fetches a static JSON array file strictly from mirror `host_idx`."""
+        if host_idx in self.blocked_hosts:
+            raise CatalogValidationError(
+                f"{self.base_urls[host_idx]} was previously blocked (403/429)."
+            )
         if self._requests_sent > 0 and self.request_delay > 0:
             time.sleep(self.request_delay)
 
+        base = self.base_urls[host_idx]
+        url = f"{base}/{filename}"
+        self._requests_sent += 1
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={
+                    "User-Agent": self.user_agent,
+                    "Accept-Encoding": "gzip",
+                },
+            )
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                status = getattr(resp, "status", 200)
+                raw = resp.read()
+                encoding = (resp.headers.get("Content-Encoding") or "").lower()
+                if "gzip" in encoding:
+                    raw = gzip.decompress(raw)
+        except urllib.error.HTTPError as err:
+            if err.code in (403, 429):
+                self.blocked_hosts.add(host_idx)
+            err.close()
+            raise CatalogValidationError(f"{url}: HTTP {err.code}") from err
+        except Exception as err:  # noqa: BLE001
+            raise CatalogValidationError(f"{url}: {err}") from err
+
+        if status != 200:
+            raise CatalogValidationError(f"{url}: HTTP {status}")
+        if not raw.lstrip().startswith(b"["):
+            raise CatalogValidationError(
+                f"{url}: non-array response (landing/HTML page)"
+            )
+        self.preferred_host_idx = host_idx
+        self.active_host = base
+        return raw
+
+    def fetch_json_array_bytes(self, filename: str) -> tuple[bytes, str]:
+        """Fetches a static JSON array file across mirrors, returning (bytes, host)."""
         count = len(self.base_urls)
         errors: list[str] = []
         for offset in range(count):
             idx = (self.preferred_host_idx + offset) % count
             if idx in self.blocked_hosts:
                 continue
-            base = self.base_urls[idx]
-            url = f"{base}/{filename}"
-            self._requests_sent += 1
             try:
-                req = urllib.request.Request(
-                    url,
-                    headers={
-                        "User-Agent": self.user_agent,
-                        "Accept-Encoding": "gzip",
-                    },
-                )
-                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                    status = getattr(resp, "status", 200)
-                    raw = resp.read()
-                    encoding = (resp.headers.get("Content-Encoding") or "").lower()
-                    if "gzip" in encoding:
-                        raw = gzip.decompress(raw)
-                if status != 200:
-                    errors.append(f"{url}: HTTP {status}")
-                    continue
-                stripped = raw.lstrip()
-                if not stripped.startswith(b"["):
-                    errors.append(f"{url}: non-array response (landing/HTML page)")
-                    continue
-                self.preferred_host_idx = idx
-                self.active_host = base
-                return raw, base
-            except urllib.error.HTTPError as err:
-                if err.code in (403, 429):
-                    self.blocked_hosts.add(idx)
-                errors.append(f"{url}: HTTP {err.code}")
-                err.close()
-            except Exception as err:  # noqa: BLE001
-                errors.append(f"{url}: {err}")
+                return self.fetch_from_host(idx, filename), self.base_urls[idx]
+            except CatalogValidationError as err:
+                errors.append(str(err))
 
         raise CatalogValidationError(
             f"All upstream mirrors failed for {filename}: {'; '.join(errors)}"
@@ -234,8 +245,8 @@ def parse_and_validate_index(
     return parsed_works, page_size, version, len(raw_works)
 
 
-def validate_detail_page(raw_bytes: bytes, page_index: int) -> None:
-    """Validates g{n}.json structure to ensure corrupt/HTML responses are rejected."""
+def validate_detail_page(raw_bytes: bytes, page_index: int) -> set[str]:
+    """Validates g{n}.json structure and returns the set of work IDs found."""
     try:
         decoded = json.loads(raw_bytes.decode("utf-8"))
     except Exception as err:
@@ -246,11 +257,18 @@ def validate_detail_page(raw_bytes: bytes, page_index: int) -> None:
         raise CatalogValidationError(
             f"g{page_index}.json must be a non-empty JSON list."
         )
+    work_ids: set[str] = set()
     for entry in decoded:
         if not isinstance(entry, list) or len(entry) < 3:
             raise CatalogValidationError(
                 f"g{page_index}.json contains malformed work entry."
             )
+        raw_id = entry[0]
+        if raw_id is not None and not isinstance(raw_id, bool):
+            wid = str(raw_id).strip()
+            if wid:
+                work_ids.add(wid)
+    return work_ids
 
 
 def load_previous_manifest(source: str | None) -> dict[str, Any] | None:
@@ -427,35 +445,19 @@ def _atomic_swap_dir(stage_dir: Path, output_dir: Path) -> None:
             shutil.rmtree(backup_dir, ignore_errors=True)
 
 
-def build_catalog(
+def _build_from_single_source(
     *,
     output_dir: Path,
-    input_dir: Path | None = None,
-    base_urls: list[str] | None = None,
-    previous_manifest_ref: str | None = None,
-    min_works: int = 500,
-    min_spots: int = 10000,
-    max_drop_ratio: float = 0.15,
-    request_delay: float = 0.5,
-    force: bool = False,
-    github_output: Path | None = None,
+    prev: dict[str, Any] | None,
+    upstream_host: str,
+    fetch_file: Any,
+    min_works: int,
+    min_spots: int,
+    max_drop_ratio: float,
+    force: bool,
+    github_output: Path | None,
 ) -> dict[str, Any]:
-    prev = load_previous_manifest(previous_manifest_ref)
-    fetcher: UpstreamFetcher | None = None
-
-    if input_dir is not None:
-        g_path = input_dir / "g.json"
-        if not g_path.exists():
-            raise CatalogValidationError(f"Missing {g_path}")
-        g_bytes = g_path.read_bytes()
-        upstream_host = f"local://{input_dir}"
-    else:
-        fetcher = UpstreamFetcher(
-            base_urls or DEFAULT_BASE_URLS,
-            request_delay=request_delay,
-        )
-        g_bytes, upstream_host = fetcher.fetch_json_array_bytes("g.json")
-
+    g_bytes = fetch_file("g.json")
     works, page_size, version, raw_work_count = parse_and_validate_index(g_bytes)
     work_count = len(works)
     spot_count = sum(len(w.spots) for w in works)
@@ -526,23 +528,25 @@ def build_catalog(
             "sha256": _sha256_hex(g_bytes),
         }
 
+        page_work_ids: set[str] = set()
         for page in range(page_count):
             filename = f"g{page}.json"
-            if input_dir is not None:
-                page_path = input_dir / filename
-                if not page_path.exists():
-                    raise CatalogValidationError(f"Missing detail page {page_path}")
-                page_bytes = page_path.read_bytes()
-            else:
-                assert fetcher is not None
-                page_bytes, upstream_host = fetcher.fetch_json_array_bytes(filename)
-
-            validate_detail_page(page_bytes, page)
+            page_bytes = fetch_file(filename)
+            page_work_ids.update(validate_detail_page(page_bytes, page))
             (d_dir / filename).write_bytes(page_bytes)
             files_meta[f"d/{filename}"] = {
                 "bytes": len(page_bytes),
                 "sha256": _sha256_hex(page_bytes),
             }
+
+        index_work_ids = {w.work_id for w in works}
+        if index_work_ids:
+            matched = len(index_work_ids & page_work_ids)
+            if matched < len(index_work_ids) * 0.95:
+                raise CatalogValidationError(
+                    f"Detail pages only cover {matched}/{len(index_work_ids)} index works "
+                    "(possible cross-version page mismatch)."
+                )
 
         cells_meta, grid_bytes = _build_spatial_shards(
             works, version, spatial_dir / "cells"
@@ -598,6 +602,69 @@ def build_catalog(
         "changed": True,
         **manifest,
     }
+
+
+def build_catalog(
+    *,
+    output_dir: Path,
+    input_dir: Path | None = None,
+    base_urls: list[str] | None = None,
+    previous_manifest_ref: str | None = None,
+    min_works: int = 500,
+    min_spots: int = 10000,
+    max_drop_ratio: float = 0.15,
+    request_delay: float = 0.5,
+    force: bool = False,
+    github_output: Path | None = None,
+) -> dict[str, Any]:
+    prev = load_previous_manifest(previous_manifest_ref)
+
+    if input_dir is not None:
+        def _read_local(filename: str) -> bytes:
+            path = input_dir / filename
+            if not path.exists():
+                raise CatalogValidationError(f"Missing {path}")
+            return path.read_bytes()
+
+        return _build_from_single_source(
+            output_dir=output_dir,
+            prev=prev,
+            upstream_host=f"local://{input_dir}",
+            fetch_file=_read_local,
+            min_works=min_works,
+            min_spots=min_spots,
+            max_drop_ratio=max_drop_ratio,
+            force=force,
+            github_output=github_output,
+        )
+
+    fetcher = UpstreamFetcher(
+        base_urls or DEFAULT_BASE_URLS,
+        request_delay=request_delay,
+    )
+    errors: list[str] = []
+    for offset in range(len(fetcher.base_urls)):
+        host_idx = (fetcher.preferred_host_idx + offset) % len(fetcher.base_urls)
+        if host_idx in fetcher.blocked_hosts:
+            continue
+        try:
+            return _build_from_single_source(
+                output_dir=output_dir,
+                prev=prev,
+                upstream_host=fetcher.base_urls[host_idx],
+                fetch_file=lambda name, idx=host_idx: fetcher.fetch_from_host(idx, name),
+                min_works=min_works,
+                min_spots=min_spots,
+                max_drop_ratio=max_drop_ratio,
+                force=force,
+                github_output=github_output,
+            )
+        except CatalogValidationError as err:
+            errors.append(str(err))
+
+    raise CatalogValidationError(
+        f"All upstream mirrors failed to deliver a consistent snapshot: {'; '.join(errors)}"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
 import 'package:trip_planner/features/catalog/services/anitabi_catalog_source.dart';
 import 'package:trip_planner/features/catalog/services/catalog_mirror_config.dart';
 import 'package:trip_planner/features/catalog/services/spatial_grid_client.dart';
@@ -215,6 +216,56 @@ void main() {
       );
       expect(oceanHits, isEmpty);
       expect(requested, hasLength(2));
+    });
+
+    test('prunes stale versioned cell shards from disk when dataset version advances', () async {
+      final v1Bytes = cellPayloadBytes(version: 'v1');
+      final v2Bytes = cellPayloadBytes(version: 'v2');
+      var activeVersion = 'v1';
+      var now = DateTime(2026, 12, 1, 12);
+
+      final client = MockClient((req) async {
+        final bytes = activeVersion == 'v1' ? v1Bytes : v2Bytes;
+        final hash = sha256.convert(bytes).toString();
+        if (req.url.path.endsWith('/spatial/grid_index.json')) {
+          return http.Response.bytes(
+            gridIndexBytes(hash, bytes.length, version: activeVersion),
+            200,
+          );
+        }
+        if (req.url.path.endsWith('/spatial/cells/34_135.json')) {
+          return http.Response.bytes(bytes, 200);
+        }
+        return http.Response('not found', 404);
+      });
+
+      final grid = SpatialGridClient(
+        client: client,
+        mirrorRoot: Uri.parse('https://mirror.example/catalog'),
+        cacheDir: () async => cacheDir,
+        now: () => now,
+      );
+
+      expect(
+        await grid.queryNearby(lat: 34.89, lng: 135.80, radiusMeters: 2000),
+        hasLength(1),
+      );
+      final v1File = File(p.join(cacheDir.path, 'spatial_cell_34_135.v1.json'));
+      expect(await v1File.exists(), isTrue);
+
+      // Advance clock past indexMaxAge and switch mirror to v2.
+      activeVersion = 'v2';
+      now = now.add(const Duration(hours: 25));
+      await File(p.join(cacheDir.path, 'spatial_grid_index.json'))
+          .setLastModified(now.subtract(const Duration(hours: 25)));
+
+      expect(
+        await grid.queryNearby(lat: 34.89, lng: 135.80, radiusMeters: 2000),
+        hasLength(1),
+      );
+      final v2File = File(p.join(cacheDir.path, 'spatial_cell_34_135.v2.json'));
+      expect(await v1File.exists(), isFalse);
+      expect(await v2File.exists(), isTrue);
     });
 
     test('tampered cell checksum forces safe null fallback to g.json in AnitabiCatalogSource', () async {
