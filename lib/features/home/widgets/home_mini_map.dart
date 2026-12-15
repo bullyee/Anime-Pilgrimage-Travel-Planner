@@ -22,6 +22,7 @@ class HomeMiniMap extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final tiles = ref.watch(mapTilesProvider);
+    final tileConfig = ref.watch(mapTileConfigProvider);
     final points = [for (final p in pins) p.point];
 
     return Semantics(
@@ -81,7 +82,8 @@ class HomeMiniMap extends ConsumerWidget {
                   left: 6,
                   bottom: 4,
                   child: IgnorePointer(
-                    child: Text('© OpenStreetMap',
+                    child: Text(
+                        tileConfig.usesDefaultOsm ? '© OpenStreetMap' : tileConfig.attribution,
                         style: theme.textTheme.labelSmall?.copyWith(fontSize: 9, color: const Color(0xFF3C4043))),
                   ),
                 ),

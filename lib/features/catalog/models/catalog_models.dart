@@ -36,6 +36,7 @@ class CatalogWorkSummary {
   final String workId;
   final String title;
   final String? localizedTitle;
+  final String? area;
   final String? coverUrl;
   final String? summary;
   final int? spotCount;
@@ -50,6 +51,7 @@ class CatalogWorkSummary {
     required this.workId,
     required this.title,
     this.localizedTitle,
+    this.area,
     this.coverUrl,
     this.summary,
     this.spotCount,
@@ -76,6 +78,7 @@ class CatalogWorkSummary {
       workId: primary.workId,
       title: primary.title.isNotEmpty ? primary.title : secondary.title,
       localizedTitle: primary.localizedTitle ?? secondary.localizedTitle,
+      area: primary.area ?? secondary.area,
       coverUrl: primary.coverUrl ?? secondary.coverUrl,
       summary: primary.summary ?? secondary.summary,
       spotCount: primary.spotCount ?? secondary.spotCount,

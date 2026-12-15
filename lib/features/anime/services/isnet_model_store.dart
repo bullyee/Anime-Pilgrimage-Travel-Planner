@@ -147,10 +147,19 @@ class IsnetModelStore {
   /// Whether a usable model is already cached (no network).
   Future<bool> isReady() async => (await existing()) != null;
 
+  static int _attemptSeq = 0;
+  static final Map<String, _InFlightModelDownload> _inFlight = {};
+
+  static String _nextAttemptTag() {
+    _attemptSeq++;
+    return '${DateTime.now().microsecondsSinceEpoch}_$_attemptSeq';
+  }
+
   /// Returns the cached model, trying each URL in [modelUrls] in order if
   /// absent. Streams progress via [onProgress] (`received`, `total`) and
   /// computes MD5 / SHA-256 digests on the fly before atomically renaming the
-  /// `.part` file into place.
+  /// unique `.part` file into place. Concurrent calls targeting the same file
+  /// coalesce onto the active download.
   Future<File> ensure({
     void Function(int received, int? total)? onProgress,
   }) async {
@@ -162,7 +171,38 @@ class IsnetModelStore {
     }
 
     final target = await _resolveFile();
-    final tmp = File('${target.path}.part');
+    final existingFlight = _inFlight[target.path];
+    if (existingFlight != null) {
+      if (onProgress != null) {
+        existingFlight.listeners.add(onProgress);
+        final last = existingFlight.lastProgress;
+        if (last != null) {
+          try {
+            onProgress(last.$1, last.$2);
+          } catch (_) {}
+        }
+      }
+      return existingFlight.future;
+    }
+
+    final flight = _InFlightModelDownload();
+    if (onProgress != null) {
+      flight.listeners.add(onProgress);
+    }
+    _inFlight[target.path] = flight;
+    flight.future = _downloadAcrossMirrors(target, flight).whenComplete(() {
+      if (identical(_inFlight[target.path], flight)) {
+        _inFlight.remove(target.path);
+      }
+    });
+    return flight.future;
+  }
+
+  Future<File> _downloadAcrossMirrors(
+    File target,
+    _InFlightModelDownload flight,
+  ) async {
+    final tmp = File('${target.path}.${_nextAttemptTag()}.part');
     final client = _client ?? http.Client();
     final errors = <Object>[];
 
@@ -178,7 +218,7 @@ class IsnetModelStore {
             client: client,
             uri: uri,
             tmp: tmp,
-            onProgress: onProgress,
+            onProgress: flight.notify,
           );
           await tmp.rename(target.path);
           return target;
@@ -229,13 +269,15 @@ class IsnetModelStore {
     final fileSink = tmp.openWrite();
     var received = 0;
     try {
-      await for (final chunk in resp.stream.timeout(requestTimeout)) {
-        received += chunk.length;
-        fileSink.add(chunk);
-        md5Input?.add(chunk);
-        shaInput?.add(chunk);
-        onProgress?.call(received, total);
-      }
+      await fileSink.addStream(
+        resp.stream.timeout(requestTimeout).map((chunk) {
+          received += chunk.length;
+          md5Input?.add(chunk);
+          shaInput?.add(chunk);
+          onProgress?.call(received, total);
+          return chunk;
+        }),
+      );
     } finally {
       md5Input?.close();
       shaInput?.close();
@@ -278,12 +320,41 @@ class IsnetModelStore {
     }
   }
 
-  /// Removes the cached model (and any stale `.part` file) to reclaim space or
+  /// Removes the cached model (and any stale `.part` files) to reclaim space or
   /// force a re-fetch.
   Future<void> delete() async {
     final f = await _resolveFile();
     await _safeDelete(f);
     await _safeDelete(File('${f.path}.part'));
+    try {
+      final parent = f.parent;
+      if (await parent.exists()) {
+        await for (final entry in parent.list()) {
+          if (entry is File &&
+              p.basename(entry.path).startsWith('$_fileName.') &&
+              entry.path.endsWith('.part')) {
+            await _safeDelete(entry);
+          }
+        }
+      }
+    } catch (_) {
+      // Best-effort cleanup of stale partial files.
+    }
+  }
+}
+
+class _InFlightModelDownload {
+  late final Future<File> future;
+  final List<void Function(int received, int? total)> listeners = [];
+  (int, int?)? lastProgress;
+
+  void notify(int received, int? total) {
+    lastProgress = (received, total);
+    for (final listener in List.of(listeners)) {
+      try {
+        listener(received, total);
+      } catch (_) {}
+    }
   }
 }
 

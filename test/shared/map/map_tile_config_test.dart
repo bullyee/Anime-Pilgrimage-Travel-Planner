@@ -3,7 +3,10 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:trip_planner/features/home/widgets/home_mini_map.dart';
+import 'package:trip_planner/features/library/widgets/place_page_parts.dart';
 import 'package:trip_planner/shared/map/app_map.dart';
+import 'package:trip_planner/shared/theme/app_theme.dart';
 
 void main() {
   group('MapTileConfig', () {
@@ -108,6 +111,139 @@ void main() {
         layer.tileProvider.headers['User-Agent'],
         isNot(contains('com.example')),
       );
+    });
+
+    testWidgets('AppMap renders custom attribution and respects maxNativeZoom > 19 floor', (
+      tester,
+    ) async {
+      const highZoomConfig = MapTileConfig(
+        urlTemplate: 'https://tiles.example.org/{z}/{x}/{y}.png',
+        attribution: '© Custom Map Vendor',
+        maxNativeZoom: 21,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('high-zoom'),
+          overrides: [
+            mapTilesProvider.overrideWithValue(true),
+            mapTileConfigProvider.overrideWithValue(highZoomConfig),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 300,
+                height: 300,
+                child: AppMap(
+                  center: LatLng(35, 135),
+                  zoom: 25,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('© Custom Map Vendor'), findsOneWidget);
+      final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+      expect(map.options.maxZoom, 21.0);
+
+      // Lower maxNativeZoom keeps the mapMaxZoom (19.0) floor so cluster/fit zooms stay valid.
+      const lowZoomConfig = MapTileConfig(
+        urlTemplate: 'https://tiles.example.org/{z}/{x}/{y}.png',
+        attribution: '© Low Zoom Tiles',
+        maxNativeZoom: 16,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('low-zoom'),
+          overrides: [
+            mapTilesProvider.overrideWithValue(true),
+            mapTileConfigProvider.overrideWithValue(lowZoomConfig),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 300,
+                height: 300,
+                child: AppMap(
+                  center: LatLng(35, 135),
+                  zoom: 25,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('© Low Zoom Tiles'), findsOneWidget);
+      final lowMap = tester.widget<FlutterMap>(find.byType(FlutterMap));
+      expect(lowMap.options.maxZoom, mapMaxZoom);
+    });
+
+    testWidgets('HomeMiniMap and LocationCard reflect mapTileConfigProvider attribution', (
+      tester,
+    ) async {
+      const pin = MapPin(
+        id: 'p1',
+        point: LatLng(34.89, 135.80),
+        name: 'Uji',
+        color: Colors.teal,
+      );
+
+      // Default OSM attribution
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('location-default'),
+          overrides: [mapTilesProvider.overrideWithValue(false)],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const Scaffold(
+              body: LocationCard(lat: 34.89, lng: 135.80),
+            ),
+          ),
+        ),
+      );
+      expect(find.textContaining('© OpenStreetMap contributors'), findsOneWidget);
+
+      // Custom attribution in LocationCard
+      const custom = MapTileConfig(
+        urlTemplate: 'https://tiles.example.org/{z}/{x}/{y}.png',
+        attribution: '© Custom Tile Co',
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('location-custom'),
+          overrides: [
+            mapTilesProvider.overrideWithValue(false),
+            mapTileConfigProvider.overrideWithValue(custom),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const Scaffold(
+              body: LocationCard(lat: 34.89, lng: 135.80),
+            ),
+          ),
+        ),
+      );
+      expect(find.textContaining('© Custom Tile Co'), findsOneWidget);
+      expect(find.textContaining('OpenStreetMap'), findsNothing);
+
+      // Custom attribution in HomeMiniMap
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('mini-custom'),
+          overrides: [
+            mapTilesProvider.overrideWithValue(true),
+            mapTileConfigProvider.overrideWithValue(custom),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(
+              body: HomeMiniMap(pins: const [pin], onOpen: () {}),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('© Custom Tile Co'), findsOneWidget);
     });
   });
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -142,8 +143,70 @@ void main() {
         throwsA(isA<IsnetModelDownloadException>()),
       );
       expect(await store.isReady(), isFalse);
-      final partFile = File(p.join(tempDir.path, 'models', 'isnet-anime.onnx.part'));
-      expect(await partFile.exists(), isFalse);
+      final modelsDir = Directory(p.join(tempDir.path, 'models'));
+      final leftovers = modelsDir
+          .listSync()
+          .where((e) => e.path.endsWith('.part'))
+          .toList();
+      expect(leftovers, isEmpty);
+    });
+
+    test('coalesces concurrent ensure() calls onto a single HTTP download', () async {
+      final payload = utf8.encode('concurrent-model-weights-' * 20);
+      final expectedMd5 = md5.convert(payload).toString();
+      var requestCount = 0;
+      final chunkGate = Completer<void>();
+
+      final client = MockClient.streaming((request, bodyStream) async {
+        requestCount++;
+        final mid = payload.length ~/ 2;
+        return http.StreamedResponse(
+          () async* {
+            yield payload.sublist(0, mid);
+            await chunkGate.future;
+            yield payload.sublist(mid);
+          }(),
+          200,
+          contentLength: payload.length,
+        );
+      });
+
+      final storeA = IsnetModelStore(
+        modelUrls: ['https://mirror.example/model.onnx'],
+        expectedMd5: expectedMd5,
+        minValidBytes: 64,
+        client: client,
+        supportDir: () async => tempDir,
+      );
+      final storeB = IsnetModelStore(
+        modelUrls: ['https://mirror.example/model.onnx'],
+        expectedMd5: expectedMd5,
+        minValidBytes: 64,
+        client: client,
+        supportDir: () async => tempDir,
+      );
+
+      final progressA = <(int, int?)>[];
+      final progressB = <(int, int?)>[];
+      final fA = storeA.ensure(onProgress: (r, t) => progressA.add((r, t)));
+      final fB = storeB.ensure(onProgress: (r, t) => progressB.add((r, t)));
+
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      chunkGate.complete();
+
+      final files = await Future.wait([fA, fB]);
+      expect(requestCount, 1);
+      expect(files[0].path, files[1].path);
+      expect(await files[0].readAsBytes(), payload);
+      expect(progressA.last, (payload.length, payload.length));
+      expect(progressB.last, (payload.length, payload.length));
+
+      final modelsDir = Directory(p.join(tempDir.path, 'models'));
+      final leftovers = modelsDir
+          .listSync()
+          .where((e) => e.path.endsWith('.part'))
+          .toList();
+      expect(leftovers, isEmpty);
     });
 
     test('ignores undersized cached file on disk in existing()', () async {

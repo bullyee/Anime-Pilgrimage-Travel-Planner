@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:trip_planner/features/routes/models/example_route.dart';
 import 'package:trip_planner/features/routes/providers/example_routes_providers.dart';
 
@@ -13,11 +14,81 @@ class CuratedRoutesCatalogSource implements PilgrimageCatalogSource {
   static const String idPrefix = 'route:';
 
   final ExampleRoutesSource source;
+  final Duration cacheTtl;
+  final DateTime Function() _now;
 
-  const CuratedRoutesCatalogSource(this.source);
+  ({DateTime at, List<ExampleRouteSummary> entries})? _indexCache;
+  Future<List<ExampleRouteSummary>>? _indexInFlight;
+  final Map<String, ({DateTime at, ExampleRoute route})> _routeCache = {};
+  final Map<String, Future<ExampleRoute>> _routeInFlight = {};
+
+  CuratedRoutesCatalogSource(
+    this.source, {
+    this.cacheTtl = const Duration(minutes: 30),
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   @override
   CatalogSourceKind get kind => CatalogSourceKind.curatedRoutes;
+
+  @visibleForTesting
+  void clearCache() {
+    _indexCache = null;
+    _indexInFlight = null;
+    _routeCache.clear();
+    _routeInFlight.clear();
+  }
+
+  bool _isFresh(DateTime at) => _now().difference(at) < cacheTtl;
+
+  Future<List<ExampleRouteSummary>> _getIndex() async {
+    final cached = _indexCache;
+    if (cached != null && _isFresh(cached.at)) return cached.entries;
+
+    final pending = _indexInFlight;
+    if (pending != null) return pending;
+
+    final future = () async {
+      try {
+        final entries = await source.index();
+        _indexCache = (at: _now(), entries: entries);
+        return entries;
+      } catch (err, st) {
+        if (cached != null) return cached.entries;
+        Error.throwWithStackTrace(err, st);
+      } finally {
+        _indexInFlight = null;
+      }
+    }();
+    _indexInFlight = future;
+    return future;
+  }
+
+  Future<ExampleRoute> _getRoute(String routeId) async {
+    final cached = _routeCache[routeId];
+    if (cached != null && _isFresh(cached.at)) return cached.route;
+
+    final pending = _routeInFlight[routeId];
+    if (pending != null) return pending;
+
+    final future = () async {
+      try {
+        final route = await source.route(routeId);
+        _routeCache[routeId] = (at: _now(), route: route);
+        return route;
+      } on ExampleRouteNotFoundException {
+        _routeCache.remove(routeId);
+        rethrow;
+      } catch (err, st) {
+        if (cached != null) return cached.route;
+        Error.throwWithStackTrace(err, st);
+      } finally {
+        _routeInFlight.remove(routeId);
+      }
+    }();
+    _routeInFlight[routeId] = future;
+    return future;
+  }
 
   static String catalogWorkId(String routeId) => '$idPrefix$routeId';
 
@@ -38,7 +109,7 @@ class CuratedRoutesCatalogSource implements PilgrimageCatalogSource {
       CatalogWorkSummary(
         workId: catalogWorkId(summary.id),
         title: summary.title,
-        localizedTitle: summary.area,
+        area: summary.area,
         coverUrl: summary.cover,
         spotCount: summary.places,
         source: CatalogSourceKind.curatedRoutes,
@@ -53,7 +124,7 @@ class CuratedRoutesCatalogSource implements PilgrimageCatalogSource {
     final trimmed = query.trim();
     if (trimmed.isEmpty || limit <= 0) return const [];
     final lower = trimmed.toLowerCase();
-    final entries = await source.index();
+    final entries = await _getIndex();
 
     final matches = <CatalogWorkSummary>[];
     for (final entry in entries) {
@@ -75,7 +146,7 @@ class CuratedRoutesCatalogSource implements PilgrimageCatalogSource {
 
     final ExampleRoute route;
     try {
-      route = await source.route(routeId);
+      route = await _getRoute(routeId);
     } on ExampleRouteNotFoundException {
       return const [];
     }
@@ -110,13 +181,13 @@ class CuratedRoutesCatalogSource implements PilgrimageCatalogSource {
     int limit = 50,
   }) async {
     if (radiusMeters <= 0 || limit <= 0) return const [];
-    final summaries = await source.index();
+    final summaries = await _getIndex();
     if (summaries.isEmpty) return const [];
 
     final loaded = await Future.wait(
       summaries.map((summary) async {
         try {
-          return (summary: summary, route: await source.route(summary.id));
+          return (summary: summary, route: await _getRoute(summary.id));
         } catch (_) {
           return null;
         }
