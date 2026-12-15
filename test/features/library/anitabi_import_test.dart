@@ -11,6 +11,9 @@ import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/features/anime/models/bangumi_subject.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
+import 'package:trip_planner/features/catalog/models/catalog_models.dart';
+import 'package:trip_planner/features/catalog/providers/catalog_providers.dart';
+import 'package:trip_planner/features/catalog/services/anitabi_catalog_source.dart';
 import 'package:trip_planner/features/library/repositories/place_repository.dart';
 import 'package:trip_planner/features/library/screens/anitabi_import_screen.dart';
 import 'package:trip_planner/features/library/services/anitabi_import.dart';
@@ -231,4 +234,71 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets('default screen search uses anitabiCatalogSourceProvider and displays spot count fallback', (tester) async {
+    final stubCatalog = _FakeAnitabiCatalogSource((query) async {
+      expect(query, '上低音号');
+      return const [
+        CatalogWorkSummary(
+          workId: '115908',
+          title: '響け！ユーフォニアム',
+          localizedTitle: '吹响吧！上低音号',
+          spotCount: 2,
+          source: CatalogSourceKind.anitabi,
+          hasDetails: true,
+        ),
+      ];
+    });
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        anitabiCatalogSourceProvider.overrideWithValue(stubCatalog),
+      ],
+      child: MaterialApp(
+        home: AnitabiImportScreen(loadWork: (_) async => null),
+      ),
+    ));
+
+    await tester.enterText(find.byKey(const Key('animeSearchField')), '上低音号');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    expect(find.text('響け！ユーフォニアム'), findsOneWidget);
+    expect(find.text('吹响吧！上低音号'), findsOneWidget);
+    expect(find.text('2 spots on Anitabi'), findsOneWidget);
+  });
+
+  testWidgets('search error stops spinner and displays inline message', (tester) async {
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        home: AnitabiImportScreen(
+          searchAnime: (_) async => throw const SocketException('offline'),
+          loadWork: (_) async => null,
+        ),
+      ),
+    ));
+
+    await tester.enterText(find.byKey(const Key('animeSearchField')), 'euphonium');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(
+      find.text("Couldn't search anime right now. Check your connection and try again."),
+      findsOneWidget,
+    );
+  });
+}
+
+class _FakeAnitabiCatalogSource extends Fake implements AnitabiCatalogSource {
+  final Future<List<CatalogWorkSummary>> Function(String query) _onSearch;
+
+  _FakeAnitabiCatalogSource(this._onSearch);
+
+  @override
+  Future<List<CatalogWorkSummary>> searchWorks(
+    String query, {
+    int limit = 20,
+  }) =>
+      _onSearch(query);
 }

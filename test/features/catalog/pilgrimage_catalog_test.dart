@@ -143,6 +143,7 @@ void main() {
             name: '響け！ユーフォニアム',
             nameCn: '吹响！上低音号',
             imageUrl: 'https://bgm.example/cover.jpg',
+            summary: '吹奏楽部ストーリー',
           ),
           const BangumiSubject(
             id: '999999',
@@ -155,13 +156,27 @@ void main() {
       expect(hits, hasLength(2));
       expect(hits[0].workId, '115908');
       expect(hits[0].source, CatalogSourceKind.anitabi);
+      expect(hits[0].summary, '吹奏楽部ストーリー');
       expect(hits[0].spotCount, 2); // [0,0] placeholder excluded during indexing
       expect(hits[0].hasDetails, isTrue);
       expect(hits[1].workId, '999999');
       expect(hits[1].source, CatalogSourceKind.bangumi);
       expect(hits[1].hasDetails, isFalse);
 
-      // 2) Bangumi throws -> transparently falls back to offline cached g.json
+      // 2) Bangumi returns empty list (e.g. swallowed offline error) -> falls back to g.json
+      final emptyBangumiSource = AnitabiCatalogSource(
+        staticData: AnitabiStaticData(
+          client: failClient,
+          cacheDir: () async => cacheDir,
+        ),
+        bangumiSearch: (_, {int limit = 20}) async => const [],
+      );
+      final emptyFallbackHits = await emptyBangumiSource.searchWorks('君の名は');
+      expect(emptyFallbackHits, hasLength(1));
+      expect(emptyFallbackHits.single.workId, '120001');
+      expect(emptyFallbackHits.single.spotCount, 1);
+
+      // 3) Bangumi throws -> transparently falls back to offline cached g.json
       final offlineSource = AnitabiCatalogSource(
         staticData: AnitabiStaticData(
           client: failClient,

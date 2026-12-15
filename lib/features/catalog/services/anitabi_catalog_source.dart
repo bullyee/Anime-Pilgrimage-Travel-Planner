@@ -97,12 +97,27 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
 
     try {
       final subjects = await _bangumiSearch(trimmed, limit: limit);
-      return [
-        for (final s in subjects)
-          _summaryFromBangumi(s, localIndex?.byId[s.id]),
-      ];
+      if (subjects.isNotEmpty) {
+        return [
+          for (final s in subjects)
+            _summaryFromBangumi(s, localIndex?.byId[s.id]),
+        ];
+      }
+      // BangumiSearchService returns `[]` on network/HTTP failures; fall back
+      // to our local/mirror static `g.json` index before reporting empty.
+      try {
+        final offline =
+            localIndex ?? await _loadSpatialIndex(allowNetwork: true);
+        if (offline != null) {
+          return _searchOfflineIndex(offline, trimmed, limit);
+        }
+      } catch (_) {
+        // Static index is also unreachable; surface empty match below.
+      }
+      return const [];
     } catch (_) {
-      final offline = localIndex ?? await _loadSpatialIndex(allowNetwork: true);
+      final offline =
+          localIndex ?? await _loadSpatialIndex(allowNetwork: true);
       if (offline == null) rethrow;
       return _searchOfflineIndex(offline, trimmed, limit);
     }
@@ -117,6 +132,7 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
         title: subject.name,
         localizedTitle: subject.nameCn,
         coverUrl: subject.imageUrl,
+        summary: subject.summary,
         spotCount: indexed?.spots.length,
         source:
             indexed != null ? CatalogSourceKind.anitabi : CatalogSourceKind.bangumi,
