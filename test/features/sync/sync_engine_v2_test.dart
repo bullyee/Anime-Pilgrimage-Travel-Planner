@@ -1620,5 +1620,73 @@ void main() {
       await Future.delayed(const Duration(milliseconds: 100));
       expect(fakeFirestore.watchDaysCalls, callsBeforeStop);
     });
+
+    test('healthy sibling snapshots do not reset failing stream backoff, and early recovery clears stale retry timer', () async {
+      final engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: fakeFirestore,
+        currentUserId: currentUserId,
+        subcollectionRetryBaseDelay: const Duration(milliseconds: 80),
+      );
+      addTearDown(engine.stopSync);
+      engine.startSync();
+
+      const tripId = 'trip_per_stream_backoff';
+      final t1 = DateTime(2026, 12, 1, 10);
+      fakeFirestore.emitUserTrips([
+        {'id': tripId, 'title': 'Per-stream Backoff', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 40));
+      expect(fakeFirestore.watchStopsCalls, 1);
+
+      // Fail stops stream twice (attempt 0 -> 80ms, attempt 1 -> 160ms, attempt 2 -> 320ms)
+      // while healthy days snapshots keep arriving in between.
+      for (var round = 0; round < 2; round++) {
+        final targetCalls = fakeFirestore.watchStopsCalls + 1;
+        final erroredStops = fakeFirestore.stopsControllers[tripId]!;
+        fakeFirestore.stopsControllers[tripId] = StreamController.broadcast();
+        erroredStops.addError(Exception('[cloud_firestore/failed-precondition] transient'));
+        await erroredStops.close();
+
+        // Healthy sibling snapshot on days must not reset stops' retry attempt counter.
+        fakeFirestore.emitDays(tripId, [
+          {'id': 'd1', 'tripId': tripId, 'sortKey': 'a0', 'title': 'Healthy $round', 'updatedAt': t1},
+        ]);
+
+        for (var i = 0; i < 40; i++) {
+          if (fakeFirestore.watchStopsCalls >= targetCalls) break;
+          await Future.delayed(const Duration(milliseconds: 15));
+        }
+        expect(fakeFirestore.watchStopsCalls, targetCalls);
+      }
+
+      // Now stops is at attempt 2 (320ms delay). Emit another error so a 320ms timer is pending,
+      // then recover early via watchUserTrips (which must cancel the 320ms timer).
+      final thirdStops = fakeFirestore.stopsControllers[tripId]!;
+      fakeFirestore.stopsControllers[tripId] = StreamController.broadcast();
+      thirdStops.addError(Exception('[cloud_firestore/failed-precondition] transient'));
+      await thirdStops.close();
+      await Future.delayed(const Duration(milliseconds: 15));
+
+      fakeFirestore.emitUserTrips([
+        {'id': tripId, 'title': 'Per-stream Backoff', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 40));
+      final callsAfterEarlyRecovery = fakeFirestore.watchStopsCalls;
+
+      // Fail stops immediately after early recovery; because the stale timer was cancelled,
+      // the new failure schedules a fresh retry (instead of being ignored by an old timer).
+      final fourthStops = fakeFirestore.stopsControllers[tripId]!;
+      fakeFirestore.stopsControllers[tripId] = StreamController.broadcast();
+      fourthStops.addError(Exception('[cloud_firestore/failed-precondition] transient'));
+      await fourthStops.close();
+
+      // Wait long enough for the 320ms backoff (even if not yet reset) to fire.
+      for (var i = 0; i < 50; i++) {
+        if (fakeFirestore.watchStopsCalls > callsAfterEarlyRecovery) break;
+        await Future.delayed(const Duration(milliseconds: 15));
+      }
+      expect(fakeFirestore.watchStopsCalls, callsAfterEarlyRecovery + 1);
+    });
   });
 }

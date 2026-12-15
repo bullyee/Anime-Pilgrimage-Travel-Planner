@@ -1053,11 +1053,12 @@ class SyncEngineServiceV2 {
 
   void _cancelSubcollectionWatchers(String tripId) {
     _watchedTripIds.remove(tripId);
-    _subcollectionRetryTimers.remove(tripId)?.cancel();
-    _subcollectionRetryAttempts.remove(tripId);
     for (final suffix in ['days', 'stops', 'items', 'activity', 'photos']) {
-      _subcollectionSubs.remove('$tripId:$suffix')?.cancel();
-      _subcollectionChains.remove('$tripId:$suffix');
+      final key = '$tripId:$suffix';
+      _subcollectionRetryTimers.remove(key)?.cancel();
+      _subcollectionRetryAttempts.remove(key);
+      _subcollectionSubs.remove(key)?.cancel();
+      _subcollectionChains.remove(key);
     }
     _ownedSharedTripIds.remove(tripId);
     _deferredNonOwnedTripIds.remove(tripId);
@@ -1104,19 +1105,20 @@ class SyncEngineServiceV2 {
     if (!_isStopped &&
         !_isPermanentError(error) &&
         _watchedTripIds.contains(tripId)) {
-      _scheduleSubcollectionResubscribe(tripId);
+      _scheduleSubcollectionResubscribe(tripId, suffix);
     }
   }
 
-  void _scheduleSubcollectionResubscribe(String tripId) {
-    if (_isStopped || _subcollectionRetryTimers.containsKey(tripId)) return;
-    final attempt = (_subcollectionRetryAttempts[tripId] ?? 0).clamp(0, 5);
+  void _scheduleSubcollectionResubscribe(String tripId, String suffix) {
+    final key = '$tripId:$suffix';
+    if (_isStopped || _subcollectionRetryTimers.containsKey(key)) return;
+    final attempt = (_subcollectionRetryAttempts[key] ?? 0).clamp(0, 5);
     final delayMs =
         (subcollectionRetryBaseDelay.inMilliseconds << attempt).clamp(1, 30000);
-    _subcollectionRetryAttempts[tripId] = attempt + 1;
-    _subcollectionRetryTimers[tripId] =
+    _subcollectionRetryAttempts[key] = attempt + 1;
+    _subcollectionRetryTimers[key] =
         Timer(Duration(milliseconds: delayMs), () {
-      _subcollectionRetryTimers.remove(tripId);
+      _subcollectionRetryTimers.remove(key);
       if (!_isStopped && _watchedTripIds.contains(tripId)) {
         _ensureSubcollectionWatchers(tripId);
       }
@@ -1138,10 +1140,11 @@ class SyncEngineServiceV2 {
 
     // Days watcher
     if (!_subcollectionSubs.containsKey('$tripId:days')) {
+      _subcollectionRetryTimers.remove('$tripId:days')?.cancel();
       _subcollectionChains['$tripId:days'] = Future.value();
       _subcollectionSubs['$tripId:days'] = firestoreSync.watchTripDays(tripId).listen((daysList) {
         if (_isStopped) return;
-        _subcollectionRetryAttempts.remove(tripId);
+        _subcollectionRetryAttempts.remove('$tripId:days');
         final chain = _subcollectionChains['$tripId:days'] ?? Future.value();
         _subcollectionChains['$tripId:days'] = chain.then((_) async {
           if (_isStopped) return;
@@ -1170,10 +1173,11 @@ class SyncEngineServiceV2 {
 
     // Stops watcher
     if (!_subcollectionSubs.containsKey('$tripId:stops')) {
+      _subcollectionRetryTimers.remove('$tripId:stops')?.cancel();
       _subcollectionChains['$tripId:stops'] = Future.value();
       _subcollectionSubs['$tripId:stops'] = firestoreSync.watchTripStops(tripId).listen((stopsList) {
         if (_isStopped) return;
-        _subcollectionRetryAttempts.remove(tripId);
+        _subcollectionRetryAttempts.remove('$tripId:stops');
         final chain = _subcollectionChains['$tripId:stops'] ?? Future.value();
         _subcollectionChains['$tripId:stops'] = chain.then((_) async {
           if (_isStopped) return;
@@ -1202,10 +1206,11 @@ class SyncEngineServiceV2 {
 
     // Schedule items watcher
     if (!_subcollectionSubs.containsKey('$tripId:items')) {
+      _subcollectionRetryTimers.remove('$tripId:items')?.cancel();
       _subcollectionChains['$tripId:items'] = Future.value();
       _subcollectionSubs['$tripId:items'] = firestoreSync.watchTripScheduleItems(tripId).listen((itemsList) {
         if (_isStopped) return;
-        _subcollectionRetryAttempts.remove(tripId);
+        _subcollectionRetryAttempts.remove('$tripId:items');
         final chain = _subcollectionChains['$tripId:items'] ?? Future.value();
         _subcollectionChains['$tripId:items'] = chain.then((_) async {
           if (_isStopped) return;
@@ -1233,10 +1238,11 @@ class SyncEngineServiceV2 {
 
     // Activity log watcher (What changed)
     if (!_subcollectionSubs.containsKey('$tripId:activity')) {
+      _subcollectionRetryTimers.remove('$tripId:activity')?.cancel();
       _subcollectionChains['$tripId:activity'] = Future.value();
       _subcollectionSubs['$tripId:activity'] = firestoreSync.watchTripActivity(tripId).listen((entries) {
         if (_isStopped) return;
-        _subcollectionRetryAttempts.remove(tripId);
+        _subcollectionRetryAttempts.remove('$tripId:activity');
         final chain = _subcollectionChains['$tripId:activity'] ?? Future.value();
         _subcollectionChains['$tripId:activity'] = chain.then((_) async {
           if (_isStopped) return;
@@ -1257,10 +1263,11 @@ class SyncEngineServiceV2 {
 
     // Shared trip photos watcher (reconciles photos removed by trip owner)
     if (!_subcollectionSubs.containsKey('$tripId:photos')) {
+      _subcollectionRetryTimers.remove('$tripId:photos')?.cancel();
       _subcollectionChains['$tripId:photos'] = Future.value();
       _subcollectionSubs['$tripId:photos'] = firestoreSync.watchTripPhotosSnapshot(tripId).listen((photoSnapshot) {
         if (_isStopped) return;
-        _subcollectionRetryAttempts.remove(tripId);
+        _subcollectionRetryAttempts.remove('$tripId:photos');
         final chain = _subcollectionChains['$tripId:photos'] ?? Future.value();
         _subcollectionChains['$tripId:photos'] = chain.then((_) async {
           if (_isStopped) return;
