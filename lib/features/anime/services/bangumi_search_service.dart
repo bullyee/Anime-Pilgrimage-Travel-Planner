@@ -17,10 +17,15 @@ class BangumiSearchService {
   ///
   /// The optional [client] parameter exists so tests can inject a
   /// `MockClient`; production callers should leave it as the default.
+  /// When [throwOnError] is true, HTTP non-200 responses, malformed JSON, and
+  /// network/timeout failures are thrown to the caller instead of returning an
+  /// empty list (used by catalog search so offline errors can fall back or
+  /// surface inline UI errors instead of looking like zero results).
   static Future<List<BangumiSubject>> searchByName(
     String keyword, {
     int limit = 20,
     http.Client? client,
+    bool throwOnError = false,
   }) async {
     final trimmed = keyword.trim();
     if (trimmed.isEmpty) return const [];
@@ -49,13 +54,31 @@ class BangumiSearchService {
           )
           .timeout(const Duration(seconds: 5));
 
-      if (response.statusCode != 200) return const [];
+      if (response.statusCode != 200) {
+        if (throwOnError) {
+          throw http.ClientException(
+            'Bangumi search failed: HTTP ${response.statusCode}',
+            uri,
+          );
+        }
+        return const [];
+      }
 
       final body = jsonDecode(utf8.decode(response.bodyBytes));
-      if (body is! Map<String, dynamic>) return const [];
+      if (body is! Map<String, dynamic>) {
+        if (throwOnError) {
+          throw const FormatException('Bangumi search response is not an object');
+        }
+        return const [];
+      }
 
       final data = body['data'];
-      if (data is! List) return const [];
+      if (data is! List) {
+        if (throwOnError) {
+          throw const FormatException('Bangumi search response missing data list');
+        }
+        return const [];
+      }
 
       final results = <BangumiSubject>[];
       for (final raw in data) {
@@ -65,6 +88,7 @@ class BangumiSearchService {
       }
       return results;
     } catch (_) {
+      if (throwOnError) rethrow;
       return const [];
     } finally {
       if (ownsClient) httpClient.close();

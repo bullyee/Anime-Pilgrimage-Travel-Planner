@@ -56,9 +56,9 @@ class AnitabiStaticData {
   static const Duration indexMaxAge = Duration(hours: 24);
   static const Duration _timeout = Duration(seconds: 60);
 
-  /// Index into [baseUrls] of the host that last answered, so later
-  /// downloads in this process skip hosts known to be dead.
-  static int _preferredBase = 0;
+  /// Index into [baseUrls] of the host that last answered, scoped per host
+  /// list so later downloads in this process skip hosts known to be dead.
+  static final Map<String, int> _preferredBaseByKey = {};
 
   // In-memory cache used on Web where local filesystem caching is unavailable.
   static ({DateTime at, String body})? _memIndex;
@@ -78,7 +78,7 @@ class AnitabiStaticData {
 
   @visibleForTesting
   static void resetPreferredHost() {
-    _preferredBase = 0;
+    _preferredBaseByKey.clear();
     _memIndex = null;
     _memPages.clear();
     _cachedWorks.clear();
@@ -284,10 +284,24 @@ class AnitabiStaticData {
     return body;
   }
 
+  String get _baseUrlsKey => baseUrls.join('|');
+
+  int get _preferredBase {
+    if (baseUrls.isEmpty) return 0;
+    final stored = _preferredBaseByKey[_baseUrlsKey] ?? 0;
+    return stored.clamp(0, baseUrls.length - 1);
+  }
+
+  set _preferredBase(int value) {
+    if (baseUrls.isEmpty) return;
+    _preferredBaseByKey[_baseUrlsKey] = value.clamp(0, baseUrls.length - 1);
+  }
+
   Future<String> _download(String fileName) async {
     var blocked = false;
+    final startBase = _preferredBase;
     for (var i = 0; i < baseUrls.length; i++) {
-      final index = (_preferredBase + i) % baseUrls.length;
+      final index = (startBase + i) % baseUrls.length;
       try {
         final response = await client
             .get(Uri.parse('${baseUrls[index]}/$fileName'))
