@@ -41,6 +41,7 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
                   q,
                   limit: limit,
                   client: client ?? owned,
+                  throwOnError: true,
                 );
               } finally {
                 owned?.close();
@@ -103,16 +104,10 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
             _summaryFromBangumi(s, localIndex?.byId[s.id]),
         ];
       }
-      // BangumiSearchService returns `[]` on network/HTTP failures; fall back
-      // to our local/mirror static `g.json` index before reporting empty.
-      try {
-        final offline =
-            localIndex ?? await _loadSpatialIndex(allowNetwork: true);
-        if (offline != null) {
-          return _searchOfflineIndex(offline, trimmed, limit);
-        }
-      } catch (_) {
-        // Static index is also unreachable; surface empty match below.
+      // Genuine empty result from Bangumi: check any already-cached offline
+      // index without spending a network download on g.json.
+      if (localIndex != null) {
+        return _searchOfflineIndex(localIndex, trimmed, limit);
       }
       return const [];
     } catch (_) {

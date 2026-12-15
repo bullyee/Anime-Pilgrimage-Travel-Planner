@@ -22,11 +22,13 @@ class SpatialGridClient {
   final Uri mirrorRoot;
   final Future<Directory> Function()? cacheDir;
   final Duration indexMaxAge;
+  final Duration failureCooldown;
   final int maxCellsPerQuery;
   final Duration requestTimeout;
   final DateTime Function() _now;
 
   ({DateTime at, _GridIndex index})? _memIndex;
+  DateTime? _indexUnavailableUntil;
   final Map<String, _ParsedCell> _memCells = {};
 
   SpatialGridClient({
@@ -35,6 +37,7 @@ class SpatialGridClient {
     this.cacheDir,
     DateTime Function()? now,
     this.indexMaxAge = const Duration(hours: 24),
+    this.failureCooldown = const Duration(minutes: 5),
     this.maxCellsPerQuery = 25,
     this.requestTimeout = const Duration(seconds: 20),
   })  : mirrorRoot = _normalizeRoot(mirrorRoot),
@@ -51,6 +54,7 @@ class SpatialGridClient {
   @visibleForTesting
   void clearCache() {
     _memIndex = null;
+    _indexUnavailableUntil = null;
     _memCells.clear();
   }
 
@@ -138,27 +142,50 @@ class SpatialGridClient {
     if (covering == null) return null;
     if (covering.isEmpty) return const [];
 
-    final index = await _loadGridIndex();
+    var index = await _loadGridIndex();
     if (index == null) return null;
 
-    final neededCells = [
+    var neededCells = [
       for (final cid in covering)
         if (index.cells.containsKey(cid)) cid,
     ];
     if (neededCells.isEmpty) return const [];
 
-    final loaded = await Future.wait([
+    var loaded = await Future.wait([
       for (final cid in neededCells)
         _loadCell(cid, index.version, index.cells[cid]!),
     ]);
-    if (loaded.any((c) => c == null)) {
+    if (loaded.any((r) => r.mismatch)) {
+      final previous = index;
+      final refreshed = await _loadGridIndex(forceRefresh: true);
+      final changed = refreshed != null &&
+          (refreshed.version != previous.version ||
+              covering.any(
+                (cid) =>
+                    refreshed.cells[cid]?.sha256 !=
+                    previous.cells[cid]?.sha256,
+              ));
+      if (!changed) return null;
+      index = refreshed;
+      neededCells = [
+        for (final cid in covering)
+          if (index.cells.containsKey(cid)) cid,
+      ];
+      if (neededCells.isEmpty) return const [];
+      loaded = await Future.wait([
+        for (final cid in neededCells)
+          _loadCell(cid, index.version, index.cells[cid]!),
+      ]);
+    }
+    if (loaded.any((r) => r.cell == null)) {
       return null;
     }
 
     final seenSpots = <String>{};
     final byWork = <String, _WorkHitAccumulator>{};
 
-    for (final cell in loaded.cast<_ParsedCell>()) {
+    for (final result in loaded) {
+      final cell = result.cell!;
       for (final spot in cell.spots) {
         final dedupKey = '${spot.workId}\u0000${spot.spotId}';
         if (!seenSpots.add(dedupKey)) continue;
@@ -198,24 +225,42 @@ class SpatialGridClient {
     return hits.sublist(0, limit);
   }
 
-  Future<_GridIndex?> _loadGridIndex() async {
+  Future<_GridIndex?> _loadGridIndex({bool forceRefresh = false}) async {
     final mem = _memIndex;
-    if (mem != null && _now().difference(mem.at) < indexMaxAge) {
+    if (!forceRefresh &&
+        mem != null &&
+        _now().difference(mem.at) < indexMaxAge) {
       return mem.index;
     }
+    if (!forceRefresh &&
+        _indexUnavailableUntil != null &&
+        _now().isBefore(_indexUnavailableUntil!)) {
+      return null;
+    }
 
-    final dir = !kIsWeb && cacheDir != null ? await cacheDir!() : null;
+    Directory? dir;
+    if (!kIsWeb && cacheDir != null) {
+      try {
+        dir = await cacheDir!();
+      } catch (_) {
+        dir = null;
+      }
+    }
+
     if (dir == null) {
       const webKey = 'spatial_grid_index.json';
-      final cachedBody = await AnitabiWebCache.get(webKey);
-      final cachedAt = await AnitabiWebCache.timestamp(webKey);
-      if (cachedBody != null &&
-          cachedAt != null &&
-          _now().difference(cachedAt) < indexMaxAge) {
-        final parsed = _parseGridIndex(cachedBody);
-        if (parsed != null) {
-          _memIndex = (at: cachedAt, index: parsed);
-          return parsed;
+      String? cachedBody;
+      if (!forceRefresh) {
+        cachedBody = await AnitabiWebCache.get(webKey);
+        final cachedAt = await AnitabiWebCache.timestamp(webKey);
+        if (cachedBody != null &&
+            cachedAt != null &&
+            _now().difference(cachedAt) < indexMaxAge) {
+          final parsed = _parseGridIndex(cachedBody);
+          if (parsed != null) {
+            _memIndex = (at: cachedAt, index: parsed);
+            return parsed;
+          }
         }
       }
 
@@ -224,53 +269,82 @@ class SpatialGridClient {
         final parsed = _parseGridIndex(fetched);
         if (parsed != null) {
           final now = _now();
+          _indexUnavailableUntil = null;
           _memIndex = (at: now, index: parsed);
-          await AnitabiWebCache.put(webKey, fetched, now);
+          try {
+            await AnitabiWebCache.put(webKey, fetched, now);
+          } catch (_) {}
           return parsed;
         }
       }
 
+      if (forceRefresh) return null;
       if (mem != null) return mem.index;
-      if (cachedBody != null) return _parseGridIndex(cachedBody);
+      if (cachedBody != null) {
+        final stale = _parseGridIndex(cachedBody);
+        if (stale != null) return stale;
+      }
+      _indexUnavailableUntil = _now().add(failureCooldown);
       return null;
     }
 
     final file = File(p.join(dir.path, 'spatial_grid_index.json'));
-    if (await file.exists() &&
-        _now().difference(await file.lastModified()) < indexMaxAge) {
-      final parsed = _parseGridIndex(await file.readAsString());
-      if (parsed != null) {
-        _memIndex = (at: _now(), index: parsed);
-        return parsed;
+    if (!forceRefresh) {
+      final modified = await _safeLastModified(file);
+      if (modified != null && _now().difference(modified) < indexMaxAge) {
+        final raw = await _safeReadString(file);
+        final parsed = raw == null ? null : _parseGridIndex(raw);
+        if (parsed != null) {
+          _memIndex = (at: modified, index: parsed);
+          return parsed;
+        }
       }
     }
 
     final fetchedBytes = await _fetchBytes('spatial/grid_index.json');
     if (fetchedBytes != null) {
-      final parsed = _parseGridIndex(utf8.decode(fetchedBytes));
+      final decoded = _tryDecodeUtf8(fetchedBytes);
+      final parsed = decoded == null ? null : _parseGridIndex(decoded);
       if (parsed != null) {
-        await file.writeAsBytes(fetchedBytes, flush: true);
+        _indexUnavailableUntil = null;
+        await _writeBytesAtomic(file, fetchedBytes);
         _memIndex = (at: _now(), index: parsed);
         return parsed;
       }
     }
 
-    if (await file.exists()) {
-      return _parseGridIndex(await file.readAsString());
-    }
-    return mem?.index;
+    if (forceRefresh) return null;
+    final staleRaw = await _safeReadString(file);
+    final staleParsed = staleRaw == null ? null : _parseGridIndex(staleRaw);
+    if (staleParsed != null) return staleParsed;
+    if (mem != null) return mem.index;
+    _indexUnavailableUntil = _now().add(failureCooldown);
+    return null;
   }
 
-  Future<_ParsedCell?> _loadCell(
+  static bool _cellVersionMatches(_ParsedCell parsed, String expectedVersion) =>
+      parsed.version == null || parsed.version == expectedVersion;
+
+  Future<({_ParsedCell? cell, bool mismatch})> _loadCell(
     String cellId,
     String version,
     _GridCellMeta meta,
   ) async {
     final memKey = '$cellId.$version';
     final inMem = _memCells[memKey];
-    if (inMem != null) return inMem;
+    if (inMem != null && _cellVersionMatches(inMem, version)) {
+      return (cell: inMem, mismatch: false);
+    }
 
-    final dir = !kIsWeb && cacheDir != null ? await cacheDir!() : null;
+    Directory? dir;
+    if (!kIsWeb && cacheDir != null) {
+      try {
+        dir = await cacheDir!();
+      } catch (_) {
+        dir = null;
+      }
+    }
+
     if (dir == null) {
       final webKey = 'spatial_cell_$memKey.json';
       final cached = await AnitabiWebCache.get(webKey);
@@ -278,45 +352,55 @@ class SpatialGridClient {
         final bytes = utf8.encode(cached);
         if (_checksumMatches(bytes, meta.sha256)) {
           final parsed = _parseCell(cached);
-          if (parsed != null) {
+          if (parsed != null && _cellVersionMatches(parsed, version)) {
             _memCells[memKey] = parsed;
-            return parsed;
+            return (cell: parsed, mismatch: false);
           }
         }
       }
 
       final fetchedBytes = await _fetchBytes('spatial/cells/$cellId.json');
-      if (fetchedBytes == null || !_checksumMatches(fetchedBytes, meta.sha256)) {
-        return null;
+      if (fetchedBytes == null) return (cell: null, mismatch: false);
+      if (!_checksumMatches(fetchedBytes, meta.sha256)) {
+        return (cell: null, mismatch: true);
       }
-      final body = utf8.decode(fetchedBytes);
-      final parsed = _parseCell(body);
-      if (parsed == null) return null;
+      final body = _tryDecodeUtf8(fetchedBytes);
+      final parsed = body == null ? null : _parseCell(body);
+      if (parsed == null) return (cell: null, mismatch: false);
+      if (!_cellVersionMatches(parsed, version)) {
+        return (cell: null, mismatch: true);
+      }
       _memCells
         ..removeWhere((k, _) => k.startsWith('$cellId.'))
         ..[memKey] = parsed;
-      await AnitabiWebCache.put(webKey, body, _now());
-      return parsed;
+      try {
+        await AnitabiWebCache.put(webKey, body!, _now());
+      } catch (_) {}
+      return (cell: parsed, mismatch: false);
     }
 
     final file = File(p.join(dir.path, 'spatial_cell_$memKey.json'));
-    if (await file.exists()) {
-      final cachedBytes = await file.readAsBytes();
-      if (_checksumMatches(cachedBytes, meta.sha256)) {
-        final parsed = _parseCell(utf8.decode(cachedBytes));
-        if (parsed != null) {
-          _memCells[memKey] = parsed;
-          return parsed;
-        }
+    final cachedBytes = await _safeReadBytes(file);
+    if (cachedBytes != null && _checksumMatches(cachedBytes, meta.sha256)) {
+      final decoded = _tryDecodeUtf8(cachedBytes);
+      final parsed = decoded == null ? null : _parseCell(decoded);
+      if (parsed != null && _cellVersionMatches(parsed, version)) {
+        _memCells[memKey] = parsed;
+        return (cell: parsed, mismatch: false);
       }
     }
 
     final fetchedBytes = await _fetchBytes('spatial/cells/$cellId.json');
-    if (fetchedBytes == null || !_checksumMatches(fetchedBytes, meta.sha256)) {
-      return null;
+    if (fetchedBytes == null) return (cell: null, mismatch: false);
+    if (!_checksumMatches(fetchedBytes, meta.sha256)) {
+      return (cell: null, mismatch: true);
     }
-    final parsed = _parseCell(utf8.decode(fetchedBytes));
-    if (parsed == null) return null;
+    final decoded = _tryDecodeUtf8(fetchedBytes);
+    final parsed = decoded == null ? null : _parseCell(decoded);
+    if (parsed == null) return (cell: null, mismatch: false);
+    if (!_cellVersionMatches(parsed, version)) {
+      return (cell: null, mismatch: true);
+    }
 
     final fileName = p.basename(file.path);
     try {
@@ -333,11 +417,61 @@ class SpatialGridClient {
       // Best-effort pruning of superseded cell shards.
     }
 
-    await file.writeAsBytes(fetchedBytes, flush: true);
+    await _writeBytesAtomic(file, fetchedBytes);
     _memCells
       ..removeWhere((k, _) => k.startsWith('$cellId.'))
       ..[memKey] = parsed;
-    return parsed;
+    return (cell: parsed, mismatch: false);
+  }
+
+  static String? _tryDecodeUtf8(List<int> bytes) {
+    try {
+      return utf8.decode(bytes);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<DateTime?> _safeLastModified(File file) async {
+    try {
+      if (!await file.exists()) return null;
+      return await file.lastModified();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<String?> _safeReadString(File file) async {
+    try {
+      if (!await file.exists()) return null;
+      return await file.readAsString();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<List<int>?> _safeReadBytes(File file) async {
+    try {
+      if (!await file.exists()) return null;
+      return await file.readAsBytes();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> _writeBytesAtomic(File target, List<int> bytes) async {
+    final tmp = File('${target.path}.${DateTime.now().microsecondsSinceEpoch}.tmp');
+    try {
+      if (!await target.parent.exists()) {
+        await target.parent.create(recursive: true);
+      }
+      await tmp.writeAsBytes(bytes, flush: true);
+      await tmp.rename(target.path);
+    } catch (_) {
+      try {
+        if (await tmp.exists()) await tmp.delete();
+      } catch (_) {}
+    }
   }
 
   static bool _checksumMatches(List<int> bytes, String? expectedSha256) {
@@ -433,10 +567,15 @@ class _CellSpot {
 }
 
 class _ParsedCell {
+  final String? version;
   final Map<String, _CellWorkMeta> works;
   final List<_CellSpot> spots;
 
-  const _ParsedCell({required this.works, required this.spots});
+  const _ParsedCell({
+    this.version,
+    required this.works,
+    required this.spots,
+  });
 }
 
 _ParsedCell? _parseCell(String body) {
@@ -444,6 +583,10 @@ _ParsedCell? _parseCell(String body) {
     final decoded = jsonDecode(body);
     if (decoded is! Map<String, dynamic>) return null;
     if (decoded['schema'] != 1) return null;
+    final rawVer = decoded['version'];
+    final trimmedVer = rawVer?.toString().trim();
+    final version =
+        (trimmedVer != null && trimmedVer.isNotEmpty) ? trimmedVer : null;
 
     final works = <String, _CellWorkMeta>{};
     final rawWorks = decoded['works'];
@@ -485,7 +628,7 @@ _ParsedCell? _parseCell(String body) {
         ));
       }
     }
-    return _ParsedCell(works: works, spots: spots);
+    return _ParsedCell(version: version, works: works, spots: spots);
   } catch (_) {
     return null;
   }

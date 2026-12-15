@@ -282,17 +282,44 @@ def load_previous_manifest(source: str | None) -> dict[str, Any] | None:
         req = urllib.request.Request(trimmed, headers={"User-Agent": USER_AGENT})
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                raw_bytes = resp.read()
         except urllib.error.HTTPError as err:
+            err.close()
             if err.code == 404:
                 return None
             raise CatalogValidationError(
                 f"Failed to fetch previous manifest {trimmed}: HTTP {err.code}"
             ) from err
+        except (urllib.error.URLError, TimeoutError, OSError) as err:
+            raise CatalogValidationError(
+                f"Failed to fetch previous manifest {trimmed}: {err}"
+            ) from err
+        try:
+            decoded = json.loads(raw_bytes.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as err:
+            raise CatalogValidationError(
+                f"Invalid JSON in previous manifest {trimmed}: {err}"
+            ) from err
+        if not isinstance(decoded, dict):
+            raise CatalogValidationError(
+                f"Previous manifest {trimmed} must be a JSON object."
+            )
+        return decoded
+
     path = Path(trimmed)
     if not path.exists():
         return None
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        decoded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as err:
+        raise CatalogValidationError(
+            f"Failed to read previous manifest {path}: {err}"
+        ) from err
+    if not isinstance(decoded, dict):
+        raise CatalogValidationError(
+            f"Previous manifest {path} must be a JSON object."
+        )
+    return decoded
 
 
 def write_github_output(path: Path | None, values: dict[str, Any]) -> None:
@@ -397,7 +424,10 @@ def _write_notice_and_site(
         f"- **Works**: {manifest['workCount']} | **Spots**: {manifest['spotCount']} | **Spatial Cells**: {manifest['cellCount']}\n\n"
         "All pilgrimage spot metadata and coordinates originate from Anitabi and its "
         "community contributors under **CC BY-NC-SA 4.0** (NonCommercial-ShareAlike). "
-        "First-party curated routes created for Trip Planner remain cleanly separated.\n"
+        "The `spatial/` shards (`spatial/grid_index.json` and `spatial/cells/*.json`) "
+        "are transformed (1°×1° coordinate-bucketed compact JSON) derivatives of "
+        "Anitabi's static dataset and are distributed under the same **CC BY-NC-SA 4.0** "
+        "license. First-party curated routes created for Trip Planner remain cleanly separated.\n"
     )
     (catalog_dir / "NOTICE.md").write_text(notice, encoding="utf-8")
     (stage_dir / ".nojekyll").write_text("", encoding="utf-8")
@@ -643,8 +673,7 @@ def build_catalog(
         request_delay=request_delay,
     )
     errors: list[str] = []
-    for offset in range(len(fetcher.base_urls)):
-        host_idx = (fetcher.preferred_host_idx + offset) % len(fetcher.base_urls)
+    for host_idx in range(len(fetcher.base_urls)):
         if host_idx in fetcher.blocked_hosts:
             continue
         try:

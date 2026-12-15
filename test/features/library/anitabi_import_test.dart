@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/testing.dart';
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/features/anime/models/bangumi_subject.dart';
@@ -17,6 +18,7 @@ import 'package:trip_planner/features/catalog/services/anitabi_catalog_source.da
 import 'package:trip_planner/features/library/repositories/place_repository.dart';
 import 'package:trip_planner/features/library/screens/anitabi_import_screen.dart';
 import 'package:trip_planner/features/library/services/anitabi_import.dart';
+import 'package:trip_planner/features/poi/services/anitabi_static_data.dart';
 
 AnitabiSpot _spot(String id, String name, {bool located = true, String? image}) => AnitabiSpot(
       id: id,
@@ -280,6 +282,48 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('animeSearchField')), 'euphonium');
     await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(
+      find.text("Couldn't search anime right now. Check your connection and try again."),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('real AnitabiCatalogSource shows inline error when Bangumi and Anitabi are offline', (tester) async {
+    AnitabiStaticData.resetPreferredHost();
+    final tempCache = Directory.systemTemp.createTempSync('import_offline_test_');
+    addTearDown(() {
+      if (tempCache.existsSync()) tempCache.deleteSync(recursive: true);
+    });
+    final offlineClient = MockClient((_) async => throw const SocketException('offline'));
+    final realSource = AnitabiCatalogSource(
+      staticData: AnitabiStaticData(
+        client: offlineClient,
+        cacheDir: () async => tempCache,
+      ),
+      client: offlineClient,
+    );
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        anitabiCatalogSourceProvider.overrideWithValue(realSource),
+      ],
+      child: MaterialApp(
+        home: AnitabiImportScreen(loadWork: (_) async => null),
+      ),
+    ));
+
+    await tester.enterText(find.byKey(const Key('animeSearchField')), 'euphonium');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump();
+      if (find.text("Couldn't search anime right now. Check your connection and try again.").evaluate().isNotEmpty) {
+        break;
+      }
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    }
     await tester.pumpAndSettle();
 
     expect(find.byType(CircularProgressIndicator), findsNothing);

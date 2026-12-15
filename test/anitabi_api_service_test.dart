@@ -174,6 +174,55 @@ void main() {
       );
       expect(requests, hasLength(AnitabiStaticData.defaultBaseUrls.length));
     });
+
+    test('preferred host tracking is isolated per baseUrls list', () async {
+      const fourHostUrls = [
+        'https://mirror.example/d',
+        'https://w.junreimap.com/d',
+        'https://ww.anitabi.cn/d',
+        'https://www.anitabi.cn/d',
+      ];
+      const threeHostUrls = AnitabiStaticData.defaultBaseUrls;
+
+      // 4-host list settles on index 3 ('www.anitabi.cn').
+      final client4 = MockClient((request) async {
+        requests.add(request);
+        if (request.url.host == 'www.anitabi.cn') {
+          return switch (request.url.pathSegments.last) {
+            'g.json' => _ok(_index([kOn])),
+            _ => _ok(_page(1424, [_row('a', '修学院駅')])),
+          };
+        }
+        return http.Response('unavailable', 503);
+      });
+      await AnitabiStaticData(
+        client: client4,
+        cacheDir: () async => cache,
+        baseUrls: fourHostUrls,
+      ).work('1424');
+
+      // A separate 3-host instance must still start from its own preferred host (index 0: w.junreimap.com),
+      // not index 3 (clamped to 2) from the 4-host instance.
+      requests.clear();
+      final cache3 = Directory.systemTemp.createTempSync('anitabi_test_3_');
+      addTearDown(() => cache3.deleteSync(recursive: true));
+      final client3 = MockClient((request) async {
+        requests.add(request);
+        if (request.url.host == 'w.junreimap.com') {
+          return switch (request.url.pathSegments.last) {
+            'g.json' => _ok(_index([kOn])),
+            _ => _ok(_page(1424, [_row('a', '修学院駅')])),
+          };
+        }
+        return http.Response('unexpected fallback', 500);
+      });
+      await AnitabiStaticData(
+        client: client3,
+        cacheDir: () async => cache3,
+        baseUrls: threeHostUrls,
+      ).work('1424');
+      expect(requests.map((r) => r.url.host).toSet(), {'w.junreimap.com'});
+    });
   });
 
   group('AnitabiStaticData.cachedWork', () {

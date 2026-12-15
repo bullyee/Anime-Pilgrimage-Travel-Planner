@@ -426,6 +426,105 @@ class BuildCatalogTest(unittest.TestCase):
             )
         self.assertFalse(out_dir.exists())
 
+    def test_three_mirror_fallback_reaches_third_host_after_partial_second_host_failure(self) -> None:
+        g_bytes, g0_bytes, g1_bytes = _make_sample_dataset(version="v-third")
+        hits: list[str] = []
+
+        class _Handler(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+                return
+
+            def do_GET(self) -> None:  # noqa: N802
+                hits.append(self.path)
+                if self.path == "/h1/g.json":
+                    self.send_response(500)
+                    self.end_headers()
+                    return
+                if self.path == "/h2/g.json":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(g_bytes)
+                    return
+                if self.path == "/h2/g0.json":
+                    self.send_response(500)
+                    self.end_headers()
+                    return
+                if self.path == "/h3/g.json":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(g_bytes)
+                    return
+                if self.path == "/h3/g0.json":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(g0_bytes)
+                    return
+                if self.path == "/h3/g1.json":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(g1_bytes)
+                    return
+                self.send_response(404)
+                self.end_headers()
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            out_dir = self.root / "third_mirror_site"
+            summary = bc.build_catalog(
+                output_dir=out_dir,
+                base_urls=[
+                    f"http://127.0.0.1:{port}/h1",
+                    f"http://127.0.0.1:{port}/h2",
+                    f"http://127.0.0.1:{port}/h3",
+                ],
+                min_works=3,
+                min_spots=4,
+                request_delay=0.0,
+            )
+            self.assertEqual(summary["datasetVersion"], "v-third")
+            self.assertTrue(summary["upstreamHost"].endswith("/h3"))
+            self.assertEqual(hits.count("/h1/g.json"), 1)
+            notice = (out_dir / "catalog" / "NOTICE.md").read_text(encoding="utf-8")
+            self.assertIn("spatial/", notice)
+            self.assertIn("CC BY-NC-SA 4.0", notice)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_load_previous_manifest_raises_catalog_validation_error_on_bad_input(self) -> None:
+        bad_json = self.root / "bad.json"
+        bad_json.write_text("{broken", encoding="utf-8")
+        with self.assertRaises(bc.CatalogValidationError):
+            bc.load_previous_manifest(str(bad_json))
+
+        non_dict = self.root / "array.json"
+        non_dict.write_text("[1, 2, 3]", encoding="utf-8")
+        with self.assertRaises(bc.CatalogValidationError):
+            bc.load_previous_manifest(str(non_dict))
+
+        class _BrokenHandler(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+                return
+
+            def do_GET(self) -> None:  # noqa: N802
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"<html>not json</html>")
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _BrokenHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            with self.assertRaises(bc.CatalogValidationError):
+                bc.load_previous_manifest(f"http://127.0.0.1:{port}/manifest.json")
+        finally:
+            server.shutdown()
+            server.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

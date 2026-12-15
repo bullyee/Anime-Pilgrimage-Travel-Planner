@@ -115,5 +115,39 @@ void main() {
       expect(results, isEmpty);
       expect(called, isFalse);
     });
+
+    test('throwOnError throws on HTTP 500 and malformed JSON while default returns empty', () async {
+      final serverErrorMock = MockClient(
+        (request) async => http.Response('server error', 500),
+      );
+      expect(
+        await BangumiSearchService.searchByName('k-on', client: serverErrorMock),
+        isEmpty,
+      );
+      await expectLater(
+        BangumiSearchService.searchByName(
+          'k-on',
+          client: serverErrorMock,
+          throwOnError: true,
+        ),
+        throwsA(isA<http.ClientException>()),
+      );
+
+      final badJsonMock = MockClient(
+        (request) async => http.Response('not json {{{', 200),
+      );
+      expect(
+        await BangumiSearchService.searchByName('k-on', client: badJsonMock),
+        isEmpty,
+      );
+      await expectLater(
+        BangumiSearchService.searchByName(
+          'k-on',
+          client: badJsonMock,
+          throwOnError: true,
+        ),
+        throwsA(isA<FormatException>()),
+      );
+    });
   });
 }

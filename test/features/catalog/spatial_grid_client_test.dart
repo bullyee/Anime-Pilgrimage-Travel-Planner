@@ -377,5 +377,171 @@ void main() {
       expect(hits, hasLength(1));
       expect(hits.single.matchedSpotCount, 2);
     });
+
+    test('refreshes stale grid_index.json once when server updates cell within 24h', () async {
+      final v1Cell = cellPayloadBytes(version: 'v1');
+      final v2Cell = cellPayloadBytes(version: 'v2');
+      final v1Hash = sha256.convert(v1Cell).toString();
+      final v2Hash = sha256.convert(v2Cell).toString();
+      final now = DateTime(2026, 12, 1, 12);
+      var indexFetches = 0;
+
+      // Seed a fresh v1 grid_index.json on disk, while the remote mirror already moved to v2.
+      final diskIndex = File(p.join(cacheDir.path, 'spatial_grid_index.json'));
+      diskIndex.writeAsBytesSync(gridIndexBytes(v1Hash, v1Cell.length, version: 'v1'));
+      diskIndex.setLastModifiedSync(now.subtract(const Duration(minutes: 10)));
+
+      final client = MockClient((req) async {
+        if (req.url.path.endsWith('/spatial/grid_index.json')) {
+          indexFetches++;
+          return http.Response.bytes(
+            gridIndexBytes(v2Hash, v2Cell.length, version: 'v2'),
+            200,
+          );
+        }
+        if (req.url.path.endsWith('/spatial/cells/34_135.json')) {
+          return http.Response.bytes(v2Cell, 200);
+        }
+        return http.Response('not found', 404);
+      });
+
+      final grid = SpatialGridClient(
+        client: client,
+        mirrorRoot: Uri.parse('https://mirror.example/catalog'),
+        cacheDir: () async => cacheDir,
+        now: () => now,
+      );
+
+      final hits = await grid.queryNearby(
+        lat: 34.8904,
+        lng: 135.8007,
+        radiusMeters: 2000,
+      );
+      expect(hits, isNotNull);
+      expect(hits!, hasLength(1));
+      expect(indexFetches, 1);
+      final persisted = jsonDecode(diskIndex.readAsStringSync()) as Map<String, dynamic>;
+      expect(persisted['version'], 'v2');
+    });
+
+    test('genuine checksum tampering refreshes once without looping and falls back to g.json', () async {
+      final tamperedBytes = utf8.encode('{"schema":1,"works":{},"spots":[]}');
+      const expectedHash =
+          'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff';
+      final indexBytes = gridIndexBytes(expectedHash, tamperedBytes.length);
+      var indexFetches = 0;
+      var cellFetches = 0;
+      var downloadedGJson = false;
+
+      final gJson = jsonEncode([
+        [
+          [
+            115908,
+            '吹响！上低音号',
+            '',
+            '響け！ユーフォニアム',
+            '',
+            '',
+            '',
+            0,
+            0,
+            0,
+            0,
+            0,
+            ['s1', 34.8893, 135.8077, 1],
+          ],
+        ],
+        1,
+        'v2026',
+      ]);
+
+      final client = MockClient((req) async {
+        if (req.url.path.endsWith('/spatial/grid_index.json')) {
+          indexFetches++;
+          return http.Response.bytes(indexBytes, 200);
+        }
+        if (req.url.path.endsWith('/spatial/cells/34_135.json')) {
+          cellFetches++;
+          return http.Response.bytes(tamperedBytes, 200);
+        }
+        if (req.url.path.endsWith('/d/g.json')) {
+          downloadedGJson = true;
+          return http.Response.bytes(utf8.encode(gJson), 200);
+        }
+        return http.Response('not found', 404);
+      });
+
+      final source = AnitabiCatalogSource(
+        staticData: AnitabiStaticData(
+          client: client,
+          cacheDir: () async => cacheDir,
+        ),
+        spatialGridClient: SpatialGridClient(
+          client: client,
+          mirrorRoot: Uri.parse('https://mirror.example/catalog'),
+          cacheDir: () async => cacheDir,
+        ),
+        bangumiSearch: (_, {int limit = 20}) async => const [],
+      );
+
+      final hits = await source.queryNearby(
+        lat: 34.8904,
+        lng: 135.8007,
+        radiusMeters: 2000,
+      );
+      expect(indexFetches, 2); // initial fetch + 1 forced refresh
+      expect(cellFetches, 1); // unchanged refreshed index stops before retrying cell
+      expect(downloadedGJson, isTrue);
+      expect(hits, hasLength(1));
+    });
+
+    test('corrupt UTF-8 responses and corrupt disk cache return null safely, and 404 triggers cooldown', () async {
+      // Corrupt disk cache + invalid UTF-8 from server -> null without throwing, then cooldown skips repeat fetch.
+      File(p.join(cacheDir.path, 'spatial_grid_index.json'))
+          .writeAsBytesSync([0xFF, 0xFE, 0xFD]);
+      var now = DateTime(2026, 12, 1, 12);
+      var indexCalls = 0;
+
+      final client = MockClient((req) async {
+        if (req.url.path.endsWith('/spatial/grid_index.json')) {
+          indexCalls++;
+          if (indexCalls == 1) {
+            return http.Response.bytes([0xFF, 0xFE, 0x00], 200);
+          }
+          return http.Response('not found', 404);
+        }
+        return http.Response('not found', 404);
+      });
+
+      final grid = SpatialGridClient(
+        client: client,
+        mirrorRoot: Uri.parse('https://mirror.example/catalog'),
+        cacheDir: () async => cacheDir,
+        failureCooldown: const Duration(minutes: 5),
+        now: () => now,
+      );
+
+      expect(
+        await grid.queryNearby(lat: 34.89, lng: 135.80, radiusMeters: 2000),
+        isNull,
+      );
+      expect(indexCalls, 1);
+
+      // Within failureCooldown -> 0 network requests.
+      now = now.add(const Duration(minutes: 2));
+      expect(
+        await grid.queryNearby(lat: 34.89, lng: 135.80, radiusMeters: 2000),
+        isNull,
+      );
+      expect(indexCalls, 1);
+
+      // Past failureCooldown -> retries once, 404 triggers cooldown again.
+      now = now.add(const Duration(minutes: 4));
+      expect(
+        await grid.queryNearby(lat: 34.89, lng: 135.80, radiusMeters: 2000),
+        isNull,
+      );
+      expect(indexCalls, 2);
+    });
   });
 }
