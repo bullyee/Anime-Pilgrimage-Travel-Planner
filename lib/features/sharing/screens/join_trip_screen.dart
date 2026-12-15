@@ -103,7 +103,12 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
     // used the device), so being here only counts if this signed-in account is
     // actually an active member of it (`myTripRoleProvider != null`).
     final tripHere = signedIn && localTrip != null && localTrip.deletedAt == null && localTrip.sharing == 'group';
-    final alreadyIn = _joinedTripId == null && tripHere && tripId != null && ref.watch(myTripRoleProvider(tripId)) != null;
+    final shouldCheckMember = _joinedTripId == null && tripHere && tripId != null;
+    final membersAsync = shouldCheckMember ? ref.watch(tripMembersProvider(tripId)) : null;
+    final myRole = shouldCheckMember ? ref.watch(myTripRoleProvider(tripId)) : null;
+    final alreadyIn = myRole != null;
+    final checkingMembership =
+        membersAsync != null && !alreadyIn && membersAsync.isLoading && !membersAsync.hasValue;
 
     if (_joinedTripId != null && tripHere && !_opened) {
       _opened = true;
@@ -116,13 +121,27 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
         state.problem != JoinTripProblem.offline;
     return Scaffold(
       appBar: AppBar(title: Text(entering ? 'Join a trip' : 'Invite')),
-      body: entering ? _entry(context, state) : _invite(context, state, signedIn: signedIn, tripHere: alreadyIn),
+      body: entering
+          ? _entry(context, state)
+          : _invite(
+              context,
+              state,
+              signedIn: signedIn,
+              tripHere: alreadyIn,
+              checkingMembership: checkingMembership,
+            ),
     );
   }
 
   /// Everything but the code screen: the preview, joining, and why an invite
   /// can't be used.
-  Widget _invite(BuildContext context, JoinTripState state, {required bool signedIn, required bool tripHere}) {
+  Widget _invite(
+    BuildContext context,
+    JoinTripState state, {
+    required bool signedIn,
+    required bool tripHere,
+    required bool checkingMembership,
+  }) {
     final invite = state.invite;
     final p = Theme.of(context).trip;
     final title = invite?.tripTitle ?? 'the trip';
@@ -160,6 +179,9 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
           child: const Text('Try again'),
         ),
       );
+    }
+    if (invite != null && checkingMembership) {
+      return const _StateView.busy(title: 'Checking membership…', text: '');
     }
     if (invite != null && tripHere) {
       return _StateView(

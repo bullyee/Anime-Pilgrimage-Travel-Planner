@@ -632,6 +632,74 @@ void main() {
       await done(tester);
     });
 
+    testWidgets('hides Join trip while tripMembersProvider is still loading for an existing non-owner member',
+        (tester) async {
+      await addTrip(ownerId: 'aki', sharingMode: 'group');
+      sharing.preview = _invite();
+      final membersController = StreamController<List<TripMember>>();
+      addTearDown(membersController.close);
+
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          currentUserIdProvider.overrideWithValue('u1'),
+          groupSharingServiceProvider.overrideWithValue(sharing),
+          sharingProfileProvider.overrideWithValue((name: 'Bea', avatarUrl: null, email: 'bea@example.com')),
+          tripMembersProvider('t1').overrideWith((_) => membersController.stream),
+        ],
+        child: MaterialApp.router(routerConfig: joinRouter('/join?token=$_token')),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Checking membership…'), findsOneWidget);
+      expect(find.text('Join trip'), findsNothing);
+
+      membersController.add([
+        _member('aki', 'Aki', TripMemberRole.owner),
+        _member('u1', 'Bea', TripMemberRole.editor),
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(find.text("You're already in this trip"), findsOneWidget);
+      expect(find.text('Join trip'), findsNothing);
+      await done(tester);
+    });
+
+    testWidgets('falls through from Checking membership to Join trip if loading members errors', (tester) async {
+      await addTrip(ownerId: 'aki', sharingMode: 'group');
+      sharing.preview = _invite();
+      final membersController = StreamController<List<TripMember>>();
+      addTearDown(membersController.close);
+
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          currentUserIdProvider.overrideWithValue('u2'),
+          groupSharingServiceProvider.overrideWithValue(sharing),
+          sharingProfileProvider.overrideWithValue((name: 'U2', avatarUrl: null, email: 'u2@example.com')),
+          tripMembersProvider('t1').overrideWith((_) => membersController.stream),
+        ],
+        child: MaterialApp.router(routerConfig: joinRouter('/join?token=$_token')),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Checking membership…'), findsOneWidget);
+      expect(find.text('Join trip'), findsNothing);
+
+      membersController.addError(Exception('permission-denied'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Checking membership…'), findsNothing);
+      expect(find.text('Join trip'), findsOneWidget);
+      await done(tester);
+    });
+
     testWidgets("signed out, a trip still here from before asks to sign in, not that you're in it", (tester) async {
       // Joined, then signed out: the trip stayed on the device, but whoever
       // signs in next may not be in it, and nothing syncs until someone does.
