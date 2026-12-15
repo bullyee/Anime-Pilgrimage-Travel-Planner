@@ -38,6 +38,9 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
   final Set<String> refusedDeleteKeys = {};
   int activityPurgeQueryCount = 0;
   int commitAttemptCount = 0;
+  int watchDaysCalls = 0;
+  int watchStopsCalls = 0;
+  int watchItemsCalls = 0;
   final List<String> deletedLog = [];
   Future<void> Function()? onBeforeCommit;
 
@@ -298,6 +301,7 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
 
   @override
   Stream<List<Map<String, dynamic>>> watchTripDays(String tripId) {
+    watchDaysCalls++;
     return daysControllers
         .putIfAbsent(tripId, () => StreamController.broadcast())
         .stream;
@@ -305,6 +309,7 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
 
   @override
   Stream<List<Map<String, dynamic>>> watchTripStops(String tripId) {
+    watchStopsCalls++;
     return stopsControllers
         .putIfAbsent(tripId, () => StreamController.broadcast())
         .stream;
@@ -312,6 +317,7 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
 
   @override
   Stream<List<Map<String, dynamic>>> watchTripScheduleItems(String tripId) {
+    watchItemsCalls++;
     return itemsControllers
         .putIfAbsent(tripId, () => StreamController.broadcast())
         .stream;
@@ -1466,6 +1472,153 @@ void main() {
         expect(syncEngine.getTripSyncStatus(tripId), TripSyncStatus.synced, reason: '$code should recover on retry');
         expect(syncEngine.consecutiveOfflineFailures, 0);
       }
+    });
+
+    test('days transient error clears dead watcher & arriving state, then watchUserTrips resubscribes days without duplicating siblings', () async {
+      final engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: fakeFirestore,
+        currentUserId: currentUserId,
+        subcollectionRetryBaseDelay: const Duration(seconds: 30),
+      );
+      addTearDown(engine.stopSync);
+      engine.startSync();
+
+      const tripId = 'trip_days_transient';
+      final t1 = DateTime(2026, 12, 1, 10);
+      fakeFirestore.emitUserTrips([
+        {'id': tripId, 'title': 'Transient Days', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 80));
+      expect(fakeFirestore.watchDaysCalls, 1);
+      expect(fakeFirestore.watchStopsCalls, 1);
+      expect(fakeFirestore.watchItemsCalls, 1);
+      expect(engine.isTripArriving(tripId), isTrue);
+
+      // Simulate Firestore closing the days stream on unauthenticated error.
+      fakeFirestore.daysControllers[tripId]!
+          .addError(Exception('[cloud_firestore/unauthenticated] token refresh'));
+      await fakeFirestore.daysControllers[tripId]!.close();
+      fakeFirestore.emitStops(tripId, const []);
+      fakeFirestore.emitScheduleItems(tripId, const []);
+      await Future.delayed(const Duration(milliseconds: 80));
+
+      expect(engine.isTripArriving(tripId), isFalse, reason: 'errored days part counts as finished for arrival');
+
+      // Attach a fresh stream controller and emit watchUserTrips again.
+      fakeFirestore.daysControllers[tripId] = StreamController.broadcast();
+      fakeFirestore.emitUserTrips([
+        {'id': tripId, 'title': 'Transient Days', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 80));
+
+      expect(fakeFirestore.watchDaysCalls, 2);
+      expect(fakeFirestore.watchStopsCalls, 1, reason: 'healthy sibling stops listener stays single');
+      expect(fakeFirestore.watchItemsCalls, 1, reason: 'healthy sibling items listener stays single');
+
+      fakeFirestore.emitDays(tripId, [
+        {'id': 'd1', 'tripId': tripId, 'sortKey': 'a0', 'title': 'Recovered Day', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 80));
+
+      final rows = await (db.select(db.tripDays)..where((d) => d.tripId.equals(tripId))).get();
+      expect(rows.map((d) => d.title).toList(), ['Recovered Day']);
+    });
+
+    test('non-days transient subcollection error auto-resubscribes on backoff even when trip list stays quiet', () async {
+      final engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: fakeFirestore,
+        currentUserId: currentUserId,
+        subcollectionRetryBaseDelay: const Duration(milliseconds: 50),
+      );
+      addTearDown(engine.stopSync);
+      engine.startSync();
+
+      const tripId = 'trip_stops_backoff';
+      final t1 = DateTime(2026, 12, 1, 10);
+      fakeFirestore.emitUserTrips([
+        {'id': tripId, 'title': 'Quiet Backoff', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 80));
+      expect(fakeFirestore.watchStopsCalls, 1);
+
+      // Prepare fresh stops stream before closing errored one so backoff attaches cleanly.
+      final oldStops = fakeFirestore.stopsControllers[tripId]!;
+      oldStops.addError(Exception('[cloud_firestore/unauthenticated] transient'));
+      await oldStops.close();
+      fakeFirestore.stopsControllers[tripId] = StreamController.broadcast();
+
+      for (var i = 0; i < 30; i++) {
+        if (fakeFirestore.watchStopsCalls >= 2) break;
+        await Future.delayed(const Duration(milliseconds: 25));
+      }
+      expect(fakeFirestore.watchStopsCalls, 2);
+      expect(fakeFirestore.watchDaysCalls, 1);
+
+      fakeFirestore.emitStops(tripId, [
+        {
+          'id': 's1',
+          'tripId': tripId,
+          'placeKey': 'anitabi:9',
+          'name': 'Recovered Stop',
+          'lat': 35.0,
+          'lng': 135.0,
+          'addedBy': 'other_user',
+          'updatedAt': t1,
+        },
+      ]);
+      await Future.delayed(const Duration(milliseconds: 80));
+
+      final stops = await (db.select(db.stops)..where((s) => s.tripId.equals(tripId))).get();
+      expect(stops.map((s) => s.name).toList(), ['Recovered Stop']);
+    });
+
+    test('permanent subcollection error skips quiet retry and cancels retry timer on stopSync', () async {
+      final engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: fakeFirestore,
+        currentUserId: currentUserId,
+        subcollectionRetryBaseDelay: const Duration(milliseconds: 40),
+      );
+      addTearDown(engine.stopSync);
+      engine.startSync();
+
+      const tripPerm = 'trip_perm_error';
+      final t1 = DateTime(2026, 12, 1, 10);
+      fakeFirestore.emitUserTrips([
+        {'id': tripPerm, 'title': 'Perm Trip', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 60));
+      final initialDaysCalls = fakeFirestore.watchDaysCalls;
+
+      fakeFirestore.daysControllers[tripPerm]!
+          .addError(Exception('[cloud_firestore/permission-denied] denied'));
+      await fakeFirestore.daysControllers[tripPerm]!.close();
+      fakeFirestore.emitStops(tripPerm, const []);
+      fakeFirestore.emitScheduleItems(tripPerm, const []);
+      await Future.delayed(const Duration(milliseconds: 120));
+
+      expect(engine.isTripArriving(tripPerm), isFalse);
+      expect(fakeFirestore.watchDaysCalls, initialDaysCalls, reason: 'permanent errors must not backoff-retry quietly');
+
+      // Explicit watchUserTrips snapshot still re-subscribes if rules access is restored later.
+      fakeFirestore.daysControllers[tripPerm] = StreamController.broadcast();
+      fakeFirestore.emitUserTrips([
+        {'id': tripPerm, 'title': 'Perm Trip', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 60));
+      expect(fakeFirestore.watchDaysCalls, initialDaysCalls + 1);
+
+      // Stopping engine cancels any pending transient retry timer cleanly.
+      fakeFirestore.daysControllers[tripPerm]!
+          .addError(Exception('[cloud_firestore/unauthenticated] transient'));
+      await fakeFirestore.daysControllers[tripPerm]!.close();
+      await Future.delayed(const Duration(milliseconds: 10));
+      final callsBeforeStop = fakeFirestore.watchDaysCalls;
+      engine.stopSync();
+      await Future.delayed(const Duration(milliseconds: 100));
+      expect(fakeFirestore.watchDaysCalls, callsBeforeStop);
     });
   });
 }

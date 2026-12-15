@@ -56,6 +56,7 @@ class SyncEngineServiceV2 {
   final FirestoreSyncV2Service firestoreSync;
   final String currentUserId;
   final DriveCleanupJournal? cleanupJournal;
+  final Duration subcollectionRetryBaseDelay;
   final DateTime Function() _now;
 
   /// Treat every trip as arriving until the server's days, stops and schedule
@@ -72,6 +73,9 @@ class SyncEngineServiceV2 {
   StreamSubscription? _userTripsSub;
 
   final Map<String, StreamSubscription> _subcollectionSubs = {};
+  final Set<String> _watchedTripIds = {};
+  final Map<String, Timer> _subcollectionRetryTimers = {};
+  final Map<String, int> _subcollectionRetryAttempts = {};
   final Map<String, TripSyncStatus> _tripStatuses = {};
   final StreamController<Map<String, TripSyncStatus>> _statusController =
       StreamController<Map<String, TripSyncStatus>>.broadcast();
@@ -143,6 +147,7 @@ class SyncEngineServiceV2 {
     required this.currentUserId,
     this.confirmEveryTrip = false,
     this.cleanupJournal,
+    this.subcollectionRetryBaseDelay = const Duration(seconds: 2),
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -879,6 +884,13 @@ class SyncEngineServiceV2 {
     _userTripsSub?.cancel();
     _userTripsSub = null;
 
+    for (final timer in _subcollectionRetryTimers.values) {
+      timer.cancel();
+    }
+    _subcollectionRetryTimers.clear();
+    _subcollectionRetryAttempts.clear();
+    _watchedTripIds.clear();
+
     for (final sub in _subcollectionSubs.values) {
       sub.cancel();
     }
@@ -1040,6 +1052,9 @@ class SyncEngineServiceV2 {
   }
 
   void _cancelSubcollectionWatchers(String tripId) {
+    _watchedTripIds.remove(tripId);
+    _subcollectionRetryTimers.remove(tripId)?.cancel();
+    _subcollectionRetryAttempts.remove(tripId);
     for (final suffix in ['days', 'stops', 'items', 'activity', 'photos']) {
       _subcollectionSubs.remove('$tripId:$suffix')?.cancel();
       _subcollectionChains.remove('$tripId:$suffix');
@@ -1072,151 +1087,191 @@ class SyncEngineServiceV2 {
     return out;
   }
 
-  /// Ensure downstream watchers for subcollections (days, stops, schedule_items).
+  void _handleSubcollectionError(
+    String tripId,
+    String suffix,
+    Object error, {
+    bool markArrived = false,
+  }) {
+    debugPrint('[SyncEngineV2] Error in $suffix watcher for $tripId: $error');
+    // Firestore terminates a listener after any stream error, so always remove
+    // the dead subscription and let _ensureSubcollectionWatchers recreate it.
+    _subcollectionSubs.remove('$tripId:$suffix')?.cancel();
+    _subcollectionChains.remove('$tripId:$suffix');
+    if (markArrived) {
+      _partArrived(tripId, suffix);
+    }
+    if (!_isStopped &&
+        !_isPermanentError(error) &&
+        _watchedTripIds.contains(tripId)) {
+      _scheduleSubcollectionResubscribe(tripId);
+    }
+  }
+
+  void _scheduleSubcollectionResubscribe(String tripId) {
+    if (_isStopped || _subcollectionRetryTimers.containsKey(tripId)) return;
+    final attempt = (_subcollectionRetryAttempts[tripId] ?? 0).clamp(0, 5);
+    final delayMs =
+        (subcollectionRetryBaseDelay.inMilliseconds << attempt).clamp(1, 30000);
+    _subcollectionRetryAttempts[tripId] = attempt + 1;
+    _subcollectionRetryTimers[tripId] =
+        Timer(Duration(milliseconds: delayMs), () {
+      _subcollectionRetryTimers.remove(tripId);
+      if (!_isStopped && _watchedTripIds.contains(tripId)) {
+        _ensureSubcollectionWatchers(tripId);
+      }
+    });
+  }
+
+  /// Ensure downstream watchers for subcollections (days, stops, schedule_items,
+  /// activity, photos). Missing watchers are recreated individually so recovering
+  /// a single failed stream never tears down healthy sibling watchers.
   void _ensureSubcollectionWatchers(String tripId) {
-    if (_subcollectionSubs.containsKey('$tripId:days')) return;
-    _arrivedParts.remove(tripId);
-    unawaited(_watchArrival(tripId));
+    _watchedTripIds.add(tripId);
+    const suffixes = ['days', 'stops', 'items', 'activity', 'photos'];
+    final anyActive =
+        suffixes.any((s) => _subcollectionSubs.containsKey('$tripId:$s'));
+    if (!anyActive) {
+      _arrivedParts.remove(tripId);
+      unawaited(_watchArrival(tripId));
+    }
 
     // Days watcher
-    _subcollectionChains['$tripId:days'] = Future.value();
-    _subcollectionSubs['$tripId:days'] = firestoreSync.watchTripDays(tripId).listen((daysList) {
-      if (_isStopped) return;
-      final chain = _subcollectionChains['$tripId:days'] ?? Future.value();
-      _subcollectionChains['$tripId:days'] = chain.then((_) async {
+    if (!_subcollectionSubs.containsKey('$tripId:days')) {
+      _subcollectionChains['$tripId:days'] = Future.value();
+      _subcollectionSubs['$tripId:days'] = firestoreSync.watchTripDays(tripId).listen((daysList) {
         if (_isStopped) return;
-        // One transaction per snapshot, so its rows show up together.
-        await localDb.transaction(() async {
-          final applied = await _applyRemoteDaysBatchInTx(tripId, daysList);
-          if (applied) {
-            await _markRowsGoneFromServerInTx(tripId, 'days', daysList);
-            await _flushPendingScheduleItemsInTx(tripId);
+        _subcollectionRetryAttempts.remove(tripId);
+        final chain = _subcollectionChains['$tripId:days'] ?? Future.value();
+        _subcollectionChains['$tripId:days'] = chain.then((_) async {
+          if (_isStopped) return;
+          // One transaction per snapshot, so its rows show up together.
+          await localDb.transaction(() async {
+            final applied = await _applyRemoteDaysBatchInTx(tripId, daysList);
+            if (applied) {
+              await _markRowsGoneFromServerInTx(tripId, 'days', daysList);
+              await _flushPendingScheduleItemsInTx(tripId);
+            }
+          });
+          _partArrived(tripId, 'days', docs: daysList);
+          if (daysList is RemoteDocList &&
+              !daysList.isFromCache &&
+              !_isStopped &&
+              _ownedSharedTripIds.contains(tripId)) {
+            _scheduleExpiredSnapshotPurge(tripId, 'days', daysList, requireDeletedAt: true);
           }
+        }).catchError((Object e, StackTrace stack) {
+          debugPrint('[SyncEngineV2] Error in days chain for $tripId: $e\n$stack');
         });
-        _partArrived(tripId, 'days', docs: daysList);
-        if (daysList is RemoteDocList &&
-            !daysList.isFromCache &&
-            !_isStopped &&
-            _ownedSharedTripIds.contains(tripId)) {
-          _scheduleExpiredSnapshotPurge(tripId, 'days', daysList, requireDeletedAt: true);
-        }
-      }).catchError((Object e, StackTrace stack) {
-        debugPrint('[SyncEngineV2] Error in days chain for $tripId: $e\n$stack');
+      }, onError: (error, stack) {
+        _handleSubcollectionError(tripId, 'days', error, markArrived: true);
       });
-    }, onError: (error, stack) {
-      debugPrint('[SyncEngineV2] Error in watchTripDays for $tripId: $error');
-      if (_isPermanentError(error)) {
-        _subcollectionSubs.remove('$tripId:days')?.cancel();
-        _partArrived(tripId, 'days');
-      }
-    });
+    }
 
     // Stops watcher
-    _subcollectionChains['$tripId:stops'] = Future.value();
-    _subcollectionSubs['$tripId:stops'] = firestoreSync.watchTripStops(tripId).listen((stopsList) {
-      if (_isStopped) return;
-      final chain = _subcollectionChains['$tripId:stops'] ?? Future.value();
-      _subcollectionChains['$tripId:stops'] = chain.then((_) async {
+    if (!_subcollectionSubs.containsKey('$tripId:stops')) {
+      _subcollectionChains['$tripId:stops'] = Future.value();
+      _subcollectionSubs['$tripId:stops'] = firestoreSync.watchTripStops(tripId).listen((stopsList) {
         if (_isStopped) return;
-        // One transaction per snapshot, so its rows show up together.
-        await localDb.transaction(() async {
-          final applied = await _applyRemoteStopsBatchInTx(tripId, stopsList);
-          if (applied) {
-            await _markRowsGoneFromServerInTx(tripId, 'stops', stopsList);
-            await _flushPendingScheduleItemsInTx(tripId);
+        _subcollectionRetryAttempts.remove(tripId);
+        final chain = _subcollectionChains['$tripId:stops'] ?? Future.value();
+        _subcollectionChains['$tripId:stops'] = chain.then((_) async {
+          if (_isStopped) return;
+          // One transaction per snapshot, so its rows show up together.
+          await localDb.transaction(() async {
+            final applied = await _applyRemoteStopsBatchInTx(tripId, stopsList);
+            if (applied) {
+              await _markRowsGoneFromServerInTx(tripId, 'stops', stopsList);
+              await _flushPendingScheduleItemsInTx(tripId);
+            }
+          });
+          _partArrived(tripId, 'stops', docs: stopsList);
+          if (stopsList is RemoteDocList &&
+              !stopsList.isFromCache &&
+              !_isStopped &&
+              _ownedSharedTripIds.contains(tripId)) {
+            _scheduleExpiredSnapshotPurge(tripId, 'stops', stopsList, requireDeletedAt: true);
           }
+        }).catchError((Object e, StackTrace stack) {
+          debugPrint('[SyncEngineV2] Error in stops chain for $tripId: $e\n$stack');
         });
-        _partArrived(tripId, 'stops', docs: stopsList);
-        if (stopsList is RemoteDocList &&
-            !stopsList.isFromCache &&
-            !_isStopped &&
-            _ownedSharedTripIds.contains(tripId)) {
-          _scheduleExpiredSnapshotPurge(tripId, 'stops', stopsList, requireDeletedAt: true);
-        }
-      }).catchError((Object e, StackTrace stack) {
-        debugPrint('[SyncEngineV2] Error in stops chain for $tripId: $e\n$stack');
+      }, onError: (error, stack) {
+        _handleSubcollectionError(tripId, 'stops', error, markArrived: true);
       });
-    }, onError: (error, stack) {
-      debugPrint('[SyncEngineV2] Error in watchTripStops for $tripId: $error');
-      if (_isPermanentError(error)) {
-        _subcollectionSubs.remove('$tripId:stops')?.cancel();
-        _partArrived(tripId, 'stops');
-      }
-    });
+    }
 
     // Schedule items watcher
-    _subcollectionChains['$tripId:items'] = Future.value();
-    _subcollectionSubs['$tripId:items'] = firestoreSync.watchTripScheduleItems(tripId).listen((itemsList) {
-      if (_isStopped) return;
-      final chain = _subcollectionChains['$tripId:items'] ?? Future.value();
-      _subcollectionChains['$tripId:items'] = chain.then((_) async {
+    if (!_subcollectionSubs.containsKey('$tripId:items')) {
+      _subcollectionChains['$tripId:items'] = Future.value();
+      _subcollectionSubs['$tripId:items'] = firestoreSync.watchTripScheduleItems(tripId).listen((itemsList) {
         if (_isStopped) return;
-        // One transaction per snapshot, so its rows show up together.
-        await localDb.transaction(() async {
-          final applied = await _applyRemoteScheduleItemsBatchInTx(tripId, itemsList);
-          if (applied) {
-            await _markRowsGoneFromServerInTx(tripId, 'items', itemsList);
+        _subcollectionRetryAttempts.remove(tripId);
+        final chain = _subcollectionChains['$tripId:items'] ?? Future.value();
+        _subcollectionChains['$tripId:items'] = chain.then((_) async {
+          if (_isStopped) return;
+          // One transaction per snapshot, so its rows show up together.
+          await localDb.transaction(() async {
+            final applied = await _applyRemoteScheduleItemsBatchInTx(tripId, itemsList);
+            if (applied) {
+              await _markRowsGoneFromServerInTx(tripId, 'items', itemsList);
+            }
+          });
+          _partArrived(tripId, 'items', docs: itemsList);
+          if (itemsList is RemoteDocList &&
+              !itemsList.isFromCache &&
+              !_isStopped &&
+              _ownedSharedTripIds.contains(tripId)) {
+            _scheduleExpiredSnapshotPurge(tripId, 'schedule_items', itemsList, requireDeletedAt: true);
           }
+        }).catchError((Object e, StackTrace stack) {
+          debugPrint('[SyncEngineV2] Error in items chain for $tripId: $e\n$stack');
         });
-        _partArrived(tripId, 'items', docs: itemsList);
-        if (itemsList is RemoteDocList &&
-            !itemsList.isFromCache &&
-            !_isStopped &&
-            _ownedSharedTripIds.contains(tripId)) {
-          _scheduleExpiredSnapshotPurge(tripId, 'schedule_items', itemsList, requireDeletedAt: true);
-        }
-      }).catchError((Object e, StackTrace stack) {
-        debugPrint('[SyncEngineV2] Error in items chain for $tripId: $e\n$stack');
+      }, onError: (error, stack) {
+        _handleSubcollectionError(tripId, 'items', error, markArrived: true);
       });
-    }, onError: (error, stack) {
-      debugPrint('[SyncEngineV2] Error in watchTripScheduleItems for $tripId: $error');
-      if (_isPermanentError(error)) {
-        _subcollectionSubs.remove('$tripId:items')?.cancel();
-        _partArrived(tripId, 'items');
-      }
-    });
+    }
 
     // Activity log watcher (What changed)
-    _subcollectionChains['$tripId:activity'] = Future.value();
-    _subcollectionSubs['$tripId:activity'] = firestoreSync.watchTripActivity(tripId).listen((entries) {
-      if (_isStopped) return;
-      final chain = _subcollectionChains['$tripId:activity'] ?? Future.value();
-      _subcollectionChains['$tripId:activity'] = chain.then((_) async {
+    if (!_subcollectionSubs.containsKey('$tripId:activity')) {
+      _subcollectionChains['$tripId:activity'] = Future.value();
+      _subcollectionSubs['$tripId:activity'] = firestoreSync.watchTripActivity(tripId).listen((entries) {
         if (_isStopped) return;
-        await _applyRemoteActivity(tripId, entries);
-        if (entries is RemoteDocList &&
-            !entries.isFromCache &&
-            !_isStopped &&
-            _ownedSharedTripIds.contains(tripId)) {
-          _scheduleExpiredSnapshotPurge(tripId, 'activity', entries, requireDeletedAt: false);
-        }
-      }).catchError((Object e, StackTrace stack) {
-        debugPrint('[SyncEngineV2] Error in activity chain for $tripId: $e\n$stack');
+        _subcollectionRetryAttempts.remove(tripId);
+        final chain = _subcollectionChains['$tripId:activity'] ?? Future.value();
+        _subcollectionChains['$tripId:activity'] = chain.then((_) async {
+          if (_isStopped) return;
+          await _applyRemoteActivity(tripId, entries);
+          if (entries is RemoteDocList &&
+              !entries.isFromCache &&
+              !_isStopped &&
+              _ownedSharedTripIds.contains(tripId)) {
+            _scheduleExpiredSnapshotPurge(tripId, 'activity', entries, requireDeletedAt: false);
+          }
+        }).catchError((Object e, StackTrace stack) {
+          debugPrint('[SyncEngineV2] Error in activity chain for $tripId: $e\n$stack');
+        });
+      }, onError: (error, stack) {
+        _handleSubcollectionError(tripId, 'activity', error);
       });
-    }, onError: (error, stack) {
-      debugPrint('[SyncEngineV2] Error in watchTripActivity for $tripId: $error');
-      if (_isPermanentError(error)) {
-        _subcollectionSubs.remove('$tripId:activity')?.cancel();
-      }
-    });
+    }
 
     // Shared trip photos watcher (reconciles photos removed by trip owner)
-    _subcollectionChains['$tripId:photos'] = Future.value();
-    _subcollectionSubs['$tripId:photos'] = firestoreSync.watchTripPhotosSnapshot(tripId).listen((photoSnapshot) {
-      if (_isStopped) return;
-      final chain = _subcollectionChains['$tripId:photos'] ?? Future.value();
-      _subcollectionChains['$tripId:photos'] = chain.then((_) async {
+    if (!_subcollectionSubs.containsKey('$tripId:photos')) {
+      _subcollectionChains['$tripId:photos'] = Future.value();
+      _subcollectionSubs['$tripId:photos'] = firestoreSync.watchTripPhotosSnapshot(tripId).listen((photoSnapshot) {
         if (_isStopped) return;
-        await _reconcileRemoteTripPhotos(tripId, photoSnapshot);
-      }).catchError((Object e, StackTrace stack) {
-        debugPrint('[SyncEngineV2] Error in photos chain for $tripId: $e\n$stack');
+        _subcollectionRetryAttempts.remove(tripId);
+        final chain = _subcollectionChains['$tripId:photos'] ?? Future.value();
+        _subcollectionChains['$tripId:photos'] = chain.then((_) async {
+          if (_isStopped) return;
+          await _reconcileRemoteTripPhotos(tripId, photoSnapshot);
+        }).catchError((Object e, StackTrace stack) {
+          debugPrint('[SyncEngineV2] Error in photos chain for $tripId: $e\n$stack');
+        });
+      }, onError: (error, stack) {
+        _handleSubcollectionError(tripId, 'photos', error);
       });
-    }, onError: (error, stack) {
-      debugPrint('[SyncEngineV2] Error in watchTripPhotosSnapshot for $tripId: $error');
-      if (_isPermanentError(error)) {
-        _subcollectionSubs.remove('$tripId:photos')?.cancel();
-      }
-    });
+    }
   }
 
   /// Reconciles server-confirmed shared photos of [tripId]:
