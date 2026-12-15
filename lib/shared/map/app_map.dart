@@ -9,14 +9,16 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'map_pins.dart';
+import 'map_tile_config.dart';
 
 export 'map_pins.dart';
+export 'map_tile_config.dart';
 
 /// Whether maps load their tiles. Tests turn it off so nothing goes online.
 final mapTilesProvider = Provider<bool>((ref) => true);
 
-const osmTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const mapUserAgentPackage = 'com.example.trip_planner';
+const osmTileUrl = defaultOsmTileUrl;
+const mapUserAgentPackage = defaultMapUserAgentPackage;
 
 /// The grey of a visited stop.
 const pinDoneColor = Color(0xFF9AA0A6);
@@ -83,9 +85,11 @@ Future<void> clearMapTileCache() async {
 /// flutter_map never looks for its own cache folder.
 final mapTileCache = ValueNotifier<MapCachingProvider?>(null);
 
-/// The OpenStreetMap tiles every map uses.
+/// The OpenStreetMap (or configured [MapTileConfig]) tiles every map uses.
 class AppTileLayer extends StatefulWidget {
-  const AppTileLayer({super.key});
+  final MapTileConfig? config;
+
+  const AppTileLayer({super.key, this.config});
 
   @override
   State<AppTileLayer> createState() => _AppTileLayerState();
@@ -114,16 +118,29 @@ class _AppTileLayerState extends State<AppTileLayer> {
   // old one disposes the old provider.
   void _cacheChanged() => setState(() => _provider = _newProvider());
 
-  @override
-  Widget build(BuildContext context) => TileLayer(
+  Widget _buildLayer(MapTileConfig effective) => TileLayer(
         key: ObjectKey(_provider),
-        urlTemplate: osmTileUrl,
-        userAgentPackageName: mapUserAgentPackage,
+        urlTemplate: effective.urlTemplate,
+        userAgentPackageName: effective.userAgentPackageName,
+        additionalOptions: effective.additionalOptions,
+        maxNativeZoom: effective.maxNativeZoom,
         tileProvider: _provider,
         // Tiles from the cache appear at once instead of fading in over the
         // old zoom's tiles.
         tileDisplay: const TileDisplay.instantaneous(),
       );
+
+  @override
+  Widget build(BuildContext context) {
+    final explicit = widget.config;
+    if (explicit != null) return _buildLayer(explicit);
+    final hasScope = context.findAncestorWidgetOfExactType<ProviderScope>() != null ||
+        context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() != null;
+    if (!hasScope) return _buildLayer(MapTileConfig.fromEnvironment());
+    return Consumer(
+      builder: (context, ref, _) => _buildLayer(ref.watch(mapTileConfigProvider)),
+    );
+  }
 }
 
 /// The one map widget behind every map in the app: the day map, the library's,

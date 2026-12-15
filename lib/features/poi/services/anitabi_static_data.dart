@@ -238,6 +238,21 @@ class AnitabiStaticData {
     }
   }
 
+  /// Returns the raw `g.json` index payload for catalog search and offline
+  /// spatial indexing. When [allowNetwork] is false, reads strictly from the
+  /// cached copy (at any age) without triggering network requests, returning
+  /// null if none is cached.
+  Future<String?> readIndexBody({bool allowNetwork = true}) async {
+    final dir = kIsWeb ? null : await cacheDir();
+    if (allowNetwork) return await _index(dir);
+    if (dir == null) {
+      return _memIndex?.body ?? await AnitabiWebCache.get('g.json');
+    }
+    final file = File(p.join(dir.path, 'g.json'));
+    if (!await file.exists()) return null;
+    return file.readAsString();
+  }
+
   /// Detail pages are cached per index version (`g1.<version>.json`), so a
   /// newer index re-fetches them once and older copies are dropped.
   Future<String> _page(Directory? dir, int page, String version) async {
