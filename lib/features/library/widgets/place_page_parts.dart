@@ -954,7 +954,7 @@ class PhotosCard extends ConsumerWidget {
   }
 }
 
-class LocationCard extends StatelessWidget {
+class LocationCard extends ConsumerWidget {
   final double lat;
   final double lng;
 
@@ -964,8 +964,9 @@ class LocationCard extends StatelessWidget {
   const LocationCard({super.key, required this.lat, required this.lng, this.onMovePin});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final attribution = ref.watch(mapTileConfigProvider).attribution;
     final at = LatLng(lat, lng);
     return PageSection(
       title: 'Location',
@@ -991,7 +992,7 @@ class LocationCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)} · map © OpenStreetMap contributors',
+            '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)} · map $attribution',
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],

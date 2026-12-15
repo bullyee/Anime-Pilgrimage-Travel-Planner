@@ -299,6 +299,9 @@ void main() {
       expect(search, hasLength(1));
       expect(search.single.workId, 'route:kansai-uji-morning');
       expect(search.single.source, CatalogSourceKind.curatedRoutes);
+      expect(search.single.localizedTitle, isNull);
+      expect(search.single.area, '京都・宇治');
+      expect(search.single.displayTitle, '宇治早晨散步');
 
       // Numeric Bangumi ID must NOT trigger an HTTP fetch for /routes/115908.json
       final prevCalls = requestedPaths.length;
@@ -317,6 +320,97 @@ void main() {
       );
       expect(nearby, hasLength(1));
       expect(nearby.single.nearestSpotName, '宇治橋');
+    });
+
+    test('caches index and routes within TTL and serves stale cache when offline', () async {
+      var now = DateTime(2026, 12, 1, 10, 0);
+      var failNetwork = false;
+      var indexCalls = 0;
+      var routeCalls = 0;
+
+      const ujiRoute = ExampleRoute(
+        id: 'kansai-uji-morning',
+        title: '宇治早晨散步',
+        area: '京都・宇治',
+        anime: ['響け！ユーフォニアム'],
+        groups: [
+          RouteGroup(
+            title: '午前',
+            places: [
+              RoutePlace(
+                name: '宇治橋',
+                lat: 34.8923,
+                lng: 135.8069,
+              ),
+            ],
+          ),
+        ],
+      );
+
+      final client = MockClient((req) async {
+        if (failNetwork) {
+          throw const SocketException('offline');
+        }
+        if (req.url.path.endsWith('/index.json')) {
+          indexCalls++;
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'format': exampleRouteFormat,
+                'routes': [ujiRoute.summary.toJson()],
+              }),
+            ),
+            200,
+          );
+        }
+        if (req.url.path.endsWith('/kansai-uji-morning.json')) {
+          routeCalls++;
+          return http.Response.bytes(
+            utf8.encode(jsonEncode(ujiRoute.toJson())),
+            200,
+          );
+        }
+        return http.Response('', 404);
+      });
+
+      final curated = CuratedRoutesCatalogSource(
+        ExampleRoutesSource(client, Uri.https('example.com', '/routes/')),
+        cacheTtl: const Duration(minutes: 10),
+        now: () => now,
+      );
+
+      // First query fetches index + route once.
+      final first = await curated.queryNearby(
+        lat: 34.8904,
+        lng: 135.8007,
+        radiusMeters: 1500,
+      );
+      expect(first, hasLength(1));
+      expect(indexCalls, 1);
+      expect(routeCalls, 1);
+
+      // Repeated queries within TTL make zero extra network calls.
+      now = now.add(const Duration(minutes: 5));
+      await curated.queryNearby(
+        lat: 34.8904,
+        lng: 135.8007,
+        radiusMeters: 1500,
+      );
+      await curated.searchWorks('宇治');
+      await curated.getWorkSpots('route:kansai-uji-morning');
+      expect(indexCalls, 1);
+      expect(routeCalls, 1);
+
+      // Past TTL while offline -> falls back to stale cache seamlessly.
+      now = now.add(const Duration(minutes: 20));
+      failNetwork = true;
+      final offlineNearby = await curated.queryNearby(
+        lat: 34.8904,
+        lng: 135.8007,
+        radiusMeters: 1500,
+      );
+      expect(offlineNearby, hasLength(1));
+      expect(offlineNearby.single.nearestSpotName, '宇治橋');
     });
   });
 

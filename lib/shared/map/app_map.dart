@@ -283,13 +283,14 @@ class _AppMapState extends ConsumerState<AppMap> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tiles = ref.watch(mapTilesProvider);
+    final tileConfig = ref.watch(mapTileConfigProvider);
     final points = [for (final p in widget.pins) p.point];
     return FlutterMap(
       mapController: _controller,
       options: MapOptions(
         initialCenter: points.firstOrNull ?? widget.center ?? const LatLng(35.6812, 139.7671),
         initialZoom: points.length == 1 ? widget.fitMaxZoom : widget.zoom,
-        maxZoom: mapMaxZoom,
+        maxZoom: math.max(mapMaxZoom, tileConfig.maxNativeZoom.toDouble()),
         initialCameraFit: fitPoints(points, padding: widget.fitPadding, maxZoom: widget.fitMaxZoom),
         backgroundColor: widget.background ?? theme.colorScheme.surfaceContainerHighest,
         interactionOptions: InteractionOptions(
@@ -310,7 +311,7 @@ class _AppMapState extends ConsumerState<AppMap> {
           onClusterTap: _openCluster,
         ),
         if (widget.overPins.isNotEmpty) MarkerLayer(markers: widget.overPins),
-        if (tiles && widget.attribution) const _Attribution(),
+        if (tiles && widget.attribution) _Attribution(text: tileConfig.attribution),
       ],
     );
   }
@@ -784,9 +785,11 @@ class _DashedRing extends CustomPainter {
   bool shouldRepaint(_DashedRing old) => old.color != color;
 }
 
-/// "© OpenStreetMap contributors" in a corner, as OSM's licence asks.
+/// Attribution corner label, configured by [MapTileConfig.attribution].
 class _Attribution extends StatelessWidget {
-  const _Attribution();
+  final String text;
+
+  const _Attribution({this.text = defaultOsmAttribution});
 
   @override
   Widget build(BuildContext context) {
@@ -802,7 +805,7 @@ class _Attribution extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
           ),
           child: Text(
-            '© OpenStreetMap contributors',
+            text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
