@@ -32,6 +32,8 @@ jobs:
 
       - run: flutter pub get
       - run: flutter analyze
+      - name: Run catalog builder unit tests
+        run: python3 -m unittest discover -s test/tool -p "*_test.py" -v
       - run: flutter test
 
       - name: Install Firebase CLI

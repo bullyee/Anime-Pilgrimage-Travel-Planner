@@ -1,0 +1,77 @@
+name: Sync Pilgrimage Catalog
+
+on:
+  schedule:
+    # Twice weekly (Mon & Thu at 03:17 UTC) to stay polite to upstream mirrors.
+    - cron: '17 3 * * 1,4'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Rebuild snapshot even if datasetVersion matches previous manifest'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sync-catalog
+  cancel-in-progress: false
+
+jobs:
+  build-snapshot:
+    name: Build & validate catalog snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.build.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run catalog builder unit tests
+        run: python3 -m unittest discover -s test/tool -p "*_test.py" -v
+
+      - name: Build and validate Anitabi snapshot + spatial shards
+        id: build
+        env:
+          FORCE_REBUILD: ${{ inputs.force }}
+        run: |
+          args=(
+            --output-dir build/catalog_site
+            --previous-manifest https://bullyee.github.io/Anime-Pilgrimage-Travel-Planner/catalog/manifest.json
+            --github-output "$GITHUB_OUTPUT"
+          )
+          if [ "$FORCE_REBUILD" = "true" ]; then
+            args+=(--force)
+          fi
+          python3 tool/build_catalog.py "${args[@]}"
+
+      - name: Configure GitHub Pages
+        if: steps.build.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload catalog artifact for GitHub Pages
+        if: steps.build.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/catalog_site
+
+  deploy-pages:
+    name: Publish catalog mirror to GitHub Pages
+    needs: build-snapshot
+    if: needs.build-snapshot.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
