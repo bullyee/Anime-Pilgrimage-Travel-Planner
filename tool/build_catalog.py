@@ -15,7 +15,7 @@ Uses only the Python 3 standard library so CI runners need zero pip installs.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import gzip
 import hashlib
@@ -30,6 +30,11 @@ import time
 from typing import Any
 import urllib.error
 import urllib.request
+
+_TOOL_DIR = Path(__file__).resolve().parent
+if str(_TOOL_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOL_DIR))
+import geo_regions  # noqa: E402
 
 SCHEMA_VERSION = 1
 CELL_SIZE_DEG = 1
@@ -63,7 +68,10 @@ class ParsedWork:
     work_id: str
     title: str
     cn_title: str | None
-    spots: list[ParsedSpot]
+    en_title: str | None = None
+    city: str | None = None
+    short_alias: str | None = None
+    spots: list[ParsedSpot] = field(default_factory=list)
 
 
 def _clean_str(value: Any) -> str | None:
@@ -205,10 +213,17 @@ def parse_and_validate_index(
             continue
 
         cn_title = _clean_str(raw[1]) if len(raw) > 1 else None
+        en_title = _clean_str(raw[2]) if len(raw) > 2 else None
         jp_title = _clean_str(raw[3]) if len(raw) > 3 else None
-        title = jp_title or cn_title or work_id
+        city = _clean_str(raw[4]) if len(raw) > 4 else None
+        short_alias = _clean_str(raw[17]) if len(raw) > 17 else None
+        title = jp_title or cn_title or en_title or work_id
         if cn_title == title:
             cn_title = None
+        if en_title in (title, cn_title):
+            en_title = None
+        if short_alias in (title, cn_title, en_title):
+            short_alias = None
 
         spots: list[ParsedSpot] = []
         flat = raw[12] if len(raw) > 12 and isinstance(raw[12], list) else []
@@ -238,6 +253,9 @@ def parse_and_validate_index(
                 work_id=work_id,
                 title=title,
                 cn_title=cn_title,
+                en_title=en_title,
+                city=city,
+                short_alias=short_alias,
                 spots=spots,
             )
         )
@@ -475,6 +493,131 @@ def _atomic_swap_dir(stage_dir: Path, output_dir: Path) -> None:
             shutil.rmtree(backup_dir, ignore_errors=True)
 
 
+def load_overrides(path: Path | None) -> tuple[dict[str, Any] | None, str | None]:
+    """Loads & validates first-party catalog_overrides.json (kept separate from Anitabi data)."""
+    if path is None:
+        return None, None
+    if not path.exists():
+        raise CatalogValidationError(f"Overrides file not found: {path}")
+    try:
+        decoded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as err:
+        raise CatalogValidationError(f"Invalid overrides JSON {path}: {err}") from err
+    if not isinstance(decoded, dict) or decoded.get("schema") != 1:
+        raise CatalogValidationError(
+            f"Overrides file {path} must be a JSON object with schema == 1."
+        )
+    aliases = decoded.get("workAliases") or {}
+    spot_overrides = decoded.get("spotOverrides") or {}
+    if not isinstance(aliases, dict) or not isinstance(spot_overrides, dict):
+        raise CatalogValidationError(
+            f"Overrides file {path} must contain object workAliases and spotOverrides."
+        )
+    normalized = {
+        "schema": 1,
+        "workAliases": {
+            str(k): [str(a).strip() for a in v if isinstance(a, str) and a.strip()]
+            for k, v in sorted(aliases.items())
+            if isinstance(v, list)
+        },
+        "spotOverrides": dict(sorted(spot_overrides.items())),
+    }
+    encoded = json.dumps(normalized, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return normalized, _sha256_hex(encoded)
+
+
+def _build_region_and_search_indexes(
+    works: list[ParsedWork],
+    version: str,
+    overrides: dict[str, Any] | None,
+) -> tuple[bytes, bytes]:
+    region_works: dict[str, set[str]] = {}
+    region_spots: dict[str, int] = {}
+    region_cells: dict[str, set[str]] = {}
+    work_regions: dict[str, set[str]] = {}
+
+    for work in works:
+        for spot in work.spots:
+            code = geo_regions.resolve_region(spot.lat, spot.lng, city_hint=work.city)
+            if code is None:
+                continue
+            region_works.setdefault(code, set()).add(work.work_id)
+            region_spots[code] = region_spots.get(code, 0) + 1
+            region_cells.setdefault(code, set()).add(_cell_id(spot.lat, spot.lng))
+            work_regions.setdefault(work.work_id, set()).add(code)
+
+    regions_out: dict[str, dict[str, Any]] = {}
+    for code in sorted(region_works.keys()):
+        meta = geo_regions.region_metadata(code)
+        regions_out[code] = {
+            **meta,
+            "workCount": len(region_works[code]),
+            "spotCount": region_spots[code],
+            "cells": sorted(region_cells[code]),
+        }
+
+    regions_bytes = json.dumps(
+        {
+            "schema": SCHEMA_VERSION,
+            "version": version,
+            "regions": regions_out,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+    alias_map: dict[str, list[str]] = (
+        overrides.get("workAliases", {}) if overrides else {}
+    )
+    works_index: list[dict[str, Any]] = []
+    for work in sorted(works, key=lambda w: w.work_id):
+        aliases: list[str] = []
+        seen_lower = {
+            t.lower()
+            for t in (work.title, work.cn_title, work.en_title)
+            if isinstance(t, str) and t
+        }
+        candidates = [
+            *( [work.short_alias] if work.short_alias else [] ),
+            *alias_map.get(work.work_id, []),
+        ]
+        for alias in candidates:
+            cleaned = alias.strip()
+            if not cleaned or cleaned.lower() in seen_lower:
+                continue
+            seen_lower.add(cleaned.lower())
+            aliases.append(cleaned)
+
+        entry: dict[str, Any] = {
+            "id": work.work_id,
+            "t": work.title,
+            "n": len(work.spots),
+        }
+        if work.cn_title is not None:
+            entry["cn"] = work.cn_title
+        if work.en_title is not None:
+            entry["en"] = work.en_title
+        if aliases:
+            entry["a"] = aliases
+        if work.city is not None:
+            entry["c"] = work.city
+        reg_list = sorted(work_regions.get(work.work_id, ()))
+        if reg_list:
+            entry["r"] = reg_list
+        works_index.append(entry)
+
+    works_bytes = json.dumps(
+        {
+            "schema": SCHEMA_VERSION,
+            "version": version,
+            "works": works_index,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return regions_bytes, works_bytes
+
+
 def _build_from_single_source(
     *,
     output_dir: Path,
@@ -486,6 +629,8 @@ def _build_from_single_source(
     max_drop_ratio: float,
     force: bool,
     github_output: Path | None,
+    overrides: dict[str, Any] | None = None,
+    overrides_sha256: str | None = None,
 ) -> dict[str, Any]:
     g_bytes = fetch_file("g.json")
     works, page_size, version, raw_work_count = parse_and_validate_index(g_bytes)
@@ -506,6 +651,7 @@ def _build_from_single_source(
         and not force
         and str(version) == str(prev.get("datasetVersion"))
         and prev.get("schemaVersion") == SCHEMA_VERSION
+        and prev.get("overridesSha256") == overrides_sha256
     ):
         result = {
             "changed": False,
@@ -587,6 +733,33 @@ def _build_from_single_source(
             "sha256": _sha256_hex(grid_bytes),
         }
 
+        regions_bytes, works_index_bytes = _build_region_and_search_indexes(
+            works, version, overrides
+        )
+        (spatial_dir / "regions_index.json").write_bytes(regions_bytes)
+        files_meta["spatial/regions_index.json"] = {
+            "bytes": len(regions_bytes),
+            "sha256": _sha256_hex(regions_bytes),
+        }
+
+        search_dir = catalog_dir / "search"
+        search_dir.mkdir(parents=True, exist_ok=True)
+        (search_dir / "works_index.json").write_bytes(works_index_bytes)
+        files_meta["search/works_index.json"] = {
+            "bytes": len(works_index_bytes),
+            "sha256": _sha256_hex(works_index_bytes),
+        }
+
+        if overrides is not None:
+            overrides_bytes = json.dumps(
+                overrides, ensure_ascii=False, indent=2
+            ).encode("utf-8")
+            (catalog_dir / "overrides.json").write_bytes(overrides_bytes)
+            files_meta["overrides.json"] = {
+                "bytes": len(overrides_bytes),
+                "sha256": _sha256_hex(overrides_bytes),
+            }
+
         generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         manifest: dict[str, Any] = {
             "schemaVersion": SCHEMA_VERSION,
@@ -603,10 +776,17 @@ def _build_from_single_source(
             "spatial": {
                 "cellSizeDeg": CELL_SIZE_DEG,
                 "gridIndexPath": "spatial/grid_index.json",
+                "regionsIndexPath": "spatial/regions_index.json",
                 "cellsPathPrefix": "spatial/cells",
             },
+            "searchIndexPath": "search/works_index.json",
+            "regionsIndexPath": "spatial/regions_index.json",
             "files": files_meta,
         }
+        if overrides is not None:
+            manifest["overridesPath"] = "overrides.json"
+        if overrides_sha256 is not None:
+            manifest["overridesSha256"] = overrides_sha256
         manifest_bytes = json.dumps(
             manifest, ensure_ascii=False, indent=2
         ).encode("utf-8")
@@ -640,6 +820,7 @@ def build_catalog(
     input_dir: Path | None = None,
     base_urls: list[str] | None = None,
     previous_manifest_ref: str | None = None,
+    overrides_file: Path | None = None,
     min_works: int = 500,
     min_spots: int = 10000,
     max_drop_ratio: float = 0.15,
@@ -648,6 +829,7 @@ def build_catalog(
     github_output: Path | None = None,
 ) -> dict[str, Any]:
     prev = load_previous_manifest(previous_manifest_ref)
+    overrides, overrides_sha256 = load_overrides(overrides_file)
 
     if input_dir is not None:
         def _read_local(filename: str) -> bytes:
@@ -666,6 +848,8 @@ def build_catalog(
             max_drop_ratio=max_drop_ratio,
             force=force,
             github_output=github_output,
+            overrides=overrides,
+            overrides_sha256=overrides_sha256,
         )
 
     fetcher = UpstreamFetcher(
@@ -687,6 +871,8 @@ def build_catalog(
                 max_drop_ratio=max_drop_ratio,
                 force=force,
                 github_output=github_output,
+                overrides=overrides,
+                overrides_sha256=overrides_sha256,
             )
         except CatalogValidationError as err:
             errors.append(str(err))
@@ -713,6 +899,10 @@ def main(argv: list[str] | None = None) -> int:
         "--previous-manifest",
         help="Previous manifest path or HTTPS URL for version skip & regression guard.",
     )
+    parser.add_argument(
+        "--overrides-file",
+        help="Optional first-party catalog_overrides.json (aliases & spot overrides).",
+    )
     parser.add_argument("--min-works", type=int, default=500)
     parser.add_argument("--min-spots", type=int, default=10000)
     parser.add_argument("--max-drop-ratio", type=float, default=0.15)
@@ -733,6 +923,7 @@ def main(argv: list[str] | None = None) -> int:
             input_dir=Path(args.input_dir) if args.input_dir else None,
             base_urls=base_urls,
             previous_manifest_ref=args.previous_manifest,
+            overrides_file=Path(args.overrides_file) if args.overrides_file else None,
             min_works=args.min_works,
             min_spots=args.min_spots,
             max_drop_ratio=args.max_drop_ratio,
