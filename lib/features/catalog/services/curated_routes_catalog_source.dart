@@ -4,6 +4,7 @@ import 'package:trip_planner/features/routes/providers/example_routes_providers.
 
 import '../models/catalog_models.dart';
 import 'pilgrimage_catalog.dart';
+import 'text_normalizer.dart';
 
 /// [PilgrimageCatalogSource] wrapping our own first-party curated example
 /// routes (`web/routes/`).
@@ -121,17 +122,19 @@ class CuratedRoutesCatalogSource implements PilgrimageCatalogSource {
     String query, {
     int limit = 20,
   }) async {
-    final trimmed = query.trim();
-    if (trimmed.isEmpty || limit <= 0) return const [];
-    final lower = trimmed.toLowerCase();
+    final normalizedQuery = normalizeCatalogQuery(query);
+    if (normalizedQuery.isEmpty || limit <= 0) return const [];
     final entries = await _getIndex();
 
     final matches = <CatalogWorkSummary>[];
     for (final entry in entries) {
-      final hit = entry.title.toLowerCase().contains(lower) ||
-          (entry.description?.toLowerCase().contains(lower) ?? false) ||
-          (entry.area?.toLowerCase().contains(lower) ?? false) ||
-          entry.anime.any((a) => a.toLowerCase().contains(lower));
+      final hit = normalizeCatalogQuery(entry.title).contains(normalizedQuery) ||
+          (entry.description != null &&
+              normalizeCatalogQuery(entry.description!).contains(normalizedQuery)) ||
+          (entry.area != null &&
+              normalizeCatalogQuery(entry.area!).contains(normalizedQuery)) ||
+          entry.anime
+              .any((a) => normalizeCatalogQuery(a).contains(normalizedQuery));
       if (!hit) continue;
       matches.add(_summaryToCatalog(entry));
       if (matches.length >= limit) break;
