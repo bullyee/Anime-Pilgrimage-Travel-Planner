@@ -13,7 +13,9 @@ import '../../library/widgets/library_backup_flow.dart';
 import '../../sync/providers/drive_cleanup_providers.dart';
 import '../../sync/widgets/drive_cleanup_flow.dart';
 import '../../sync/providers/drive_upload_quality_provider.dart';
+import '../../sync/providers/trip_photo_upload_quality_provider.dart';
 import '../../sync/widgets/drive_upload_quality_picker.dart';
+import '../../sync/widgets/trip_photo_upload_quality_picker.dart';
 import '../services/storage_usage.dart';
 import '../widgets/language_picker.dart';
 
@@ -176,6 +178,7 @@ class _AccountSection extends ConsumerWidget {
           onTap: () => _signOut(context, ref),
         ),
         const _UploadQualityTile(),
+        const _TripPhotoUploadQualityTile(),
         const _DriveRemovalTile(),
       ],
     );
@@ -196,6 +199,25 @@ class _UploadQualityTile extends ConsumerWidget {
       title: Text(context.l10n.settingsFrameUploadQualityTitle),
       subtitle: Text('${quality.label}: ${quality.detail}'),
       onTap: () => showDriveUploadQualityPicker(context),
+    );
+  }
+}
+
+class _TripPhotoUploadQualityTile extends ConsumerWidget {
+  const _TripPhotoUploadQualityTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final quality = ref.watch(tripPhotoUploadQualityProvider);
+    return ListTile(
+      key: const Key('settingsTripPhotoUploadQuality'),
+      leading: const Icon(Icons.photo_size_select_large_outlined),
+      title: Text(l10n.settingsTripPhotoUploadQualityTitle),
+      subtitle: Text(
+        '${tripPhotoUploadQualityLabel(l10n, quality)}: ${tripPhotoUploadQualityDetail(l10n, quality)}',
+      ),
+      onTap: () => showTripPhotoUploadQualityPicker(context),
     );
   }
 }

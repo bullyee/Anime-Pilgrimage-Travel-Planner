@@ -103,6 +103,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsFrameUploadQualityTitle => '分鏡上傳畫質';
 
   @override
+  String get settingsTripPhotoUploadQualityTitle => '共享相片上傳畫質';
+
+  @override
+  String get settingsTripPhotoUploadQualityDialogBody =>
+      '適用於透過你的 Google 雲端硬碟共享到行程的相片。上傳時一律會移除定位與相機中繼資料。';
+
+  @override
+  String get settingsTripPhotoUploadQualityOriginalLabel => '原始畫質';
+
+  @override
+  String get settingsTripPhotoUploadQualityOriginalDetail =>
+      '保留原始解析度且不重新壓縮（仍會移除 EXIF／定位資訊）。';
+
+  @override
+  String get settingsTripPhotoUploadQualityDownscaledLabel => '較小檔案（2048 px）';
+
+  @override
+  String get settingsTripPhotoUploadQualityDownscaledDetail =>
+      '縮放長邊至 2048 px 並以 JPEG 85 壓縮，節省雲端空間與流量。';
+
+  @override
   String get settingsDriveRemoveTitle => '從我的 Google 雲端硬碟移除共享分鏡';
 
   @override
@@ -1047,6 +1068,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsFrameUploadQualityTitle => '分鏡上傳畫質';
+
+  @override
+  String get settingsTripPhotoUploadQualityTitle => '共享相片上傳畫質';
+
+  @override
+  String get settingsTripPhotoUploadQualityDialogBody =>
+      '適用於透過你的 Google 雲端硬碟共享到行程的相片。上傳時一律會移除定位與相機中繼資料。';
+
+  @override
+  String get settingsTripPhotoUploadQualityOriginalLabel => '原始畫質';
+
+  @override
+  String get settingsTripPhotoUploadQualityOriginalDetail =>
+      '保留原始解析度且不重新壓縮（仍會移除 EXIF／定位資訊）。';
+
+  @override
+  String get settingsTripPhotoUploadQualityDownscaledLabel => '較小檔案（2048 px）';
+
+  @override
+  String get settingsTripPhotoUploadQualityDownscaledDetail =>
+      '縮放長邊至 2048 px 並以 JPEG 85 壓縮，節省雲端空間與流量。';
 
   @override
   String get settingsDriveRemoveTitle => '從我的 Google 雲端硬碟移除共享分鏡';

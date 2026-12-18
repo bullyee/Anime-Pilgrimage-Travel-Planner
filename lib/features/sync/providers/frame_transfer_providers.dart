@@ -16,6 +16,7 @@ import '../services/transfer_foreground_service.dart';
 import '../services/trip_frame_downloader.dart';
 import 'drive_cleanup_providers.dart';
 import 'drive_upload_quality_provider.dart';
+import 'trip_photo_upload_quality_provider.dart';
 
 final tripFramesPackServiceProvider = Provider<TripFramesPackService>((ref) => const TripFramesPackService());
 
@@ -25,6 +26,7 @@ final googleDriveFrameServiceProvider = Provider<GoogleDriveFrameService>((ref) 
     getToken: ref.watch(driveAccessTokenProvider),
     journal: ref.watch(driveCleanupJournalProvider),
     uploadQuality: () => ref.read(driveUploadQualityProvider.notifier).current(),
+    tripPhotoQuality: () => ref.read(tripPhotoUploadQualityProvider.notifier).current(),
   );
 });
 

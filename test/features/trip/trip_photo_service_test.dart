@@ -972,6 +972,43 @@ void main() {
       expect(row.remoteUrl, isNull);
       expect(row.localPath, '/photos/shot_1.jpg');
     });
+
+    test('removeSharedPhoto times out offline without clearing local isShared or deleting Drive file', () async {
+      final (trip, stop, _) = await seedSharedTrip();
+      final local = await insertLocalPhoto('ph_hang');
+      final shared = await service.shareLocalPhoto(
+        tripId: trip.id,
+        localPhotoId: local.id,
+        uploadedBy: 'alice',
+        stopId: stop.id,
+      );
+
+      cloud.deletePhotoCompleter = Completer<void>();
+      final boundedDriveService = GoogleDriveFrameService(
+        client: driveBackend.client,
+        getToken: ({bool interactive = true}) async => 'fake_token',
+        retryDelays: const [],
+        journal: journal,
+      );
+      final boundedService = TripPhotoService(
+        db: db,
+        firestoreSync: cloud,
+        driveService: boundedDriveService,
+        cleanupJournal: journal,
+        readFile: (path) async => fakeFiles[path],
+        cloudDeleteTimeout: const Duration(milliseconds: 50),
+      );
+
+      await expectLater(
+        boundedService.removeSharedPhoto(photo: shared, currentUserId: 'alice'),
+        throwsA(isA<TimeoutException>()),
+      );
+
+      expect(driveBackend.deletedIds, isEmpty);
+      final row = await (db.select(db.photos)..where((p) => p.id.equals(local.id))).getSingle();
+      expect(row.isShared, isTrue);
+      expect(row.remoteUrl, TripPhoto.downloadUrlForFileId(shared.driveFileId));
+    });
   });
 
   group('Trip photo Riverpod providers', () {
