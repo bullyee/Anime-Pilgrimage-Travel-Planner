@@ -37,6 +37,7 @@ class TripPhotoService {
   static const int maxCaptionLength = 500;
   static const int maxUploadedByNameLength = 100;
   static const int maxPlaceKeyLength = 200;
+  static const Duration defaultCloudDeleteTimeout = Duration(seconds: 10);
 
   final AppDatabase _db;
   final FirestoreSyncV2Service _firestoreSync;
@@ -44,6 +45,7 @@ class TripPhotoService {
   final DriveCleanupJournal? _cleanupJournal;
   final TripActivityLog _activityLog;
   final DriveFileReader _readFile;
+  final Duration _cloudDeleteTimeout;
   final Map<String, Future<TripPhoto>> _inFlightShares = {};
 
   TripPhotoService({
@@ -53,13 +55,15 @@ class TripPhotoService {
     DriveCleanupJournal? cleanupJournal,
     TripActivityLog? activityLog,
     DriveFileReader? readFile,
+    Duration cloudDeleteTimeout = defaultCloudDeleteTimeout,
     Uuid? uuid,
   })  : _db = db,
         _firestoreSync = firestoreSync,
         _driveService = driveService,
         _cleanupJournal = cleanupJournal,
         _activityLog = activityLog ?? TripActivityLog(db, uuid),
-        _readFile = readFile ?? _defaultReadFile;
+        _readFile = readFile ?? _defaultReadFile,
+        _cloudDeleteTimeout = cloudDeleteTimeout;
 
   static Future<Uint8List?> _defaultReadFile(String path) async {
     try {
@@ -303,7 +307,9 @@ class TripPhotoService {
       throw StateError('Only the sharer or trip owner can remove this shared photo.');
     }
 
-    await _firestoreSync.deleteTripPhoto(tripId: photo.tripId, photoId: photo.id);
+    await _firestoreSync
+        .deleteTripPhoto(tripId: photo.tripId, photoId: photo.id)
+        .timeout(_cloudDeleteTimeout);
 
     await (_db.update(_db.photos)
           ..where((p) =>
