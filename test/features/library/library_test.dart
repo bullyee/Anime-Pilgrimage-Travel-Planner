@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trip_planner/core/database/database.dart';
+import 'package:trip_planner/core/l10n/l10n.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/core/utils/app_result.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
@@ -17,19 +18,35 @@ import 'package:trip_planner/features/library/screens/library_screen.dart';
 import 'package:trip_planner/features/library/screens/place_screen.dart';
 import 'package:trip_planner/features/trip/repositories/trip_repository.dart';
 
-Future<void> _savePlace(AppDatabase db, String key, String name, {String visibility = 'saved', String? address}) =>
+Future<void> _savePlace(
+  AppDatabase db,
+  String key,
+  String name, {
+  String? chineseName,
+  String visibility = 'saved',
+  String? address,
+}) =>
     db.into(db.places).insert(PlacesCompanion.insert(
           placeKey: key,
           name: name,
+          chineseName: Value(chineseName),
           lat: 34.89,
           lng: 135.80,
           address: Value(address),
           visibility: Value(visibility),
         ));
 
-Place _place(String key, String name, {String visibility = 'saved', String? address}) => Place(
+Place _place(
+  String key,
+  String name, {
+  String? chineseName,
+  String visibility = 'saved',
+  String? address,
+}) =>
+    Place(
       placeKey: key,
       name: name,
+      chineseName: chineseName,
       lat: 0,
       lng: 0,
       address: address,
@@ -84,6 +101,28 @@ void main() {
       expect(names(const LibraryFilter(query: 'BRIDGE')), ['asagiri bridge', 'Uji Bridge']);
       expect(names(const LibraryFilter(query: 'kyoto')), ['Uji Bridge']);
       expect(names(const LibraryFilter(query: 'yuru')), ['Lake Motosu']);
+    });
+
+    test('search matches chineseName and folds Traditional, Simplified, and Japanese Kanji', () {
+      final bilingual = buildLibraryEntries(
+        places: [
+          _place('p_kamakura', '鎌倉高校前駅', chineseName: '镰仓高校前车站'),
+          _place('p_uji', '宇治駅', chineseName: '宇治车站'),
+        ],
+        labels: const [],
+        links: const [],
+        stops: const [],
+      );
+      List<String> keys(String q) => [
+            for (final e in filterLibrary(bilingual, LibraryFilter(query: q), const []))
+              e.place.placeKey,
+          ];
+
+      expect(keys('鎌倉高校前'), ['p_kamakura']);
+      expect(keys('镰仓高校前'), ['p_kamakura']);
+      expect(keys('高校前駅'), ['p_kamakura']);
+      expect(keys('宇治車站'), ['p_uji']);
+      expect(keys('宇治站'), ['p_uji']);
     });
 
     test('picked labels: any within a kind, all kinds together', () {
@@ -264,7 +303,7 @@ void main() {
     setUp(() => db = AppDatabase.forTesting(NativeDatabase.memory()));
     tearDown(() => db.close());
 
-    Future<void> pump(WidgetTester tester) async {
+    Future<void> pump(WidgetTester tester, {Locale? locale}) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -276,7 +315,12 @@ void main() {
       ]);
       await tester.pumpWidget(ProviderScope(
         overrides: [databaseProvider.overrideWithValue(db), currentUserIdProvider.overrideWithValue('u1')],
-        child: MaterialApp.router(routerConfig: router),
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: locale ?? const Locale('en'),
+        ),
       ));
       await tester.pumpAndSettle();
     }
@@ -416,6 +460,58 @@ void main() {
       final labels = await DriftPlaceRepository(db).getLabelsForPlace('p1');
       expect(labels.single.kind, 'region');
       expect(labels.single.name, 'Uji');
+      await disposeApp(tester);
+    });
+
+    testWidgets('shows Traditional Chinese spot names in zh_Hant, searches both names, and keeps rename-safe edits', (tester) async {
+      const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+      await _savePlace(
+        db,
+        'p_kamakura',
+        '鎌倉高校前駅',
+        chineseName: '镰仓高校前车站',
+        address: 'Kamakura',
+      );
+      await pump(tester, locale: zhHant);
+
+      expect(find.text('鎌倉高校前車站'), findsOneWidget);
+      expect(find.textContaining('鎌倉高校前駅'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), '镰仓');
+      await tester.pumpAndSettle();
+      expect(find.text('鎌倉高校前車站'), findsOneWidget);
+
+      await tester.tap(find.text('鎌倉高校前車站'));
+      await tester.pumpAndSettle();
+      // PlaceScreen displays Traditional Chinese headline + original Japanese subtitle.
+      expect(find.text('鎌倉高校前車站'), findsAtLeastNWidgets(1));
+      expect(find.text('鎌倉高校前駅'), findsOneWidget);
+
+      // Editing only address must preserve original place.name and chineseName.
+      await tester.tap(find.byTooltip('Edit'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('placeField_address')), 'Kanagawa, Japan');
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      final places = DriftPlaceRepository(db);
+      final afterAddr = (await places.getPlace('p_kamakura'))!;
+      expect(afterAddr.address, 'Kanagawa, Japan');
+      expect(afterAddr.name, '鎌倉高校前駅');
+      expect(afterAddr.chineseName, '镰仓高校前车站');
+
+      // Explicitly renaming clears chineseName so the user's custom name is shown.
+      await tester.tap(find.byTooltip('Edit'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('placeField_name')), '灌籃高手平交道');
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      final afterRename = (await places.getPlace('p_kamakura'))!;
+      expect(afterRename.name, '灌籃高手平交道');
+      expect(afterRename.chineseName, isNull);
+      expect(find.text('灌籃高手平交道'), findsAtLeastNWidgets(1));
+      expect(find.text('鎌倉高校前駅'), findsNothing);
       await disposeApp(tester);
     });
   });

@@ -54,12 +54,17 @@ class PlaceController extends Notifier<AsyncValue<void>> {
   @override
   AsyncValue<void> build() => const AsyncData(null);
 
-  Future<AppResult<void>> updateFacts(String placeKey, PlaceFacts facts) {
+  Future<AppResult<void>> updateFacts(
+    String placeKey,
+    PlaceFacts facts, {
+    bool clearChineseName = false,
+  }) {
     final name = facts.name.trim();
     if (name.isEmpty) return Future.value(const Failure('Give the place a name.'));
     return _run(() => ref.read(placeRepositoryProvider).updatePlace(PlacesCompanion(
           placeKey: Value(placeKey),
           name: Value(name),
+          chineseName: clearChineseName ? const Value(null) : const Value.absent(),
           address: Value(_clean(facts.address)),
           description: Value(_clean(facts.description)),
           accessTips: Value(_clean(facts.accessTips)),

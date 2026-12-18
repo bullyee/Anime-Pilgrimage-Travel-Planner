@@ -21,6 +21,7 @@ import '../providers/library_providers.dart';
 import '../providers/place_comparison_providers.dart';
 import '../providers/place_providers.dart';
 import '../services/place_compare_kept.dart';
+import '../services/place_display_name.dart';
 import '../widgets/label_widgets.dart';
 import '../widgets/place_compare.dart';
 import '../widgets/place_page_parts.dart';
@@ -45,6 +46,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
 
   /// What edit mode is changing, or null outside it.
   EditDraft? _draft;
+  String? _editingInitialDisplayName;
   String? _nameError;
   bool _saving = false;
 
@@ -69,28 +71,33 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
     }
   }
 
-  void _edit(Place place) => setState(() {
-        _nameError = null;
-        _draft = EditDraft(
-          PlaceFacts(
-            name: place.name,
-            address: place.address,
-            accessTips: place.accessTips,
-            description: place.description,
-            businessHours: place.businessHours,
-            contactInfo: place.contactInfo,
-            links: place.links,
-          ),
-          notes: {'mine': place.privateNote},
-        );
-      });
+  void _edit(Place place, Locale locale) {
+    final displayName = placeDisplayName(place, locale);
+    setState(() {
+      _nameError = null;
+      _editingInitialDisplayName = displayName;
+      _draft = EditDraft(
+        PlaceFacts(
+          name: displayName,
+          address: place.address,
+          accessTips: place.accessTips,
+          description: place.description,
+          businessHours: place.businessHours,
+          contactInfo: place.contactInfo,
+          links: place.links,
+        ),
+        notes: {'mine': place.privateNote},
+      );
+    });
+  }
 
   void _leaveEdit() => setState(() {
         _draft?.dispose();
         _draft = null;
+        _editingInitialDisplayName = null;
       });
 
-  Future<void> _done() async {
+  Future<void> _done(Place place) async {
     final draft = _draft;
     if (_saving || draft == null) return;
     if (!draft.changed) return _leaveEdit();
@@ -101,7 +108,24 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
     setState(() => _saving = true);
     try {
       if (draft.factsChanged) {
-        final result = await _place.updateFacts(_key, draft.facts);
+        final initialName = (_editingInitialDisplayName ?? place.name).trim();
+        final nameChanged = draft.name.text.trim() != initialName;
+        final facts = nameChanged
+            ? draft.facts
+            : PlaceFacts(
+                name: place.name,
+                address: draft.facts.address,
+                description: draft.facts.description,
+                accessTips: draft.facts.accessTips,
+                businessHours: draft.facts.businessHours,
+                contactInfo: draft.facts.contactInfo,
+                links: draft.facts.links,
+              );
+        final result = await _place.updateFacts(
+          _key,
+          facts,
+          clearChineseName: nameChanged,
+        );
         if (result is Failure) return _report(result);
       }
       if (draft.noteChanged('mine')) {
@@ -135,6 +159,8 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
         ),
       );
     }
+    final locale = localeForContext(context);
+    final displayName = placeDisplayName(place, locale);
     final frames = ref.watch(placeReferenceImagesProvider(_key)).valueOrNull ?? const <NewReferenceImage>[];
     final visibleFrames = [for (final f in frames) if (frameHasImage(f)) f];
     if (_frame >= visibleFrames.length) _frame = 0;
@@ -160,9 +186,9 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
         appBar: AppBar(
           leading: UpButton.ifAlone(context, fallback: '/library'),
           centerTitle: false,
-          title: Text(draft == null ? place.name : 'Editing', maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: Text(draft == null ? displayName : 'Editing', maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
-            EditModeButton(editing: draft != null, onEdit: () => _edit(place), onDone: _done),
+            EditModeButton(editing: draft != null, onEdit: () => _edit(place, locale), onDone: () => _done(place)),
             if (draft == null)
               PopupMenuButton<String>(
                 tooltip: 'More',
@@ -302,6 +328,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
   }
 
   Future<void> _onMenu(String action, Place place, NewReferenceImage? current) async {
+    final displayName = placeDisplayName(place, localeForContext(context));
     switch (action) {
       case 'frames':
         await _addFrame();
@@ -318,7 +345,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
           final confirmed = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
-              title: Text('Delete “${place.name}”?'),
+              title: Text('Delete “$displayName”?'),
               content: const Text('Its frames, notes and photos are deleted with it. Your labels stay.'),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
@@ -333,7 +360,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
         if (result case Success(value: RemovedPlace.deleted)) {
           context.pop();
         }
-        _report(result, entry.tripIds.isEmpty ? 'Deleted ${place.name}.' : 'Removed from your library. Its trips keep it.');
+        _report(result, entry.tripIds.isEmpty ? 'Deleted $displayName.' : 'Removed from your library. Its trips keep it.');
     }
   }
 
@@ -373,12 +400,13 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
     final again = inTrips.contains(trip.trip.id);
     String? name;
     if (again) {
+      final displayName = placeDisplayName(place, localeForContext(context));
       // A second stop of the same place needs a name of its own to tell the two apart.
       name = await askName(
         context,
-        title: 'Add “${place.name}” again?',
+        title: 'Add “$displayName” again?',
         action: 'Add a second stop',
-        initial: '${place.name} (2)',
+        initial: '$displayName (2)',
         message: '${trip.trip.title} already has it. A second stop gets its own plan, for example one visit '
             'at dusk and one at night. Name it so the two are easy to tell apart.',
       );
@@ -458,13 +486,24 @@ class _TitleBlock extends ConsumerWidget {
     final controller = ref.read(libraryControllerProvider.notifier);
     final sorted = [...labels]..sort((a, b) => '${labelKinds.indexOf(a.kind)}${a.name}'.compareTo('${labelKinds.indexOf(b.kind)}${b.name}'));
     final editing = draft != null;
+    final locale = localeForContext(context);
+    final displayName = placeDisplayName(place, locale);
+    final secondaryName = placeSecondaryName(place, locale);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (editing)
           NameFields(draft: draft!, nameError: nameError)
         else ...[
-          Text(place.name, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text(displayName, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          if (secondaryName != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                secondaryName,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
           if (place.address?.trim().isNotEmpty ?? false)
             Padding(
               padding: const EdgeInsets.only(top: 4),
