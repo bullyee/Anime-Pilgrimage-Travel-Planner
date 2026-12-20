@@ -1003,4 +1003,220 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'See example routes';
+
+  @override
+  String get routesTabOfficial => 'Official';
+
+  @override
+  String get routesTabCommunity => 'Community';
+
+  @override
+  String get templatePublishMenu => 'Publish as template';
+
+  @override
+  String get templatePublishTitle => 'Publish as route template';
+
+  @override
+  String get templateRepublishTitle => 'Manage published template';
+
+  @override
+  String get templateSignInRequired =>
+      'Sign in with Google to publish, update, or remove your route templates.';
+
+  @override
+  String get templateSignInButton => 'Sign in with Google';
+
+  @override
+  String get templateTitleLabel => 'Route title';
+
+  @override
+  String get templateAreaLabel => 'Area (optional)';
+
+  @override
+  String get templateAreaHint => 'e.g. Uji, Kyoto';
+
+  @override
+  String get templateDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get templateDescriptionHint =>
+      'Tips on order, transit, or best time to visit';
+
+  @override
+  String get templateTitleRequired => 'Please enter a route title.';
+
+  @override
+  String templateAuthorBy(String author) {
+    return 'By $author';
+  }
+
+  @override
+  String get templateAnonymousAuthor => 'Pilgrim';
+
+  @override
+  String get templatePrivacyNote =>
+      'Only places, Anitabi frames, and shot spots are published. Dates, members, personal photos, and your email are never included.';
+
+  @override
+  String get templateCreditNote =>
+      'Includes Anitabi (CC BY-NC-SA 4.0) attribution automatically.';
+
+  @override
+  String templateSkippedSummary(int unpictured, int skipped) {
+    return '$unpictured spot-only · $skipped left out';
+  }
+
+  @override
+  String get templatePublishButton => 'Publish template';
+
+  @override
+  String get templatePublishing => 'Publishing…';
+
+  @override
+  String get templateRepublishButton => 'Publish update';
+
+  @override
+  String get templateUpdating => 'Updating…';
+
+  @override
+  String get templatePublishedHeading => 'Template published';
+
+  @override
+  String get templatePublishedMessage =>
+      'Anyone with this code or link can view and copy your route into their own trip.';
+
+  @override
+  String get templateUpdatedSnackbar => 'Template updated.';
+
+  @override
+  String get templateShareCodeLabel => 'Share code';
+
+  @override
+  String get templateCopyCode => 'Copy code';
+
+  @override
+  String get templateCodeCopied => 'Code copied.';
+
+  @override
+  String get templateOpenPage => 'Open template';
+
+  @override
+  String get templateUnpublish => 'Unpublish';
+
+  @override
+  String get templateUnpublishConfirmTitle => 'Unpublish this template?';
+
+  @override
+  String get templateUnpublishConfirmBody =>
+      'The share code and link will stop working. Trips people have already copied won\'t be affected.';
+
+  @override
+  String get templateUnpublishedSnackbar => 'Template unpublished.';
+
+  @override
+  String get templateEmptyTrip =>
+      'Add at least one place to this trip before publishing.';
+
+  @override
+  String templatePublishFailed(String error) {
+    return 'Couldn\'t publish template: $error';
+  }
+
+  @override
+  String templateUnpublishFailed(String error) {
+    return 'Couldn\'t unpublish template: $error';
+  }
+
+  @override
+  String get templateSearchHint => 'Search anime, area, title, or code';
+
+  @override
+  String get templateSortNewest => 'Newest';
+
+  @override
+  String get templateSortMostCopied => 'Most copied';
+
+  @override
+  String get templateFilterMine => 'Mine';
+
+  @override
+  String get templateOpenByCode => 'Open by code';
+
+  @override
+  String get templateOpenByCodeTitle => 'Open template by code';
+
+  @override
+  String get templateOpenByCodeHint => '6-letter code or /t/ link';
+
+  @override
+  String get templateInvalidCode => 'Enter a valid 6-character template code.';
+
+  @override
+  String get templateCommunityEmpty =>
+      'No community templates yet. Publish one from a trip\'s menu!';
+
+  @override
+  String get templateNoMatches => 'No templates match your search.';
+
+  @override
+  String get templateLoadFailed =>
+      'Couldn\'t load community templates. Check the connection and try again.';
+
+  @override
+  String templateCopyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count copies',
+      one: '1 copy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templateHiddenBadge => 'Hidden';
+
+  @override
+  String get templateHiddenNotice =>
+      'This template is hidden from public browsing by a moderator. You can still view, update, or unpublish it.';
+
+  @override
+  String get templateReport => 'Report template';
+
+  @override
+  String get templateReportTitle => 'Report template';
+
+  @override
+  String get templateReportReasonSpam => 'Spam or duplicate';
+
+  @override
+  String get templateReportReasonInaccurate => 'Inaccurate spots or info';
+
+  @override
+  String get templateReportReasonCopyright => 'Copyright or attribution issue';
+
+  @override
+  String get templateReportReasonInappropriate => 'Inappropriate content';
+
+  @override
+  String get templateReportReasonOther => 'Other';
+
+  @override
+  String get templateReportNoteLabel => 'Details (optional)';
+
+  @override
+  String get templateReportSubmit => 'Send report';
+
+  @override
+  String get templateReportSent =>
+      'Report sent. Thanks for helping keep routes reliable.';
+
+  @override
+  String templateReportFailed(String error) {
+    return 'Couldn\'t send report: $error';
+  }
+
+  @override
+  String get templateReportSignIn =>
+      'Sign in with Google to report a template.';
 }

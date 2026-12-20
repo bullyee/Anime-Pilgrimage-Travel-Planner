@@ -21,6 +21,8 @@ import '../../features/library/screens/library_screen.dart';
 import '../../features/library/screens/place_screen.dart';
 import '../../features/routes/models/example_route.dart' show exampleRouteRedirect;
 import '../../features/routes/screens/example_routes_screen.dart';
+import '../../features/templates/models/published_template.dart' show isTemplateCode;
+import '../../features/templates/screens/template_detail_screen.dart';
 import '../../features/sharing/invite_links.dart';
 import '../../features/sharing/screens/join_trip_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
@@ -195,13 +197,24 @@ GoRouter router(RouterRef ref) {
           invite: inviteFromQuery({'token': state.pathParameters['invite']!, 'code': state.pathParameters['invite']!}),
         ),
       ),
-      // Example routes: the list, and one route, which anyone can open and
-      // copy into a private trip (`trip-planner-2775c.web.app/t/<id>`).
-      GoRoute(path: '/t', builder: (context, state) => const ExampleRoutesScreen()),
+      // Example routes & community-published templates (`/t`, `/t/<id>` or `/t/<CODE>`).
+      GoRoute(
+        path: '/t',
+        builder: (context, state) => ExampleRoutesScreen(
+          initialTab: state.uri.queryParameters['tab'] == 'community' ? 1 : 0,
+        ),
+      ),
+      GoRoute(
+        path: '/templates',
+        redirect: (context, state) => '/t?tab=community',
+      ),
       GoRoute(
         path: '/t/:routeId',
         redirect: (context, state) => exampleRouteRedirect(state.pathParameters['routeId']),
-        builder: (context, state) => ExampleRouteScreen(routeId: state.pathParameters['routeId']!),
+        builder: (context, state) {
+          final id = state.pathParameters['routeId']!;
+          return isTemplateCode(id) ? TemplateDetailScreen(code: id) : ExampleRouteScreen(routeId: id);
+        },
       ),
       GoRoute(
         path: '/library/labels',

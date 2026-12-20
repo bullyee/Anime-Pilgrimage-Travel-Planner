@@ -952,4 +952,208 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'モデルコースを見る';
+
+  @override
+  String get routesTabOfficial => '公式';
+
+  @override
+  String get routesTabCommunity => 'コミュニティ';
+
+  @override
+  String get templatePublishMenu => 'テンプレートとして公開';
+
+  @override
+  String get templatePublishTitle => 'ルートテンプレートを公開';
+
+  @override
+  String get templateRepublishTitle => '公開中のテンプレートを管理';
+
+  @override
+  String get templateSignInRequired =>
+      'ルートテンプレートの公開・更新・非公開には Google ログインが必要です。';
+
+  @override
+  String get templateSignInButton => 'Google でログイン';
+
+  @override
+  String get templateTitleLabel => 'ルート名';
+
+  @override
+  String get templateAreaLabel => 'エリア（任意）';
+
+  @override
+  String get templateAreaHint => '例：京都府宇治市';
+
+  @override
+  String get templateDescriptionLabel => '説明（任意）';
+
+  @override
+  String get templateDescriptionHint => '回り方や移動手段、おすすめの時間帯など';
+
+  @override
+  String get templateTitleRequired => 'ルート名を入力してください。';
+
+  @override
+  String templateAuthorBy(String author) {
+    return '作成：$author';
+  }
+
+  @override
+  String get templateAnonymousAuthor => '巡礼者';
+
+  @override
+  String get templatePrivacyNote =>
+      '公開されるのはスポット・Anitabi 比較画像・撮影位置のみです。日程・メンバー・個人の写真・メールアドレスは含まれません。';
+
+  @override
+  String get templateCreditNote => 'Anitabi（CC BY-NC-SA 4.0）のクレジット表記が自動で付きます。';
+
+  @override
+  String templateSkippedSummary(int unpictured, int skipped) {
+    return '撮影位置のみ $unpictured 件 · 除外 $skipped 件';
+  }
+
+  @override
+  String get templatePublishButton => '公開する';
+
+  @override
+  String get templatePublishing => '公開中…';
+
+  @override
+  String get templateRepublishButton => '更新を公開';
+
+  @override
+  String get templateUpdating => '更新中…';
+
+  @override
+  String get templatePublishedHeading => 'テンプレートを公開しました';
+
+  @override
+  String get templatePublishedMessage =>
+      'このコードやリンクを知っている人なら誰でも閲覧し、自分の旅行にコピーできます。';
+
+  @override
+  String get templateUpdatedSnackbar => 'テンプレートを更新しました。';
+
+  @override
+  String get templateShareCodeLabel => '共有コード';
+
+  @override
+  String get templateCopyCode => 'コードをコピー';
+
+  @override
+  String get templateCodeCopied => 'コードをコピーしました。';
+
+  @override
+  String get templateOpenPage => 'テンプレートを開く';
+
+  @override
+  String get templateUnpublish => '公開を停止';
+
+  @override
+  String get templateUnpublishConfirmTitle => 'このテンプレートの公開を停止しますか？';
+
+  @override
+  String get templateUnpublishConfirmBody =>
+      '共有コードとリンクは無効になります。すでにコピーされた旅行には影響しません。';
+
+  @override
+  String get templateUnpublishedSnackbar => '公開を停止しました。';
+
+  @override
+  String get templateEmptyTrip => '公開する前にスポットを1件以上追加してください。';
+
+  @override
+  String templatePublishFailed(String error) {
+    return '公開できませんでした：$error';
+  }
+
+  @override
+  String templateUnpublishFailed(String error) {
+    return '公開を停止できませんでした：$error';
+  }
+
+  @override
+  String get templateSearchHint => '作品・エリア・タイトル・コードで検索';
+
+  @override
+  String get templateSortNewest => '新着';
+
+  @override
+  String get templateSortMostCopied => 'コピー数順';
+
+  @override
+  String get templateFilterMine => '自分の公開';
+
+  @override
+  String get templateOpenByCode => 'コードで開く';
+
+  @override
+  String get templateOpenByCodeTitle => 'コードでテンプレートを開く';
+
+  @override
+  String get templateOpenByCodeHint => '6桁コードまたは /t/ リンク';
+
+  @override
+  String get templateInvalidCode => '有効な6桁のコードを入力してください。';
+
+  @override
+  String get templateCommunityEmpty =>
+      'コミュニティのテンプレートはまだありません。旅行のメニューから公開してみましょう。';
+
+  @override
+  String get templateNoMatches => '条件に一致するテンプレートが見つかりません。';
+
+  @override
+  String get templateLoadFailed => 'コミュニティのテンプレートを読み込めませんでした。接続を確認して再試行してください。';
+
+  @override
+  String templateCopyCount(int count) {
+    return '$count 回コピー';
+  }
+
+  @override
+  String get templateHiddenBadge => '非表示';
+
+  @override
+  String get templateHiddenNotice =>
+      'このテンプレートはモデレーターにより非表示に設定されています。作成者は閲覧・更新・公開停止を行えます。';
+
+  @override
+  String get templateReport => '通報する';
+
+  @override
+  String get templateReportTitle => 'テンプレートを通報';
+
+  @override
+  String get templateReportReasonSpam => 'スパム・重複投稿';
+
+  @override
+  String get templateReportReasonInaccurate => 'スポットや情報が不正確';
+
+  @override
+  String get templateReportReasonCopyright => '著作権・クレジットの問題';
+
+  @override
+  String get templateReportReasonInappropriate => '不適切な内容';
+
+  @override
+  String get templateReportReasonOther => 'その他';
+
+  @override
+  String get templateReportNoteLabel => '詳細（任意）';
+
+  @override
+  String get templateReportSubmit => '通報を送信';
+
+  @override
+  String get templateReportSent => '通報を送信しました。ご協力ありがとうございます。';
+
+  @override
+  String templateReportFailed(String error) {
+    return '通報を送信できませんでした：$error';
+  }
+
+  @override
+  String get templateReportSignIn => 'テンプレートを通報するには Google ログインが必要です。';
 }
