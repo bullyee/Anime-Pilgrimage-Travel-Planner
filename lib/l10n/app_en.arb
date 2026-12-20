@@ -689,5 +689,184 @@
       }
     }
   },
-  "homeSeeRoutes": "See example routes"
+  "homeSeeRoutes": "See example routes",
+  "commonUndo": "Undo",
+  "homeFloatFrameTooltip": "Float a frame over any app",
+  "homeLoadTripsFailed": "Couldn't load your trips: {error}",
+  "@homeLoadTripsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLoadTripFailed": "Couldn't load the trip: {error}",
+  "@homeLoadTripFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTodayHeader": "TODAY · {date}",
+  "@homeTodayHeader": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDayOfTotal": "Day {day} of {total}",
+  "@homeDayOfTotal": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeVisitedCount": "{done} of {total} visited",
+  "@homeVisitedCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoDayToday": "No day of this trip falls on today.",
+  "homeNothingPlannedDay": "Nothing planned for Day {day}.",
+  "@homeNothingPlannedDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "homeShootWithoutPlan": "Shoot works without a plan too.",
+  "homeOpenPlan": "Open the plan",
+  "homePlanThisDay": "Plan this day",
+  "homeOpenMap": "Open map",
+  "homeEveryStopDone": "Every stop for today is done.",
+  "homeStopDoneSnack": "{name} done",
+  "@homeStopDoneSnack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNextStopTag": "{number} · NEXT",
+  "@homeNextStopTag": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTakePhoto": "Take photo",
+  "homeMarkDone": "Mark done",
+  "homeNextTripNoDates": "NEXT TRIP · NO DATES YET",
+  "homeRecentTripYesterday": "RECENT TRIP · YESTERDAY",
+  "homeRecentTripDaysAgo": "RECENT TRIP · {days} DAYS AGO",
+  "@homeRecentTripDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNextTripTomorrow": "NEXT TRIP · TOMORROW",
+  "homeNextTripInDays": "NEXT TRIP · IN {days} DAYS",
+  "@homeNextTripInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTripDayStopSummary": "{days, plural, =1{1 day} other{{days} days}} · {stops, plural, =1{1 stop} other{{stops} stops}}",
+  "@homeTripDayStopSummary": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "stops": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSingleDay": "Day {day}",
+  "@homeSingleDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDayRange": "Days {start}–{end}",
+  "@homeDayRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDaysNotPlanned": "{days} not planned",
+  "@homeDaysNotPlanned": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "homeViewTrip": "View trip",
+  "homeContinuePlanning": "Continue planning",
+  "homePlanPilgrimageTitle": "Plan a pilgrimage",
+  "homePlanPilgrimageBody": "Save the places from an anime to your library, then lay them out day by day.",
+  "homePlanTripButton": "Plan a trip",
+  "homeImportAnitabi": "Import from Anitabi",
+  "homePhotosToEditCount": "{count, plural, =1{1 photo to edit} other{{count} photos to edit}}",
+  "@homePhotosToEditCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePhotosToEditSubtitle": "Kept as shot on the spot",
+  "homeNearYouTitle": "Near you",
+  "homeNearShowPlaces": "Show library places near me",
+  "homeNearNoLocation": "Couldn't find where you are.",
+  "homeNearTryAgain": "Try again",
+  "homeNearEmpty": "Nothing from your library within 3 km.",
+  "homeNearTakePhotoTooltip": "Take photo here",
+  "photosDayToday": "Today",
+  "photosDayYesterday": "Yesterday",
+  "photosSemanticFallback": "A photo",
+  "photosSemanticEdited": "edited",
+  "photosSemanticToEdit": "to edit",
+  "photoTitleFallback": "Photo",
+  "photoLoadFailed": "Couldn't load the photo: {error}",
+  "@photoLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "photoDeleted": "This photo was deleted.",
+  "photoPanelEdited": "Edited",
+  "photoPanelYourShot": "Your shot",
+  "photoPanelFrame": "The frame",
+  "photoDetailKeptAsIs": "kept as it is",
+  "photoOpenPlace": "Open the place",
+  "photoEdit": "Edit"
 }

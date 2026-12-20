@@ -952,4 +952,201 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'モデルコースを見る';
+
+  @override
+  String get commonUndo => '元に戻す';
+
+  @override
+  String get homeFloatFrameTooltip => '他のアプリ上に比較画像をフローティング表示';
+
+  @override
+  String homeLoadTripsFailed(String error) {
+    return '旅行を読み込めませんでした：$error';
+  }
+
+  @override
+  String homeLoadTripFailed(String error) {
+    return 'この旅行を読み込めませんでした：$error';
+  }
+
+  @override
+  String homeTodayHeader(String date) {
+    return '今日 · $date';
+  }
+
+  @override
+  String homeDayOfTotal(int day, int total) {
+    return '$day日目／全$total日';
+  }
+
+  @override
+  String homeVisitedCount(int done, int total) {
+    return '$done／$total 件訪問済み';
+  }
+
+  @override
+  String get homeNoDayToday => 'この旅行には今日の日程がありません。';
+
+  @override
+  String homeNothingPlannedDay(int day) {
+    return '$day日目の予定はまだありません。';
+  }
+
+  @override
+  String get homeShootWithoutPlan => '予定がなくてもそのまま撮影できます。';
+
+  @override
+  String get homeOpenPlan => 'プランを開く';
+
+  @override
+  String get homePlanThisDay => 'この日を計画する';
+
+  @override
+  String get homeOpenMap => '地図を開く';
+
+  @override
+  String get homeEveryStopDone => '今日のスポットはすべて完了しました。';
+
+  @override
+  String homeStopDoneSnack(String name) {
+    return '「$name」を完了にしました';
+  }
+
+  @override
+  String homeNextStopTag(int number) {
+    return '$number · 次';
+  }
+
+  @override
+  String get homeTakePhoto => '写真を撮る';
+
+  @override
+  String get homeMarkDone => '完了にする';
+
+  @override
+  String get homeNextTripNoDates => '次の旅行 · 日程未定';
+
+  @override
+  String get homeRecentTripYesterday => '最近の旅行 · 昨日';
+
+  @override
+  String homeRecentTripDaysAgo(int days) {
+    return '最近の旅行 · $days日前';
+  }
+
+  @override
+  String get homeNextTripTomorrow => '次の旅行 · 明日';
+
+  @override
+  String homeNextTripInDays(int days) {
+    return '次の旅行 · あと$days日';
+  }
+
+  @override
+  String homeTripDayStopSummary(int days, int stops) {
+    return '$days日間 · $stopsスポット';
+  }
+
+  @override
+  String homeSingleDay(int day) {
+    return '$day日目';
+  }
+
+  @override
+  String homeDayRange(int start, int end) {
+    return '$start〜$end日目';
+  }
+
+  @override
+  String homeDaysNotPlanned(String days) {
+    return '$daysは未計画';
+  }
+
+  @override
+  String get homeViewTrip => '旅行を見る';
+
+  @override
+  String get homeContinuePlanning => '計画を続ける';
+
+  @override
+  String get homePlanPilgrimageTitle => '聖地巡礼を計画しよう';
+
+  @override
+  String get homePlanPilgrimageBody => 'アニメのスポットをライブラリに保存して、日ごとのルートを組めます。';
+
+  @override
+  String get homePlanTripButton => '旅行を計画';
+
+  @override
+  String get homeImportAnitabi => 'Anitabi からインポート';
+
+  @override
+  String homePhotosToEditCount(int count) {
+    return '未編集の写真 $count 枚';
+  }
+
+  @override
+  String get homePhotosToEditSubtitle => '現地でそのまま保存した写真';
+
+  @override
+  String get homeNearYouTitle => '近くのスポット';
+
+  @override
+  String get homeNearShowPlaces => '近くのライブラリのスポットを表示';
+
+  @override
+  String get homeNearNoLocation => '現在地を取得できませんでした。';
+
+  @override
+  String get homeNearTryAgain => '再試行';
+
+  @override
+  String get homeNearEmpty => '3 km 以内にライブラリのスポットはありません。';
+
+  @override
+  String get homeNearTakePhotoTooltip => 'ここで写真を撮る';
+
+  @override
+  String get photosDayToday => '今日';
+
+  @override
+  String get photosDayYesterday => '昨日';
+
+  @override
+  String get photosSemanticFallback => '写真';
+
+  @override
+  String get photosSemanticEdited => '編集済み';
+
+  @override
+  String get photosSemanticToEdit => '未編集';
+
+  @override
+  String get photoTitleFallback => '写真';
+
+  @override
+  String photoLoadFailed(String error) {
+    return '写真を読み込めませんでした：$error';
+  }
+
+  @override
+  String get photoDeleted => 'この写真は削除されました。';
+
+  @override
+  String get photoPanelEdited => '編集済み';
+
+  @override
+  String get photoPanelYourShot => '撮影した写真';
+
+  @override
+  String get photoPanelFrame => '比較画像';
+
+  @override
+  String get photoDetailKeptAsIs => 'そのまま保存';
+
+  @override
+  String get photoOpenPlace => 'スポットを開く';
+
+  @override
+  String get photoEdit => '編集';
 }

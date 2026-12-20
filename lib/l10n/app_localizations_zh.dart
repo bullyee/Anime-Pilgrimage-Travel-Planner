@@ -948,6 +948,203 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get commonUndo => '復原';
+
+  @override
+  String get homeFloatFrameTooltip => '在其他應用程式上懸浮顯示參考圖';
+
+  @override
+  String homeLoadTripsFailed(String error) {
+    return '無法載入行程：$error';
+  }
+
+  @override
+  String homeLoadTripFailed(String error) {
+    return '無法載入這趟行程：$error';
+  }
+
+  @override
+  String homeTodayHeader(String date) {
+    return '今天 · $date';
+  }
+
+  @override
+  String homeDayOfTotal(int day, int total) {
+    return '第 $day 天／共 $total 天';
+  }
+
+  @override
+  String homeVisitedCount(int done, int total) {
+    return '已造訪 $done／$total';
+  }
+
+  @override
+  String get homeNoDayToday => '這趟行程今天沒有排定日程。';
+
+  @override
+  String homeNothingPlannedDay(int day) {
+    return '第 $day 天尚未安排行程。';
+  }
+
+  @override
+  String get homeShootWithoutPlan => '沒有排行程也可以直接拍攝。';
+
+  @override
+  String get homeOpenPlan => '開啟行程表';
+
+  @override
+  String get homePlanThisDay => '規劃這一天';
+
+  @override
+  String get homeOpenMap => '開啟地圖';
+
+  @override
+  String get homeEveryStopDone => '今天的景點已全部完成。';
+
+  @override
+  String homeStopDoneSnack(String name) {
+    return '已完成「$name」';
+  }
+
+  @override
+  String homeNextStopTag(int number) {
+    return '$number · 下一站';
+  }
+
+  @override
+  String get homeTakePhoto => '拍照';
+
+  @override
+  String get homeMarkDone => '標記完成';
+
+  @override
+  String get homeNextTripNoDates => '下一趟行程 · 尚未設定日期';
+
+  @override
+  String get homeRecentTripYesterday => '近期行程 · 昨天';
+
+  @override
+  String homeRecentTripDaysAgo(int days) {
+    return '近期行程 · $days 天前';
+  }
+
+  @override
+  String get homeNextTripTomorrow => '下一趟行程 · 明天';
+
+  @override
+  String homeNextTripInDays(int days) {
+    return '下一趟行程 · $days 天後';
+  }
+
+  @override
+  String homeTripDayStopSummary(int days, int stops) {
+    return '$days 天 · $stops 個景點';
+  }
+
+  @override
+  String homeSingleDay(int day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String homeDayRange(int start, int end) {
+    return '第 $start–$end 天';
+  }
+
+  @override
+  String homeDaysNotPlanned(String days) {
+    return '$days 尚未規劃';
+  }
+
+  @override
+  String get homeViewTrip => '檢視行程';
+
+  @override
+  String get homeContinuePlanning => '繼續規劃';
+
+  @override
+  String get homePlanPilgrimageTitle => '規劃聖地巡禮';
+
+  @override
+  String get homePlanPilgrimageBody => '把動畫景點收進你的景點庫，再逐日安排行程。';
+
+  @override
+  String get homePlanTripButton => '建立行程';
+
+  @override
+  String get homeImportAnitabi => '從 Anitabi 匯入';
+
+  @override
+  String homePhotosToEditCount(int count) {
+    return '$count 張相片待編輯';
+  }
+
+  @override
+  String get homePhotosToEditSubtitle => '於現場直接保留的原圖';
+
+  @override
+  String get homeNearYouTitle => '附近景點';
+
+  @override
+  String get homeNearShowPlaces => '顯示附近的景點庫地點';
+
+  @override
+  String get homeNearNoLocation => '無法取得你的目前位置。';
+
+  @override
+  String get homeNearTryAgain => '重試';
+
+  @override
+  String get homeNearEmpty => '3 公里內沒有景點庫中的地點。';
+
+  @override
+  String get homeNearTakePhotoTooltip => '在這裡拍照';
+
+  @override
+  String get photosDayToday => '今天';
+
+  @override
+  String get photosDayYesterday => '昨天';
+
+  @override
+  String get photosSemanticFallback => '一張相片';
+
+  @override
+  String get photosSemanticEdited => '已編輯';
+
+  @override
+  String get photosSemanticToEdit => '待編輯';
+
+  @override
+  String get photoTitleFallback => '相片';
+
+  @override
+  String photoLoadFailed(String error) {
+    return '無法載入這張相片：$error';
+  }
+
+  @override
+  String get photoDeleted => '這張相片已被刪除。';
+
+  @override
+  String get photoPanelEdited => '已編輯';
+
+  @override
+  String get photoPanelYourShot => '你的拍攝';
+
+  @override
+  String get photoPanelFrame => '參考分鏡';
+
+  @override
+  String get photoDetailKeptAsIs => '保留原圖';
+
+  @override
+  String get photoOpenPlace => '開啟景點頁';
+
+  @override
+  String get photoEdit => '編輯';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1894,4 +2091,201 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get commonUndo => '復原';
+
+  @override
+  String get homeFloatFrameTooltip => '在其他應用程式上懸浮顯示參考圖';
+
+  @override
+  String homeLoadTripsFailed(String error) {
+    return '無法載入行程：$error';
+  }
+
+  @override
+  String homeLoadTripFailed(String error) {
+    return '無法載入這趟行程：$error';
+  }
+
+  @override
+  String homeTodayHeader(String date) {
+    return '今天 · $date';
+  }
+
+  @override
+  String homeDayOfTotal(int day, int total) {
+    return '第 $day 天／共 $total 天';
+  }
+
+  @override
+  String homeVisitedCount(int done, int total) {
+    return '已造訪 $done／$total';
+  }
+
+  @override
+  String get homeNoDayToday => '這趟行程今天沒有排定日程。';
+
+  @override
+  String homeNothingPlannedDay(int day) {
+    return '第 $day 天尚未安排行程。';
+  }
+
+  @override
+  String get homeShootWithoutPlan => '沒有排行程也可以直接拍攝。';
+
+  @override
+  String get homeOpenPlan => '開啟行程表';
+
+  @override
+  String get homePlanThisDay => '規劃這一天';
+
+  @override
+  String get homeOpenMap => '開啟地圖';
+
+  @override
+  String get homeEveryStopDone => '今天的景點已全部完成。';
+
+  @override
+  String homeStopDoneSnack(String name) {
+    return '已完成「$name」';
+  }
+
+  @override
+  String homeNextStopTag(int number) {
+    return '$number · 下一站';
+  }
+
+  @override
+  String get homeTakePhoto => '拍照';
+
+  @override
+  String get homeMarkDone => '標記完成';
+
+  @override
+  String get homeNextTripNoDates => '下一趟行程 · 尚未設定日期';
+
+  @override
+  String get homeRecentTripYesterday => '近期行程 · 昨天';
+
+  @override
+  String homeRecentTripDaysAgo(int days) {
+    return '近期行程 · $days 天前';
+  }
+
+  @override
+  String get homeNextTripTomorrow => '下一趟行程 · 明天';
+
+  @override
+  String homeNextTripInDays(int days) {
+    return '下一趟行程 · $days 天後';
+  }
+
+  @override
+  String homeTripDayStopSummary(int days, int stops) {
+    return '$days 天 · $stops 個景點';
+  }
+
+  @override
+  String homeSingleDay(int day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String homeDayRange(int start, int end) {
+    return '第 $start–$end 天';
+  }
+
+  @override
+  String homeDaysNotPlanned(String days) {
+    return '$days 尚未規劃';
+  }
+
+  @override
+  String get homeViewTrip => '檢視行程';
+
+  @override
+  String get homeContinuePlanning => '繼續規劃';
+
+  @override
+  String get homePlanPilgrimageTitle => '規劃聖地巡禮';
+
+  @override
+  String get homePlanPilgrimageBody => '把動畫景點收進你的景點庫，再逐日安排行程。';
+
+  @override
+  String get homePlanTripButton => '建立行程';
+
+  @override
+  String get homeImportAnitabi => '從 Anitabi 匯入';
+
+  @override
+  String homePhotosToEditCount(int count) {
+    return '$count 張相片待編輯';
+  }
+
+  @override
+  String get homePhotosToEditSubtitle => '於現場直接保留的原圖';
+
+  @override
+  String get homeNearYouTitle => '附近景點';
+
+  @override
+  String get homeNearShowPlaces => '顯示附近的景點庫地點';
+
+  @override
+  String get homeNearNoLocation => '無法取得你的目前位置。';
+
+  @override
+  String get homeNearTryAgain => '重試';
+
+  @override
+  String get homeNearEmpty => '3 公里內沒有景點庫中的地點。';
+
+  @override
+  String get homeNearTakePhotoTooltip => '在這裡拍照';
+
+  @override
+  String get photosDayToday => '今天';
+
+  @override
+  String get photosDayYesterday => '昨天';
+
+  @override
+  String get photosSemanticFallback => '一張相片';
+
+  @override
+  String get photosSemanticEdited => '已編輯';
+
+  @override
+  String get photosSemanticToEdit => '待編輯';
+
+  @override
+  String get photoTitleFallback => '相片';
+
+  @override
+  String photoLoadFailed(String error) {
+    return '無法載入這張相片：$error';
+  }
+
+  @override
+  String get photoDeleted => '這張相片已被刪除。';
+
+  @override
+  String get photoPanelEdited => '已編輯';
+
+  @override
+  String get photoPanelYourShot => '你的拍攝';
+
+  @override
+  String get photoPanelFrame => '參考分鏡';
+
+  @override
+  String get photoDetailKeptAsIs => '保留原圖';
+
+  @override
+  String get photoOpenPlace => '開啟景點頁';
+
+  @override
+  String get photoEdit => '編輯';
 }

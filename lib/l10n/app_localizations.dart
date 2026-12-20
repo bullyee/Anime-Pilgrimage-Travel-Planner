@@ -1576,6 +1576,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See example routes'**
   String get homeSeeRoutes;
+
+  /// No description provided for @commonUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
+  /// No description provided for @homeFloatFrameTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Float a frame over any app'**
+  String get homeFloatFrameTooltip;
+
+  /// No description provided for @homeLoadTripsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your trips: {error}'**
+  String homeLoadTripsFailed(String error);
+
+  /// No description provided for @homeLoadTripFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the trip: {error}'**
+  String homeLoadTripFailed(String error);
+
+  /// No description provided for @homeTodayHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY · {date}'**
+  String homeTodayHeader(String date);
+
+  /// No description provided for @homeDayOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of {total}'**
+  String homeDayOfTotal(int day, int total);
+
+  /// No description provided for @homeVisitedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} visited'**
+  String homeVisitedCount(int done, int total);
+
+  /// No description provided for @homeNoDayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No day of this trip falls on today.'**
+  String get homeNoDayToday;
+
+  /// No description provided for @homeNothingPlannedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for Day {day}.'**
+  String homeNothingPlannedDay(int day);
+
+  /// No description provided for @homeShootWithoutPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot works without a plan too.'**
+  String get homeShootWithoutPlan;
+
+  /// No description provided for @homeOpenPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the plan'**
+  String get homeOpenPlan;
+
+  /// No description provided for @homePlanThisDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan this day'**
+  String get homePlanThisDay;
+
+  /// No description provided for @homeOpenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open map'**
+  String get homeOpenMap;
+
+  /// No description provided for @homeEveryStopDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every stop for today is done.'**
+  String get homeEveryStopDone;
+
+  /// No description provided for @homeStopDoneSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} done'**
+  String homeStopDoneSnack(String name);
+
+  /// No description provided for @homeNextStopTag.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} · NEXT'**
+  String homeNextStopTag(int number);
+
+  /// No description provided for @homeTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get homeTakePhoto;
+
+  /// No description provided for @homeMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get homeMarkDone;
+
+  /// No description provided for @homeNextTripNoDates.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT TRIP · NO DATES YET'**
+  String get homeNextTripNoDates;
+
+  /// No description provided for @homeRecentTripYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'RECENT TRIP · YESTERDAY'**
+  String get homeRecentTripYesterday;
+
+  /// No description provided for @homeRecentTripDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'RECENT TRIP · {days} DAYS AGO'**
+  String homeRecentTripDaysAgo(int days);
+
+  /// No description provided for @homeNextTripTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT TRIP · TOMORROW'**
+  String get homeNextTripTomorrow;
+
+  /// No description provided for @homeNextTripInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT TRIP · IN {days} DAYS'**
+  String homeNextTripInDays(int days);
+
+  /// No description provided for @homeTripDayStopSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day} other{{days} days}} · {stops, plural, =1{1 stop} other{{stops} stops}}'**
+  String homeTripDayStopSummary(int days, int stops);
+
+  /// No description provided for @homeSingleDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String homeSingleDay(int day);
+
+  /// No description provided for @homeDayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Days {start}–{end}'**
+  String homeDayRange(int start, int end);
+
+  /// No description provided for @homeDaysNotPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} not planned'**
+  String homeDaysNotPlanned(String days);
+
+  /// No description provided for @homeViewTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'View trip'**
+  String get homeViewTrip;
+
+  /// No description provided for @homeContinuePlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue planning'**
+  String get homeContinuePlanning;
+
+  /// No description provided for @homePlanPilgrimageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a pilgrimage'**
+  String get homePlanPilgrimageTitle;
+
+  /// No description provided for @homePlanPilgrimageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the places from an anime to your library, then lay them out day by day.'**
+  String get homePlanPilgrimageBody;
+
+  /// No description provided for @homePlanTripButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a trip'**
+  String get homePlanTripButton;
+
+  /// No description provided for @homeImportAnitabi.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Anitabi'**
+  String get homeImportAnitabi;
+
+  /// No description provided for @homePhotosToEditCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo to edit} other{{count} photos to edit}}'**
+  String homePhotosToEditCount(int count);
+
+  /// No description provided for @homePhotosToEditSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept as shot on the spot'**
+  String get homePhotosToEditSubtitle;
+
+  /// No description provided for @homeNearYouTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Near you'**
+  String get homeNearYouTitle;
+
+  /// No description provided for @homeNearShowPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Show library places near me'**
+  String get homeNearShowPlaces;
+
+  /// No description provided for @homeNearNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t find where you are.'**
+  String get homeNearNoLocation;
+
+  /// No description provided for @homeNearTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get homeNearTryAgain;
+
+  /// No description provided for @homeNearEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing from your library within 3 km.'**
+  String get homeNearEmpty;
+
+  /// No description provided for @homeNearTakePhotoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo here'**
+  String get homeNearTakePhotoTooltip;
+
+  /// No description provided for @photosDayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get photosDayToday;
+
+  /// No description provided for @photosDayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get photosDayYesterday;
+
+  /// No description provided for @photosSemanticFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo'**
+  String get photosSemanticFallback;
+
+  /// No description provided for @photosSemanticEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get photosSemanticEdited;
+
+  /// No description provided for @photosSemanticToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'to edit'**
+  String get photosSemanticToEdit;
+
+  /// No description provided for @photoTitleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photoTitleFallback;
+
+  /// No description provided for @photoLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the photo: {error}'**
+  String photoLoadFailed(String error);
+
+  /// No description provided for @photoDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo was deleted.'**
+  String get photoDeleted;
+
+  /// No description provided for @photoPanelEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get photoPanelEdited;
+
+  /// No description provided for @photoPanelYourShot.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shot'**
+  String get photoPanelYourShot;
+
+  /// No description provided for @photoPanelFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'The frame'**
+  String get photoPanelFrame;
+
+  /// No description provided for @photoDetailKeptAsIs.
+  ///
+  /// In en, this message translates to:
+  /// **'kept as it is'**
+  String get photoDetailKeptAsIs;
+
+  /// No description provided for @photoOpenPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the place'**
+  String get photoOpenPlace;
+
+  /// No description provided for @photoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get photoEdit;
 }
 
 class _AppLocalizationsDelegate
