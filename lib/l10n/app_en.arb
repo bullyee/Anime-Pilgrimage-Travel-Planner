@@ -796,5 +796,19 @@
       }
     }
   },
-  "templateReportSignIn": "Sign in with Google to report a template."
+  "templateReportSignIn": "Sign in with Google to report a template.",
+  "templateCoverLabel": "Cover frame",
+  "templatePreviewHeading": "Route preview",
+  "templatePreviewMore": "+{count} more places",
+  "@templatePreviewMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeWebBannerTitle": "Plan it in the Trip Planner app",
+  "routeWebBannerBody": "Copy this route offline, line up anime frames with the camera, and share trips with friends.",
+  "routeWebOpenInApp": "Open in app",
+  "routeWebGetApp": "Get the app"
 }

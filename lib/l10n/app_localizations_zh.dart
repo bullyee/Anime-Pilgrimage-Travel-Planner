@@ -1147,6 +1147,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get templateReportSignIn => '请先登录 Google 账号才能举报模板。';
+
+  @override
+  String get templateCoverLabel => '封面参考图';
+
+  @override
+  String get templatePreviewHeading => '路线预览';
+
+  @override
+  String templatePreviewMore(int count) {
+    return '还有 $count 个地点';
+  }
+
+  @override
+  String get routeWebBannerTitle => '用 Trip Planner App 带这条路线出发';
+
+  @override
+  String get routeWebBannerBody => '可离线复制行程、用相机叠图重现名场面，也能与旅伴共享路线。';
+
+  @override
+  String get routeWebOpenInApp => '在 App 中打开';
+
+  @override
+  String get routeWebGetApp => '获取 App';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2292,4 +2315,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get templateReportSignIn => '請先登入 Google 帳號才能檢舉模板。';
+
+  @override
+  String get templateCoverLabel => '封面參考圖';
+
+  @override
+  String get templatePreviewHeading => '路線預覽';
+
+  @override
+  String templatePreviewMore(int count) {
+    return '還有 $count 個地點';
+  }
+
+  @override
+  String get routeWebBannerTitle => '用 Trip Planner App 帶這條路線出發';
+
+  @override
+  String get routeWebBannerBody => '可離線複製行程、用相機疊圖重現名場面，也能與旅伴共享路線。';
+
+  @override
+  String get routeWebOpenInApp => '在 App 中開啟';
+
+  @override
+  String get routeWebGetApp => '取得 App';
 }

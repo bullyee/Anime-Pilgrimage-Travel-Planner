@@ -8,6 +8,7 @@ import '../../../core/database/database.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../library/widgets/place_page_parts.dart' show FrameImage;
 import '../../planner/models/planner_view.dart';
 import '../../routes/models/example_route.dart';
 import '../../routes/services/example_route_service.dart';
@@ -50,6 +51,8 @@ class _PublishTemplateSheetState extends ConsumerState<PublishTemplateSheet> {
 
   ExampleRouteExport? _export;
   PublishedTemplate? _published;
+  List<String> _coverCandidates = const [];
+  String? _selectedCover;
   bool _justPublished = false;
 
   @override
@@ -114,12 +117,18 @@ class _PublishTemplateSheetState extends ConsumerState<PublishTemplateSheet> {
       }
 
       if (!mounted) return;
+      final candidates = templateCoverCandidates(export.route);
+      final initialCover = (existing?.coverUrl != null && candidates.contains(existing!.coverUrl))
+          ? existing.coverUrl
+          : candidates.firstOrNull;
       _titleController.text = existing?.title ?? widget.trip.title;
       _areaController.text = existing?.area ?? topArea ?? '';
       _descController.text = existing?.description ?? widget.trip.description ?? '';
       setState(() {
         _export = export;
         _published = existing;
+        _coverCandidates = candidates;
+        _selectedCover = initialCover;
         _loading = false;
         _initializedForUid = true;
       });
@@ -206,6 +215,7 @@ class _PublishTemplateSheetState extends ConsumerState<PublishTemplateSheet> {
               sourceTripHash: hash,
               route: updatedRoute,
               area: rawArea.isEmpty ? null : rawArea,
+              coverUrl: _selectedCover,
             )
           : await repo.republishTemplate(
               code: existing.code,
@@ -214,6 +224,7 @@ class _PublishTemplateSheetState extends ConsumerState<PublishTemplateSheet> {
               sourceTripHash: hash,
               route: updatedRoute,
               area: rawArea.isEmpty ? null : rawArea,
+              coverUrl: _selectedCover,
               existing: existing,
             );
       ref.invalidate(publishedTemplatesProvider);
@@ -456,6 +467,65 @@ class _PublishTemplateSheetState extends ConsumerState<PublishTemplateSheet> {
             counterText: '',
           ),
         ),
+        if (_coverCandidates.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Text(
+            l10n.templateCoverLabel,
+            style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 76,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _coverCandidates.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final url = _coverCandidates[index];
+                final selected = url == _selectedCover;
+                return InkWell(
+                  key: ValueKey('templateCoverChoice:$index'),
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: _busy ? null : () => setState(() => _selectedCover = url),
+                  child: Container(
+                    width: 120,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: selected ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
+                        width: selected ? 2.5 : 1,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        FrameImage(
+                          frame: NewReferenceImage(
+                            id: 'tpl-pick:$index',
+                            remoteUrl: url,
+                            createdAt: DateTime(2026),
+                          ),
+                          cacheWidth: 320,
+                        ),
+                        if (selected)
+                          Positioned(
+                            right: 4,
+                            top: 4,
+                            child: CircleAvatar(
+                              radius: 10,
+                              backgroundColor: theme.colorScheme.primary,
+                              child: Icon(Icons.check, size: 13, color: theme.colorScheme.onPrimary),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
         if (export != null) ...[
           const SizedBox(height: 12),
           Text(
@@ -467,6 +537,10 @@ class _PublishTemplateSheetState extends ConsumerState<PublishTemplateSheet> {
               l10n.templateSkippedSummary(export.framesWithoutPicture, export.skippedFrames),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
+          if (export.route.groups.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _RoutePreviewBox(route: export.route),
+          ],
         ],
         const SizedBox(height: 10),
         Text(
@@ -519,6 +593,65 @@ class _PublishTemplateSheetState extends ConsumerState<PublishTemplateSheet> {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _RoutePreviewBox extends StatelessWidget {
+  final ExampleRoute route;
+
+  const _RoutePreviewBox({required this.route});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final entries = <String>[];
+    var totalPlaces = 0;
+    for (var gi = 0; gi < route.groups.length; gi++) {
+      final group = route.groups[gi];
+      final groupTitle = group.title ?? l10n.placeDayN(gi + 1);
+      for (final place in group.places) {
+        totalPlaces++;
+        if (entries.length < 6) {
+          entries.add('$groupTitle · ${place.name}');
+        }
+      }
+    }
+    final remaining = totalPlaces - entries.length;
+    return Container(
+      key: const Key('templateRoutePreview'),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.templatePreviewHeading,
+            style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          for (final line in entries)
+            Text(
+              '• $line',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
+          if (remaining > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                l10n.templatePreviewMore(remaining),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

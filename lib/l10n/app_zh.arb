@@ -307,5 +307,12 @@
   "templateReportSubmit": "提交举报",
   "templateReportSent": "已提交举报，感谢协助维护路线质量。",
   "templateReportFailed": "无法提交举报：{error}",
-  "templateReportSignIn": "请先登录 Google 账号才能举报模板。"
+  "templateReportSignIn": "请先登录 Google 账号才能举报模板。",
+  "templateCoverLabel": "封面参考图",
+  "templatePreviewHeading": "路线预览",
+  "templatePreviewMore": "还有 {count} 个地点",
+  "routeWebBannerTitle": "用 Trip Planner App 带这条路线出发",
+  "routeWebBannerBody": "可离线复制行程、用相机叠图重现名场面，也能与旅伴共享路线。",
+  "routeWebOpenInApp": "在 App 中打开",
+  "routeWebGetApp": "获取 App"
 }

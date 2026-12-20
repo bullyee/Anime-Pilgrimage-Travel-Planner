@@ -307,5 +307,12 @@
   "templateReportSubmit": "送出檢舉",
   "templateReportSent": "已送出檢舉，感謝協助維護路線品質。",
   "templateReportFailed": "無法送出檢舉：{error}",
-  "templateReportSignIn": "請先登入 Google 帳號才能檢舉模板。"
+  "templateReportSignIn": "請先登入 Google 帳號才能檢舉模板。",
+  "templateCoverLabel": "封面參考圖",
+  "templatePreviewHeading": "路線預覽",
+  "templatePreviewMore": "還有 {count} 個地點",
+  "routeWebBannerTitle": "用 Trip Planner App 帶這條路線出發",
+  "routeWebBannerBody": "可離線複製行程、用相機疊圖重現名場面，也能與旅伴共享路線。",
+  "routeWebOpenInApp": "在 App 中開啟",
+  "routeWebGetApp": "取得 App"
 }

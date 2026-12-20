@@ -1948,6 +1948,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in with Google to report a template.'**
   String get templateReportSignIn;
+
+  /// No description provided for @templateCoverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover frame'**
+  String get templateCoverLabel;
+
+  /// No description provided for @templatePreviewHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Route preview'**
+  String get templatePreviewHeading;
+
+  /// No description provided for @templatePreviewMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more places'**
+  String templatePreviewMore(int count);
+
+  /// No description provided for @routeWebBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan it in the Trip Planner app'**
+  String get routeWebBannerTitle;
+
+  /// No description provided for @routeWebBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this route offline, line up anime frames with the camera, and share trips with friends.'**
+  String get routeWebBannerBody;
+
+  /// No description provided for @routeWebOpenInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in app'**
+  String get routeWebOpenInApp;
+
+  /// No description provided for @routeWebGetApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the app'**
+  String get routeWebGetApp;
 }
 
 class _AppLocalizationsDelegate

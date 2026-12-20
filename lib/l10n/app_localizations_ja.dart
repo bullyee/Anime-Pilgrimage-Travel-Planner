@@ -1156,4 +1156,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get templateReportSignIn => 'テンプレートを通報するには Google ログインが必要です。';
+
+  @override
+  String get templateCoverLabel => 'カバー画像';
+
+  @override
+  String get templatePreviewHeading => 'ルートプレビュー';
+
+  @override
+  String templatePreviewMore(int count) {
+    return 'ほか $count か所';
+  }
+
+  @override
+  String get routeWebBannerTitle => 'Trip Planner アプリで巡礼に出かけよう';
+
+  @override
+  String get routeWebBannerBody => 'ルートをオフラインでコピーし、カメラの重ね合わせで名場面を再現できます。';
+
+  @override
+  String get routeWebOpenInApp => 'アプリで開く';
+
+  @override
+  String get routeWebGetApp => 'アプリを入手';
 }

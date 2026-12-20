@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/browser_info.dart';
+import '../routes/providers/example_routes_providers.dart' show exampleRouteLink;
 import 'invite_links.dart';
 
 /// Where the Android app is downloaded: each release carries its APK.
@@ -49,6 +50,15 @@ bool isInAppBrowserUserAgent(String userAgent) {
 String openInAppUrl(String token) {
   final link = Uri.parse(inviteLink(token));
   return 'intent://${link.host}${link.path}?${link.query}'
+      '#Intent;scheme=https;package=$androidAppPackage;'
+      'S.browser_fallback_url=${Uri.encodeComponent(apkReleasesUrl)};end';
+}
+
+/// The link that opens an example route or published template (`/t/<idOrCode>`)
+/// in the Android app from a browser, falling back to the releases page.
+String openRouteInAppUrl(String idOrCode) {
+  final link = Uri.parse(exampleRouteLink(idOrCode));
+  return 'intent://${link.host}${link.path}'
       '#Intent;scheme=https;package=$androidAppPackage;'
       'S.browser_fallback_url=${Uri.encodeComponent(apkReleasesUrl)};end';
 }

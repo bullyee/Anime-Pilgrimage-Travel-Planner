@@ -19,6 +19,7 @@ import '../../trip/providers/trip_providers.dart';
 import '../models/example_route.dart';
 import '../providers/example_routes_providers.dart';
 import '../services/example_route_service.dart';
+import '../widgets/web_route_app_banner.dart';
 
 /// A route frame as the app's frame widget takes it: its picture's link.
 NewReferenceImage _frameOf(String key, RouteFrame f) =>
@@ -294,6 +295,7 @@ class _ExampleRouteScreenState extends ConsumerState<ExampleRouteScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+            WebRouteAppBanner(routeId: route.id),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Column(

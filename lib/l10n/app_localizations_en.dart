@@ -1219,4 +1219,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get templateReportSignIn =>
       'Sign in with Google to report a template.';
+
+  @override
+  String get templateCoverLabel => 'Cover frame';
+
+  @override
+  String get templatePreviewHeading => 'Route preview';
+
+  @override
+  String templatePreviewMore(int count) {
+    return '+$count more places';
+  }
+
+  @override
+  String get routeWebBannerTitle => 'Plan it in the Trip Planner app';
+
+  @override
+  String get routeWebBannerBody =>
+      'Copy this route offline, line up anime frames with the camera, and share trips with friends.';
+
+  @override
+  String get routeWebOpenInApp => 'Open in app';
+
+  @override
+  String get routeWebGetApp => 'Get the app';
 }

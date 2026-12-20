@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_planner/features/routes/models/example_route.dart';
+import 'package:trip_planner/features/routes/route_page_html.dart';
+import 'package:trip_planner/features/sharing/web_join_help.dart';
 import 'package:trip_planner/features/templates/models/published_template.dart';
 
 void main() {
@@ -208,6 +210,91 @@ void main() {
         filterAndSortTemplates(list, query: 'aaaaaa', sort: TemplateSortOrder.newest).map((t) => t.code),
         ['AAAAAA'],
       );
+    });
+  });
+
+  group('cover candidates, web intent & OpenGraph deduplication', () {
+    test('templateCoverCandidates deduplicates and filters to allowed Anitabi hosts', () {
+      const route = ExampleRoute(
+        id: 'k7mn2p',
+        title: 'Test',
+        groups: [
+          RouteGroup(
+            places: [
+              RoutePlace(
+                name: 'P1',
+                lat: 35,
+                lng: 135,
+                frames: [
+                  RouteFrame(image: 'https://image.anitabi.cn/points/1/a.jpg'),
+                  RouteFrame(image: 'https://evil.example.com/bad.jpg'),
+                  RouteFrame(image: 'https://image.anitabi.cn/points/1/a.jpg'),
+                  RouteFrame(image: 'https://img-tc.anitabi.cn/points/1/b.jpg'),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+      expect(templateCoverCandidates(route), [
+        'https://image.anitabi.cn/points/1/a.jpg',
+        'https://img-tc.anitabi.cn/points/1/b.jpg',
+      ]);
+
+      final customCover = PublishedTemplate.fromRoute(
+        code: 'K7MN2P',
+        authorId: 'u1',
+        authorName: 'Alice',
+        route: route,
+        coverUrl: 'https://img-tc.anitabi.cn/points/1/b.jpg',
+      );
+      expect(customCover.coverUrl, 'https://img-tc.anitabi.cn/points/1/b.jpg');
+
+      final invalidFallback = PublishedTemplate.fromRoute(
+        code: 'K7MN2P',
+        authorId: 'u1',
+        authorName: 'Alice',
+        route: route,
+        coverUrl: 'https://evil.example.com/bad.jpg',
+      );
+      expect(invalidFallback.coverUrl, 'https://image.anitabi.cn/points/1/a.jpg');
+    });
+
+    test('openRouteInAppUrl builds Android intent URL with fallback', () {
+      final url = openRouteInAppUrl('K7MN2P');
+      expect(url, startsWith('intent://trip-planner-2775c.web.app/t/K7MN2P#Intent;'));
+      expect(url, contains('package=$androidAppPackage;'));
+      expect(url, contains('S.browser_fallback_url=${Uri.encodeComponent(apkReleasesUrl)};end'));
+    });
+
+    test('routePageHtml strips default OG/Twitter/canonical tags so no duplicates remain', () {
+      const baseHtml = '''<!DOCTYPE html>
+<html>
+<head>
+  <meta name="description" content="Default desc">
+  <meta property="og:title" content="Default Title">
+  <meta property="og:image" content="https://example.com/default.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Default Title">
+  <link rel="canonical" href="https://example.com/">
+  <title>Default Title</title>
+</head>
+<body></body>
+</html>''';
+      final rendered = routePageHtml(
+        baseHtml,
+        title: 'Uji Route',
+        description: 'Day walk',
+        image: 'https://image.anitabi.cn/points/42/a.jpg',
+        url: 'https://trip-planner-2775c.web.app/t/uji',
+      );
+      expect(RegExp(r'property="og:title"').allMatches(rendered).length, 1);
+      expect(RegExp(r'property="og:image"').allMatches(rendered).length, 1);
+      expect(RegExp(r'name="twitter:card"').allMatches(rendered).length, 1);
+      expect(RegExp(r'name="twitter:title"').allMatches(rendered).length, 1);
+      expect(RegExp(r'rel="canonical"').allMatches(rendered).length, 1);
+      expect(rendered, contains('<meta property="og:title" content="Uji Route">'));
+      expect(rendered, isNot(contains('Default Title')));
     });
   });
 }

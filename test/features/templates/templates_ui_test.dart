@@ -11,6 +11,8 @@ import 'package:trip_planner/features/auth/providers/auth_provider.dart';
 import 'package:trip_planner/features/routes/models/example_route.dart';
 import 'package:trip_planner/features/routes/providers/example_routes_providers.dart';
 import 'package:trip_planner/features/routes/screens/example_routes_screen.dart';
+import 'package:trip_planner/features/routes/widgets/web_route_app_banner.dart';
+import 'package:trip_planner/features/sharing/web_join_help.dart';
 import 'package:trip_planner/features/templates/models/published_template.dart';
 import 'package:trip_planner/features/templates/providers/template_providers.dart';
 import 'package:trip_planner/features/templates/repositories/template_repository.dart';
@@ -88,6 +90,7 @@ class _FakeTemplateRepository implements TemplateRepository {
     String? sourceTripHash,
     required ExampleRoute route,
     String? area,
+    String? coverUrl,
   }) async {
     final codes = ['M7NP2Q', 'R8TW3V', 'X9YZ4K'];
     final code = codes[_nextCode++ % codes.length];
@@ -98,6 +101,7 @@ class _FakeTemplateRepository implements TemplateRepository {
       sourceTripHash: sourceTripHash,
       route: route,
       area: area,
+      coverUrl: coverUrl,
       createdAt: DateTime.utc(2026, 12, 20, 10, 0),
       updatedAt: DateTime.utc(2026, 12, 20, 10, 0),
     );
@@ -123,6 +127,7 @@ class _FakeTemplateRepository implements TemplateRepository {
     String? sourceTripHash,
     required ExampleRoute route,
     String? area,
+    String? coverUrl,
     required PublishedTemplate existing,
   }) async {
     final tpl = PublishedTemplate.fromRoute(
@@ -132,6 +137,7 @@ class _FakeTemplateRepository implements TemplateRepository {
       sourceTripHash: sourceTripHash ?? existing.sourceTripHash,
       route: route,
       area: area,
+      coverUrl: coverUrl,
       copyCount: existing.copyCount,
       hidden: existing.hidden,
       createdAt: existing.createdAt,
@@ -533,5 +539,103 @@ void main() {
       expect(find.text('Uji Euphonium Walk'), findsOneWidget);
       await close(tester);
     }
+  });
+
+  testWidgets('PublishTemplateSheet cover picker persists chosen frame and shows route preview', (tester) async {
+    final alice = _FakeUser(uid: 'alice', displayName: 'Alice');
+    final tripRepo = DriftTripRepository(db, null, 'alice', DriftPlaceRepository(db));
+    final trip = await tester.runAsync(() async {
+      final t = await tripRepo.createTrip(title: 'Cover Test Trip', ownerId: 'alice', dayCount: 1);
+      final day = (await tripRepo.getDaysForTrip(t.id)).first;
+      final stop = await tripRepo.createTripOnlySpot(
+        tripId: t.id,
+        name: 'Kisenbashi',
+        lat: 34.8901,
+        lng: 135.8065,
+        addedBy: 'alice',
+      );
+      await tripRepo.scheduleStop(tripId: t.id, stopId: stop.id, dayId: day.id);
+      await db.into(db.newReferenceImages).insert(NewReferenceImagesCompanion.insert(
+            id: 'f1',
+            stopId: Value(stop.id),
+            remoteUrl: const Value('https://image.anitabi.cn/points/1/first.jpg'),
+          ));
+      await db.into(db.newReferenceImages).insert(NewReferenceImagesCompanion.insert(
+            id: 'f2',
+            stopId: Value(stop.id),
+            remoteUrl: const Value('https://img-tc.anitabi.cn/points/1/second.jpg'),
+          ));
+      return t;
+    });
+
+    await pumpApp(
+      tester,
+      location: '/host',
+      user: alice,
+      homeOverride: Builder(
+        builder: (context) => Scaffold(
+          body: ElevatedButton(
+            onPressed: () => showPublishTemplateSheet(context, trip!),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('templateCoverChoice:0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('templateCoverChoice:1')), findsOneWidget);
+    expect(find.byKey(const Key('templateRoutePreview')), findsOneWidget);
+    expect(find.textContaining('Kisenbashi'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('templateCoverChoice:1')));
+    await tester.tap(find.byKey(const ValueKey('templateCoverChoice:1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('templatePublishSubmit')));
+    await tester.tap(find.byKey(const Key('templatePublishSubmit')));
+    await tester.pumpAndSettle();
+
+    expect(repo.store['M7NP2Q']!.coverUrl, 'https://img-tc.anitabi.cn/points/1/second.jpg');
+    await close(tester);
+  });
+
+  testWidgets('WebRouteAppBanner adapts to Android web, desktop web, and native app', (tester) async {
+    final opened = <Uri>[];
+    Future<void> pumpBanner(WebJoinBrowser? browser) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            webJoinBrowserProvider.overrideWithValue(browser),
+            webRouteOpenUrlProvider.overrideWithValue((uri) async => opened.add(uri)),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: WebRouteAppBanner(routeId: 'K7MN2P')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // Native app (browser == null): banner hidden.
+    await pumpBanner(null);
+    expect(find.byKey(const Key('webRouteAppBanner')), findsNothing);
+
+    // Desktop web: Get the app only.
+    await pumpBanner(const WebJoinBrowser(android: false, inApp: false));
+    expect(find.byKey(const Key('webRouteAppBanner')), findsOneWidget);
+    expect(find.byKey(const Key('webRouteOpenInApp')), findsNothing);
+    expect(find.byKey(const Key('webRouteGetApp')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('webRouteGetApp')));
+    expect(opened.last.toString(), apkReleasesUrl);
+
+    // Android web: Open in app + Get the app.
+    await pumpBanner(const WebJoinBrowser(android: true, inApp: false));
+    expect(find.byKey(const Key('webRouteOpenInApp')), findsOneWidget);
+    expect(find.byKey(const Key('webRouteGetApp')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('webRouteOpenInApp')));
+    expect(opened.last.toString(), openRouteInAppUrl('K7MN2P'));
   });
 }

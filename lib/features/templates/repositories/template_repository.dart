@@ -31,6 +31,7 @@ abstract class TemplateRepository {
     String? sourceTripHash,
     required ExampleRoute route,
     String? area,
+    String? coverUrl,
   });
 
   Future<PublishedTemplate> republishTemplate({
@@ -40,6 +41,7 @@ abstract class TemplateRepository {
     String? sourceTripHash,
     required ExampleRoute route,
     String? area,
+    String? coverUrl,
     required PublishedTemplate existing,
   });
 
@@ -99,6 +101,7 @@ class FirestoreTemplateRepository implements TemplateRepository {
     String? sourceTripHash,
     required ExampleRoute route,
     String? area,
+    String? coverUrl,
   }) async {
     final safeAuthorName = authorName.trim().isEmpty ? 'Pilgrim' : authorName.trim();
     for (var attempt = 0; attempt < 5; attempt++) {
@@ -114,6 +117,7 @@ class FirestoreTemplateRepository implements TemplateRepository {
         sourceTripHash: sourceTripHash,
         route: route,
         area: area,
+        coverUrl: coverUrl,
       );
       _validateTemplateForUpload(template);
 
@@ -144,6 +148,7 @@ class FirestoreTemplateRepository implements TemplateRepository {
     String? sourceTripHash,
     required ExampleRoute route,
     String? area,
+    String? coverUrl,
     required PublishedTemplate existing,
   }) async {
     final upperCode = code.toUpperCase();
@@ -155,6 +160,7 @@ class FirestoreTemplateRepository implements TemplateRepository {
       sourceTripHash: sourceTripHash ?? existing.sourceTripHash,
       route: route,
       area: area,
+      coverUrl: coverUrl,
       copyCount: existing.copyCount,
       hidden: existing.hidden,
       createdAt: existing.createdAt,

@@ -78,6 +78,25 @@ enum TemplateSortOrder {
   mostCopied,
 }
 
+/// Returns deduplicated valid Anitabi image URLs suitable for a template cover,
+/// in route traversal order.
+List<String> templateCoverCandidates(ExampleRoute route) {
+  final out = <String>[];
+  final seen = <String>{};
+  for (final place in route.places) {
+    for (final frame in place.frames) {
+      final url = frame.image;
+      if (url != null &&
+          isRouteImage(url) &&
+          url.length <= maxTemplateCoverUrlLength &&
+          seen.add(url)) {
+        out.add(url);
+      }
+    }
+  }
+  return out;
+}
+
 /// Sanitizes an [ExampleRoute] snapshot for public template storage:
 /// - Sets `id` to `code.toLowerCase()` so `ExampleRoute.fromJson` accepts it.
 /// - Clamps text fields to Firestore / sync-rule UTF-16 limits.
@@ -229,6 +248,7 @@ class PublishedTemplate {
     String? sourceTripHash,
     required ExampleRoute route,
     String? area,
+    String? coverUrl,
     int copyCount = 0,
     bool hidden = false,
     DateTime? createdAt,
@@ -242,10 +262,15 @@ class PublishedTemplate {
       description: route.description,
       area: area ?? route.area,
     );
-    final rawCover = safeRoute.cover;
-    final safeCover = isRouteImage(rawCover) && (rawCover?.length ?? 0) <= maxTemplateCoverUrlLength
-        ? rawCover
-        : null;
+    final chosenCover = (coverUrl != null &&
+            isRouteImage(coverUrl) &&
+            coverUrl.length <= maxTemplateCoverUrlLength)
+        ? coverUrl
+        : safeRoute.cover;
+    final safeCover =
+        isRouteImage(chosenCover) && (chosenCover?.length ?? 0) <= maxTemplateCoverUrlLength
+            ? chosenCover
+            : null;
     final now = (updatedAt ?? DateTime.now()).toUtc();
     return PublishedTemplate(
       code: upperCode,

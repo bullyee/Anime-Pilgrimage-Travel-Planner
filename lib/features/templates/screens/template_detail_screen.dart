@@ -15,6 +15,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../../library/widgets/place_page_parts.dart' show FrameImage;
 import '../../routes/models/example_route.dart';
 import '../../routes/services/example_route_service.dart';
+import '../../routes/widgets/web_route_app_banner.dart';
 import '../../trip/models/trip_places_view.dart' show dayPalette;
 import '../../trip/providers/trip_providers.dart';
 import '../models/published_template.dart';
@@ -276,6 +277,7 @@ class _TemplateDetailScreenState extends ConsumerState<TemplateDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              WebRouteAppBanner(routeId: tpl.code),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Column(
