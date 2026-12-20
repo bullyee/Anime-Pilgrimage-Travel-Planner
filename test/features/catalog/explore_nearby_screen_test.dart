@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/core/l10n/l10n.dart';
@@ -16,6 +18,7 @@ import 'package:trip_planner/features/catalog/providers/catalog_providers.dart';
 import 'package:trip_planner/features/catalog/screens/explore_nearby_screen.dart';
 import 'package:trip_planner/features/catalog/services/pilgrimage_catalog.dart';
 import 'package:trip_planner/features/library/repositories/place_repository.dart';
+import 'package:trip_planner/features/library/screens/place_screen.dart';
 import 'package:trip_planner/features/library/services/anitabi_import.dart';
 import 'package:trip_planner/features/library/services/place_search.dart';
 import 'package:trip_planner/features/trip/repositories/trip_repository.dart';
@@ -162,7 +165,37 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  testWidgets('preset tap, radius chip, and Trad/Simp anime filter work end-to-end',
+  testWidgets('opens map-first, supports drag -> Search this area and tap anywhere',
+      (tester) async {
+    catalog.onQueryNearby = (lat, lng, radius) async => [_euphHit];
+    await pump(tester);
+
+    // Map is visible immediately with no target set yet.
+    expect(find.byType(AppMap), findsOneWidget);
+    expect(find.byType(CircleLayer), findsNothing);
+    expect(find.byKey(const Key('exploreSearchThisAreaButton')), findsNothing);
+
+    // Dragging the map shows the floating "Search this area" button.
+    await tester.drag(find.byType(AppMap), const Offset(-120, 80));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('exploreSearchThisAreaButton')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('exploreSearchThisAreaButton')));
+    await tester.pumpAndSettle();
+    expect(catalog.calls, hasLength(1));
+    expect(find.byType(CircleLayer), findsOneWidget);
+    expect(find.textContaining('within 5 km of Selected area'), findsOneWidget);
+    expect(find.byKey(const Key('exploreSearchThisAreaButton')), findsNothing);
+
+    // Tapping anywhere on the map queries that tapped coordinate directly.
+    await tester.tapAt(tester.getCenter(find.byType(AppMap)) + const Offset(0, -100));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(catalog.calls, hasLength(2));
+    await disposeApp(tester);
+  });
+
+  testWidgets('preset tap, radius chip, and Trad/Simp anime filter work across map and list',
       (tester) async {
     catalog.onQueryNearby = (lat, lng, radius) async => [_euphHit, _bocchiHit];
     await pump(tester);
@@ -173,6 +206,11 @@ void main() {
     expect(catalog.calls.last.$3, 5000);
     expect(find.textContaining('2 works · 3 spots within 5 km of Uji, Kyoto'),
         findsOneWidget);
+
+    // Switch to List mode from bottom map summary card.
+    await tester.tap(find.byKey(const Key('exploreSwitchToListButton')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppMap), findsNothing);
     expect(find.byKey(const ValueKey('exploreHit:115908')), findsOneWidget);
     expect(find.byKey(const ValueKey('exploreHit:route:shimokita')), findsOneWidget);
 
@@ -186,6 +224,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('exploreRadius:15000')));
     await tester.pumpAndSettle();
     expect(catalog.calls.last.$3, 15000);
+
+    // Toggle back to Map mode via AppBar action.
+    await tester.tap(find.byKey(const Key('exploreViewToggle')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppMap), findsOneWidget);
     await disposeApp(tester);
   });
 
@@ -247,6 +290,8 @@ void main() {
     };
     await pump(tester);
 
+    await tester.tap(find.byKey(const Key('exploreViewToggle')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('explorePreset:uji')));
     await tester.pump();
     // Radius chip stays visible while loading, issuing a newer queryNearby call.
@@ -267,20 +312,6 @@ void main() {
     await disposeApp(tester);
   });
 
-  testWidgets('list and map toggle switches cleanly to AppMap', (tester) async {
-    catalog.onQueryNearby = (lat, lng, radius) async => [_euphHit];
-    await pump(tester);
-
-    await tester.tap(find.byKey(const ValueKey('explorePreset:uji')));
-    await tester.pumpAndSettle();
-    expect(find.byType(AppMap), findsNothing);
-
-    await tester.tap(find.byKey(const Key('exploreViewToggle')));
-    await tester.pumpAndSettle();
-    expect(find.byType(AppMap), findsOneWidget);
-    await disposeApp(tester);
-  });
-
   testWidgets('spots sheet sorts by distance, toggles all spots, saves to library, and adds to trip',
       (tester) async {
     final trips = DriftTripRepository(db);
@@ -294,6 +325,8 @@ void main() {
 
     await pump(tester);
     await tester.tap(find.byKey(const ValueKey('explorePreset:uji')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('exploreSwitchToListButton')));
     await tester.pumpAndSettle();
 
     // Open work spots sheet.
@@ -352,16 +385,78 @@ void main() {
     shouldFail = false;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('exploreHit:115908')), findsOneWidget);
+    expect(find.textContaining('1 work · 2 spots'), findsOneWidget);
     await disposeApp(tester);
   });
 
-  for (final (name, locale, title, popular, summaryPart, saveOne) in [
+  testWidgets('PlaceScreen Explore nearby shortcut opens /explore at the place coordinates',
+      (tester) async {
+    await db.into(db.places).insert(PlacesCompanion.insert(
+          placeKey: 'p1',
+          name: 'Uji Bridge',
+          lat: 34.8935,
+          lng: 135.8075,
+        ));
+    catalog.onQueryNearby = (lat, lng, radius) async => [_euphHit];
+
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final router = GoRouter(
+      initialLocation: '/library/places/p1',
+      routes: [
+        GoRoute(
+          path: '/library/places/:placeKey',
+          builder: (_, s) => PlaceScreen(placeKey: s.pathParameters['placeKey']!),
+        ),
+        GoRoute(
+          path: '/explore',
+          builder: (_, s) {
+            final q = s.uri.queryParameters;
+            return ExploreNearbyScreen(
+              initialLat: double.tryParse(q['lat'] ?? ''),
+              initialLng: double.tryParse(q['lng'] ?? ''),
+              initialLabel: q['label'],
+            );
+          },
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        currentUserIdProvider.overrideWithValue('u1'),
+        pilgrimageCatalogProvider.overrideWithValue(catalog),
+        placeSearchProvider.overrideWithValue(search),
+        locateProvider.overrideWithValue(() => locateFn()),
+        mapTilesProvider.overrideWithValue(false),
+      ],
+      child: MaterialApp.router(
+        theme: AppTheme.light,
+        routerConfig: router,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('placeExploreNearbyButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ExploreNearbyScreen), findsOneWidget);
+    expect(catalog.calls.single.$1, closeTo(34.8935, 0.0001));
+    expect(catalog.calls.single.$2, closeTo(135.8075, 0.0001));
+    expect(find.textContaining('within 5 km of Uji Bridge'), findsOneWidget);
+    await disposeApp(tester);
+  });
+
+  for (final (name, locale, title, popularHint, searchThisArea, summaryPart, saveOne) in [
     (
       'zh_Hant',
       const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
       '探索附近聖地',
-      '熱門巡禮地區',
+      '隨意滑動地圖或點擊任意位置，即可查詢周邊動漫聖地。',
+      '搜尋此區域',
       '京都・宇治 周邊 5 公里內共 1 部作品・2 個地點',
       '儲存 1 個地點',
     ),
@@ -369,12 +464,14 @@ void main() {
       'ja',
       const Locale('ja'),
       '周辺の聖地を探す',
-      '人気の巡礼エリア',
+      '地図を自由に動かしたりタップして、周辺の聖地スポットを探せます。',
+      'このエリアを検索',
       '京都・宇治 の周囲 5 km に 1 作品・2 か所',
       '1 か所を保存',
     ),
   ]) {
-    testWidgets('ExploreNearbyScreen and spots sheet render in $name', (tester) async {
+    testWidgets('ExploreNearbyScreen map-first UI and spots sheet render in $name',
+        (tester) async {
       catalog.onQueryNearby = (lat, lng, radius) async => [_euphHit];
       catalog.onGetWorkSpots = (workId) async => const [
             CatalogSpot(id: 's1', workId: '115908', name: '宇治橋', lat: 34.8935, lng: 135.8075),
@@ -382,12 +479,18 @@ void main() {
 
       await pump(tester, locale: locale);
       expect(find.text(title), findsOneWidget);
-      expect(find.text(popular), findsOneWidget);
+      expect(find.text(popularHint), findsOneWidget);
+
+      await tester.drag(find.byType(AppMap), const Offset(-100, 60));
+      await tester.pumpAndSettle();
+      expect(find.text(searchThisArea), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('explorePreset:uji')));
       await tester.pumpAndSettle();
       expect(find.text(summaryPart), findsOneWidget);
 
+      await tester.tap(find.byKey(const Key('exploreSwitchToListButton')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('exploreHit:115908')));
       await tester.pumpAndSettle();
       expect(find.text(saveOne), findsOneWidget);

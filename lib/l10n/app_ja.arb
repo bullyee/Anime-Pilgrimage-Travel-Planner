@@ -284,5 +284,8 @@
   "exploreAddedToTrip": "{count, plural, other{{count} か所を「{tripTitle}」に追加しました。}}",
   "exploreSaveFailed": "スポットを保存できませんでした：{error}",
   "exploreChoosePlaceResult": "場所を選択",
-  "exploreNoFilterMatches": "絞り込み条件に一致する作品がありません。"
+  "exploreNoFilterMatches": "絞り込み条件に一致する作品がありません。",
+  "exploreSearchThisArea": "このエリアを検索",
+  "exploreTapMapHint": "地図を自由に動かしたりタップして、周辺の聖地スポットを探せます。",
+  "exploreMapAreaLabel": "選択したエリア"
 }

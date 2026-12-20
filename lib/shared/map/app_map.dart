@@ -290,6 +290,7 @@ class _AppMapState extends ConsumerState<AppMap> {
       options: MapOptions(
         initialCenter: points.firstOrNull ?? widget.center ?? const LatLng(35.6812, 139.7671),
         initialZoom: points.length == 1 ? widget.fitMaxZoom : widget.zoom,
+        minZoom: 3,
         maxZoom: math.max(mapMaxZoom, tileConfig.maxNativeZoom.toDouble()),
         initialCameraFit: fitPoints(points, padding: widget.fitPadding, maxZoom: widget.fitMaxZoom),
         backgroundColor: widget.background ?? theme.colorScheme.surfaceContainerHighest,

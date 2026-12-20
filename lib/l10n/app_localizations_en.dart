@@ -1186,4 +1186,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exploreNoFilterMatches => 'No works match that filter.';
+
+  @override
+  String get exploreSearchThisArea => 'Search this area';
+
+  @override
+  String get exploreTapMapHint =>
+      'Drag the map anywhere or tap a point to find pilgrimage spots.';
+
+  @override
+  String get exploreMapAreaLabel => 'Selected area';
 }

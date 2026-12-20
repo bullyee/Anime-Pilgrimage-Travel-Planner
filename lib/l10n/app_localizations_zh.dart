@@ -1116,6 +1116,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exploreNoFilterMatches => '沒有符合篩選條件的作品。';
+
+  @override
+  String get exploreSearchThisArea => '搜尋此區域';
+
+  @override
+  String get exploreTapMapHint => '隨意滑動地圖或點擊任意位置，即可查詢周邊動漫聖地。';
+
+  @override
+  String get exploreMapAreaLabel => '此地圖區域';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2230,4 +2239,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exploreNoFilterMatches => '沒有符合篩選條件的作品。';
+
+  @override
+  String get exploreSearchThisArea => '搜尋此區域';
+
+  @override
+  String get exploreTapMapHint => '隨意滑動地圖或點擊任意位置，即可查詢周邊動漫聖地。';
+
+  @override
+  String get exploreMapAreaLabel => '此地圖區域';
 }

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/name_dialog.dart';
@@ -163,6 +164,22 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
           title: Text(draft == null ? place.name : 'Editing', maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             EditModeButton(editing: draft != null, onEdit: () => _edit(place), onDone: _done),
+            if (draft == null)
+              IconButton(
+                key: const Key('placeExploreNearbyButton'),
+                tooltip: context.l10n.exploreTitle,
+                icon: const Icon(Icons.explore_outlined),
+                onPressed: () => context.push(
+                  Uri(
+                    path: '/explore',
+                    queryParameters: {
+                      'lat': '${place.lat}',
+                      'lng': '${place.lng}',
+                      'label': place.name,
+                    },
+                  ).toString(),
+                ),
+              ),
             if (draft == null)
               PopupMenuButton<String>(
                 tooltip: 'More',

@@ -1121,4 +1121,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get exploreNoFilterMatches => '絞り込み条件に一致する作品がありません。';
+
+  @override
+  String get exploreSearchThisArea => 'このエリアを検索';
+
+  @override
+  String get exploreTapMapHint => '地図を自由に動かしたりタップして、周辺の聖地スポットを探せます。';
+
+  @override
+  String get exploreMapAreaLabel => '選択したエリア';
 }

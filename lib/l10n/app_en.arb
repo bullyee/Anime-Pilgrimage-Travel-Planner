@@ -837,5 +837,8 @@
     }
   },
   "exploreChoosePlaceResult": "Choose a location",
-  "exploreNoFilterMatches": "No works match that filter."
+  "exploreNoFilterMatches": "No works match that filter.",
+  "exploreSearchThisArea": "Search this area",
+  "exploreTapMapHint": "Drag the map anywhere or tap a point to find pilgrimage spots.",
+  "exploreMapAreaLabel": "Selected area"
 }

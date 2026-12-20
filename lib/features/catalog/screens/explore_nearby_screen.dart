@@ -43,12 +43,16 @@ class ExploreNearbyScreen extends ConsumerStatefulWidget {
 class _ExploreNearbyScreenState extends ConsumerState<ExploreNearbyScreen> {
   final _searchController = TextEditingController();
   final _animeFilterController = TextEditingController();
+  final _mapController = MapController();
 
   double? _targetLat;
   double? _targetLng;
   String? _targetLabel;
   late double _radiusMeters;
-  bool _mapMode = false;
+  bool _mapMode = true;
+  LatLng _cameraCenter = const LatLng(35.6812, 139.7671);
+  bool _mapMoved = false;
+  int _fitTrigger = 0;
 
   bool _locating = false;
   bool _searchingPlaces = false;
@@ -68,6 +72,8 @@ class _ExploreNearbyScreenState extends ConsumerState<ExploreNearbyScreen> {
       _targetLat = widget.initialLat;
       _targetLng = widget.initialLng;
       _targetLabel = widget.initialLabel;
+      _cameraCenter = LatLng(widget.initialLat!, widget.initialLng!);
+      _fitTrigger = 1;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _queryNearby();
       });
@@ -78,21 +84,62 @@ class _ExploreNearbyScreenState extends ConsumerState<ExploreNearbyScreen> {
   void dispose() {
     _searchController.dispose();
     _animeFilterController.dispose();
+    _mapController.dispose();
     super.dispose();
   }
+
+  double _zoomForRadius(double meters) => switch (meters) {
+        <= 1000 => 14,
+        <= 3000 => 13,
+        <= 5000 => 12,
+        <= 15000 => 11,
+        _ => 10,
+      };
 
   Future<void> _selectArea({
     required double lat,
     required double lng,
     required String label,
+    bool moveCamera = true,
   }) async {
     setState(() {
       _targetLat = lat;
       _targetLng = lng;
       _targetLabel = label;
       _placeResults = const [];
+      _mapMoved = false;
+      if (moveCamera) {
+        _cameraCenter = LatLng(lat, lng);
+        _fitTrigger++;
+      }
     });
+    if (moveCamera) {
+      try {
+        _mapController.move(LatLng(lat, lng), _zoomForRadius(_radiusMeters));
+      } catch (_) {
+        // Map may not be mounted while browsing in List mode.
+      }
+    }
     await _queryNearby();
+  }
+
+  Future<void> _searchMapCenter() async {
+    final center = _cameraCenter;
+    await _selectArea(
+      lat: center.latitude,
+      lng: center.longitude,
+      label: context.l10n.exploreMapAreaLabel,
+      moveCamera: false,
+    );
+  }
+
+  Future<void> _onMapTap(LatLng at) async {
+    await _selectArea(
+      lat: at.latitude,
+      lng: at.longitude,
+      label: '${at.latitude.toStringAsFixed(4)}, ${at.longitude.toStringAsFixed(4)}',
+      moveCamera: false,
+    );
   }
 
   Future<void> _submitAreaSearch() async {
@@ -245,13 +292,12 @@ class _ExploreNearbyScreenState extends ConsumerState<ExploreNearbyScreen> {
       appBar: AppBar(
         title: Text(l10n.exploreTitle),
         actions: [
-          if (hasTarget)
-            IconButton(
-              key: const Key('exploreViewToggle'),
-              tooltip: _mapMode ? l10n.exploreShowList : l10n.exploreShowMap,
-              icon: Icon(_mapMode ? Icons.list : Icons.map_outlined),
-              onPressed: () => setState(() => _mapMode = !_mapMode),
-            ),
+          IconButton(
+            key: const Key('exploreViewToggle'),
+            tooltip: _mapMode ? l10n.exploreShowList : l10n.exploreShowMap,
+            icon: Icon(_mapMode ? Icons.list : Icons.map_outlined),
+            onPressed: () => setState(() => _mapMode = !_mapMode),
+          ),
         ],
       ),
       body: Column(
@@ -377,69 +423,73 @@ class _ExploreNearbyScreenState extends ConsumerState<ExploreNearbyScreen> {
               ),
             ),
           Expanded(
-            child: !hasTarget
-                ? _buildLanding(theme, l10n, langCode)
-                : _loading
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const CircularProgressIndicator(),
-                            const SizedBox(height: 12),
-                            Text(l10n.exploreLoadingNearby),
-                          ],
-                        ),
-                      )
-                    : _error != null
+            child: _mapMode
+                ? _buildMapView(
+                    theme,
+                    p,
+                    l10n,
+                    langCode,
+                    hasTarget,
+                    filtered,
+                    totalSpots,
+                    radiusKm,
+                    areaLabel,
+                  )
+                : !hasTarget
+                    ? _buildLanding(theme, l10n, langCode)
+                    : _loading
                         ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    l10n.exploreLoadFailed(_error!),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  FilledButton.icon(
-                                    onPressed: _queryNearby,
-                                    icon: const Icon(Icons.refresh),
-                                    label: Text(l10n.exploreRetry),
-                                  ),
-                                ],
-                              ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const CircularProgressIndicator(),
+                                const SizedBox(height: 12),
+                                Text(l10n.exploreLoadingNearby),
+                              ],
                             ),
                           )
-                        : _hits.isEmpty
+                        : _error != null
                             ? Center(
                                 child: Padding(
                                   padding: const EdgeInsets.all(24),
-                                  child: Text(
-                                    l10n.exploreEmptyRadius(
-                                      radiusKm,
-                                      areaLabel,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                    style:
-                                        theme.textTheme.bodyMedium?.copyWith(
-                                      color:
-                                          theme.colorScheme.onSurfaceVariant,
-                                    ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        l10n.exploreLoadFailed(_error!),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      FilledButton.icon(
+                                        onPressed: _queryNearby,
+                                        icon: const Icon(Icons.refresh),
+                                        label: Text(l10n.exploreRetry),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               )
-                            : filtered.isEmpty
+                            : _hits.isEmpty
                                 ? Center(
-                                    child: Text(l10n.exploreNoFilterMatches),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(24),
+                                      child: Text(
+                                        l10n.exploreEmptyRadius(
+                                          radiusKm,
+                                          areaLabel,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                          color: theme
+                                              .colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
                                   )
-                                : _mapMode
-                                    ? _buildMap(
-                                        theme,
-                                        p,
-                                        filtered,
-                                        _targetLat!,
-                                        _targetLng!,
+                                : filtered.isEmpty
+                                    ? Center(
+                                        child: Text(l10n.exploreNoFilterMatches),
                                       )
                                     : _buildList(
                                         theme,
@@ -505,14 +555,18 @@ class _ExploreNearbyScreenState extends ConsumerState<ExploreNearbyScreen> {
     );
   }
 
-  Widget _buildMap(
+  Widget _buildMapView(
     ThemeData theme,
     TripPalette p,
+    AppLocalizations l10n,
+    String langCode,
+    bool hasTarget,
     List<NearbyWorkHit> hits,
-    double anchorLat,
-    double anchorLng,
+    int totalSpots,
+    int radiusKm,
+    String areaLabel,
   ) {
-    final anchor = LatLng(anchorLat, anchorLng);
+    final anchor = hasTarget ? LatLng(_targetLat!, _targetLng!) : null;
     final hitById = {for (final h in hits) h.work.workId: h};
     final pins = [
       for (final h in hits)
@@ -522,32 +576,202 @@ class _ExploreNearbyScreenState extends ConsumerState<ExploreNearbyScreen> {
           name: h.work.displayTitle,
           color: h.work.source == CatalogSourceKind.curatedRoutes
               ? p.vermilion
-              : p.wisteria,
+              : animeColor(h.work.workId, none: p.wisteria),
           count: h.matchedSpotCount,
         ),
     ];
-    return AppMap(
-      pins: pins,
-      center: anchor,
-      fitKey: '$anchorLat,$anchorLng,$_radiusMeters,${hits.length}',
-      overPins: [
-        Marker(
-          point: anchor,
-          width: 20,
-          height: 20,
-          child: Container(
-            decoration: BoxDecoration(
-              color: p.tea,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 3),
+
+    return Stack(
+      children: [
+        AppMap(
+          controller: _mapController,
+          pins: pins,
+          center: _cameraCenter,
+          zoom: _zoomForRadius(_radiusMeters),
+          fitKey: _fitTrigger,
+          underPins: [
+            if (anchor != null)
+              CircleLayer(
+                circles: [
+                  CircleMarker(
+                    point: anchor,
+                    radius: _radiusMeters,
+                    useRadiusInMeter: true,
+                    color: p.tea.withValues(alpha: 0.12),
+                    borderColor: p.tea.withValues(alpha: 0.6),
+                    borderStrokeWidth: 2,
+                  ),
+                ],
+              ),
+          ],
+          overPins: [
+            if (anchor != null)
+              Marker(
+                point: anchor,
+                width: 20,
+                height: 20,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: p.tea,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 3),
+                  ),
+                ),
+              ),
+          ],
+          onTap: _onMapTap,
+          onPositionChanged: (camera, hasGesture) {
+            _cameraCenter = camera.center;
+            if (hasGesture && !_mapMoved) {
+              setState(() => _mapMoved = true);
+            }
+          },
+          onPinTap: (pin) {
+            final hit = hitById[pin.id];
+            if (hit != null) _openWorkSpots(hit);
+          },
+        ),
+        if (_mapMoved && !_loading)
+          Positioned(
+            top: 12,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: FilledButton.tonalIcon(
+                key: const Key('exploreSearchThisAreaButton'),
+                onPressed: _searchMapCenter,
+                icon: const Icon(Icons.search, size: 18),
+                label: Text(l10n.exploreSearchThisArea),
+              ),
+            ),
+          ),
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 12,
+          child: SafeArea(
+            top: false,
+            child: Card(
+              elevation: 3,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                child: !hasTarget
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.exploreTapMapHint,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                for (final area in popularExploreAreas) ...[
+                                  ActionChip(
+                                    key: ValueKey('explorePreset:${area.id}'),
+                                    avatar: const Icon(
+                                      Icons.place_outlined,
+                                      size: 16,
+                                    ),
+                                    label:
+                                        Text(area.labelForLanguage(langCode)),
+                                    onPressed: () => _selectArea(
+                                      lat: area.lat,
+                                      lng: area.lng,
+                                      label: area.labelForLanguage(langCode),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      )
+                    : _loading
+                        ? Row(
+                            children: [
+                              const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(child: Text(l10n.exploreLoadingNearby)),
+                            ],
+                          )
+                        : _error != null
+                            ? Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      l10n.exploreLoadFailed(_error!),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  FilledButton(
+                                    onPressed: _queryNearby,
+                                    child: Text(l10n.exploreRetry),
+                                  ),
+                                ],
+                              )
+                            : _hits.isEmpty
+                                ? Text(
+                                    l10n.exploreEmptyRadius(
+                                      radiusKm,
+                                      areaLabel,
+                                    ),
+                                    style: theme.textTheme.bodySmall,
+                                  )
+                                : hits.isEmpty
+                                    ? Text(
+                                        l10n.exploreNoFilterMatches,
+                                        style: theme.textTheme.bodySmall,
+                                      )
+                                    : Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              l10n.exploreSummary(
+                                                hits.length,
+                                                totalSpots,
+                                                radiusKm,
+                                                areaLabel,
+                                              ),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: theme.textTheme.bodySmall,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          TextButton.icon(
+                                            key: const Key(
+                                              'exploreSwitchToListButton',
+                                            ),
+                                            onPressed: () =>
+                                                setState(() => _mapMode = false),
+                                            icon: const Icon(
+                                              Icons.list,
+                                              size: 18,
+                                            ),
+                                            label: Text(l10n.exploreShowList),
+                                          ),
+                                        ],
+                                      ),
+              ),
             ),
           ),
         ),
       ],
-      onPinTap: (pin) {
-        final hit = hitById[pin.id];
-        if (hit != null) _openWorkSpots(hit);
-      },
     );
   }
 

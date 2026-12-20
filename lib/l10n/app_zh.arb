@@ -284,5 +284,8 @@
   "exploreAddedToTrip": "{count, plural, other{已將 {count} 個地點加入「{tripTitle}」。}}",
   "exploreSaveFailed": "無法儲存地點：{error}",
   "exploreChoosePlaceResult": "選擇地點",
-  "exploreNoFilterMatches": "沒有符合篩選條件的作品。"
+  "exploreNoFilterMatches": "沒有符合篩選條件的作品。",
+  "exploreSearchThisArea": "搜尋此區域",
+  "exploreTapMapHint": "隨意滑動地圖或點擊任意位置，即可查詢周邊動漫聖地。",
+  "exploreMapAreaLabel": "此地圖區域"
 }

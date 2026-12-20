@@ -1810,6 +1810,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No works match that filter.'**
   String get exploreNoFilterMatches;
+
+  /// No description provided for @exploreSearchThisArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Search this area'**
+  String get exploreSearchThisArea;
+
+  /// No description provided for @exploreTapMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the map anywhere or tap a point to find pilgrimage spots.'**
+  String get exploreTapMapHint;
+
+  /// No description provided for @exploreMapAreaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected area'**
+  String get exploreMapAreaLabel;
 }
 
 class _AppLocalizationsDelegate
