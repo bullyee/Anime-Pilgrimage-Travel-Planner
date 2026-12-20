@@ -10,6 +10,7 @@ import 'package:trip_planner/features/auth/providers/auth_provider.dart';
 import 'package:trip_planner/features/camera/screens/photos_to_edit_screen.dart';
 import 'package:trip_planner/features/camera/services/photo_edit_route.dart';
 import 'package:trip_planner/features/trip/repositories/trip_repository.dart';
+import 'package:trip_planner/l10n/app_localizations.dart';
 
 void main() {
   late AppDatabase db;
@@ -178,5 +179,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nothing to edit'), findsOneWidget);
     await close(tester);
+  });
+
+  group('Localization', () {
+    for (final (locale, label) in [
+      (const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'), 'zh_Hant'),
+      (const Locale('ja'), 'ja'),
+    ]) {
+      final l10n = lookupAppLocalizations(locale);
+
+      testWidgets('PhotosToEditScreen empty and populated states in $label', (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [databaseProvider.overrideWithValue(db), currentUserIdProvider.overrideWithValue('me')],
+            child: MaterialApp(
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const PhotosToEditScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.photosToEditTitle), findsOneWidget);
+        expect(find.text(l10n.photosToEditEmptyTitle), findsOneWidget);
+        expect(find.text(l10n.photosToEditEmptyBody), findsOneWidget);
+
+        await place(tester, 'uji', 'Uji Bridge');
+        await tester.runAsync(
+          () => db.into(db.newReferenceImages).insert(NewReferenceImagesCompanion.insert(id: 'f1', placeKey: const Value('uji'))),
+        );
+        await photo(tester, 'a', 'uji', DateTime(2026, 11, 8, 10), frameId: 'f1');
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.photosToEditIntro), findsOneWidget);
+        expect(find.textContaining(l10n.photosToEditWithFrame), findsOneWidget);
+        expect(find.byTooltip(l10n.photosToEditKeepOneTooltip), findsOneWidget);
+
+        await tester.longPress(find.byKey(const ValueKey('photoToEdit:a')));
+        await tester.pump();
+        expect(find.text(l10n.photosToEditSelectedCount(1)), findsOneWidget);
+        expect(find.text(l10n.photosToEditKeepAction(1)), findsOneWidget);
+        await close(tester);
+      });
+    }
   });
 }

@@ -948,6 +948,558 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get photosToEditTitle => '待編輯照片';
+
+  @override
+  String get photosToEditIntro => '這些是現場原樣留存的照片。可以在這裡編輯，或直接保留原樣。';
+
+  @override
+  String photosToEditSelectedCount(int count) {
+    return '已選取 $count 張';
+  }
+
+  @override
+  String photosToEditKeepAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留原樣',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photosToEditKeepOneTooltip => '保留原樣';
+
+  @override
+  String photosToEditKeptSnackbar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 張照片保留原樣。',
+      one: '已保留原樣。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photosToEditUndo => '復原';
+
+  @override
+  String get photosToEditToday => '今天';
+
+  @override
+  String get photosToEditYesterday => '昨天';
+
+  @override
+  String get photosToEditFallbackTitle => '一張照片';
+
+  @override
+  String get photosToEditWithFrame => '附參考圖';
+
+  @override
+  String get photosToEditEmptyTitle => '沒有待編輯的照片';
+
+  @override
+  String get photosToEditEmptyBody => '在現場留存的照片會先放在這裡，直到你編輯完成或選擇保留原樣。';
+
+  @override
+  String get shootHereTitle => '在這裡拍攝';
+
+  @override
+  String get shootHereRefreshTooltip => '重新定位';
+
+  @override
+  String get shootHereWithoutPlace => '不指定地點直接拍攝';
+
+  @override
+  String get shootHereAnotherPlace => '其他地點的參考圖';
+
+  @override
+  String get shootHereFromGallery => '從相簿選擇參考圖';
+
+  @override
+  String get shootHereNoReference => '不使用參考圖';
+
+  @override
+  String get shootHereLocating => '正在定位你的位置…';
+
+  @override
+  String get shootHereLookingNearby => '正在尋找附近地點…';
+
+  @override
+  String shootHereLoadFailed(String error) {
+    return '無法查詢附近地點：$error';
+  }
+
+  @override
+  String shootHereRoughAccuracy(int meters) {
+    return '目前定位精度較粗略（±$meters 公尺），可能會有遺漏的地點。';
+  }
+
+  @override
+  String shootHereWithRoughAccuracy(String message, String rough) {
+    return '$message$rough';
+  }
+
+  @override
+  String shootHereNothingOnTrip(String radius) {
+    return '$radius 內沒有行程或景點庫中的地點。';
+  }
+
+  @override
+  String shootHereNothingSaved(String radius) {
+    return '$radius 內沒有已儲存的地點。';
+  }
+
+  @override
+  String shootHereOpeningCamera(String name) {
+    return '正在為「$name」開啟相機…';
+  }
+
+  @override
+  String shootHereNoneTodayStops(String radius) {
+    return '$radius 內沒有今天的行程停留點。';
+  }
+
+  @override
+  String shootHereTodayStopsCount(int count, String radius) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$radius 內有 $count 個今天的停留點，依距離由近到遠排列。',
+      one: '$radius 內有 1 個今天的停留點。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shootHerePlacesCount(int count, String radius) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$radius 內有 $count 個地點，依距離由近到遠排列。',
+      one: '$radius 內有 1 個地點。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shootHereNotThisPlace => '不是這個地點';
+
+  @override
+  String shootHereOtherPlacesNearby(int count) {
+    return '附近的其他地點（$count）';
+  }
+
+  @override
+  String get shootHereInTrip => '行程中';
+
+  @override
+  String shootHereDayNumber(int day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String get shootHereLocationOff => '定位服務已關閉，無法尋找你周圍的地點。你仍可使用下方方式拍攝。';
+
+  @override
+  String get shootHereLocationDenied => '允許存取位置以查看你周圍的地點。你仍可使用下方方式拍攝。';
+
+  @override
+  String get shootHereLocationDeniedForever =>
+      'Trip Planner 的位置權限已關閉。請在應用程式設定中開啟以查看附近地點，或直接使用下方方式拍攝。';
+
+  @override
+  String get shootHereNoFix => '無法取得目前位置，請到空曠處再試一次。';
+
+  @override
+  String get shootHereAllow => '允許';
+
+  @override
+  String get shootHereNoFrameYet => '尚無參考圖';
+
+  @override
+  String get cameraOpenSettings => '開啟設定';
+
+  @override
+  String get cameraTryAgain => '再試一次';
+
+  @override
+  String get captureFramesFromWhichPlace => '要使用哪個地點的參考圖？';
+
+  @override
+  String get captureSavePhotoTo => '將照片儲存到';
+
+  @override
+  String get captureSearchPlacesHint => '搜尋地點、作品、標籤';
+
+  @override
+  String get captureNoPlace => '不指定地點';
+
+  @override
+  String get captureNoPlaceSubtitle => '僅儲存到手機相簿';
+
+  @override
+  String get captureNewPlace => '新增地點';
+
+  @override
+  String get captureNewPlaceSubtitle => '先加入景點庫，再將照片儲存在該地點';
+
+  @override
+  String get captureLibraryEmpty => '你的景點庫還沒有地點。';
+
+  @override
+  String captureNoPlaceMatch(String query) {
+    return '找不到符合「$query」的地點。';
+  }
+
+  @override
+  String get capturePlacesOnTodaysTrip => '今天的行程';
+
+  @override
+  String get capturePlacesAll => '所有地點';
+
+  @override
+  String captureFrameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 張參考圖',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get captureNoFramesForPlace => '這個地點還沒有動漫參考圖，請先到地點頁面新增。';
+
+  @override
+  String get captureWhichFrame => '要使用哪張參考圖？';
+
+  @override
+  String get captureAnimeFrameFallback => '動漫參考圖';
+
+  @override
+  String get captureFrameFileMissing => '這支手機上找不到該參考圖檔案。';
+
+  @override
+  String get cameraFloatShown =>
+      '參考圖已懸浮在其他 App 上方，現在可切換到相機拍攝。點兩下可縮成小圓點；點一下顯示 ✕ 即可關閉。';
+
+  @override
+  String get cameraFloatFailed => '無法顯示懸浮參考圖。';
+
+  @override
+  String cameraPickImageFailed(String error) {
+    return '無法選取圖片：$error';
+  }
+
+  @override
+  String get cameraFrameNotOnPhone => '這張參考圖尚未下載到手機上，請在連網後再試一次。';
+
+  @override
+  String get cameraRefIntroCamera =>
+      '參考圖會以可拖曳與縮放的小視窗懸浮在相機上方。點一下可調透明度，點兩下可縮成小圓點。';
+
+  @override
+  String get cameraRefIntroFloat =>
+      '在關閉之前，參考圖會一直懸浮在所有 App 上方，讓你用自己的相機盡情拍攝。點兩下可縮成小圓點。';
+
+  @override
+  String get cameraRefThisPlaceFrames => '此地點的動漫參考圖';
+
+  @override
+  String get cameraRefAPlaceFrames => '景點庫中的動漫參考圖';
+
+  @override
+  String get cameraRefPickFromGallery => '從相簿選擇參考圖';
+
+  @override
+  String get cameraRefNoRefSubtitle => '直接開啟相機，之後也能在編輯器中補選參考圖。';
+
+  @override
+  String get cameraOverlayTitleFloat => '要將參考圖懸浮在其他 App 上方嗎？';
+
+  @override
+  String get cameraOverlayTitleCamera => '要將參考圖懸浮在相機上方嗎？';
+
+  @override
+  String get cameraOverlayBodyFloat =>
+      '請為 Trip Planner 開啟「顯示在其他應用程式上層」權限後再試一次。';
+
+  @override
+  String get cameraOverlayBodyCamera =>
+      '請為 Trip Planner 開啟「顯示在其他應用程式上層」權限後，再重新開啟相機。';
+
+  @override
+  String get cameraOverlayRestrictedNote =>
+      '若 Android 提示設定受限（「應用程式存取遭到拒絕」）：請開啟「應用程式資訊」，點選右上角 ⋮ 選擇「允許受限制的設定」，再回來開啟權限。從下載檔安裝的 App 都會需要這個步驟。';
+
+  @override
+  String get cameraOverlayWithoutNote => '不開啟也能拍攝——拍完任意張數後按返回，就能對照參考圖挑選要保留的照片。';
+
+  @override
+  String get cameraOverlayShootWithout => '不懸浮直接拍攝';
+
+  @override
+  String get cameraOverlayAppInfo => '應用程式資訊';
+
+  @override
+  String cameraUnavailable(String error) {
+    return '無法使用相機：$error';
+  }
+
+  @override
+  String get shotPlanFallbackIt => '此地點';
+
+  @override
+  String get shotPlanFallbackThisPlace => '這個地點';
+
+  @override
+  String shotPlanMarkedDone(String name) {
+    return '已將「$name」標記為完成。';
+  }
+
+  @override
+  String shotPlanMarkedNotDone(String name) {
+    return '已將「$name」改回未完成。';
+  }
+
+  @override
+  String shotPlanAddedToDay(String name, int day) {
+    return '已將「$name」加入第 $day 天。';
+  }
+
+  @override
+  String shotPlanAddedToDayDone(String name, int day) {
+    return '已將「$name」加入第 $day 天並標記完成。';
+  }
+
+  @override
+  String shotPlanUpdateFailed(String tripTitle, String error) {
+    return '無法更新「$tripTitle」：$error';
+  }
+
+  @override
+  String shotPlanProgress(int shot, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '已拍 $shot / $total 張參考圖',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotPlanPlannedForDay(int day) {
+    return '排定於第 $day 天';
+  }
+
+  @override
+  String shotPlanMarkDone(String name) {
+    return '將「$name」標記為完成';
+  }
+
+  @override
+  String shotPlanAddToDay(String name, int day) {
+    return '將「$name」加入第 $day 天';
+  }
+
+  @override
+  String get shotPlanNotInTrip => '尚未加入此行程';
+
+  @override
+  String get shotPlanNotOnDay => '尚未安排到某一天';
+
+  @override
+  String get shotPlanMarkItDone => '同時標記為完成';
+
+  @override
+  String shotSeriesPartialSave(int saved, int total) {
+    return '僅儲存了 $saved / $total 張，請再試一次。';
+  }
+
+  @override
+  String shotSeriesPartialSaveError(int saved, int total, String error) {
+    return '僅儲存了 $saved / $total 張：$error。請再試一次。';
+  }
+
+  @override
+  String get shotSeriesFallbackPlace => '該地點';
+
+  @override
+  String shotSeriesSavedGallery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 張照片儲存到相簿。',
+      one: '已將照片儲存到相簿。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlaceGalleryFailed(
+    int count,
+    String placeName,
+    String error,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 張照片儲存到「$placeName」，但無法儲存至相簿：$error',
+      one: '已將照片儲存到「$placeName」，但無法儲存至相簿：$error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlace(int count, String placeName) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 張照片儲存到「$placeName」。',
+      one: '已將照片儲存到「$placeName」。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlaceAndGallery(int count, String placeName) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 張照片儲存到「$placeName」與相簿。',
+      one: '已將照片儲存到「$placeName」與相簿。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesDiscardTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '要捨棄這 $count 張照片嗎？',
+      one: '要捨棄這張照片嗎？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotSeriesDiscardBody => '在挑選前照片只暫存在這裡，捨棄將會刪除它們。';
+
+  @override
+  String get shotSeriesDiscardButton => '捨棄';
+
+  @override
+  String shotSeriesFrameOf(int index, int total) {
+    return '第 $index / $total 張參考圖';
+  }
+
+  @override
+  String get shotSeriesFrameSingle => '參考圖';
+
+  @override
+  String get shotSeriesTitleFallback => '拍攝成果';
+
+  @override
+  String shotSeriesShotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 張照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotSeriesOpeningCamera => '正在開啟相機…';
+
+  @override
+  String shotSeriesReopeningCamera(String countLabel) {
+    return '$countLabel · 正在重新開啟相機…';
+  }
+
+  @override
+  String shotSeriesTapToKeep(String countLabel) {
+    return '$countLabel · 點選要保留的照片';
+  }
+
+  @override
+  String shotSeriesShotOf(int index, int total) {
+    return '第 $index / $total 張';
+  }
+
+  @override
+  String get shotSeriesTakeMore => '再拍一張';
+
+  @override
+  String get shotSeriesPickToKeep => '選擇要保留的照片';
+
+  @override
+  String shotSeriesKeepCount(int count) {
+    return '保留 $count 張';
+  }
+
+  @override
+  String get shotSeriesKept => '已選取保留';
+
+  @override
+  String get shotSeriesNotKept => '未選取';
+
+  @override
+  String get cameraDesktopUnsupported => '動漫相機僅支援手機與網頁瀏覽器。';
+
+  @override
+  String get cameraNotFound => '找不到相機。';
+
+  @override
+  String cameraError(String error) {
+    return '相機錯誤：$error';
+  }
+
+  @override
+  String cameraCaptureFailed(String error) {
+    return '拍攝失敗：$error';
+  }
+
+  @override
+  String cameraScreenCropFailed(String error) {
+    return '滿版裁切失敗，改用原圖：$error';
+  }
+
+  @override
+  String cameraFlashUnavailable(String error) {
+    return '無法使用閃光燈：$error';
+  }
+
+  @override
+  String cameraZoomUnavailable(String error) {
+    return '無法縮放：$error';
+  }
+
+  @override
+  String get cameraUseBrowserPicker => '改用瀏覽器相機／選取照片';
+
+  @override
+  String get cameraGoBack => '返回';
+
+  @override
+  String cameraPickerFailed(String error) {
+    return '無法開啟照片選擇器：$error';
+  }
+
+  @override
+  String get cameraRefLoadFailed => '無法載入參考圖';
+
+  @override
+  String get cameraFrameModeNative => '原比例';
+
+  @override
+  String get cameraFrameModeFill => '滿版';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1894,4 +2446,556 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get photosToEditTitle => '待編輯照片';
+
+  @override
+  String get photosToEditIntro => '這些是現場原樣留存的照片。可以在這裡編輯，或直接保留原樣。';
+
+  @override
+  String photosToEditSelectedCount(int count) {
+    return '已選取 $count 張';
+  }
+
+  @override
+  String photosToEditKeepAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留原樣',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photosToEditKeepOneTooltip => '保留原樣';
+
+  @override
+  String photosToEditKeptSnackbar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 張照片保留原樣。',
+      one: '已保留原樣。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photosToEditUndo => '復原';
+
+  @override
+  String get photosToEditToday => '今天';
+
+  @override
+  String get photosToEditYesterday => '昨天';
+
+  @override
+  String get photosToEditFallbackTitle => '一張照片';
+
+  @override
+  String get photosToEditWithFrame => '附參考圖';
+
+  @override
+  String get photosToEditEmptyTitle => '沒有待編輯的照片';
+
+  @override
+  String get photosToEditEmptyBody => '在現場留存的照片會先放在這裡，直到你編輯完成或選擇保留原樣。';
+
+  @override
+  String get shootHereTitle => '在這裡拍攝';
+
+  @override
+  String get shootHereRefreshTooltip => '重新定位';
+
+  @override
+  String get shootHereWithoutPlace => '不指定地點直接拍攝';
+
+  @override
+  String get shootHereAnotherPlace => '其他地點的參考圖';
+
+  @override
+  String get shootHereFromGallery => '從相簿選擇參考圖';
+
+  @override
+  String get shootHereNoReference => '不使用參考圖';
+
+  @override
+  String get shootHereLocating => '正在定位你的位置…';
+
+  @override
+  String get shootHereLookingNearby => '正在尋找附近地點…';
+
+  @override
+  String shootHereLoadFailed(String error) {
+    return '無法查詢附近地點：$error';
+  }
+
+  @override
+  String shootHereRoughAccuracy(int meters) {
+    return '目前定位精度較粗略（±$meters 公尺），可能會有遺漏的地點。';
+  }
+
+  @override
+  String shootHereWithRoughAccuracy(String message, String rough) {
+    return '$message$rough';
+  }
+
+  @override
+  String shootHereNothingOnTrip(String radius) {
+    return '$radius 內沒有行程或景點庫中的地點。';
+  }
+
+  @override
+  String shootHereNothingSaved(String radius) {
+    return '$radius 內沒有已儲存的地點。';
+  }
+
+  @override
+  String shootHereOpeningCamera(String name) {
+    return '正在為「$name」開啟相機…';
+  }
+
+  @override
+  String shootHereNoneTodayStops(String radius) {
+    return '$radius 內沒有今天的行程停留點。';
+  }
+
+  @override
+  String shootHereTodayStopsCount(int count, String radius) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$radius 內有 $count 個今天的停留點，依距離由近到遠排列。',
+      one: '$radius 內有 1 個今天的停留點。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shootHerePlacesCount(int count, String radius) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$radius 內有 $count 個地點，依距離由近到遠排列。',
+      one: '$radius 內有 1 個地點。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shootHereNotThisPlace => '不是這個地點';
+
+  @override
+  String shootHereOtherPlacesNearby(int count) {
+    return '附近的其他地點（$count）';
+  }
+
+  @override
+  String get shootHereInTrip => '行程中';
+
+  @override
+  String shootHereDayNumber(int day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String get shootHereLocationOff => '定位服務已關閉，無法尋找你周圍的地點。你仍可使用下方方式拍攝。';
+
+  @override
+  String get shootHereLocationDenied => '允許存取位置以查看你周圍的地點。你仍可使用下方方式拍攝。';
+
+  @override
+  String get shootHereLocationDeniedForever =>
+      'Trip Planner 的位置權限已關閉。請在應用程式設定中開啟以查看附近地點，或直接使用下方方式拍攝。';
+
+  @override
+  String get shootHereNoFix => '無法取得目前位置，請到空曠處再試一次。';
+
+  @override
+  String get shootHereAllow => '允許';
+
+  @override
+  String get shootHereNoFrameYet => '尚無參考圖';
+
+  @override
+  String get cameraOpenSettings => '開啟設定';
+
+  @override
+  String get cameraTryAgain => '再試一次';
+
+  @override
+  String get captureFramesFromWhichPlace => '要使用哪個地點的參考圖？';
+
+  @override
+  String get captureSavePhotoTo => '將照片儲存到';
+
+  @override
+  String get captureSearchPlacesHint => '搜尋地點、作品、標籤';
+
+  @override
+  String get captureNoPlace => '不指定地點';
+
+  @override
+  String get captureNoPlaceSubtitle => '僅儲存到手機相簿';
+
+  @override
+  String get captureNewPlace => '新增地點';
+
+  @override
+  String get captureNewPlaceSubtitle => '先加入景點庫，再將照片儲存在該地點';
+
+  @override
+  String get captureLibraryEmpty => '你的景點庫還沒有地點。';
+
+  @override
+  String captureNoPlaceMatch(String query) {
+    return '找不到符合「$query」的地點。';
+  }
+
+  @override
+  String get capturePlacesOnTodaysTrip => '今天的行程';
+
+  @override
+  String get capturePlacesAll => '所有地點';
+
+  @override
+  String captureFrameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 張參考圖',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get captureNoFramesForPlace => '這個地點還沒有動漫參考圖，請先到地點頁面新增。';
+
+  @override
+  String get captureWhichFrame => '要使用哪張參考圖？';
+
+  @override
+  String get captureAnimeFrameFallback => '動漫參考圖';
+
+  @override
+  String get captureFrameFileMissing => '這支手機上找不到該參考圖檔案。';
+
+  @override
+  String get cameraFloatShown =>
+      '參考圖已懸浮在其他 App 上方，現在可切換到相機拍攝。點兩下可縮成小圓點；點一下顯示 ✕ 即可關閉。';
+
+  @override
+  String get cameraFloatFailed => '無法顯示懸浮參考圖。';
+
+  @override
+  String cameraPickImageFailed(String error) {
+    return '無法選取圖片：$error';
+  }
+
+  @override
+  String get cameraFrameNotOnPhone => '這張參考圖尚未下載到手機上，請在連網後再試一次。';
+
+  @override
+  String get cameraRefIntroCamera =>
+      '參考圖會以可拖曳與縮放的小視窗懸浮在相機上方。點一下可調透明度，點兩下可縮成小圓點。';
+
+  @override
+  String get cameraRefIntroFloat =>
+      '在關閉之前，參考圖會一直懸浮在所有 App 上方，讓你用自己的相機盡情拍攝。點兩下可縮成小圓點。';
+
+  @override
+  String get cameraRefThisPlaceFrames => '此地點的動漫參考圖';
+
+  @override
+  String get cameraRefAPlaceFrames => '景點庫中的動漫參考圖';
+
+  @override
+  String get cameraRefPickFromGallery => '從相簿選擇參考圖';
+
+  @override
+  String get cameraRefNoRefSubtitle => '直接開啟相機，之後也能在編輯器中補選參考圖。';
+
+  @override
+  String get cameraOverlayTitleFloat => '要將參考圖懸浮在其他 App 上方嗎？';
+
+  @override
+  String get cameraOverlayTitleCamera => '要將參考圖懸浮在相機上方嗎？';
+
+  @override
+  String get cameraOverlayBodyFloat =>
+      '請為 Trip Planner 開啟「顯示在其他應用程式上層」權限後再試一次。';
+
+  @override
+  String get cameraOverlayBodyCamera =>
+      '請為 Trip Planner 開啟「顯示在其他應用程式上層」權限後，再重新開啟相機。';
+
+  @override
+  String get cameraOverlayRestrictedNote =>
+      '若 Android 提示設定受限（「應用程式存取遭到拒絕」）：請開啟「應用程式資訊」，點選右上角 ⋮ 選擇「允許受限制的設定」，再回來開啟權限。從下載檔安裝的 App 都會需要這個步驟。';
+
+  @override
+  String get cameraOverlayWithoutNote => '不開啟也能拍攝——拍完任意張數後按返回，就能對照參考圖挑選要保留的照片。';
+
+  @override
+  String get cameraOverlayShootWithout => '不懸浮直接拍攝';
+
+  @override
+  String get cameraOverlayAppInfo => '應用程式資訊';
+
+  @override
+  String cameraUnavailable(String error) {
+    return '無法使用相機：$error';
+  }
+
+  @override
+  String get shotPlanFallbackIt => '此地點';
+
+  @override
+  String get shotPlanFallbackThisPlace => '這個地點';
+
+  @override
+  String shotPlanMarkedDone(String name) {
+    return '已將「$name」標記為完成。';
+  }
+
+  @override
+  String shotPlanMarkedNotDone(String name) {
+    return '已將「$name」改回未完成。';
+  }
+
+  @override
+  String shotPlanAddedToDay(String name, int day) {
+    return '已將「$name」加入第 $day 天。';
+  }
+
+  @override
+  String shotPlanAddedToDayDone(String name, int day) {
+    return '已將「$name」加入第 $day 天並標記完成。';
+  }
+
+  @override
+  String shotPlanUpdateFailed(String tripTitle, String error) {
+    return '無法更新「$tripTitle」：$error';
+  }
+
+  @override
+  String shotPlanProgress(int shot, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '已拍 $shot / $total 張參考圖',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotPlanPlannedForDay(int day) {
+    return '排定於第 $day 天';
+  }
+
+  @override
+  String shotPlanMarkDone(String name) {
+    return '將「$name」標記為完成';
+  }
+
+  @override
+  String shotPlanAddToDay(String name, int day) {
+    return '將「$name」加入第 $day 天';
+  }
+
+  @override
+  String get shotPlanNotInTrip => '尚未加入此行程';
+
+  @override
+  String get shotPlanNotOnDay => '尚未安排到某一天';
+
+  @override
+  String get shotPlanMarkItDone => '同時標記為完成';
+
+  @override
+  String shotSeriesPartialSave(int saved, int total) {
+    return '僅儲存了 $saved / $total 張，請再試一次。';
+  }
+
+  @override
+  String shotSeriesPartialSaveError(int saved, int total, String error) {
+    return '僅儲存了 $saved / $total 張：$error。請再試一次。';
+  }
+
+  @override
+  String get shotSeriesFallbackPlace => '該地點';
+
+  @override
+  String shotSeriesSavedGallery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 張照片儲存到相簿。',
+      one: '已將照片儲存到相簿。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlaceGalleryFailed(
+    int count,
+    String placeName,
+    String error,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 張照片儲存到「$placeName」，但無法儲存至相簿：$error',
+      one: '已將照片儲存到「$placeName」，但無法儲存至相簿：$error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlace(int count, String placeName) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 張照片儲存到「$placeName」。',
+      one: '已將照片儲存到「$placeName」。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlaceAndGallery(int count, String placeName) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 張照片儲存到「$placeName」與相簿。',
+      one: '已將照片儲存到「$placeName」與相簿。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesDiscardTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '要捨棄這 $count 張照片嗎？',
+      one: '要捨棄這張照片嗎？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotSeriesDiscardBody => '在挑選前照片只暫存在這裡，捨棄將會刪除它們。';
+
+  @override
+  String get shotSeriesDiscardButton => '捨棄';
+
+  @override
+  String shotSeriesFrameOf(int index, int total) {
+    return '第 $index / $total 張參考圖';
+  }
+
+  @override
+  String get shotSeriesFrameSingle => '參考圖';
+
+  @override
+  String get shotSeriesTitleFallback => '拍攝成果';
+
+  @override
+  String shotSeriesShotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 張照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotSeriesOpeningCamera => '正在開啟相機…';
+
+  @override
+  String shotSeriesReopeningCamera(String countLabel) {
+    return '$countLabel · 正在重新開啟相機…';
+  }
+
+  @override
+  String shotSeriesTapToKeep(String countLabel) {
+    return '$countLabel · 點選要保留的照片';
+  }
+
+  @override
+  String shotSeriesShotOf(int index, int total) {
+    return '第 $index / $total 張';
+  }
+
+  @override
+  String get shotSeriesTakeMore => '再拍一張';
+
+  @override
+  String get shotSeriesPickToKeep => '選擇要保留的照片';
+
+  @override
+  String shotSeriesKeepCount(int count) {
+    return '保留 $count 張';
+  }
+
+  @override
+  String get shotSeriesKept => '已選取保留';
+
+  @override
+  String get shotSeriesNotKept => '未選取';
+
+  @override
+  String get cameraDesktopUnsupported => '動漫相機僅支援手機與網頁瀏覽器。';
+
+  @override
+  String get cameraNotFound => '找不到相機。';
+
+  @override
+  String cameraError(String error) {
+    return '相機錯誤：$error';
+  }
+
+  @override
+  String cameraCaptureFailed(String error) {
+    return '拍攝失敗：$error';
+  }
+
+  @override
+  String cameraScreenCropFailed(String error) {
+    return '滿版裁切失敗，改用原圖：$error';
+  }
+
+  @override
+  String cameraFlashUnavailable(String error) {
+    return '無法使用閃光燈：$error';
+  }
+
+  @override
+  String cameraZoomUnavailable(String error) {
+    return '無法縮放：$error';
+  }
+
+  @override
+  String get cameraUseBrowserPicker => '改用瀏覽器相機／選取照片';
+
+  @override
+  String get cameraGoBack => '返回';
+
+  @override
+  String cameraPickerFailed(String error) {
+    return '無法開啟照片選擇器：$error';
+  }
+
+  @override
+  String get cameraRefLoadFailed => '無法載入參考圖';
+
+  @override
+  String get cameraFrameModeNative => '原比例';
+
+  @override
+  String get cameraFrameModeFill => '滿版';
 }

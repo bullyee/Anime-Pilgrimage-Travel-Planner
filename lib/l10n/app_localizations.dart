@@ -1576,6 +1576,772 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See example routes'**
   String get homeSeeRoutes;
+
+  /// No description provided for @photosToEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos to edit'**
+  String get photosToEditTitle;
+
+  /// No description provided for @photosToEditIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept on the spot as they were shot. Edit them here, or keep them as they are.'**
+  String get photosToEditIntro;
+
+  /// No description provided for @photosToEditSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String photosToEditSelectedCount(int count);
+
+  /// No description provided for @photosToEditKeepAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Keep as it is} other{Keep as they are}}'**
+  String photosToEditKeepAction(int count);
+
+  /// No description provided for @photosToEditKeepOneTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as it is'**
+  String get photosToEditKeepOneTooltip;
+
+  /// No description provided for @photosToEditKeptSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Kept as it is.} other{Kept {count} photos as they are.}}'**
+  String photosToEditKeptSnackbar(int count);
+
+  /// No description provided for @photosToEditUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get photosToEditUndo;
+
+  /// No description provided for @photosToEditToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get photosToEditToday;
+
+  /// No description provided for @photosToEditYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get photosToEditYesterday;
+
+  /// No description provided for @photosToEditFallbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo'**
+  String get photosToEditFallbackTitle;
+
+  /// No description provided for @photosToEditWithFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'with its frame'**
+  String get photosToEditWithFrame;
+
+  /// No description provided for @photosToEditEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to edit'**
+  String get photosToEditEmptyTitle;
+
+  /// No description provided for @photosToEditEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos you keep on the spot wait here until you edit them or keep them as they are.'**
+  String get photosToEditEmptyBody;
+
+  /// No description provided for @shootHereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot here'**
+  String get shootHereTitle;
+
+  /// No description provided for @shootHereRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Find where I am again'**
+  String get shootHereRefreshTooltip;
+
+  /// No description provided for @shootHereWithoutPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot without a place'**
+  String get shootHereWithoutPlace;
+
+  /// No description provided for @shootHereAnotherPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Another place\'s frames'**
+  String get shootHereAnotherPlace;
+
+  /// No description provided for @shootHereFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'A reference from the gallery'**
+  String get shootHereFromGallery;
+
+  /// No description provided for @shootHereNoReference.
+  ///
+  /// In en, this message translates to:
+  /// **'No reference'**
+  String get shootHereNoReference;
+
+  /// No description provided for @shootHereLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding where you are…'**
+  String get shootHereLocating;
+
+  /// No description provided for @shootHereLookingNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for places nearby…'**
+  String get shootHereLookingNearby;
+
+  /// No description provided for @shootHereLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t look up the places nearby: {error}'**
+  String shootHereLoadFailed(String error);
+
+  /// No description provided for @shootHereRoughAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is rough (±{meters} m), so some may be missing.'**
+  String shootHereRoughAccuracy(int meters);
+
+  /// No description provided for @shootHereWithRoughAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'{message} {rough}'**
+  String shootHereWithRoughAccuracy(String message, String rough);
+
+  /// No description provided for @shootHereNothingOnTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing from your trip or library is within {radius}.'**
+  String shootHereNothingOnTrip(String radius);
+
+  /// No description provided for @shootHereNothingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your saved places is within {radius}.'**
+  String shootHereNothingSaved(String radius);
+
+  /// No description provided for @shootHereOpeningCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the camera for {name}…'**
+  String shootHereOpeningCamera(String name);
+
+  /// No description provided for @shootHereNoneTodayStops.
+  ///
+  /// In en, this message translates to:
+  /// **'None of today\'s stops is within {radius}.'**
+  String shootHereNoneTodayStops(String radius);
+
+  /// No description provided for @shootHereTodayStopsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One of today\'s stops is within {radius}.} other{{count} of today\'s stops are within {radius}, nearest first.}}'**
+  String shootHereTodayStopsCount(int count, String radius);
+
+  /// No description provided for @shootHerePlacesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One place within {radius}.} other{{count} places within {radius}, nearest first.}}'**
+  String shootHerePlacesCount(int count, String radius);
+
+  /// No description provided for @shootHereNotThisPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this place'**
+  String get shootHereNotThisPlace;
+
+  /// No description provided for @shootHereOtherPlacesNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Other places nearby ({count})'**
+  String shootHereOtherPlacesNearby(int count);
+
+  /// No description provided for @shootHereInTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'In the trip'**
+  String get shootHereInTrip;
+
+  /// No description provided for @shootHereDayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String shootHereDayNumber(int day);
+
+  /// No description provided for @shootHereLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off, so the places around you can\'t be found. You can still shoot below.'**
+  String get shootHereLocationOff;
+
+  /// No description provided for @shootHereLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access to see the places around you. You can still shoot below.'**
+  String get shootHereLocationDenied;
+
+  /// No description provided for @shootHereLocationDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is off for Trip Planner. Turn it on in the app\'s settings to see the places around you. You can still shoot below.'**
+  String get shootHereLocationDeniedForever;
+
+  /// No description provided for @shootHereNoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t find where you are. Try again in the open.'**
+  String get shootHereNoFix;
+
+  /// No description provided for @shootHereAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get shootHereAllow;
+
+  /// No description provided for @shootHereNoFrameYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No frame yet'**
+  String get shootHereNoFrameYet;
+
+  /// No description provided for @cameraOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get cameraOpenSettings;
+
+  /// No description provided for @cameraTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get cameraTryAgain;
+
+  /// No description provided for @captureFramesFromWhichPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames from which place?'**
+  String get captureFramesFromWhichPlace;
+
+  /// No description provided for @captureSavePhotoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the photo to'**
+  String get captureSavePhotoTo;
+
+  /// No description provided for @captureSearchPlacesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search places, anime, tags'**
+  String get captureSearchPlacesHint;
+
+  /// No description provided for @captureNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'No place'**
+  String get captureNoPlace;
+
+  /// No description provided for @captureNoPlaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only save it to the phone\'s gallery'**
+  String get captureNoPlaceSubtitle;
+
+  /// No description provided for @captureNewPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'New place'**
+  String get captureNewPlace;
+
+  /// No description provided for @captureNewPlaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it to your library, then save the photo there'**
+  String get captureNewPlaceSubtitle;
+
+  /// No description provided for @captureLibraryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library has no places yet.'**
+  String get captureLibraryEmpty;
+
+  /// No description provided for @captureNoPlaceMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No place matches “{query}”.'**
+  String captureNoPlaceMatch(String query);
+
+  /// No description provided for @capturePlacesOnTodaysTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'On today\'s trip'**
+  String get capturePlacesOnTodaysTrip;
+
+  /// No description provided for @capturePlacesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All places'**
+  String get capturePlacesAll;
+
+  /// No description provided for @captureFrameCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 frame} other{{count} frames}}'**
+  String captureFrameCount(int count);
+
+  /// No description provided for @captureNoFramesForPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'This place has no anime frames yet. Add some on its page.'**
+  String get captureNoFramesForPlace;
+
+  /// No description provided for @captureWhichFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Which frame?'**
+  String get captureWhichFrame;
+
+  /// No description provided for @captureAnimeFrameFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Anime frame'**
+  String get captureAnimeFrameFallback;
+
+  /// No description provided for @captureFrameFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'That frame\'s file is missing from this phone.'**
+  String get captureFrameFileMissing;
+
+  /// No description provided for @cameraFloatShown.
+  ///
+  /// In en, this message translates to:
+  /// **'The reference now floats over other apps. Switch to your camera and shoot. Double-tap it to shrink it to a dot; tap it for ✕ to close it.'**
+  String get cameraFloatShown;
+
+  /// No description provided for @cameraFloatFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not show the reference.'**
+  String get cameraFloatFailed;
+
+  /// No description provided for @cameraPickImageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not pick image: {error}'**
+  String cameraPickImageFailed(String error);
+
+  /// No description provided for @cameraFrameNotOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This frame isn\'t on this phone yet. Try again when you\'re online.'**
+  String get cameraFrameNotOnPhone;
+
+  /// No description provided for @cameraRefIntroCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The reference floats over your camera in a small window you can drag and pinch. Tap it for opacity; double-tap it to shrink it to a dot.'**
+  String get cameraRefIntroCamera;
+
+  /// No description provided for @cameraRefIntroFloat.
+  ///
+  /// In en, this message translates to:
+  /// **'The reference floats over every app until you close it, so you can shoot as many photos as you like with your own camera app. Double-tap it to shrink it to a dot.'**
+  String get cameraRefIntroFloat;
+
+  /// No description provided for @cameraRefThisPlaceFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'This place\'s anime frames'**
+  String get cameraRefThisPlaceFrames;
+
+  /// No description provided for @cameraRefAPlaceFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'A place\'s anime frames'**
+  String get cameraRefAPlaceFrames;
+
+  /// No description provided for @cameraRefPickFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a reference from the gallery'**
+  String get cameraRefPickFromGallery;
+
+  /// No description provided for @cameraRefNoRefSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Just open the camera; you can add one in the editor.'**
+  String get cameraRefNoRefSubtitle;
+
+  /// No description provided for @cameraOverlayTitleFloat.
+  ///
+  /// In en, this message translates to:
+  /// **'Float the reference over other apps?'**
+  String get cameraOverlayTitleFloat;
+
+  /// No description provided for @cameraOverlayTitleCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Float the reference over the camera?'**
+  String get cameraOverlayTitleCamera;
+
+  /// No description provided for @cameraOverlayBodyFloat.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow \"Display over other apps\" for Trip Planner, then try again.'**
+  String get cameraOverlayBodyFloat;
+
+  /// No description provided for @cameraOverlayBodyCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow \"Display over other apps\" for Trip Planner, then open the camera again.'**
+  String get cameraOverlayBodyCamera;
+
+  /// No description provided for @cameraOverlayRestrictedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If Android says the setting is restricted (\"App access denied\"): open App info, tap ⋮ at the top right, choose \"Allow restricted settings\", then come back and allow it. Android asks this of apps installed from a downloaded file.'**
+  String get cameraOverlayRestrictedNote;
+
+  /// No description provided for @cameraOverlayWithoutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without it you can still shoot — take as many shots as you like, then press Back to pick the ones to keep next to your reference.'**
+  String get cameraOverlayWithoutNote;
+
+  /// No description provided for @cameraOverlayShootWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot without it'**
+  String get cameraOverlayShootWithout;
+
+  /// No description provided for @cameraOverlayAppInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'App info'**
+  String get cameraOverlayAppInfo;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable: {error}'**
+  String cameraUnavailable(String error);
+
+  /// No description provided for @shotPlanFallbackIt.
+  ///
+  /// In en, this message translates to:
+  /// **'it'**
+  String get shotPlanFallbackIt;
+
+  /// No description provided for @shotPlanFallbackThisPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'this place'**
+  String get shotPlanFallbackThisPlace;
+
+  /// No description provided for @shotPlanMarkedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked {name} done.'**
+  String shotPlanMarkedDone(String name);
+
+  /// No description provided for @shotPlanMarkedNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked {name} not done.'**
+  String shotPlanMarkedNotDone(String name);
+
+  /// No description provided for @shotPlanAddedToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name} to Day {day}.'**
+  String shotPlanAddedToDay(String name, int day);
+
+  /// No description provided for @shotPlanAddedToDayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name} to Day {day}, done.'**
+  String shotPlanAddedToDayDone(String name, int day);
+
+  /// No description provided for @shotPlanUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update {tripTitle}: {error}'**
+  String shotPlanUpdateFailed(String tripTitle, String error);
+
+  /// No description provided for @shotPlanProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{shot} of 1 frame} other{{shot} of {total} frames}}'**
+  String shotPlanProgress(int shot, int total);
+
+  /// No description provided for @shotPlanPlannedForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'planned for Day {day}'**
+  String shotPlanPlannedForDay(int day);
+
+  /// No description provided for @shotPlanMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} done'**
+  String shotPlanMarkDone(String name);
+
+  /// No description provided for @shotPlanAddToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} to Day {day}'**
+  String shotPlanAddToDay(String name, int day);
+
+  /// No description provided for @shotPlanNotInTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'not in the trip yet'**
+  String get shotPlanNotInTrip;
+
+  /// No description provided for @shotPlanNotOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'not on a day yet'**
+  String get shotPlanNotOnDay;
+
+  /// No description provided for @shotPlanMarkItDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark it done'**
+  String get shotPlanMarkItDone;
+
+  /// No description provided for @shotSeriesPartialSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {saved} of {total}. Try again.'**
+  String shotSeriesPartialSave(int saved, int total);
+
+  /// No description provided for @shotSeriesPartialSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {saved} of {total}: {error}. Try again.'**
+  String shotSeriesPartialSaveError(int saved, int total, String error);
+
+  /// No description provided for @shotSeriesFallbackPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'the place'**
+  String get shotSeriesFallbackPlace;
+
+  /// No description provided for @shotSeriesSavedGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saved the photo to the gallery.} other{Saved {count} photos to the gallery.}}'**
+  String shotSeriesSavedGallery(int count);
+
+  /// No description provided for @shotSeriesSavedPlaceGalleryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saved the photo to {placeName}. Couldn\'t save to the gallery: {error}} other{Saved {count} photos to {placeName}. Couldn\'t save to the gallery: {error}}}'**
+  String shotSeriesSavedPlaceGalleryFailed(
+    int count,
+    String placeName,
+    String error,
+  );
+
+  /// No description provided for @shotSeriesSavedPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saved the photo to {placeName}.} other{Saved {count} photos to {placeName}.}}'**
+  String shotSeriesSavedPlace(int count, String placeName);
+
+  /// No description provided for @shotSeriesSavedPlaceAndGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saved the photo to {placeName} and the gallery.} other{Saved {count} photos to {placeName} and the gallery.}}'**
+  String shotSeriesSavedPlaceAndGallery(int count, String placeName);
+
+  /// No description provided for @shotSeriesDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Discard this shot?} other{Discard these {count} shots?}}'**
+  String shotSeriesDiscardTitle(int count);
+
+  /// No description provided for @shotSeriesDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They are only kept here until you pick, so this deletes them.'**
+  String get shotSeriesDiscardBody;
+
+  /// No description provided for @shotSeriesDiscardButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get shotSeriesDiscardButton;
+
+  /// No description provided for @shotSeriesFrameOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame {index} of {total}'**
+  String shotSeriesFrameOf(int index, int total);
+
+  /// No description provided for @shotSeriesFrameSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame'**
+  String get shotSeriesFrameSingle;
+
+  /// No description provided for @shotSeriesTitleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shots'**
+  String get shotSeriesTitleFallback;
+
+  /// No description provided for @shotSeriesShotCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 shot} other{{count} shots}}'**
+  String shotSeriesShotCount(int count);
+
+  /// No description provided for @shotSeriesOpeningCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the camera…'**
+  String get shotSeriesOpeningCamera;
+
+  /// No description provided for @shotSeriesReopeningCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'{countLabel} · camera reopening…'**
+  String shotSeriesReopeningCamera(String countLabel);
+
+  /// No description provided for @shotSeriesTapToKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'{countLabel} · tap the ones to keep'**
+  String shotSeriesTapToKeep(String countLabel);
+
+  /// No description provided for @shotSeriesShotOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot {index} of {total}'**
+  String shotSeriesShotOf(int index, int total);
+
+  /// No description provided for @shotSeriesTakeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Take more'**
+  String get shotSeriesTakeMore;
+
+  /// No description provided for @shotSeriesPickToKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick to keep'**
+  String get shotSeriesPickToKeep;
+
+  /// No description provided for @shotSeriesKeepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {count}'**
+  String shotSeriesKeepCount(int count);
+
+  /// No description provided for @shotSeriesKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get shotSeriesKept;
+
+  /// No description provided for @shotSeriesNotKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Not kept'**
+  String get shotSeriesNotKept;
+
+  /// No description provided for @cameraDesktopUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Anime Camera is only supported on mobile and Web browsers.'**
+  String get cameraDesktopUnsupported;
+
+  /// No description provided for @cameraNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera found.'**
+  String get cameraNotFound;
+
+  /// No description provided for @cameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera error: {error}'**
+  String cameraError(String error);
+
+  /// No description provided for @cameraCaptureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture failed: {error}'**
+  String cameraCaptureFailed(String error);
+
+  /// No description provided for @cameraScreenCropFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen crop failed, using original: {error}'**
+  String cameraScreenCropFailed(String error);
+
+  /// No description provided for @cameraFlashUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash unavailable: {error}'**
+  String cameraFlashUnavailable(String error);
+
+  /// No description provided for @cameraZoomUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom unavailable: {error}'**
+  String cameraZoomUnavailable(String error);
+
+  /// No description provided for @cameraUseBrowserPicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Use browser camera / photo picker'**
+  String get cameraUseBrowserPicker;
+
+  /// No description provided for @cameraGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Back'**
+  String get cameraGoBack;
+
+  /// No description provided for @cameraPickerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open picker: {error}'**
+  String cameraPickerFailed(String error);
+
+  /// No description provided for @cameraRefLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load reference frame'**
+  String get cameraRefLoadFailed;
+
+  /// No description provided for @cameraFrameModeNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Native'**
+  String get cameraFrameModeNative;
+
+  /// No description provided for @cameraFrameModeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get cameraFrameModeFill;
 }
 
 class _AppLocalizationsDelegate

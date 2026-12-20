@@ -1003,4 +1003,575 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'See example routes';
+
+  @override
+  String get photosToEditTitle => 'Photos to edit';
+
+  @override
+  String get photosToEditIntro =>
+      'Kept on the spot as they were shot. Edit them here, or keep them as they are.';
+
+  @override
+  String photosToEditSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String photosToEditKeepAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Keep as they are',
+      one: 'Keep as it is',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photosToEditKeepOneTooltip => 'Keep as it is';
+
+  @override
+  String photosToEditKeptSnackbar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kept $count photos as they are.',
+      one: 'Kept as it is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photosToEditUndo => 'Undo';
+
+  @override
+  String get photosToEditToday => 'Today';
+
+  @override
+  String get photosToEditYesterday => 'Yesterday';
+
+  @override
+  String get photosToEditFallbackTitle => 'A photo';
+
+  @override
+  String get photosToEditWithFrame => 'with its frame';
+
+  @override
+  String get photosToEditEmptyTitle => 'Nothing to edit';
+
+  @override
+  String get photosToEditEmptyBody =>
+      'Photos you keep on the spot wait here until you edit them or keep them as they are.';
+
+  @override
+  String get shootHereTitle => 'Shoot here';
+
+  @override
+  String get shootHereRefreshTooltip => 'Find where I am again';
+
+  @override
+  String get shootHereWithoutPlace => 'Shoot without a place';
+
+  @override
+  String get shootHereAnotherPlace => 'Another place\'s frames';
+
+  @override
+  String get shootHereFromGallery => 'A reference from the gallery';
+
+  @override
+  String get shootHereNoReference => 'No reference';
+
+  @override
+  String get shootHereLocating => 'Finding where you are…';
+
+  @override
+  String get shootHereLookingNearby => 'Looking for places nearby…';
+
+  @override
+  String shootHereLoadFailed(String error) {
+    return 'Couldn\'t look up the places nearby: $error';
+  }
+
+  @override
+  String shootHereRoughAccuracy(int meters) {
+    return 'Your location is rough (±$meters m), so some may be missing.';
+  }
+
+  @override
+  String shootHereWithRoughAccuracy(String message, String rough) {
+    return '$message $rough';
+  }
+
+  @override
+  String shootHereNothingOnTrip(String radius) {
+    return 'Nothing from your trip or library is within $radius.';
+  }
+
+  @override
+  String shootHereNothingSaved(String radius) {
+    return 'None of your saved places is within $radius.';
+  }
+
+  @override
+  String shootHereOpeningCamera(String name) {
+    return 'Opening the camera for $name…';
+  }
+
+  @override
+  String shootHereNoneTodayStops(String radius) {
+    return 'None of today\'s stops is within $radius.';
+  }
+
+  @override
+  String shootHereTodayStopsCount(int count, String radius) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of today\'s stops are within $radius, nearest first.',
+      one: 'One of today\'s stops is within $radius.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shootHerePlacesCount(int count, String radius) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places within $radius, nearest first.',
+      one: 'One place within $radius.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shootHereNotThisPlace => 'Not this place';
+
+  @override
+  String shootHereOtherPlacesNearby(int count) {
+    return 'Other places nearby ($count)';
+  }
+
+  @override
+  String get shootHereInTrip => 'In the trip';
+
+  @override
+  String shootHereDayNumber(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get shootHereLocationOff =>
+      'Location is turned off, so the places around you can\'t be found. You can still shoot below.';
+
+  @override
+  String get shootHereLocationDenied =>
+      'Allow location access to see the places around you. You can still shoot below.';
+
+  @override
+  String get shootHereLocationDeniedForever =>
+      'Location access is off for Trip Planner. Turn it on in the app\'s settings to see the places around you. You can still shoot below.';
+
+  @override
+  String get shootHereNoFix =>
+      'Couldn\'t find where you are. Try again in the open.';
+
+  @override
+  String get shootHereAllow => 'Allow';
+
+  @override
+  String get shootHereNoFrameYet => 'No frame yet';
+
+  @override
+  String get cameraOpenSettings => 'Open settings';
+
+  @override
+  String get cameraTryAgain => 'Try again';
+
+  @override
+  String get captureFramesFromWhichPlace => 'Frames from which place?';
+
+  @override
+  String get captureSavePhotoTo => 'Save the photo to';
+
+  @override
+  String get captureSearchPlacesHint => 'Search places, anime, tags';
+
+  @override
+  String get captureNoPlace => 'No place';
+
+  @override
+  String get captureNoPlaceSubtitle => 'Only save it to the phone\'s gallery';
+
+  @override
+  String get captureNewPlace => 'New place';
+
+  @override
+  String get captureNewPlaceSubtitle =>
+      'Add it to your library, then save the photo there';
+
+  @override
+  String get captureLibraryEmpty => 'Your library has no places yet.';
+
+  @override
+  String captureNoPlaceMatch(String query) {
+    return 'No place matches “$query”.';
+  }
+
+  @override
+  String get capturePlacesOnTodaysTrip => 'On today\'s trip';
+
+  @override
+  String get capturePlacesAll => 'All places';
+
+  @override
+  String captureFrameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frames',
+      one: '1 frame',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get captureNoFramesForPlace =>
+      'This place has no anime frames yet. Add some on its page.';
+
+  @override
+  String get captureWhichFrame => 'Which frame?';
+
+  @override
+  String get captureAnimeFrameFallback => 'Anime frame';
+
+  @override
+  String get captureFrameFileMissing =>
+      'That frame\'s file is missing from this phone.';
+
+  @override
+  String get cameraFloatShown =>
+      'The reference now floats over other apps. Switch to your camera and shoot. Double-tap it to shrink it to a dot; tap it for ✕ to close it.';
+
+  @override
+  String get cameraFloatFailed => 'Could not show the reference.';
+
+  @override
+  String cameraPickImageFailed(String error) {
+    return 'Could not pick image: $error';
+  }
+
+  @override
+  String get cameraFrameNotOnPhone =>
+      'This frame isn\'t on this phone yet. Try again when you\'re online.';
+
+  @override
+  String get cameraRefIntroCamera =>
+      'The reference floats over your camera in a small window you can drag and pinch. Tap it for opacity; double-tap it to shrink it to a dot.';
+
+  @override
+  String get cameraRefIntroFloat =>
+      'The reference floats over every app until you close it, so you can shoot as many photos as you like with your own camera app. Double-tap it to shrink it to a dot.';
+
+  @override
+  String get cameraRefThisPlaceFrames => 'This place\'s anime frames';
+
+  @override
+  String get cameraRefAPlaceFrames => 'A place\'s anime frames';
+
+  @override
+  String get cameraRefPickFromGallery => 'Pick a reference from the gallery';
+
+  @override
+  String get cameraRefNoRefSubtitle =>
+      'Just open the camera; you can add one in the editor.';
+
+  @override
+  String get cameraOverlayTitleFloat => 'Float the reference over other apps?';
+
+  @override
+  String get cameraOverlayTitleCamera => 'Float the reference over the camera?';
+
+  @override
+  String get cameraOverlayBodyFloat =>
+      'Allow \"Display over other apps\" for Trip Planner, then try again.';
+
+  @override
+  String get cameraOverlayBodyCamera =>
+      'Allow \"Display over other apps\" for Trip Planner, then open the camera again.';
+
+  @override
+  String get cameraOverlayRestrictedNote =>
+      'If Android says the setting is restricted (\"App access denied\"): open App info, tap ⋮ at the top right, choose \"Allow restricted settings\", then come back and allow it. Android asks this of apps installed from a downloaded file.';
+
+  @override
+  String get cameraOverlayWithoutNote =>
+      'Without it you can still shoot — take as many shots as you like, then press Back to pick the ones to keep next to your reference.';
+
+  @override
+  String get cameraOverlayShootWithout => 'Shoot without it';
+
+  @override
+  String get cameraOverlayAppInfo => 'App info';
+
+  @override
+  String cameraUnavailable(String error) {
+    return 'Camera unavailable: $error';
+  }
+
+  @override
+  String get shotPlanFallbackIt => 'it';
+
+  @override
+  String get shotPlanFallbackThisPlace => 'this place';
+
+  @override
+  String shotPlanMarkedDone(String name) {
+    return 'Marked $name done.';
+  }
+
+  @override
+  String shotPlanMarkedNotDone(String name) {
+    return 'Marked $name not done.';
+  }
+
+  @override
+  String shotPlanAddedToDay(String name, int day) {
+    return 'Added $name to Day $day.';
+  }
+
+  @override
+  String shotPlanAddedToDayDone(String name, int day) {
+    return 'Added $name to Day $day, done.';
+  }
+
+  @override
+  String shotPlanUpdateFailed(String tripTitle, String error) {
+    return 'Couldn\'t update $tripTitle: $error';
+  }
+
+  @override
+  String shotPlanProgress(int shot, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$shot of $total frames',
+      one: '$shot of 1 frame',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotPlanPlannedForDay(int day) {
+    return 'planned for Day $day';
+  }
+
+  @override
+  String shotPlanMarkDone(String name) {
+    return 'Mark $name done';
+  }
+
+  @override
+  String shotPlanAddToDay(String name, int day) {
+    return 'Add $name to Day $day';
+  }
+
+  @override
+  String get shotPlanNotInTrip => 'not in the trip yet';
+
+  @override
+  String get shotPlanNotOnDay => 'not on a day yet';
+
+  @override
+  String get shotPlanMarkItDone => 'Mark it done';
+
+  @override
+  String shotSeriesPartialSave(int saved, int total) {
+    return 'Saved $saved of $total. Try again.';
+  }
+
+  @override
+  String shotSeriesPartialSaveError(int saved, int total, String error) {
+    return 'Saved $saved of $total: $error. Try again.';
+  }
+
+  @override
+  String get shotSeriesFallbackPlace => 'the place';
+
+  @override
+  String shotSeriesSavedGallery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count photos to the gallery.',
+      one: 'Saved the photo to the gallery.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlaceGalleryFailed(
+    int count,
+    String placeName,
+    String error,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Saved $count photos to $placeName. Couldn\'t save to the gallery: $error',
+      one:
+          'Saved the photo to $placeName. Couldn\'t save to the gallery: $error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlace(int count, String placeName) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count photos to $placeName.',
+      one: 'Saved the photo to $placeName.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlaceAndGallery(int count, String placeName) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count photos to $placeName and the gallery.',
+      one: 'Saved the photo to $placeName and the gallery.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesDiscardTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Discard these $count shots?',
+      one: 'Discard this shot?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotSeriesDiscardBody =>
+      'They are only kept here until you pick, so this deletes them.';
+
+  @override
+  String get shotSeriesDiscardButton => 'Discard';
+
+  @override
+  String shotSeriesFrameOf(int index, int total) {
+    return 'Frame $index of $total';
+  }
+
+  @override
+  String get shotSeriesFrameSingle => 'Frame';
+
+  @override
+  String get shotSeriesTitleFallback => 'Your shots';
+
+  @override
+  String shotSeriesShotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shots',
+      one: '1 shot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotSeriesOpeningCamera => 'Opening the camera…';
+
+  @override
+  String shotSeriesReopeningCamera(String countLabel) {
+    return '$countLabel · camera reopening…';
+  }
+
+  @override
+  String shotSeriesTapToKeep(String countLabel) {
+    return '$countLabel · tap the ones to keep';
+  }
+
+  @override
+  String shotSeriesShotOf(int index, int total) {
+    return 'Shot $index of $total';
+  }
+
+  @override
+  String get shotSeriesTakeMore => 'Take more';
+
+  @override
+  String get shotSeriesPickToKeep => 'Pick to keep';
+
+  @override
+  String shotSeriesKeepCount(int count) {
+    return 'Keep $count';
+  }
+
+  @override
+  String get shotSeriesKept => 'Kept';
+
+  @override
+  String get shotSeriesNotKept => 'Not kept';
+
+  @override
+  String get cameraDesktopUnsupported =>
+      'Anime Camera is only supported on mobile and Web browsers.';
+
+  @override
+  String get cameraNotFound => 'No camera found.';
+
+  @override
+  String cameraError(String error) {
+    return 'Camera error: $error';
+  }
+
+  @override
+  String cameraCaptureFailed(String error) {
+    return 'Capture failed: $error';
+  }
+
+  @override
+  String cameraScreenCropFailed(String error) {
+    return 'Screen crop failed, using original: $error';
+  }
+
+  @override
+  String cameraFlashUnavailable(String error) {
+    return 'Flash unavailable: $error';
+  }
+
+  @override
+  String cameraZoomUnavailable(String error) {
+    return 'Zoom unavailable: $error';
+  }
+
+  @override
+  String get cameraUseBrowserPicker => 'Use browser camera / photo picker';
+
+  @override
+  String get cameraGoBack => 'Go Back';
+
+  @override
+  String cameraPickerFailed(String error) {
+    return 'Could not open picker: $error';
+  }
+
+  @override
+  String get cameraRefLoadFailed => 'Couldn\'t load reference frame';
+
+  @override
+  String get cameraFrameModeNative => 'Native';
+
+  @override
+  String get cameraFrameModeFill => 'Fill';
 }

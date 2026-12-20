@@ -952,4 +952,559 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'モデルコースを見る';
+
+  @override
+  String get photosToEditTitle => '編集待ちの写真';
+
+  @override
+  String get photosToEditIntro => '現地でそのまま残した写真です。ここで編集するか、そのまま残すことができます。';
+
+  @override
+  String photosToEditSelectedCount(int count) {
+    return '$count 件選択中';
+  }
+
+  @override
+  String photosToEditKeepAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このまま残す',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photosToEditKeepOneTooltip => 'このまま残す';
+
+  @override
+  String photosToEditKeptSnackbar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 枚の写真をそのまま残しました。',
+      one: 'そのまま残しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photosToEditUndo => '元に戻す';
+
+  @override
+  String get photosToEditToday => '今日';
+
+  @override
+  String get photosToEditYesterday => '昨日';
+
+  @override
+  String get photosToEditFallbackTitle => '写真';
+
+  @override
+  String get photosToEditWithFrame => '比較画像あり';
+
+  @override
+  String get photosToEditEmptyTitle => '編集待ちの写真はありません';
+
+  @override
+  String get photosToEditEmptyBody => '現地で残した写真は、編集するか「このまま残す」を選ぶまでここで待機します。';
+
+  @override
+  String get shootHereTitle => 'ここで撮る';
+
+  @override
+  String get shootHereRefreshTooltip => '現在地を再取得';
+
+  @override
+  String get shootHereWithoutPlace => '場所を指定せずに撮る';
+
+  @override
+  String get shootHereAnotherPlace => '別の場所の比較画像';
+
+  @override
+  String get shootHereFromGallery => 'ギャラリーから比較画像を選ぶ';
+
+  @override
+  String get shootHereNoReference => '比較画像なし';
+
+  @override
+  String get shootHereLocating => '現在地を取得しています…';
+
+  @override
+  String get shootHereLookingNearby => '近くの場所を探しています…';
+
+  @override
+  String shootHereLoadFailed(String error) {
+    return '近くの場所を検索できませんでした：$error';
+  }
+
+  @override
+  String shootHereRoughAccuracy(int meters) {
+    return '位置情報の精度が低いため（±$meters m）、一部の場所が表示されない場合があります。';
+  }
+
+  @override
+  String shootHereWithRoughAccuracy(String message, String rough) {
+    return '$message$rough';
+  }
+
+  @override
+  String shootHereNothingOnTrip(String radius) {
+    return '$radius 以内に旅やライブラリの場所はありません。';
+  }
+
+  @override
+  String shootHereNothingSaved(String radius) {
+    return '$radius 以内に保存済みの場所はありません。';
+  }
+
+  @override
+  String shootHereOpeningCamera(String name) {
+    return '「$name」のカメラを開いています…';
+  }
+
+  @override
+  String shootHereNoneTodayStops(String radius) {
+    return '$radius 以内に今日の予定スポットはありません。';
+  }
+
+  @override
+  String shootHereTodayStopsCount(int count, String radius) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$radius 以内に今日のスポットが $count 件あります（近い順）。',
+      one: '$radius 以内に今日のスポットが 1 件あります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shootHerePlacesCount(int count, String radius) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$radius 以内に $count 件の場所があります（近い順）。',
+      one: '$radius 以内に 1 件の場所があります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shootHereNotThisPlace => 'この場所ではない';
+
+  @override
+  String shootHereOtherPlacesNearby(int count) {
+    return '近くのその他の場所（$count）';
+  }
+
+  @override
+  String get shootHereInTrip => '旅程内';
+
+  @override
+  String shootHereDayNumber(int day) {
+    return '$day日目';
+  }
+
+  @override
+  String get shootHereLocationOff => '位置情報がオフのため、周辺の場所を探せません。下のメニューから撮影できます。';
+
+  @override
+  String get shootHereLocationDenied =>
+      '位置情報へのアクセスを許可すると周辺の場所が表示されます。下のメニューから撮影できます。';
+
+  @override
+  String get shootHereLocationDeniedForever =>
+      'Trip Planner の位置情報アクセスがオフになっています。アプリの設定でオンにすると周辺の場所が表示されます。下のメニューから撮影できます。';
+
+  @override
+  String get shootHereNoFix => '現在地を取得できませんでした。開けた場所でもう一度お試しください。';
+
+  @override
+  String get shootHereAllow => '許可';
+
+  @override
+  String get shootHereNoFrameYet => '比較画像なし';
+
+  @override
+  String get cameraOpenSettings => '設定を開く';
+
+  @override
+  String get cameraTryAgain => 'もう一度試す';
+
+  @override
+  String get captureFramesFromWhichPlace => 'どの場所の比較画像を使いますか？';
+
+  @override
+  String get captureSavePhotoTo => '写真の保存先';
+
+  @override
+  String get captureSearchPlacesHint => '場所・作品・タグを検索';
+
+  @override
+  String get captureNoPlace => '場所なし';
+
+  @override
+  String get captureNoPlaceSubtitle => '端末のギャラリーのみに保存';
+
+  @override
+  String get captureNewPlace => '新しい場所';
+
+  @override
+  String get captureNewPlaceSubtitle => 'ライブラリに追加してから、そこに写真を保存します';
+
+  @override
+  String get captureLibraryEmpty => 'ライブラリにまだ場所がありません。';
+
+  @override
+  String captureNoPlaceMatch(String query) {
+    return '「$query」に一致する場所がありません。';
+  }
+
+  @override
+  String get capturePlacesOnTodaysTrip => '今日の旅';
+
+  @override
+  String get capturePlacesAll => 'すべての場所';
+
+  @override
+  String captureFrameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '比較画像 $count 枚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get captureNoFramesForPlace => 'この場所にはまだ比較画像がありません。場所のページで追加してください。';
+
+  @override
+  String get captureWhichFrame => 'どの比較画像にしますか？';
+
+  @override
+  String get captureAnimeFrameFallback => '比較画像';
+
+  @override
+  String get captureFrameFileMissing => 'この端末にその比較画像のファイルが見つかりません。';
+
+  @override
+  String get cameraFloatShown =>
+      '比較画像が他のアプリの上に表示されました。カメラに切り替えて撮影してください。ダブルタップで小さな点に縮小、タップして ✕ で閉じられます。';
+
+  @override
+  String get cameraFloatFailed => '比較画像を表示できませんでした。';
+
+  @override
+  String cameraPickImageFailed(String error) {
+    return '画像を選択できませんでした：$error';
+  }
+
+  @override
+  String get cameraFrameNotOnPhone =>
+      'この比較画像はまだ端末に保存されていません。オンラインのときにもう一度お試しください。';
+
+  @override
+  String get cameraRefIntroCamera =>
+      '比較画像はドラッグやピンチ操作できる小窓でカメラの上に浮かびます。タップで透明度調整、ダブルタップで小さな点に縮小できます。';
+
+  @override
+  String get cameraRefIntroFloat =>
+      '閉じるまで比較画像がすべてのアプリの上に表示されるため、お使いのカメラアプリで好きなだけ撮影できます。ダブルタップで小さな点に縮小できます。';
+
+  @override
+  String get cameraRefThisPlaceFrames => 'この場所の比較画像';
+
+  @override
+  String get cameraRefAPlaceFrames => '場所の比較画像';
+
+  @override
+  String get cameraRefPickFromGallery => 'ギャラリーから比較画像を選ぶ';
+
+  @override
+  String get cameraRefNoRefSubtitle => 'そのままカメラを開きます。あとから編集画面で追加することもできます。';
+
+  @override
+  String get cameraOverlayTitleFloat => '比較画像を他のアプリの上に表示しますか？';
+
+  @override
+  String get cameraOverlayTitleCamera => '比較画像をカメラの上に表示しますか？';
+
+  @override
+  String get cameraOverlayBodyFloat =>
+      'Trip Planner に「他のアプリの上に重ねて表示」を許可してから、もう一度お試しください。';
+
+  @override
+  String get cameraOverlayBodyCamera =>
+      'Trip Planner に「他のアプリの上に重ねて表示」を許可してから、もう一度カメラを開いてください。';
+
+  @override
+  String get cameraOverlayRestrictedNote =>
+      'Android で設定が制限されている（「アクセスが拒否されました」）と表示される場合は、「アプリ情報」を開いて右上の ⋮ から「制限付き設定を許可」を選び、戻って許可してください。ダウンロードした APK からインストールしたアプリでは Android がこの操作を求めます。';
+
+  @override
+  String get cameraOverlayWithoutNote =>
+      '許可しなくても撮影できます。好きなだけ撮ってから「戻る」を押すと、比較画像と見比べながら残す写真を選べます。';
+
+  @override
+  String get cameraOverlayShootWithout => '表示せずに撮る';
+
+  @override
+  String get cameraOverlayAppInfo => 'アプリ情報';
+
+  @override
+  String cameraUnavailable(String error) {
+    return 'カメラを利用できません：$error';
+  }
+
+  @override
+  String get shotPlanFallbackIt => 'この場所';
+
+  @override
+  String get shotPlanFallbackThisPlace => 'この場所';
+
+  @override
+  String shotPlanMarkedDone(String name) {
+    return '「$name」を完了にしました。';
+  }
+
+  @override
+  String shotPlanMarkedNotDone(String name) {
+    return '「$name」を未完了に戻しました。';
+  }
+
+  @override
+  String shotPlanAddedToDay(String name, int day) {
+    return '「$name」を $day日目に追加しました。';
+  }
+
+  @override
+  String shotPlanAddedToDayDone(String name, int day) {
+    return '「$name」を $day日目に追加し、完了にしました。';
+  }
+
+  @override
+  String shotPlanUpdateFailed(String tripTitle, String error) {
+    return '「$tripTitle」を更新できませんでした：$error';
+  }
+
+  @override
+  String shotPlanProgress(int shot, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$shot / $total カット撮影済み',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotPlanPlannedForDay(int day) {
+    return '$day日目の予定';
+  }
+
+  @override
+  String shotPlanMarkDone(String name) {
+    return '「$name」を完了にする';
+  }
+
+  @override
+  String shotPlanAddToDay(String name, int day) {
+    return '「$name」を $day日目に追加';
+  }
+
+  @override
+  String get shotPlanNotInTrip => 'まだ旅に入っていません';
+
+  @override
+  String get shotPlanNotOnDay => 'まだ日程に未割当';
+
+  @override
+  String get shotPlanMarkItDone => '完了としてマーク';
+
+  @override
+  String shotSeriesPartialSave(int saved, int total) {
+    return '$total 枚中 $saved 枚のみ保存されました。もう一度お試しください。';
+  }
+
+  @override
+  String shotSeriesPartialSaveError(int saved, int total, String error) {
+    return '$total 枚中 $saved 枚のみ保存されました：$error。もう一度お試しください。';
+  }
+
+  @override
+  String get shotSeriesFallbackPlace => 'この場所';
+
+  @override
+  String shotSeriesSavedGallery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 枚の写真をギャラリーに保存しました。',
+      one: '写真をギャラリーに保存しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlaceGalleryFailed(
+    int count,
+    String placeName,
+    String error,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 枚の写真を「$placeName」に保存しました。ギャラリーへの保存に失敗しました：$error',
+      one: '写真を「$placeName」に保存しました。ギャラリーへの保存に失敗しました：$error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlace(int count, String placeName) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 枚の写真を「$placeName」に保存しました。',
+      one: '写真を「$placeName」に保存しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesSavedPlaceAndGallery(int count, String placeName) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 枚の写真を「$placeName」とギャラリーに保存しました。',
+      one: '写真を「$placeName」とギャラリーに保存しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotSeriesDiscardTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'これら $count 枚の写真を破棄しますか？',
+      one: 'この写真を破棄しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotSeriesDiscardBody => '選ぶまでここに一時保存されているだけなので、破棄すると削除されます。';
+
+  @override
+  String get shotSeriesDiscardButton => '破棄';
+
+  @override
+  String shotSeriesFrameOf(int index, int total) {
+    return '比較画像 $index / $total';
+  }
+
+  @override
+  String get shotSeriesFrameSingle => '比較画像';
+
+  @override
+  String get shotSeriesTitleFallback => '撮影した写真';
+
+  @override
+  String shotSeriesShotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 枚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotSeriesOpeningCamera => 'カメラを開いています…';
+
+  @override
+  String shotSeriesReopeningCamera(String countLabel) {
+    return '$countLabel · カメラを再度開いています…';
+  }
+
+  @override
+  String shotSeriesTapToKeep(String countLabel) {
+    return '$countLabel · 残す写真をタップ';
+  }
+
+  @override
+  String shotSeriesShotOf(int index, int total) {
+    return '$index / $total 枚目';
+  }
+
+  @override
+  String get shotSeriesTakeMore => 'もっと撮る';
+
+  @override
+  String get shotSeriesPickToKeep => '残す写真を選ぶ';
+
+  @override
+  String shotSeriesKeepCount(int count) {
+    return '$count 枚を残す';
+  }
+
+  @override
+  String get shotSeriesKept => '残す';
+
+  @override
+  String get shotSeriesNotKept => '残さない';
+
+  @override
+  String get cameraDesktopUnsupported => 'アニメカメラはモバイル端末と Web ブラウザでのみ利用できます。';
+
+  @override
+  String get cameraNotFound => 'カメラが見つかりません。';
+
+  @override
+  String cameraError(String error) {
+    return 'カメラエラー：$error';
+  }
+
+  @override
+  String cameraCaptureFailed(String error) {
+    return '撮影に失敗しました：$error';
+  }
+
+  @override
+  String cameraScreenCropFailed(String error) {
+    return '画面比率のトリミングに失敗したため元画像を使用します：$error';
+  }
+
+  @override
+  String cameraFlashUnavailable(String error) {
+    return 'フラッシュを使用できません：$error';
+  }
+
+  @override
+  String cameraZoomUnavailable(String error) {
+    return 'ズームを使用できません：$error';
+  }
+
+  @override
+  String get cameraUseBrowserPicker => 'ブラウザのカメラ／写真選択を使う';
+
+  @override
+  String get cameraGoBack => '戻る';
+
+  @override
+  String cameraPickerFailed(String error) {
+    return '写真選択を開けませんでした：$error';
+  }
+
+  @override
+  String get cameraRefLoadFailed => '比較画像を読み込めませんでした';
+
+  @override
+  String get cameraFrameModeNative => '標準';
+
+  @override
+  String get cameraFrameModeFill => '全画面';
 }

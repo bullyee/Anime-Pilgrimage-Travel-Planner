@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../../core/utils/platform_media.dart';
 import '../../../shared/theme/app_theme.dart';
@@ -37,10 +38,10 @@ List<(DateTime, List<PhotoToEditItem>)> groupPhotosByDay(List<PhotoToEditItem> i
 /// Since v0.4.0 it's the Photos tab's **To edit** filter, which passes its
 /// [title] and its filter chips as [header].
 class PhotosToEditScreen extends ConsumerStatefulWidget {
-  final String title;
+  final String? title;
   final Widget? header;
 
-  const PhotosToEditScreen({super.key, this.title = 'Photos to edit', this.header});
+  const PhotosToEditScreen({super.key, this.title, this.header});
 
   @override
   ConsumerState<PhotosToEditScreen> createState() => _PhotosToEditScreenState();
@@ -80,16 +81,17 @@ class _PhotosToEditScreenState extends ConsumerState<PhotosToEditScreen> {
       await service.markPhotoAsKeptAsIs(db, id);
     }
     if (!mounted) return;
+    final l10n = context.l10n;
     setState(() => _selected.removeAll(ids));
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(ids.length == 1 ? 'Kept as it is.' : 'Kept ${ids.length} photos as they are.'),
+          content: Text(l10n.photosToEditKeptSnackbar(ids.length)),
           // Goes by itself: with an action it would stay until dismissed.
           persist: false,
           action: SnackBarAction(
-            label: 'Undo',
+            label: l10n.photosToEditUndo,
             onPressed: () async {
               for (final id in ids) {
                 await places.updatePhoto(PhotosCompanion(id: Value(id), keepAsIs: const Value(false)));
@@ -102,6 +104,7 @@ class _PhotosToEditScreenState extends ConsumerState<PhotosToEditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final photos = ref.watch(photosToEditStreamProvider);
     final items = photos.valueOrNull ?? const <PhotoToEditItem>[];
     // Photos that left the list (edited elsewhere) can't stay selected.
@@ -116,28 +119,28 @@ class _PhotosToEditScreenState extends ConsumerState<PhotosToEditScreen> {
         appBar: _selecting
             ? AppBar(
                 leading: IconButton(
-                  tooltip: 'Cancel',
+                  tooltip: l10n.commonCancel,
                   icon: const Icon(Icons.close),
                   onPressed: () => setState(_selected.clear),
                 ),
-                title: Text('${_selected.length} selected'),
+                title: Text(l10n.photosToEditSelectedCount(_selected.length)),
                 actions: [
                   TextButton.icon(
                     key: const Key('photosToEditKeepSelected'),
                     onPressed: () => _keepAsIs(_selected.toList()),
                     icon: const Icon(Icons.done_all),
-                    label: Text(_selected.length == 1 ? 'Keep as it is' : 'Keep as they are'),
+                    label: Text(l10n.photosToEditKeepAction(_selected.length)),
                   ),
                 ],
               )
-            : AppBar(title: Text(widget.title)),
+            : AppBar(title: Text(widget.title ?? l10n.photosToEditTitle)),
         body: Column(
           children: [
             ?widget.header,
             Expanded(
               child: photos.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text("Couldn't load the photos: $e")),
+                error: (e, _) => Center(child: Text(l10n.photosLoadFailed(e.toString()))),
                 data: (items) => items.isEmpty ? const _Empty() : _list(context, items),
               ),
             ),
@@ -149,12 +152,24 @@ class _PhotosToEditScreenState extends ConsumerState<PhotosToEditScreen> {
 
   Widget _list(BuildContext context, List<PhotoToEditItem> items) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final today = DateTime.now();
     String dayName(DateTime day) {
       final d = DateTime(today.year, today.month, today.day).difference(day).inDays;
-      if (d == 0) return 'Today';
-      if (d == 1) return 'Yesterday';
-      return DateFormat(day.year == today.year ? 'EEE, MMM d' : 'EEE, MMM d, y').format(day);
+      if (d == 0) return l10n.photosToEditToday;
+      if (d == 1) return l10n.photosToEditYesterday;
+      final sameYear = day.year == today.year;
+      final locale = l10n.localeName;
+      if (locale != 'en') {
+        try {
+          if (DateFormat.localeExists(locale)) {
+            return (sameYear ? DateFormat.MMMEd(locale) : DateFormat.yMMMEd(locale)).format(day);
+          }
+        } catch (_) {
+          // Fall back to default pattern if date symbols aren't initialized.
+        }
+      }
+      return DateFormat(sameYear ? 'EEE, MMM d' : 'EEE, MMM d, y').format(day);
     }
 
     return Align(
@@ -167,7 +182,7 @@ class _PhotosToEditScreenState extends ConsumerState<PhotosToEditScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text(
-                'Kept on the spot as they were shot. Edit them here, or keep them as they are.',
+                l10n.photosToEditIntro,
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
@@ -239,6 +254,7 @@ class _PhotoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final p = theme.trip;
     final photo = item.photo;
     final thumb = ClipRRect(
@@ -277,13 +293,13 @@ class _PhotoTile extends StatelessWidget {
             ),
         ],
       ),
-      title: Text(item.place?.name ?? 'A photo', maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(item.place?.name ?? l10n.photosToEditFallbackTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        [DateFormat.Hm().format(photoTime(photo)), if (item.referenceFrame != null) 'with its frame'].join(' · '),
+        [DateFormat.Hm().format(photoTime(photo)), if (item.referenceFrame != null) l10n.photosToEditWithFrame].join(' · '),
       ),
       trailing: selecting
           ? null
-          : IconButton(tooltip: 'Keep as it is', icon: const Icon(Icons.done), onPressed: onKeep),
+          : IconButton(tooltip: l10n.photosToEditKeepOneTooltip, icon: const Icon(Icons.done), onPressed: onKeep),
       onTap: onTap,
       onLongPress: onLongPress,
     );
@@ -296,6 +312,7 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final p = theme.trip;
     return Center(
       child: Padding(
@@ -305,10 +322,10 @@ class _Empty extends StatelessWidget {
           children: [
             Icon(Icons.check_circle_outline, size: 56, color: p.tea),
             const SizedBox(height: 12),
-            Text('Nothing to edit', style: theme.textTheme.titleMedium),
+            Text(l10n.photosToEditEmptyTitle, style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'Photos you keep on the spot wait here until you edit them or keep them as they are.',
+              l10n.photosToEditEmptyBody,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
