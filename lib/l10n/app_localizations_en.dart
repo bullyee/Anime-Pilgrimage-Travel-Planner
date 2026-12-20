@@ -1003,4 +1003,138 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'See example routes';
+
+  @override
+  String get driveQualityIntro =>
+      'For frames you share with a trip through your Google Drive. Trip members see the frames at this quality.';
+
+  @override
+  String get driveQualityOriginalLabel => 'Original';
+
+  @override
+  String get driveQualityOriginalDetail =>
+      'Best quality. Frames up to 1920 px go up as they are; larger ones are scaled to 1920 px.';
+
+  @override
+  String get driveQualitySmallerLabel => 'Smaller';
+
+  @override
+  String get driveQualitySmallerDetail =>
+      '1280 px at high JPEG quality. About 30% less data for a full HD frame.';
+
+  @override
+  String get driveQualitySmallestLabel => 'Smallest';
+
+  @override
+  String get driveQualitySmallestDetail =>
+      '1280 px JPEG. About half the data for a full HD frame; flat colours can pick up some JPEG noise.';
+
+  @override
+  String get driveRemoveTripTitle => 'Remove my frames from Google Drive?';
+
+  @override
+  String driveRemoveTripBody(String tripTitle) {
+    return 'The frames you shared for \"$tripTitle\" are deleted from your Google Drive for good, and their links stop working.\n\nOther members lose those frames unless they downloaded them for offline. Your own copies stay on this phone, and you can share them again with Sync via my Google Drive.';
+  }
+
+  @override
+  String get driveRemoveButton => 'Remove';
+
+  @override
+  String get driveRemoveAllTitle => 'Remove all my shared frames?';
+
+  @override
+  String get driveRemoveAllBody =>
+      'Everything Trip Planner put on your Google Drive is deleted for good: the frames you shared for every trip and their folders. Their links stop working.\n\nMembers of your shared trips lose those frames unless they downloaded them for offline. Your own copies stay on this phone, and you can share them again with Sync via my Google Drive.';
+
+  @override
+  String get driveRemoveAllButton => 'Remove all';
+
+  @override
+  String get driveRemovingProgress => 'Removing frames from your Google Drive…';
+
+  @override
+  String get driveRemoveSignInCancelled =>
+      'Google sign-in was cancelled, so nothing was removed.';
+
+  @override
+  String driveRemoveFailed(String error) {
+    return 'Couldn\'t finish removing the frames now ($error). It finishes by itself the next time Google Drive can be reached.';
+  }
+
+  @override
+  String get driveCleanupNothingLeft =>
+      'Nothing was left to remove from your Google Drive.';
+
+  @override
+  String driveCleanupRemovedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count items from your Google Drive.',
+      one: 'Removed 1 item from your Google Drive.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driveCleanupFramesReset(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frames are now only on this phone.',
+      one: '1 frame is now only on this phone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driveCleanupKeptInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images were kept because another shared trip uses them.',
+      one: '1 image was kept because another shared trip uses it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferUploadingToDrive => 'Uploading frames to Google Drive';
+
+  @override
+  String get transferDownloadingFrames => 'Downloading frames';
+
+  @override
+  String get transferImportingFrames => 'Importing frames';
+
+  @override
+  String transferJobWaiting(String headline) {
+    return '$headline · waiting';
+  }
+
+  @override
+  String get transferCancelling => 'Cancelling…';
+
+  @override
+  String get transferGettingReady => 'Getting ready…';
+
+  @override
+  String transferCountOf(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String transferMoreQueued(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get transferResume => 'Resume';
+
+  @override
+  String get transferOpen => 'Open';
+
+  @override
+  String get transferDismiss => 'Dismiss';
 }

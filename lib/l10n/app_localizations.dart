@@ -1576,6 +1576,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See example routes'**
   String get homeSeeRoutes;
+
+  /// No description provided for @driveQualityIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For frames you share with a trip through your Google Drive. Trip members see the frames at this quality.'**
+  String get driveQualityIntro;
+
+  /// No description provided for @driveQualityOriginalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get driveQualityOriginalLabel;
+
+  /// No description provided for @driveQualityOriginalDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Best quality. Frames up to 1920 px go up as they are; larger ones are scaled to 1920 px.'**
+  String get driveQualityOriginalDetail;
+
+  /// No description provided for @driveQualitySmallerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller'**
+  String get driveQualitySmallerLabel;
+
+  /// No description provided for @driveQualitySmallerDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'1280 px at high JPEG quality. About 30% less data for a full HD frame.'**
+  String get driveQualitySmallerDetail;
+
+  /// No description provided for @driveQualitySmallestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Smallest'**
+  String get driveQualitySmallestLabel;
+
+  /// No description provided for @driveQualitySmallestDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'1280 px JPEG. About half the data for a full HD frame; flat colours can pick up some JPEG noise.'**
+  String get driveQualitySmallestDetail;
+
+  /// No description provided for @driveRemoveTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove my frames from Google Drive?'**
+  String get driveRemoveTripTitle;
+
+  /// No description provided for @driveRemoveTripBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The frames you shared for \"{tripTitle}\" are deleted from your Google Drive for good, and their links stop working.\n\nOther members lose those frames unless they downloaded them for offline. Your own copies stay on this phone, and you can share them again with Sync via my Google Drive.'**
+  String driveRemoveTripBody(String tripTitle);
+
+  /// No description provided for @driveRemoveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get driveRemoveButton;
+
+  /// No description provided for @driveRemoveAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all my shared frames?'**
+  String get driveRemoveAllTitle;
+
+  /// No description provided for @driveRemoveAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything Trip Planner put on your Google Drive is deleted for good: the frames you shared for every trip and their folders. Their links stop working.\n\nMembers of your shared trips lose those frames unless they downloaded them for offline. Your own copies stay on this phone, and you can share them again with Sync via my Google Drive.'**
+  String get driveRemoveAllBody;
+
+  /// No description provided for @driveRemoveAllButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all'**
+  String get driveRemoveAllButton;
+
+  /// No description provided for @driveRemovingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing frames from your Google Drive…'**
+  String get driveRemovingProgress;
+
+  /// No description provided for @driveRemoveSignInCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in was cancelled, so nothing was removed.'**
+  String get driveRemoveSignInCancelled;
+
+  /// No description provided for @driveRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t finish removing the frames now ({error}). It finishes by itself the next time Google Drive can be reached.'**
+  String driveRemoveFailed(String error);
+
+  /// No description provided for @driveCleanupNothingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was left to remove from your Google Drive.'**
+  String get driveCleanupNothingLeft;
+
+  /// No description provided for @driveCleanupRemovedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removed 1 item from your Google Drive.} other{Removed {count} items from your Google Drive.}}'**
+  String driveCleanupRemovedItems(int count);
+
+  /// No description provided for @driveCleanupFramesReset.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 frame is now only on this phone.} other{{count} frames are now only on this phone.}}'**
+  String driveCleanupFramesReset(int count);
+
+  /// No description provided for @driveCleanupKeptInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image was kept because another shared trip uses it.} other{{count} images were kept because another shared trip uses them.}}'**
+  String driveCleanupKeptInUse(int count);
+
+  /// No description provided for @transferUploadingToDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading frames to Google Drive'**
+  String get transferUploadingToDrive;
+
+  /// No description provided for @transferDownloadingFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading frames'**
+  String get transferDownloadingFrames;
+
+  /// No description provided for @transferImportingFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing frames'**
+  String get transferImportingFrames;
+
+  /// No description provided for @transferJobWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{headline} · waiting'**
+  String transferJobWaiting(String headline);
+
+  /// No description provided for @transferCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get transferCancelling;
+
+  /// No description provided for @transferGettingReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting ready…'**
+  String get transferGettingReady;
+
+  /// No description provided for @transferCountOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String transferCountOf(int done, int total);
+
+  /// No description provided for @transferMoreQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String transferMoreQueued(int count);
+
+  /// No description provided for @transferResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get transferResume;
+
+  /// No description provided for @transferOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get transferOpen;
+
+  /// No description provided for @transferDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get transferDismiss;
 }
 
 class _AppLocalizationsDelegate
