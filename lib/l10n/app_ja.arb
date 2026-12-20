@@ -58,6 +58,8 @@
   "settingsAboutBangumiTitle": "アニメ検索：Bangumi 番組計画",
   "settingsAboutBangumiSubtitle": "bgm.tv",
   "settingsPrivacyPolicy": "プライバシーポリシー",
+  "settingsUsageAnalyticsTitle": "匿名の利用統計を共有",
+  "settingsUsageAnalyticsSubtitle": "デフォルトでオフです。アプリ改善のため匿名の機能利用回数のみを送信します（スポット名・座標・メモ・写真は一切送信せず、広告や追跡 ID も使用しません）。",
   "settingsSourceCode": "ソースコードとリリース",
   "settingsOpenSourceLicences": "オープンソースライセンス",
   "placeTitleFallback": "場所",

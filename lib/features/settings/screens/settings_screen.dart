@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/analytics/analytics_providers.dart';
 import '../../../core/app_version.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/locale_provider.dart';
@@ -311,6 +312,14 @@ class _DataSection extends ConsumerWidget {
               ),
             ),
         ],
+        SwitchListTile(
+          key: const Key('settingsUsageAnalytics'),
+          secondary: const Icon(Icons.analytics_outlined),
+          title: Text(l10n.settingsUsageAnalyticsTitle),
+          subtitle: Text(l10n.settingsUsageAnalyticsSubtitle),
+          value: ref.watch(analyticsOptInProvider),
+          onChanged: (value) => ref.read(analyticsOptInProvider.notifier).setOptIn(value),
+        ),
       ],
     );
   }

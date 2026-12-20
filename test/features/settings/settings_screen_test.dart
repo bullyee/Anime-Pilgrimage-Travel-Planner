@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:trip_planner/core/analytics/analytics_consent_store.dart';
+import 'package:trip_planner/core/analytics/analytics_providers.dart';
+import 'package:trip_planner/core/analytics/analytics_service.dart';
 import 'package:trip_planner/core/app_version.dart';
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
@@ -15,6 +18,22 @@ import 'package:trip_planner/features/settings/services/storage_usage.dart';
 import 'package:trip_planner/features/sync/providers/drive_cleanup_providers.dart';
 import 'package:trip_planner/features/sync/providers/drive_upload_quality_provider.dart';
 import 'package:trip_planner/features/sync/services/drive_upload_quality.dart';
+
+class _FakeAnalyticsBackend implements AnalyticsBackend {
+  final List<bool> enabledCalls = [];
+
+  @override
+  Future<void> setCollectionEnabled(bool enabled) async => enabledCalls.add(enabled);
+
+  @override
+  Future<void> logAppOpen() async {}
+
+  @override
+  Future<void> logScreenView(String screenName) async {}
+
+  @override
+  Future<void> logEvent(String name, {Map<String, Object>? parameters}) async {}
+}
 
 class _FakeUser extends Fake implements User {
   @override
@@ -33,6 +52,8 @@ void main() {
   late StorageUsage usage;
   var waiting = 0;
   var qualityStore = InMemoryDriveUploadQualityStore();
+  var analyticsStore = InMemoryAnalyticsConsentStore();
+  var analyticsBackend = _FakeAnalyticsBackend();
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -40,12 +61,14 @@ void main() {
     modelDeletes = 0;
     waiting = 0;
     qualityStore = InMemoryDriveUploadQualityStore();
+    analyticsStore = InMemoryAnalyticsConsentStore();
+    analyticsBackend = _FakeAnalyticsBackend();
     usage = const StorageUsage(total: 900 * _mb, mapTiles: 120 * _mb, cutoutModel: 176 * _mb);
   });
   tearDown(() => db.close());
 
   Future<void> pump(WidgetTester tester, {User? user}) async {
-    tester.view.physicalSize = const Size(1080, 4800);
+    tester.view.physicalSize = const Size(1080, 6000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
@@ -55,6 +78,8 @@ void main() {
         storageUsageProvider.overrideWith((ref) async => usage),
         driveRemovalsWaitingProvider.overrideWith((ref) => Stream.value(waiting)),
         driveUploadQualityStoreProvider.overrideWithValue(qualityStore),
+        analyticsConsentStoreProvider.overrideWithValue(analyticsStore),
+        analyticsBackendProvider.overrideWithValue(analyticsBackend),
         openLinkProvider.overrideWithValue((uri) async => opened.add(uri)),
         deleteCutoutModelProvider.overrideWithValue(() async {
           modelDeletes++;
@@ -158,6 +183,21 @@ void main() {
     expect(find.byKey(const Key('settingsCutoutModel')), findsNothing);
     expect(find.descendant(of: find.byKey(const Key('settingsMapTiles')), matching: find.textContaining('\nUnder 1 MB')),
         findsOneWidget);
+    await disposeApp(tester);
+  });
+
+  testWidgets('usage analytics toggle is visible when signed out, defaults off, and persists opt-in', (tester) async {
+    await pump(tester);
+    final tile = find.byKey(const Key('settingsUsageAnalytics'));
+    expect(tile, findsOneWidget);
+    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+
+    expect(analyticsStore.value, isTrue);
+    expect(analyticsBackend.enabledCalls.last, isTrue);
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
     await disposeApp(tester);
   });
 

@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>隱私權政策 - Trip Planner</title>
+  <title>隱私權政策 / Privacy Policy / プライバシーポリシー - Trip Planner</title>
   <style>
     :root {
       --primary: #4F46E5;
+      --primary-soft: #EEF2FF;
       --bg: #F8FAFC;
       --card: #FFFFFF;
       --text: #0F172A;
@@ -14,26 +15,49 @@
       --border: #E2E8F0;
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       padding: 32px 16px;
       margin: 0;
     }
     .container {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
       background: var(--card);
-      padding: 40px 32px;
+      padding: 36px 32px;
       border-radius: 16px;
       border: 1px solid var(--border);
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     }
+    .lang-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--subtext);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
     h1 {
       font-size: 28px;
       color: var(--primary);
-      margin-bottom: 8px;
+      margin: 0 0 8px 0;
     }
     .last-updated {
       font-size: 14px;
@@ -55,6 +79,13 @@
     ul {
       padding-left: 20px;
     }
+    code {
+      background: #F1F5F9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--text);
+    }
     a {
       color: var(--primary);
       text-decoration: none;
@@ -62,47 +93,205 @@
     a:hover {
       text-decoration: underline;
     }
+    .policy-section + .policy-section {
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 2px dashed var(--border);
+    }
+    .js-enabled .policy-section {
+      display: none;
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+    .js-enabled .policy-section.active {
+      display: block;
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px 18px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+    }
   </style>
+  <script>
+    document.documentElement.classList.add('js-enabled');
+  </script>
 </head>
 <body>
-  <div class="container">
-    <h1>Trip Planner 隱私權政策</h1>
-    <div class="last-updated">最後更新日期：2026 年 12 月 4 日</div>
+  <main class="container">
+    <nav class="lang-bar" aria-label="Language switcher">
+      <button type="button" class="lang-btn" data-lang-btn="zh-Hant" aria-pressed="true">繁體中文</button>
+      <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false">English</button>
+      <button type="button" class="lang-btn" data-lang-btn="ja" aria-pressed="false">日本語</button>
+    </nav>
 
-    <p>歡迎使用 Trip Planner（以下簡稱「本應用程式」）。我們非常重視您的個人隱私與資料安全，本隱私權政策旨在說明我們如何收集、使用、儲存及保護您的資訊。</p>
+    <section class="policy-section active" data-lang="zh-Hant" lang="zh-Hant">
+      <h1>Trip Planner 隱私權政策</h1>
+      <div class="last-updated">最後更新日期：2026 年 12 月 20 日</div>
 
-    <h2>一、我們收集的資訊</h2>
-    <ul>
-      <li><strong>Google 帳戶基本資料</strong>：當您選擇透過 Google 登入時，我們僅讀取您的基本公開檔案（名稱、電子郵件地址及個人頭像），用於識別您的使用者身分並在群組協作行程中顯示成員資訊。</li>
-      <li><strong>Google 雲端硬碟授權（<code>drive.file</code>，選用）</strong>：僅當您主動使用「透過 Google Drive 同步自訂參考圖」或「選擇性分享巡禮照片至共用行程」功能時，本應用程式才會請求非敏感權限 <code>https://www.googleapis.com/auth/drive.file</code>。本應用程式<strong>僅能存取並管理由本應用程式為該功能建立的資料夾與圖片檔案</strong>，絕不會讀取、列出或修改您雲端硬碟中的其他私人檔案。</li>
-      <li><strong>行程與景點資料</strong>：您建立或規劃的聖地巡禮景點、每日時程、個人標籤及拍照編輯紀錄。</li>
-      <li><strong>相機與檔案權限</strong>：本應用程式之相機疊圖與照片編輯功能僅於本機端執行；除非您主動將單張照片分享至共用行程，否則個人照片絕不會自動上傳至雲端。</li>
-    </ul>
+      <p>歡迎使用 Trip Planner（以下簡稱「本應用程式」）。我們非常重視您的個人隱私與資料安全，本隱私權政策旨在說明我們如何收集、使用、儲存及保護您的資訊。</p>
 
-    <h2>二、資訊之儲存與使用方式</h2>
-    <ul>
-      <li><strong>本地優先（Local-First）</strong>：您的私人收藏庫、景點備註及巡禮照片預設儲存於您的本機裝置 SQLite 資料庫中。</li>
-      <li><strong>雲端雙向同步與圖片分享</strong>：僅當您明確開啟「群組分享行程」或透過邀請碼加入共用行程時，該行程之景點排程資料方會透過 Google Firebase 進行同步；若您主動將自訂參考圖或單張巡禮照片上傳至自己的 Google Drive 以分享給行程成員，系統會在您的雲端硬碟中為該行程建立一個資料夾，將該資料夾（及其中的圖片）設為「知道連結的任何人皆可檢視」（anyone with the link can view），並將各圖片的唯讀連結同步至該共用行程。分享個人巡禮照片前，本應用程式會自動移除檔案內的敏感中繼資料（包含 EXIF GPS 座標、相機資訊、動態照片附加影片與 XMP/IPTC 等）。若某張參考圖與本機已快取的 Anitabi 場景圖為同一張圖片，則改用該 Anitabi 圖片連結，不上傳至雲端硬碟。您可隨時移除已分享的照片，或於行程的「成員」頁與設定中將您分享的參考圖從雲端硬碟移除；當您移除分享、退出或停止分享行程，或刪除行程超過 30 天垃圾桶保留期後，本應用程式也會自動從您的雲端硬碟<strong>永久刪除</strong>您為此上傳的檔案，連結隨即失效（移至垃圾桶並不會停止他人透過連結存取，因此採永久刪除）。</li>
-      <li><strong>Google API 資料使用揭露（Limited Use）</strong>：本應用程式對任何透過 Google API 取得之資訊的使用與傳輸，均嚴格遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>（包含 Limited Use 限制使用規範）。</li>
-      <li><strong>絕不出售資料</strong>：我們絕不會將您的個人資訊販售、出租、用於廣告投放或轉讓給任何第三方。</li>
-    </ul>
+      <h2>一、我們收集的資訊</h2>
+      <ul>
+        <li><strong>Google 帳戶基本資料（僅在共享行程時使用）</strong>：個人景點庫與私人行程無需登入即可完整使用。當您選擇透過 Google 登入以建立或加入共享行程時，我們僅讀取您的基本公開檔案（名稱、電子郵件地址及個人頭像），用於識別身分並在行程成員列表中顯示。</li>
+        <li><strong>Google 雲端硬碟授權（<code>drive.file</code>，選用）</strong>：僅當您主動使用「透過 Google Drive 同步自訂參考圖」或「選擇性分享巡禮照片至共用行程」功能時，本應用程式才會請求非敏感權限 <code>https://www.googleapis.com/auth/drive.file</code>。本應用程式<strong>僅能存取並管理由本應用程式為該功能建立的資料夾與圖片檔案</strong>，絕不會讀取、列出或修改您雲端硬碟中的其他私人檔案。</li>
+        <li><strong>行程與景點資料</strong>：您建立或規劃的聖地巡禮景點、每日時程、個人標籤、備註及拍照編輯紀錄。</li>
+        <li><strong>相機與檔案權限</strong>：相機疊圖與照片編輯功能僅於本機端執行；除非您主動將單張照片分享至共用行程，否則個人照片絕不會自動上傳至雲端。</li>
+        <li><strong>位置權限（僅於使用應用程式期間）</strong>：用於「附近景點」、「就地開拍」及每日地圖顯示您的相對位置；本應用程式絕不會在背景存取位置。</li>
+        <li><strong>匿名使用統計（選用，預設關閉）</strong>：我們使用 Google Analytics for Firebase 協助了解功能使用情形，但<strong>預設為完全關閉</strong>，僅在您於「設定」中主動開啟「分享匿名使用統計」後才會啟用。系統僅傳送匿名的功能使用次數與畫面檢視統計，<strong>絕不包含景點名稱、GPS 座標、行程標題、私人筆記、電子郵件、網址或相片路徑</strong>。我們已停用廣告識別碼（<code>AD_ID</code>）與廣告個人化訊號，絕不會將統計資料用於廣告投放。</li>
+      </ul>
 
-    <h2>三、第三方服務提供商</h2>
-    <p>本應用程式使用受信任的第三方服務以維持基本營運：</p>
-    <ul>
-      <li><strong>Google Firebase</strong>：用於使用者驗證（Authentication）與行程雲端資料庫（Firestore）。</li>
-      <li><strong>Bangumi 與 Anitabi</strong>：提供公開的動畫資料與聖地座標資訊檢索。</li>
-      <li><strong>OpenStreetMap</strong>：搜尋地點時，您輸入的文字會傳送至 OpenStreetMap 的 Nominatim 服務以查詢座標；地圖畫面的圖磚亦由 OpenStreetMap 提供。</li>
-      <li><strong>Google 地圖</strong>：當您貼上 Google 地圖短網址時，本應用程式會開啟該網址以讀取其中的座標。</li>
-      <li><strong>GitHub</strong>：首次使用去背功能時，會從 GitHub 下載去背模型檔，此請求不包含您的個人資料。</li>
-    </ul>
+      <h2>二、資訊之儲存與使用方式</h2>
+      <ul>
+        <li><strong>本地優先（Local-First）</strong>：您的私人景點庫、筆記、造訪紀錄及巡禮照片預設皆儲存於您的本機裝置 SQLite 資料庫中（Web 版則儲存於瀏覽器本機儲存空間），您可透過「設定」中的 <code>.pilgrimage</code> 備份檔自行匯出或移轉。</li>
+        <li><strong>雲端雙向同步與圖片分享</strong>：僅當您明確開啟「群組分享行程」或透過邀請碼加入共用行程時，該行程之排程資料方會透過 Google Firebase（Firestore）進行同步。若您主動將自訂參考圖或單張巡禮照片上傳至自己的 Google Drive 分享給行程成員，系統會在您的雲端硬碟為該行程建立專屬資料夾並設為「知道連結的任何人皆可檢視」，並將唯讀連結寫入該共用行程。上傳前，本應用程式會自動移除檔案內的敏感中繼資料（包含 EXIF GPS 座標、相機資訊、動態照片附加影片及 XMP/IPTC 等）。您可隨時於應用程式內移除分享；當您移除分享、退出或停止分享行程，或刪除行程超過 30 天垃圾桶保留期後，本應用程式會自動從您的 Google Drive <strong>永久刪除</strong>對應檔案使連結失效。</li>
+        <li><strong>Google API 資料使用揭露（Limited Use）</strong>：本應用程式對透過 Google API 取得之資訊的使用與傳輸，嚴格遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>（包含 Limited Use 限制使用規範）。</li>
+        <li><strong>絕不出售資料與零廣告</strong>：本應用程式免費提供，絕不會將您的個人資料販售、出租、用於廣告投放或轉讓給任何第三方。</li>
+      </ul>
 
-    <h2>四、資料刪除與權利行使</h2>
-    <p>您隨時可於應用程式內刪除行程資料或登出帳號。如欲請求徹底刪除您在雲端的帳戶相關資料，請透過下方聯絡信箱與我們聯繫，我們將於收到請求後儘速處理。</p>
+      <h2>三、第三方服務提供商</h2>
+      <ul>
+        <li><strong>Google Firebase</strong>：用於使用者驗證（Authentication）、共享行程雲端資料庫（Firestore），以及僅於您手動開啟時啟用之匿名統計（Google Analytics for Firebase）。</li>
+        <li><strong>Bangumi 與 Anitabi</strong>：提供公開動畫資料與聖地座標資訊檢索（Anitabi 資料依 CC BY-NC-SA 4.0 授權共享）。</li>
+        <li><strong>OpenStreetMap</strong>：搜尋地點時，您輸入的關鍵字會傳送至 OpenStreetMap 的 Nominatim 服務以查詢座標；地圖圖磚亦由 OpenStreetMap 提供。</li>
+        <li><strong>Google 地圖</strong>：當您貼上 Google 地圖短網址時，本應用程式會跟隨該網址轉址以讀取座標。</li>
+        <li><strong>GitHub</strong>：首次使用角色去背功能時，會從 GitHub 下載去背模型檔，此請求不包含您的個人資料。</li>
+      </ul>
 
-    <h2>五、聯絡我們</h2>
-    <p>若您對本隱私權政策有任何疑問或建議，歡迎透過以下電子郵件聯絡開發團隊：<br>
-    <strong>電子郵件：</strong><a href="mailto:trip.planner.app.tw@gmail.com">trip.planner.app.tw@gmail.com</a></p>
-  </div>
+      <h2>四、資料刪除與權利行使</h2>
+      <p>您隨時可於「設定」關閉匿名使用統計、登出帳號、刪除本機資料或從 Google 雲端硬碟移除已分享的圖片。如需請求徹底刪除雲端帳戶相關紀錄，請透過下方信箱聯繫我們，我們將於收到後儘速處理。</p>
+
+      <h2>五、聯絡我們</h2>
+      <p>若您對本隱私權政策有任何疑問，歡迎聯繫開發團隊：<br>
+      <strong>電子郵件：</strong><a href="mailto:trip.planner.app.tw@gmail.com">trip.planner.app.tw@gmail.com</a></p>
+    </section>
+
+    <section class="policy-section" data-lang="en" lang="en">
+      <h1>Trip Planner Privacy Policy</h1>
+      <div class="last-updated">Last updated: December 20, 2026</div>
+
+      <p>Welcome to Trip Planner ("the App"). We respect your privacy and want to be transparent about what data is stored on your device, what is optional, and what is shared with third-party services.</p>
+
+      <h2>1. Information We Access and Collect</h2>
+      <ul>
+        <li><strong>Google Account Profile (shared trips only)</strong>: Your personal library and private trips work without signing in. Only when you choose to sign in with Google to create or join a shared trip do we read your basic profile (display name, email address, and avatar) to identify you and show trip members.</li>
+        <li><strong>Google Drive Access (<code>drive.file</code>, optional)</strong>: Only when you actively sync custom reference frames or share a trip photo via Google Drive does the App request the non-sensitive <code>https://www.googleapis.com/auth/drive.file</code> scope. The App can <strong>only access folders and image files that it created itself</strong> and never reads, lists, or edits your other Drive files.</li>
+        <li><strong>Trips and Library Data</strong>: The pilgrimage spots, daily schedules, labels, notes, visits, and photos you create or edit.</li>
+        <li><strong>Camera and Files</strong>: Reference overlay shooting and photo editing happen locally on your device. Personal photos are never uploaded automatically unless you explicitly choose to share an individual photo to a shared trip.</li>
+        <li><strong>Location (while using the app only)</strong>: Used only on demand for Near You, Shoot Here, and showing your position on the day map. We never collect background location.</li>
+        <li><strong>Anonymous Usage Statistics (opt-in, OFF by default)</strong>: We include Google Analytics for Firebase strictly for anonymous, aggregated feature usage counts. It is <strong>disabled by default</strong> and only turns on if you manually enable "Share anonymous usage stats" in Settings. Events are filtered to <strong>never include place names, GPS coordinates, trip titles, notes, email addresses, URLs, or photo file paths</strong>. Advertising ID (<code>AD_ID</code>) collection and ad personalization signals are permanently disabled.</li>
+      </ul>
+
+      <h2>2. How Information Is Stored and Used</h2>
+      <ul>
+        <li><strong>Local-First Storage</strong>: Your personal library, notes, visits, and photos remain on your device in a local SQLite database (or browser storage on Web). You can export or move them yourself using a <code>.pilgrimage</code> backup file in Settings.</li>
+        <li><strong>Shared Trip Sync &amp; Drive Sharing</strong>: Only trips you explicitly share or join sync through Google Firebase (Firestore). When you upload custom reference frames or opt-in trip photos to your own Google Drive, the App creates a per-trip folder shared as "anyone with the link can view" and stores the read-only link on that shared trip. Before uploading photos, the App strips sensitive metadata (including EXIF GPS coordinates, camera tags, Motion Photo trailers, and XMP/IPTC). Removing a shared item, leaving or unsharing a trip, or letting a deleted trip pass the 30-day trash window automatically <strong>permanently deletes</strong> your corresponding Drive files so their links stop working.</li>
+        <li><strong>Google API Limited Use Disclosure</strong>: The App's use and transfer of information received from Google APIs adheres strictly to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
+        <li><strong>No Ads, No Data Sales</strong>: We never sell, rent, or trade your personal data, and we do not run ads or cross-app tracking.</li>
+      </ul>
+
+      <h2>3. Third-Party Service Providers</h2>
+      <ul>
+        <li><strong>Google Firebase</strong>: Authentication, Cloud Firestore for shared trips, and opt-in Google Analytics for Firebase (only when enabled by you).</li>
+        <li><strong>Bangumi &amp; Anitabi</strong>: Public anime search and pilgrimage spot coordinates (Anitabi data is shared under CC BY-NC-SA 4.0).</li>
+        <li><strong>OpenStreetMap</strong>: When you search for a place by name, your query is sent to OpenStreetMap Nominatim; map tiles are also served by OpenStreetMap.</li>
+        <li><strong>Google Maps</strong>: When you paste a short Google Maps link, the App resolves its redirect to extract coordinates.</li>
+        <li><strong>GitHub</strong>: Used on first cutout use to download the on-device cutout model; no personal data is included in that request.</li>
+      </ul>
+
+      <h2>4. Your Controls and Data Deletion</h2>
+      <p>You can toggle anonymous usage stats off, sign out, delete local data, or remove your shared images from Google Drive directly in Settings at any time. To request deletion of cloud records tied to your account, email us below.</p>
+
+      <h2>5. Contact Us</h2>
+      <p>If you have any questions about this Privacy Policy, please contact us:<br>
+      <strong>Email:</strong> <a href="mailto:trip.planner.app.tw@gmail.com">trip.planner.app.tw@gmail.com</a></p>
+    </section>
+
+    <section class="policy-section" data-lang="ja" lang="ja">
+      <h1>Trip Planner プライバシーポリシー</h1>
+      <div class="last-updated">最終更新日：2026年12月20日</div>
+
+      <p>Trip Planner（以下「本アプリ」）をご利用いただきありがとうございます。本アプリでは、利用者のプライバシーとデータ保護を重視し、情報の取り扱いについて以下の通り定めます。</p>
+
+      <h2>1. 取得・利用する情報</h2>
+      <ul>
+        <li><strong>Google アカウントの基本情報（共有旅行のみ）</strong>：個人のスポットライブラリや非公開の旅行はログイン不要で利用できます。共有旅行を作成・参加するために Google でログインした場合のみ、メンバー表示および本人確認のため表示名・メールアドレス・アイコンを取得します。</li>
+        <li><strong>Google ドライブへのアクセス（<code>drive.file</code>・任意）</strong>：カスタム比較画像の同期や旅行写真の共有を自ら実行した場合に限り、非機密スコープ <code>https://www.googleapis.com/auth/drive.file</code> を要求します。本アプリは<strong>自身が作成したフォルダと画像ファイルのみ</strong>を管理し、他のファイルを参照・変更することはありません。</li>
+        <li><strong>旅行・スポットデータ</strong>：登録した聖地スポット、日程、ラベル、メモ、訪問記録、写真編集データ。</li>
+        <li><strong>カメラとファイル</strong>：比較撮影や写真編集は端末内で完結します。共有旅行へ手動で写真を共有しない限り、個人の写真が自動でアップロードされることはありません。</li>
+        <li><strong>位置情報（アプリ使用中のみ）</strong>：「近くのスポット」「ここで撮影」、日程マップでの現在地表示にのみ使用し、バックグラウンドでの位置取得は行いません。</li>
+        <li><strong>匿名の利用統計（オプトイン・初期設定オフ）</strong>：機能改善のため Google Analytics for Firebase を組み込んでいますが、<strong>初期状態では完全に無効</strong>です。「設定」から「匿名の利用統計を共有」を有効にした場合のみ、匿名の利用回数や画面閲覧数を送信します。<strong>スポット名・座標・旅行タイトル・メモ・メールアドレス・URL・ファイルパスは一切含みません。</strong>広告 ID（<code>AD_ID</code>）および広告のパーソナライズ信号は無効化されています。</li>
+      </ul>
+
+      <h2>2. 情報の保存と取り扱い</h2>
+      <ul>
+        <li><strong>ローカルファースト設計</strong>：個人のライブラリ・メモ・訪問記録・写真は端末内の SQLite データベース（Web 版はブラウザストレージ）に保存されます。設定画面の <code>.pilgrimage</code> バックアップファイルで端末間の移行が可能です。</li>
+        <li><strong>共有旅行の同期とドライブ共有</strong>：共有または参加した旅行のみ Google Firebase（Firestore）で同期されます。カスタム比較画像や共有写真を自身の Google ドライブへアップロードすると、旅行ごとの専用フォルダが作成され「リンクを知っている全員が閲覧可」として共有リンクが旅行に保存されます。アップロード前に位置情報（EXIF GPS）、カメラ情報、モーションフォトの添付動画、XMP/IPTC などの機密メタデータは自動的に削除されます。共有解除・退出・30日間のゴミ箱期間終了時には、該当ファイルをドライブから<strong>完全削除</strong>しリンクを無効化します。</li>
+        <li><strong>Google API 制限付き使用の開示</strong>：Google API から取得した情報の利用および転送は、Limited Use 要件を含む <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a> に準拠します。</li>
+        <li><strong>広告なし・第三者への販売なし</strong>：本アプリは個人情報を販売・貸与せず、広告配信やトラッキングも行いません。</li>
+      </ul>
+
+      <h2>3. 外部サービス</h2>
+      <ul>
+        <li><strong>Google Firebase</strong>：認証（Authentication）、共有旅行向けデータベース（Firestore）、およびオプトイン時のみ動作する Google Analytics for Firebase。</li>
+        <li><strong>Bangumi・Anitabi</strong>：アニメ作品検索および公開聖地データ（Anitabi データは CC BY-NC-SA 4.0 に基づき利用）。</li>
+        <li><strong>OpenStreetMap</strong>：場所検索時のキーワード送信（Nominatim）および地図タイルの取得。</li>
+        <li><strong>Google マップ</strong>：短縮リンク貼り付け時にリダイレクト先から座標を読み取ります。</li>
+        <li><strong>GitHub</strong>：初回切り抜き機能の利用時に学習済みモデルをダウンロードします（個人情報は送信されません）。</li>
+      </ul>
+
+      <h2>4. データの管理と削除</h2>
+      <p>匿名統計のオン／オフ、ログアウト、端末内データの削除、Google ドライブ上の共有画像の削除は、いつでも「設定」から行えます。クラウド上のアカウント関連データの完全削除をご希望の場合は、下記メールアドレスまでご連絡ください。</p>
+
+      <h2>5. お問い合わせ</h2>
+      <p>本ポリシーに関するご質問は以下までご連絡ください：<br>
+      <strong>メール：</strong><a href="mailto:trip.planner.app.tw@gmail.com">trip.planner.app.tw@gmail.com</a></p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var supported = ['zh-Hant', 'en', 'ja'];
+      var titles = {
+        'zh-Hant': '隱私權政策 - Trip Planner',
+        'en': 'Privacy Policy - Trip Planner',
+        'ja': 'プライバシーポリシー - Trip Planner'
+      };
+
+      function normalize(raw) {
+        if (!raw) return null;
+        var lower = String(raw).toLowerCase();
+        if (lower.indexOf('ja') === 0) return 'ja';
+        if (lower.indexOf('zh') === 0) return 'zh-Hant';
+        if (lower.indexOf('en') === 0) return 'en';
+        return null;
+      }
+
+      function setLang(lang) {
+        if (supported.indexOf(lang) === -1) lang = 'en';
+        document.documentElement.lang = lang;
+        document.title = titles[lang] || titles.en;
+        document.querySelectorAll('.policy-section').forEach(function (el) {
+          el.classList.toggle('active', el.getAttribute('data-lang') === lang);
+        });
+        document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
+        });
+      }
+
+      document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLang(btn.getAttribute('data-lang-btn'));
+        });
+      });
+
+      var params = new URLSearchParams(window.location.search);
+      var initial = normalize(params.get('lang')) || normalize(navigator.language) || 'en';
+      setLang(initial);
+    })();
+  </script>
 </body>
 </html>

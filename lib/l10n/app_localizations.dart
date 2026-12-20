@@ -449,6 +449,18 @@ abstract class AppLocalizations {
   /// **'Privacy policy'**
   String get settingsPrivacyPolicy;
 
+  /// No description provided for @settingsUsageAnalyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share anonymous usage stats'**
+  String get settingsUsageAnalyticsTitle;
+
+  /// No description provided for @settingsUsageAnalyticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. Sends only anonymous feature counts (never place names, coordinates, notes, or photos) to help improve the app. No ads or tracking IDs.'**
+  String get settingsUsageAnalyticsSubtitle;
+
   /// No description provided for @settingsSourceCode.
   ///
   /// In en, this message translates to:

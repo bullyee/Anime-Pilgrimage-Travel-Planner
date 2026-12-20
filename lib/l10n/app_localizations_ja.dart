@@ -211,6 +211,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPrivacyPolicy => 'プライバシーポリシー';
 
   @override
+  String get settingsUsageAnalyticsTitle => '匿名の利用統計を共有';
+
+  @override
+  String get settingsUsageAnalyticsSubtitle =>
+      'デフォルトでオフです。アプリ改善のため匿名の機能利用回数のみを送信します（スポット名・座標・メモ・写真は一切送信せず、広告や追跡 ID も使用しません）。';
+
+  @override
   String get settingsSourceCode => 'ソースコードとリリース';
 
   @override

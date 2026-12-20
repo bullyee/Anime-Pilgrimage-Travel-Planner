@@ -117,6 +117,8 @@
   "settingsAboutBangumiTitle": "Anime search from Bangumi",
   "settingsAboutBangumiSubtitle": "bgm.tv",
   "settingsPrivacyPolicy": "Privacy policy",
+  "settingsUsageAnalyticsTitle": "Share anonymous usage stats",
+  "settingsUsageAnalyticsSubtitle": "Off by default. Sends only anonymous feature counts (never place names, coordinates, notes, or photos) to help improve the app. No ads or tracking IDs.",
   "settingsSourceCode": "Source code and releases",
   "settingsOpenSourceLicences": "Open-source licences",
   "placeTitleFallback": "Place",

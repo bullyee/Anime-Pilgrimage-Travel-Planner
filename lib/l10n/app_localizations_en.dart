@@ -216,6 +216,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacyPolicy => 'Privacy policy';
 
   @override
+  String get settingsUsageAnalyticsTitle => 'Share anonymous usage stats';
+
+  @override
+  String get settingsUsageAnalyticsSubtitle =>
+      'Off by default. Sends only anonymous feature counts (never place names, coordinates, notes, or photos) to help improve the app. No ads or tracking IDs.';
+
+  @override
   String get settingsSourceCode => 'Source code and releases';
 
   @override

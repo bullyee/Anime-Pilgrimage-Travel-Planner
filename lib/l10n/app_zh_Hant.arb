@@ -58,6 +58,8 @@
   "settingsAboutBangumiTitle": "動畫搜尋來源：Bangumi 番組計畫",
   "settingsAboutBangumiSubtitle": "bgm.tv",
   "settingsPrivacyPolicy": "隱私權政策",
+  "settingsUsageAnalyticsTitle": "分享匿名使用統計",
+  "settingsUsageAnalyticsSubtitle": "預設關閉。僅傳送匿名的功能使用次數（絕不包含景點名稱、座標、筆記或相片）以協助改進應用程式，絕無廣告或追蹤識別碼。",
   "settingsSourceCode": "原始碼與版本發布",
   "settingsOpenSourceLicences": "開放原始碼授權條款",
   "placeTitleFallback": "地點",

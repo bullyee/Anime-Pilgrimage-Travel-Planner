@@ -208,6 +208,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPrivacyPolicy => '隱私權政策';
 
   @override
+  String get settingsUsageAnalyticsTitle => '分享匿名使用統計';
+
+  @override
+  String get settingsUsageAnalyticsSubtitle =>
+      '預設關閉。僅傳送匿名的功能使用次數（絕不包含景點名稱、座標、筆記或相片）以協助改進應用程式，絕無廣告或追蹤識別碼。';
+
+  @override
   String get settingsSourceCode => '原始碼與版本發布';
 
   @override
@@ -1152,6 +1159,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPrivacyPolicy => '隱私權政策';
+
+  @override
+  String get settingsUsageAnalyticsTitle => '分享匿名使用統計';
+
+  @override
+  String get settingsUsageAnalyticsSubtitle =>
+      '預設關閉。僅傳送匿名的功能使用次數（絕不包含景點名稱、座標、筆記或相片）以協助改進應用程式，絕無廣告或追蹤識別碼。';
 
   @override
   String get settingsSourceCode => '原始碼與版本發布';
