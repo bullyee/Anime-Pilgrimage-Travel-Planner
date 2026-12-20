@@ -1,6 +1,6 @@
-import 'package:intl/intl.dart';
-
+import '../../l10n/app_localizations.dart';
 import 'models/trip_invite.dart';
+import 'sharing_text.dart';
 
 /// The hosts whose `/join` links open the app (see the App Link intent filter
 /// in `AndroidManifest.xml`). On the web, it opens the Trip Planner web app
@@ -13,10 +13,14 @@ const inviteLinkHosts = {'trip-planner-2775c.web.app', 'trip-planner-2775c.fireb
 String inviteLink(String token) => Uri.https(inviteLinkHosts.first, '/join', {'token': token}).toString();
 
 /// The message "Share invite" sends: the link, plus the code for typing in.
-String inviteShareText(TripInvite invite) {
-  return 'Join “${invite.tripTitle}” in Trip Planner: ${inviteLink(invite.token)}\n'
-      'Or enter the code ${formatShortCode(invite.shortCode)} in the app. '
-      'It works until ${DateFormat.MMMd().format(invite.expiresAt)}.';
+String inviteShareText(TripInvite invite, {AppLocalizations? l10n}) {
+  final link = inviteLink(invite.token);
+  final code = formatShortCode(invite.shortCode);
+  final expires = formatSharingMonthDay(invite.expiresAt, l10n);
+  return l10n?.sharingInviteShareMessage(invite.tripTitle, link, code, expires) ??
+      'Join “${invite.tripTitle}” in Trip Planner: $link\n'
+          'Or enter the code $code in the app. '
+          'It works until $expires.';
 }
 
 /// "K7M Q2P": a short code split in half, so it's easier to read out.

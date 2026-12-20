@@ -13,16 +13,20 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
+import 'package:trip_planner/features/auth/screens/login_screen.dart';
 import 'package:trip_planner/features/sharing/invite_links.dart';
 import 'package:trip_planner/features/sharing/models/trip_invite.dart';
 import 'package:trip_planner/features/sharing/models/trip_member.dart';
 import 'package:trip_planner/features/sharing/providers/group_sharing_providers.dart';
 import 'package:trip_planner/features/sharing/screens/join_trip_screen.dart';
 import 'package:trip_planner/features/sharing/services/group_sharing_service.dart';
+import 'package:trip_planner/features/sharing/sharing_text.dart';
 import 'package:trip_planner/features/sharing/web_join_help.dart';
+import 'package:trip_planner/features/sharing/widgets/invite_sheet.dart';
 import 'package:trip_planner/features/trip/screens/trip_members_tab.dart';
 import 'package:trip_planner/features/trip/screens/trip_screen.dart';
 import 'package:trip_planner/features/trip/widgets/trip_card.dart';
+import 'package:trip_planner/l10n/app_localizations.dart';
 
 import 'fake_sharing_firestore.dart';
 import 'package:trip_planner/features/sharing/widgets/signed_out_trip_notice.dart';
@@ -884,5 +888,118 @@ void main() {
       expect(find.text('Join trip'), findsOneWidget);
       await done(tester);
     });
+  });
+
+  group('Localization', () {
+    const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+    const ja = Locale('ja');
+
+    Future<void> pumpLocalized(
+      WidgetTester tester,
+      Locale locale,
+      Widget home, {
+      String userId = 'u1',
+      WebJoinBrowser? browser,
+    }) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          currentUserIdProvider.overrideWithValue(userId),
+          groupSharingServiceProvider.overrideWithValue(sharing),
+          sharingProfileProvider.overrideWithValue((name: 'Bea', avatarUrl: null, email: 'bea@example.com')),
+          webJoinBrowserProvider.overrideWithValue(browser),
+        ],
+        child: MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: home,
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    for (final (locale, label) in [(zhHant, 'zh_Hant'), (ja, 'ja')]) {
+      final l10n = lookupAppLocalizations(locale);
+
+      testWidgets('JoinTripScreen entry, preview, expired, offline, and WebJoinHelp in $label', (tester) async {
+        // Entry
+        await pumpLocalized(tester, locale, const JoinTripScreen());
+        expect(find.text(l10n.joinTripTitle), findsOneWidget);
+        expect(find.text(l10n.joinTripEnterCodePrompt), findsOneWidget);
+        expect(find.text(l10n.joinTripFindButton), findsOneWidget);
+        expect(find.text(l10n.joinTripPasteLink), findsOneWidget);
+        await done(tester);
+
+        // Preview with WebJoinHelp
+        sharing.preview = _invite();
+        await pumpLocalized(
+          tester,
+          locale,
+          const JoinTripScreen(invite: _token),
+          userId: guestUserId,
+          browser: const WebJoinBrowser(android: true, inApp: true),
+        );
+        expect(find.text(l10n.webJoinInAppTitle), findsOneWidget);
+        expect(find.text(l10n.webJoinAndroidTitle), findsOneWidget);
+        expect(find.text(l10n.joinTripSignInTitle('Kansai with friends')), findsOneWidget);
+        expect(find.text(l10n.authSignInWithGoogle), findsOneWidget);
+        await done(tester);
+
+        // Signed-in preview
+        await pumpLocalized(tester, locale, const JoinTripScreen(invite: _token));
+        expect(find.text(l10n.joinTripInvitedToEdit('Aki')), findsOneWidget);
+        expect(find.text(l10n.joinTripJoinButton), findsOneWidget);
+        expect(find.text(l10n.joinTripNotNow), findsOneWidget);
+        await done(tester);
+
+        // Expired
+        sharing.preview = _invite(expiresIn: const Duration(days: -1));
+        await pumpLocalized(tester, locale, const JoinTripScreen(invite: _token));
+        expect(find.text(l10n.joinTripExpiredTitle), findsOneWidget);
+        expect(find.text(l10n.joinTripExpiredBody('Aki')), findsOneWidget);
+        await done(tester);
+
+        // Offline
+        sharing
+          ..preview = null
+          ..previewError = FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
+        await pumpLocalized(tester, locale, const JoinTripScreen(invite: _token));
+        expect(find.text(l10n.joinTripOfflineTitle), findsOneWidget);
+        expect(find.text(l10n.sharingTryAgain), findsOneWidget);
+        await done(tester);
+      });
+
+      testWidgets('InviteSheet choose and ready states in $label', (tester) async {
+        final trip = await addTrip();
+        await pumpLocalized(tester, locale, Scaffold(body: InviteSheet(trip: trip)));
+        expect(find.text(l10n.inviteSheetTitle('Uji day trip')), findsOneWidget);
+        expect(find.text(l10n.inviteSheetRolePrompt), findsOneWidget);
+        expect(find.text(l10n.inviteSheetCreateButton), findsOneWidget);
+        await done(tester);
+
+        await pumpLocalized(tester, locale, Scaffold(body: InviteSheet(trip: trip, invite: _invite())));
+        expect(find.text(l10n.inviteSheetCodeLabel), findsOneWidget);
+        expect(find.text(roleLabel(TripMemberRole.editor, l10n: l10n)), findsOneWidget);
+        expect(find.text(l10n.inviteSheetShareButton), findsOneWidget);
+        expect(find.text(l10n.inviteSheetStopButton), findsOneWidget);
+        await done(tester);
+      });
+
+      testWidgets('SignedOutTripStrip and LoginScreen in $label', (tester) async {
+        await pumpLocalized(tester, locale, const Scaffold(body: SignedOutTripStrip()), userId: guestUserId);
+        expect(find.text(l10n.sharingSignedOutNotice), findsOneWidget);
+        expect(find.text(l10n.settingsSignInButton), findsOneWidget);
+        await done(tester);
+
+        await pumpLocalized(tester, locale, const LoginScreen(), userId: guestUserId);
+        expect(find.text(l10n.appTitle), findsOneWidget);
+        expect(find.text(l10n.authTagline), findsOneWidget);
+        expect(find.text(l10n.authSignInWithGoogle), findsOneWidget);
+        await done(tester);
+      });
+    }
   });
 }

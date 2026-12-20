@@ -1003,4 +1003,381 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'See example routes';
+
+  @override
+  String get authTagline =>
+      'Explore the world. Start your perfect journey here.';
+
+  @override
+  String get authSignInWithGoogle => 'Sign in with Google';
+
+  @override
+  String get authWaitingBrowserSignIn => 'Waiting for sign-in in browser...';
+
+  @override
+  String get authSigningInDots => 'Signing in...';
+
+  @override
+  String get authCancelling => 'Cancelling...';
+
+  @override
+  String get authCancelSignIn => 'Cancel sign-in';
+
+  @override
+  String get authDesktopPreviewNotice =>
+      'Desktop cloud sync is in preview. You can use all planning and mapping features offline without signing in.';
+
+  @override
+  String get authSignInTimedOut => 'Sign-in timed out. Please try again.';
+
+  @override
+  String authSignInFailed(String error) {
+    return 'Sign-in failed: $error';
+  }
+
+  @override
+  String get sharingRoleOwner => 'Owner';
+
+  @override
+  String get sharingRoleCanEdit => 'Can edit';
+
+  @override
+  String get sharingRoleCanView => 'Can view';
+
+  @override
+  String get sharingActionCreateInvite => 'create the invite';
+
+  @override
+  String get sharingActionStopInvite => 'stop the invite';
+
+  @override
+  String sharingErrorOffline(String doing) {
+    return 'Couldn\'t $doing. You seem to be offline, and it needs a connection.';
+  }
+
+  @override
+  String sharingErrorTimeout(String doing) {
+    return 'Couldn\'t $doing. The server didn\'t answer, so check your connection and try again.';
+  }
+
+  @override
+  String sharingErrorPermissionDenied(String doing) {
+    return 'Couldn\'t $doing. Your account isn\'t allowed to do that in this trip.';
+  }
+
+  @override
+  String sharingErrorGeneric(String doing, String error) {
+    return 'Couldn\'t $doing: $error';
+  }
+
+  @override
+  String sharingInviteShareMessage(
+    String tripTitle,
+    String link,
+    String code,
+    String expires,
+  ) {
+    return 'Join “$tripTitle” in Trip Planner: $link\nOr enter the code $code in the app. It works until $expires.';
+  }
+
+  @override
+  String get sharingSignedOutNotice =>
+      'You\'re signed out. Sign in to sync this trip, see who\'s in it, or leave it.';
+
+  @override
+  String get sharingTryAgain => 'Try again';
+
+  @override
+  String get sharingNoDatesYet => 'No dates yet';
+
+  @override
+  String sharingFromDate(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String sharingStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+      zero: 'no stops yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get webJoinInAppTitle => 'Open this in Chrome or Safari';
+
+  @override
+  String get webJoinInAppBody =>
+      'Google doesn\'t allow signing in inside an app\'s own browser, like LINE\'s or Instagram\'s. Copy the link and open it in your browser.';
+
+  @override
+  String get webJoinCopyLink => 'Copy link';
+
+  @override
+  String get webJoinAndroidTitle => 'Have the Android app?';
+
+  @override
+  String get webJoinAndroidBody =>
+      'Join in the app instead. If it isn\'t installed, this opens its download page.';
+
+  @override
+  String get webJoinOpenInApp => 'Open in the app';
+
+  @override
+  String get webJoinGetApk => 'Get the APK';
+
+  @override
+  String get webJoinLinkCopied => 'Link copied. Paste it in Chrome or Safari.';
+
+  @override
+  String inviteSheetTitle(String tripTitle) {
+    return 'Invite to $tripTitle';
+  }
+
+  @override
+  String get inviteSheetRolePrompt => 'What can they do?';
+
+  @override
+  String get inviteSheetRoleEdit => 'Edit';
+
+  @override
+  String get inviteSheetRoleEditSubtitle =>
+      'Add, move and remove stops, and change times and trip notes.';
+
+  @override
+  String get inviteSheetRoleViewOnly => 'View only';
+
+  @override
+  String get inviteSheetRoleViewOnlySubtitle =>
+      'See the plan as it changes, without editing it.';
+
+  @override
+  String get inviteSheetFirstInviteNote =>
+      'This is the trip\'s first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone (use Share local frames in the Members tab to send custom frames).';
+
+  @override
+  String get inviteSheetCreateButton => 'Create invite';
+
+  @override
+  String get inviteSheetExpiryHint =>
+      'An invite works for 7 days, for anyone who has its link or code. You can stop it any time.';
+
+  @override
+  String inviteSheetWorksUntil(String date) {
+    return 'Works until $date';
+  }
+
+  @override
+  String get inviteSheetCodeLabel => 'Code';
+
+  @override
+  String get inviteSheetCopyCodeTooltip => 'Copy the code';
+
+  @override
+  String get inviteSheetQrSemantics => 'QR code of the invite link';
+
+  @override
+  String get inviteSheetQrHint =>
+      'Scanning it with a phone camera opens the invite.';
+
+  @override
+  String get inviteSheetCopyLinkTooltip => 'Copy the link';
+
+  @override
+  String get inviteSheetShareButton => 'Share invite';
+
+  @override
+  String get inviteSheetStopButton => 'Stop this invite';
+
+  @override
+  String get inviteSheetSignInTitle => 'Sign in to invite people';
+
+  @override
+  String get inviteSheetSignInBody =>
+      'A shared trip belongs to your Google account, so the others can see who invited them. Then you come back to this trip.';
+
+  @override
+  String inviteSheetShareSubject(String tripTitle) {
+    return 'Join $tripTitle';
+  }
+
+  @override
+  String get joinTripTitle => 'Join a trip';
+
+  @override
+  String get joinTripInviteTitle => 'Invite';
+
+  @override
+  String get joinTripFallbackTrip => 'the trip';
+
+  @override
+  String get joinTripFallbackInviter => 'the person who invited you';
+
+  @override
+  String get joinTripEnterAnotherCode => 'Enter another code';
+
+  @override
+  String joinTripJoiningTitle(String tripTitle) {
+    return 'Joining $tripTitle';
+  }
+
+  @override
+  String get joinTripJoiningSubtitle => 'Getting its days and stops…';
+
+  @override
+  String joinTripJoinedTitle(String tripTitle) {
+    return 'You\'re in $tripTitle';
+  }
+
+  @override
+  String get joinTripJoinedSlowSubtitle =>
+      'Its days and stops show up in My Trips once they have downloaded.';
+
+  @override
+  String get joinTripGoToMyTrips => 'Go to My Trips';
+
+  @override
+  String get joinTripFinding => 'Finding the trip…';
+
+  @override
+  String get joinTripOfflineTitle => 'You\'re offline';
+
+  @override
+  String get joinTripOfflineBody =>
+      'Finding and joining a trip needs a connection. Once you’ve joined, it works offline too.';
+
+  @override
+  String get joinTripAlreadyInTitle => 'You\'re already in this trip';
+
+  @override
+  String joinTripAlreadyInBody(String tripTitle) {
+    return '$tripTitle is in your trips.';
+  }
+
+  @override
+  String get joinTripOpenTrip => 'Open trip';
+
+  @override
+  String get joinTripExpiredTitle => 'This invite has expired';
+
+  @override
+  String joinTripExpiredBody(String inviter) {
+    return 'Invites work for 7 days. Ask $inviter for a new one.';
+  }
+
+  @override
+  String get joinTripStoppedTitle => 'This invite was stopped';
+
+  @override
+  String joinTripStoppedBody(String inviter) {
+    return 'Someone in the trip stopped it. Ask $inviter for a new one if you still want to join.';
+  }
+
+  @override
+  String get joinTripNotFoundTitle => 'Couldn\'t find this invite';
+
+  @override
+  String get joinTripNotFoundBody =>
+      'The link may be cut short. Ask for a new one, or enter its code.';
+
+  @override
+  String get joinTripEnterCode => 'Enter a code';
+
+  @override
+  String get joinTripLoadFailedTitle => 'Couldn\'t load this invite';
+
+  @override
+  String get joinTripJoinFailedTitle => 'Couldn\'t join the trip';
+
+  @override
+  String get joinTripLoadErrorBody =>
+      'Something went wrong on the way. Try again in a moment.';
+
+  @override
+  String joinTripSignInTitle(String tripTitle) {
+    return 'Sign in to join $tripTitle';
+  }
+
+  @override
+  String get joinTripSignInBody =>
+      'A shared trip belongs to your Google account, so the others can see who joined. Then you come back to this invite.';
+
+  @override
+  String get joinTripSigningIn => 'Signing in…';
+
+  @override
+  String get joinTripCodeNotFoundError =>
+      'No invite matches this code or link. Check it and try again.';
+
+  @override
+  String get joinTripLookupFailedError =>
+      'Couldn\'t look it up. Try again in a moment.';
+
+  @override
+  String get joinTripEnterCodePrompt => 'Enter the code from your invite.';
+
+  @override
+  String get joinTripCodeLabel => 'Invite code';
+
+  @override
+  String get joinTripCodeHelper =>
+      '6 letters and numbers. Codes leave out 0, O, 1 and I, so they can\'t be mixed up.';
+
+  @override
+  String get joinTripFindButton => 'Find the trip';
+
+  @override
+  String get joinTripOrDivider => 'or';
+
+  @override
+  String get joinTripPasteLink => 'Paste an invite link';
+
+  @override
+  String get joinTripQrHint =>
+      'Got a QR code? Scan it with your phone\'s camera, and the invite opens here.';
+
+  @override
+  String joinTripInvitedToEdit(String inviter) {
+    return '$inviter invited you to edit';
+  }
+
+  @override
+  String joinTripInvitedToView(String inviter) {
+    return '$inviter invited you to view';
+  }
+
+  @override
+  String joinTripWorksUntil(String date) {
+    return 'The invite works until $date';
+  }
+
+  @override
+  String get joinTripPermEdit =>
+      'You can add, move and remove stops, and change times and trip notes.';
+
+  @override
+  String get joinTripPermView =>
+      'You can see the plan as it changes, but not edit it.';
+
+  @override
+  String get joinTripPermSync =>
+      'Changes reach everyone in the trip as they happen.';
+
+  @override
+  String get joinTripPermPrivate =>
+      'Your library, notes and photos stay private.';
+
+  @override
+  String get joinTripJoinButton => 'Join trip';
+
+  @override
+  String get joinTripNotNow => 'Not now';
+
+  @override
+  String get joinTripClipboardEmpty =>
+      'There\'s no invite link or code on the clipboard.';
 }

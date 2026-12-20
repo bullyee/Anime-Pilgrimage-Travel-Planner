@@ -948,6 +948,361 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get authTagline => '探索世界，從這裡開啟你的完美旅程。';
+
+  @override
+  String get authSignInWithGoogle => '使用 Google 登入';
+
+  @override
+  String get authWaitingBrowserSignIn => '正在等待瀏覽器完成登入…';
+
+  @override
+  String get authSigningInDots => '正在登入…';
+
+  @override
+  String get authCancelling => '正在取消…';
+
+  @override
+  String get authCancelSignIn => '取消登入';
+
+  @override
+  String get authDesktopPreviewNotice => '桌面版雲端同步目前為預覽功能。不登入也能離線使用所有規劃與地圖功能。';
+
+  @override
+  String get authSignInTimedOut => '登入逾時，請再試一次。';
+
+  @override
+  String authSignInFailed(String error) {
+    return '登入失敗：$error';
+  }
+
+  @override
+  String get sharingRoleOwner => '擁有者';
+
+  @override
+  String get sharingRoleCanEdit => '可編輯';
+
+  @override
+  String get sharingRoleCanView => '僅檢視';
+
+  @override
+  String get sharingActionCreateInvite => '建立邀請';
+
+  @override
+  String get sharingActionStopInvite => '停用邀請';
+
+  @override
+  String sharingErrorOffline(String doing) {
+    return '無法$doing。目前似乎處於離線狀態，這項操作需要網路連線。';
+  }
+
+  @override
+  String sharingErrorTimeout(String doing) {
+    return '無法$doing。伺服器沒有回應，請檢查網路連線後再試一次。';
+  }
+
+  @override
+  String sharingErrorPermissionDenied(String doing) {
+    return '無法$doing。你的帳號沒有權限在這趟行程中執行此操作。';
+  }
+
+  @override
+  String sharingErrorGeneric(String doing, String error) {
+    return '無法$doing：$error';
+  }
+
+  @override
+  String sharingInviteShareMessage(
+    String tripTitle,
+    String link,
+    String code,
+    String expires,
+  ) {
+    return '在 Trip Planner 加入「$tripTitle」：$link\n或在 App 中輸入代碼 $code。有效期限至 $expires。';
+  }
+
+  @override
+  String get sharingSignedOutNotice => '你已登出。請登入以同步這趟行程、查看成員，或退出行程。';
+
+  @override
+  String get sharingTryAgain => '再試一次';
+
+  @override
+  String get sharingNoDatesYet => '尚未設定日期';
+
+  @override
+  String sharingFromDate(String date) {
+    return '從 $date 起';
+  }
+
+  @override
+  String sharingStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個停留點',
+      zero: '尚無停留點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get webJoinInAppTitle => '請在 Chrome 或 Safari 中開啟';
+
+  @override
+  String get webJoinInAppBody =>
+      'Google 不允許在 App 內建瀏覽器（如 LINE 或 Instagram）中登入。請複製連結並在瀏覽器中開啟。';
+
+  @override
+  String get webJoinCopyLink => '複製連結';
+
+  @override
+  String get webJoinAndroidTitle => '已安裝 Android 版 App？';
+
+  @override
+  String get webJoinAndroidBody => '改在 App 中加入。如果尚未安裝，這會開啟下載頁面。';
+
+  @override
+  String get webJoinOpenInApp => '在 App 中開啟';
+
+  @override
+  String get webJoinGetApk => '下載 APK';
+
+  @override
+  String get webJoinLinkCopied => '已複製連結。請貼到 Chrome 或 Safari 中開啟。';
+
+  @override
+  String inviteSheetTitle(String tripTitle) {
+    return '邀請加入「$tripTitle」';
+  }
+
+  @override
+  String get inviteSheetRolePrompt => '對方可以做什麼？';
+
+  @override
+  String get inviteSheetRoleEdit => '編輯';
+
+  @override
+  String get inviteSheetRoleEditSubtitle => '新增、移動與移除停留點，以及修改時間與行程筆記。';
+
+  @override
+  String get inviteSheetRoleViewOnly => '僅檢視';
+
+  @override
+  String get inviteSheetRoleViewOnlySubtitle => '即時查看行程更新，但無法編輯。';
+
+  @override
+  String get inviteSheetFirstInviteNote =>
+      '這是這趟行程的第一個邀請，因此它的天數、停留點與行程筆記現在會上傳至雲端。你的地點庫、個人筆記、照片與圖庫參考圖仍只保留在這支手機上（如需分享自訂參考圖，請在「成員」分頁使用「分享本機參考圖」）。';
+
+  @override
+  String get inviteSheetCreateButton => '建立邀請';
+
+  @override
+  String get inviteSheetExpiryHint => '邀請有效期限為 7 天，任何持有連結或代碼的人都可使用。你可以隨時停用。';
+
+  @override
+  String inviteSheetWorksUntil(String date) {
+    return '有效至 $date';
+  }
+
+  @override
+  String get inviteSheetCodeLabel => '代碼';
+
+  @override
+  String get inviteSheetCopyCodeTooltip => '複製代碼';
+
+  @override
+  String get inviteSheetQrSemantics => '邀請連結的 QR Code';
+
+  @override
+  String get inviteSheetQrHint => '用手機相機掃描即可開啟邀請。';
+
+  @override
+  String get inviteSheetCopyLinkTooltip => '複製連結';
+
+  @override
+  String get inviteSheetShareButton => '分享邀請';
+
+  @override
+  String get inviteSheetStopButton => '停用此邀請';
+
+  @override
+  String get inviteSheetSignInTitle => '登入即可邀請夥伴';
+
+  @override
+  String get inviteSheetSignInBody =>
+      '共用行程會連結至你的 Google 帳號，讓其他人知道是誰邀請他們。登入後會直接回到這趟行程。';
+
+  @override
+  String inviteSheetShareSubject(String tripTitle) {
+    return '加入 $tripTitle';
+  }
+
+  @override
+  String get joinTripTitle => '加入行程';
+
+  @override
+  String get joinTripInviteTitle => '邀請';
+
+  @override
+  String get joinTripFallbackTrip => '這趟行程';
+
+  @override
+  String get joinTripFallbackInviter => '邀請你的人';
+
+  @override
+  String get joinTripEnterAnotherCode => '輸入其他代碼';
+
+  @override
+  String joinTripJoiningTitle(String tripTitle) {
+    return '正在加入 $tripTitle';
+  }
+
+  @override
+  String get joinTripJoiningSubtitle => '正在取得天數與停留點…';
+
+  @override
+  String joinTripJoinedTitle(String tripTitle) {
+    return '已加入 $tripTitle';
+  }
+
+  @override
+  String get joinTripJoinedSlowSubtitle => '天數與停留點下載完成後，就會顯示在「我的行程」中。';
+
+  @override
+  String get joinTripGoToMyTrips => '前往我的行程';
+
+  @override
+  String get joinTripFinding => '正在尋找行程…';
+
+  @override
+  String get joinTripOfflineTitle => '你目前離線';
+
+  @override
+  String get joinTripOfflineBody => '尋找並加入行程需要網路連線。加入後就能離線使用。';
+
+  @override
+  String get joinTripAlreadyInTitle => '你已在這趟行程中';
+
+  @override
+  String joinTripAlreadyInBody(String tripTitle) {
+    return '「$tripTitle」已在你的行程中。';
+  }
+
+  @override
+  String get joinTripOpenTrip => '開啟行程';
+
+  @override
+  String get joinTripExpiredTitle => '此邀請已過期';
+
+  @override
+  String joinTripExpiredBody(String inviter) {
+    return '邀請有效期限為 7 天，請向 $inviter 索取新的邀請。';
+  }
+
+  @override
+  String get joinTripStoppedTitle => '此邀請已停用';
+
+  @override
+  String joinTripStoppedBody(String inviter) {
+    return '行程中的成員停用了這份邀請。如果仍想加入，請向 $inviter 索取新的邀請。';
+  }
+
+  @override
+  String get joinTripNotFoundTitle => '找不到此邀請';
+
+  @override
+  String get joinTripNotFoundBody => '連結可能不完整。請索取新的連結，或直接輸入代碼。';
+
+  @override
+  String get joinTripEnterCode => '輸入代碼';
+
+  @override
+  String get joinTripLoadFailedTitle => '無法載入此邀請';
+
+  @override
+  String get joinTripJoinFailedTitle => '無法加入行程';
+
+  @override
+  String get joinTripLoadErrorBody => '過程中發生錯誤，請稍後再試一次。';
+
+  @override
+  String joinTripSignInTitle(String tripTitle) {
+    return '登入即可加入 $tripTitle';
+  }
+
+  @override
+  String get joinTripSignInBody =>
+      '共用行程會連結至你的 Google 帳號，讓其他人知道是誰加入了。登入後會直接回到這份邀請。';
+
+  @override
+  String get joinTripSigningIn => '正在登入…';
+
+  @override
+  String get joinTripCodeNotFoundError => '沒有符合此代碼或連結的邀請，請檢查後再試一次。';
+
+  @override
+  String get joinTripLookupFailedError => '無法查詢，請稍後再試一次。';
+
+  @override
+  String get joinTripEnterCodePrompt => '請輸入邀請中的代碼。';
+
+  @override
+  String get joinTripCodeLabel => '邀請代碼';
+
+  @override
+  String get joinTripCodeHelper => '共 6 碼英數字。代碼不包含 0、O、1 與 I，避免混淆。';
+
+  @override
+  String get joinTripFindButton => '尋找行程';
+
+  @override
+  String get joinTripOrDivider => '或';
+
+  @override
+  String get joinTripPasteLink => '貼上邀請連結';
+
+  @override
+  String get joinTripQrHint => '有 QR Code 嗎？用手機相機掃描即可在這裡開啟邀請。';
+
+  @override
+  String joinTripInvitedToEdit(String inviter) {
+    return '$inviter 邀請你共同編輯';
+  }
+
+  @override
+  String joinTripInvitedToView(String inviter) {
+    return '$inviter 邀請你檢視行程';
+  }
+
+  @override
+  String joinTripWorksUntil(String date) {
+    return '邀請有效期限至 $date';
+  }
+
+  @override
+  String get joinTripPermEdit => '你可以新增、移動與移除停留點，並修改時間與行程筆記。';
+
+  @override
+  String get joinTripPermView => '你可以即時查看行程更新，但無法編輯。';
+
+  @override
+  String get joinTripPermSync => '變更會即時同步給行程中的所有人。';
+
+  @override
+  String get joinTripPermPrivate => '你的地點庫、個人筆記與照片仍保持私密。';
+
+  @override
+  String get joinTripJoinButton => '加入行程';
+
+  @override
+  String get joinTripNotNow => '暫不加入';
+
+  @override
+  String get joinTripClipboardEmpty => '剪貼簿中沒有邀請連結或代碼。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1894,4 +2249,359 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get authTagline => '探索世界，從這裡開啟你的完美旅程。';
+
+  @override
+  String get authSignInWithGoogle => '使用 Google 登入';
+
+  @override
+  String get authWaitingBrowserSignIn => '正在等待瀏覽器完成登入…';
+
+  @override
+  String get authSigningInDots => '正在登入…';
+
+  @override
+  String get authCancelling => '正在取消…';
+
+  @override
+  String get authCancelSignIn => '取消登入';
+
+  @override
+  String get authDesktopPreviewNotice => '桌面版雲端同步目前為預覽功能。不登入也能離線使用所有規劃與地圖功能。';
+
+  @override
+  String get authSignInTimedOut => '登入逾時，請再試一次。';
+
+  @override
+  String authSignInFailed(String error) {
+    return '登入失敗：$error';
+  }
+
+  @override
+  String get sharingRoleOwner => '擁有者';
+
+  @override
+  String get sharingRoleCanEdit => '可編輯';
+
+  @override
+  String get sharingRoleCanView => '僅檢視';
+
+  @override
+  String get sharingActionCreateInvite => '建立邀請';
+
+  @override
+  String get sharingActionStopInvite => '停用邀請';
+
+  @override
+  String sharingErrorOffline(String doing) {
+    return '無法$doing。目前似乎處於離線狀態，這項操作需要網路連線。';
+  }
+
+  @override
+  String sharingErrorTimeout(String doing) {
+    return '無法$doing。伺服器沒有回應，請檢查網路連線後再試一次。';
+  }
+
+  @override
+  String sharingErrorPermissionDenied(String doing) {
+    return '無法$doing。你的帳號沒有權限在這趟行程中執行此操作。';
+  }
+
+  @override
+  String sharingErrorGeneric(String doing, String error) {
+    return '無法$doing：$error';
+  }
+
+  @override
+  String sharingInviteShareMessage(
+    String tripTitle,
+    String link,
+    String code,
+    String expires,
+  ) {
+    return '在 Trip Planner 加入「$tripTitle」：$link\n或在 App 中輸入代碼 $code。有效期限至 $expires。';
+  }
+
+  @override
+  String get sharingSignedOutNotice => '你已登出。請登入以同步這趟行程、查看成員，或退出行程。';
+
+  @override
+  String get sharingTryAgain => '再試一次';
+
+  @override
+  String get sharingNoDatesYet => '尚未設定日期';
+
+  @override
+  String sharingFromDate(String date) {
+    return '從 $date 起';
+  }
+
+  @override
+  String sharingStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個停留點',
+      zero: '尚無停留點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get webJoinInAppTitle => '請在 Chrome 或 Safari 中開啟';
+
+  @override
+  String get webJoinInAppBody =>
+      'Google 不允許在 App 內建瀏覽器（如 LINE 或 Instagram）中登入。請複製連結並在瀏覽器中開啟。';
+
+  @override
+  String get webJoinCopyLink => '複製連結';
+
+  @override
+  String get webJoinAndroidTitle => '已安裝 Android 版 App？';
+
+  @override
+  String get webJoinAndroidBody => '改在 App 中加入。如果尚未安裝，這會開啟下載頁面。';
+
+  @override
+  String get webJoinOpenInApp => '在 App 中開啟';
+
+  @override
+  String get webJoinGetApk => '下載 APK';
+
+  @override
+  String get webJoinLinkCopied => '已複製連結。請貼到 Chrome 或 Safari 中開啟。';
+
+  @override
+  String inviteSheetTitle(String tripTitle) {
+    return '邀請加入「$tripTitle」';
+  }
+
+  @override
+  String get inviteSheetRolePrompt => '對方可以做什麼？';
+
+  @override
+  String get inviteSheetRoleEdit => '編輯';
+
+  @override
+  String get inviteSheetRoleEditSubtitle => '新增、移動與移除停留點，以及修改時間與行程筆記。';
+
+  @override
+  String get inviteSheetRoleViewOnly => '僅檢視';
+
+  @override
+  String get inviteSheetRoleViewOnlySubtitle => '即時查看行程更新，但無法編輯。';
+
+  @override
+  String get inviteSheetFirstInviteNote =>
+      '這是這趟行程的第一個邀請，因此它的天數、停留點與行程筆記現在會上傳至雲端。你的地點庫、個人筆記、照片與圖庫參考圖仍只保留在這支手機上（如需分享自訂參考圖，請在「成員」分頁使用「分享本機參考圖」）。';
+
+  @override
+  String get inviteSheetCreateButton => '建立邀請';
+
+  @override
+  String get inviteSheetExpiryHint => '邀請有效期限為 7 天，任何持有連結或代碼的人都可使用。你可以隨時停用。';
+
+  @override
+  String inviteSheetWorksUntil(String date) {
+    return '有效至 $date';
+  }
+
+  @override
+  String get inviteSheetCodeLabel => '代碼';
+
+  @override
+  String get inviteSheetCopyCodeTooltip => '複製代碼';
+
+  @override
+  String get inviteSheetQrSemantics => '邀請連結的 QR Code';
+
+  @override
+  String get inviteSheetQrHint => '用手機相機掃描即可開啟邀請。';
+
+  @override
+  String get inviteSheetCopyLinkTooltip => '複製連結';
+
+  @override
+  String get inviteSheetShareButton => '分享邀請';
+
+  @override
+  String get inviteSheetStopButton => '停用此邀請';
+
+  @override
+  String get inviteSheetSignInTitle => '登入即可邀請夥伴';
+
+  @override
+  String get inviteSheetSignInBody =>
+      '共用行程會連結至你的 Google 帳號，讓其他人知道是誰邀請他們。登入後會直接回到這趟行程。';
+
+  @override
+  String inviteSheetShareSubject(String tripTitle) {
+    return '加入 $tripTitle';
+  }
+
+  @override
+  String get joinTripTitle => '加入行程';
+
+  @override
+  String get joinTripInviteTitle => '邀請';
+
+  @override
+  String get joinTripFallbackTrip => '這趟行程';
+
+  @override
+  String get joinTripFallbackInviter => '邀請你的人';
+
+  @override
+  String get joinTripEnterAnotherCode => '輸入其他代碼';
+
+  @override
+  String joinTripJoiningTitle(String tripTitle) {
+    return '正在加入 $tripTitle';
+  }
+
+  @override
+  String get joinTripJoiningSubtitle => '正在取得天數與停留點…';
+
+  @override
+  String joinTripJoinedTitle(String tripTitle) {
+    return '已加入 $tripTitle';
+  }
+
+  @override
+  String get joinTripJoinedSlowSubtitle => '天數與停留點下載完成後，就會顯示在「我的行程」中。';
+
+  @override
+  String get joinTripGoToMyTrips => '前往我的行程';
+
+  @override
+  String get joinTripFinding => '正在尋找行程…';
+
+  @override
+  String get joinTripOfflineTitle => '你目前離線';
+
+  @override
+  String get joinTripOfflineBody => '尋找並加入行程需要網路連線。加入後就能離線使用。';
+
+  @override
+  String get joinTripAlreadyInTitle => '你已在這趟行程中';
+
+  @override
+  String joinTripAlreadyInBody(String tripTitle) {
+    return '「$tripTitle」已在你的行程中。';
+  }
+
+  @override
+  String get joinTripOpenTrip => '開啟行程';
+
+  @override
+  String get joinTripExpiredTitle => '此邀請已過期';
+
+  @override
+  String joinTripExpiredBody(String inviter) {
+    return '邀請有效期限為 7 天，請向 $inviter 索取新的邀請。';
+  }
+
+  @override
+  String get joinTripStoppedTitle => '此邀請已停用';
+
+  @override
+  String joinTripStoppedBody(String inviter) {
+    return '行程中的成員停用了這份邀請。如果仍想加入，請向 $inviter 索取新的邀請。';
+  }
+
+  @override
+  String get joinTripNotFoundTitle => '找不到此邀請';
+
+  @override
+  String get joinTripNotFoundBody => '連結可能不完整。請索取新的連結，或直接輸入代碼。';
+
+  @override
+  String get joinTripEnterCode => '輸入代碼';
+
+  @override
+  String get joinTripLoadFailedTitle => '無法載入此邀請';
+
+  @override
+  String get joinTripJoinFailedTitle => '無法加入行程';
+
+  @override
+  String get joinTripLoadErrorBody => '過程中發生錯誤，請稍後再試一次。';
+
+  @override
+  String joinTripSignInTitle(String tripTitle) {
+    return '登入即可加入 $tripTitle';
+  }
+
+  @override
+  String get joinTripSignInBody =>
+      '共用行程會連結至你的 Google 帳號，讓其他人知道是誰加入了。登入後會直接回到這份邀請。';
+
+  @override
+  String get joinTripSigningIn => '正在登入…';
+
+  @override
+  String get joinTripCodeNotFoundError => '沒有符合此代碼或連結的邀請，請檢查後再試一次。';
+
+  @override
+  String get joinTripLookupFailedError => '無法查詢，請稍後再試一次。';
+
+  @override
+  String get joinTripEnterCodePrompt => '請輸入邀請中的代碼。';
+
+  @override
+  String get joinTripCodeLabel => '邀請代碼';
+
+  @override
+  String get joinTripCodeHelper => '共 6 碼英數字。代碼不包含 0、O、1 與 I，避免混淆。';
+
+  @override
+  String get joinTripFindButton => '尋找行程';
+
+  @override
+  String get joinTripOrDivider => '或';
+
+  @override
+  String get joinTripPasteLink => '貼上邀請連結';
+
+  @override
+  String get joinTripQrHint => '有 QR Code 嗎？用手機相機掃描即可在這裡開啟邀請。';
+
+  @override
+  String joinTripInvitedToEdit(String inviter) {
+    return '$inviter 邀請你共同編輯';
+  }
+
+  @override
+  String joinTripInvitedToView(String inviter) {
+    return '$inviter 邀請你檢視行程';
+  }
+
+  @override
+  String joinTripWorksUntil(String date) {
+    return '邀請有效期限至 $date';
+  }
+
+  @override
+  String get joinTripPermEdit => '你可以新增、移動與移除停留點，並修改時間與行程筆記。';
+
+  @override
+  String get joinTripPermView => '你可以即時查看行程更新，但無法編輯。';
+
+  @override
+  String get joinTripPermSync => '變更會即時同步給行程中的所有人。';
+
+  @override
+  String get joinTripPermPrivate => '你的地點庫、個人筆記與照片仍保持私密。';
+
+  @override
+  String get joinTripJoinButton => '加入行程';
+
+  @override
+  String get joinTripNotNow => '暫不加入';
+
+  @override
+  String get joinTripClipboardEmpty => '剪貼簿中沒有邀請連結或代碼。';
 }
