@@ -1576,6 +1576,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See example routes'**
   String get homeSeeRoutes;
+
+  /// No description provided for @photoEditSavingBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving in the background…'**
+  String get photoEditSavingBackground;
+
+  /// No description provided for @photoEditCompose.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose'**
+  String get photoEditCompose;
+
+  /// No description provided for @photoEditUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get photoEditUndo;
+
+  /// No description provided for @photoEditRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get photoEditRedo;
+
+  /// No description provided for @photoEditSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get photoEditSave;
+
+  /// No description provided for @collageCutoutWebUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'AI character cutout is not supported on Web; try Direct overlay.'**
+  String get collageCutoutWebUnsupported;
+
+  /// No description provided for @collageBackToAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Adjust'**
+  String get collageBackToAdjust;
+
+  /// No description provided for @collageDeleteLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete layer'**
+  String get collageDeleteLayer;
+
+  /// No description provided for @collageCompareLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare layout'**
+  String get collageCompareLayout;
+
+  /// No description provided for @collageSideBySide.
+  ///
+  /// In en, this message translates to:
+  /// **'Side by side'**
+  String get collageSideBySide;
+
+  /// No description provided for @collageStacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Stacked'**
+  String get collageStacked;
+
+  /// No description provided for @collageCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get collageCompare;
+
+  /// No description provided for @collageCutout.
+  ///
+  /// In en, this message translates to:
+  /// **'Cutout'**
+  String get collageCutout;
+
+  /// No description provided for @collageOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay'**
+  String get collageOverlay;
+
+  /// No description provided for @photoEditMatchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Match failed: {error}'**
+  String photoEditMatchFailed(String error);
+
+  /// No description provided for @photoEditMatchColorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Match Color'**
+  String get photoEditMatchColorTitle;
+
+  /// No description provided for @photoEditMatchColorButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Match\nColor'**
+  String get photoEditMatchColorButton;
+
+  /// No description provided for @photoEditBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get photoEditBrightness;
+
+  /// No description provided for @photoEditSharpness.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharpness'**
+  String get photoEditSharpness;
+
+  /// No description provided for @photoEditNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes to save.'**
+  String get photoEditNoChanges;
+
+  /// No description provided for @photoEditThisPlaceFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'This place\'s anime frames'**
+  String get photoEditThisPlaceFrames;
+
+  /// No description provided for @photoEditAPlaceFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'A place\'s anime frames'**
+  String get photoEditAPlaceFrames;
+
+  /// No description provided for @photoEditPlaceFramesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is also saved to that place.'**
+  String get photoEditPlaceFramesSubtitle;
+
+  /// No description provided for @photoEditPickGalleryRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a reference from the gallery'**
+  String get photoEditPickGalleryRef;
+
+  /// No description provided for @photoEditPickImageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not pick image: {error}'**
+  String photoEditPickImageFailed(String error);
+
+  /// No description provided for @photoEditFrameUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame not available.'**
+  String get photoEditFrameUnavailable;
+
+  /// No description provided for @photoEditReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get photoEditReference;
+
+  /// No description provided for @photoEditNoReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No reference image'**
+  String get photoEditNoReferenceHint;
+
+  /// No description provided for @photoEditRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get photoEditRotate;
+
+  /// No description provided for @photoEditCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get photoEditCrop;
+
+  /// No description provided for @photoEditStraighten.
+  ///
+  /// In en, this message translates to:
+  /// **'Straighten'**
+  String get photoEditStraighten;
+
+  /// No description provided for @photoEditRotateLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'90° left'**
+  String get photoEditRotateLeft;
+
+  /// No description provided for @photoEditRotateRight.
+  ///
+  /// In en, this message translates to:
+  /// **'90° right'**
+  String get photoEditRotateRight;
+
+  /// No description provided for @photoEditFlipHorizontal.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip ↔'**
+  String get photoEditFlipHorizontal;
+
+  /// No description provided for @photoEditFlipVertical.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip ↕'**
+  String get photoEditFlipVertical;
+
+  /// No description provided for @photoEditStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get photoEditStrength;
+
+  /// No description provided for @photoEditBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get photoEditBack;
+
+  /// No description provided for @photoEditNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'No place'**
+  String get photoEditNoPlace;
+
+  /// No description provided for @photoEditPlaceFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get photoEditPlaceFallback;
+
+  /// No description provided for @photoEditCancelRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel rotate'**
+  String get photoEditCancelRotate;
+
+  /// No description provided for @photoEditReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get photoEditReset;
+
+  /// No description provided for @photoEditCancelEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel edit'**
+  String get photoEditCancelEdit;
+
+  /// No description provided for @photoEditConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get photoEditConfirm;
+
+  /// No description provided for @photoEditCancelCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel crop'**
+  String get photoEditCancelCrop;
+
+  /// No description provided for @photoEditCropFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get photoEditCropFree;
+
+  /// No description provided for @photoEditCropMatchRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Match ref'**
+  String get photoEditCropMatchRef;
+
+  /// No description provided for @photoEditCropOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get photoEditCropOriginal;
+
+  /// No description provided for @photoEditRotateRefTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate reference 90°'**
+  String get photoEditRotateRefTooltip;
+
+  /// No description provided for @photoEditResetOverlayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset overlay'**
+  String get photoEditResetOverlayTooltip;
+
+  /// No description provided for @photoEditHideOverlayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide reference overlay'**
+  String get photoEditHideOverlayTooltip;
+
+  /// No description provided for @photoEditShowOverlayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show reference overlay'**
+  String get photoEditShowOverlayTooltip;
 }
 
 class _AppLocalizationsDelegate

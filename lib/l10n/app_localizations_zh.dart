@@ -948,6 +948,163 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get photoEditSavingBackground => '正在背景儲存…';
+
+  @override
+  String get photoEditCompose => '拼貼合成';
+
+  @override
+  String get photoEditUndo => '復原';
+
+  @override
+  String get photoEditRedo => '重做';
+
+  @override
+  String get photoEditSave => '儲存';
+
+  @override
+  String get collageCutoutWebUnsupported => '網頁版不支援 AI 人物去背，請改用「疊圖」功能。';
+
+  @override
+  String get collageBackToAdjust => '返回調整';
+
+  @override
+  String get collageDeleteLayer => '刪除圖層';
+
+  @override
+  String get collageCompareLayout => '對比版面';
+
+  @override
+  String get collageSideBySide => '左右並排';
+
+  @override
+  String get collageStacked => '上下堆疊';
+
+  @override
+  String get collageCompare => '對比';
+
+  @override
+  String get collageCutout => '去背';
+
+  @override
+  String get collageOverlay => '疊圖';
+
+  @override
+  String photoEditMatchFailed(String error) {
+    return '色調匹配失敗：$error';
+  }
+
+  @override
+  String get photoEditMatchColorTitle => '色調匹配';
+
+  @override
+  String get photoEditMatchColorButton => '色調\n匹配';
+
+  @override
+  String get photoEditBrightness => '亮度';
+
+  @override
+  String get photoEditSharpness => '銳利度';
+
+  @override
+  String get photoEditNoChanges => '沒有需要儲存的變更。';
+
+  @override
+  String get photoEditThisPlaceFrames => '這個地點的動漫參考圖';
+
+  @override
+  String get photoEditAPlaceFrames => '選擇地點的動漫參考圖';
+
+  @override
+  String get photoEditPlaceFramesSubtitle => '照片也會一併儲存到該地點。';
+
+  @override
+  String get photoEditPickGalleryRef => '從相簿選擇參考圖';
+
+  @override
+  String photoEditPickImageFailed(String error) {
+    return '無法選擇圖片：$error';
+  }
+
+  @override
+  String get photoEditFrameUnavailable => '無法取得此參考圖。';
+
+  @override
+  String get photoEditReference => '參考圖';
+
+  @override
+  String get photoEditNoReferenceHint => '尚未選擇參考圖';
+
+  @override
+  String get photoEditRotate => '旋轉';
+
+  @override
+  String get photoEditCrop => '裁切';
+
+  @override
+  String get photoEditStraighten => '拉直';
+
+  @override
+  String get photoEditRotateLeft => '向左 90°';
+
+  @override
+  String get photoEditRotateRight => '向右 90°';
+
+  @override
+  String get photoEditFlipHorizontal => '水平翻轉';
+
+  @override
+  String get photoEditFlipVertical => '垂直翻轉';
+
+  @override
+  String get photoEditStrength => '強度';
+
+  @override
+  String get photoEditBack => '返回';
+
+  @override
+  String get photoEditNoPlace => '未指定地點';
+
+  @override
+  String get photoEditPlaceFallback => '地點';
+
+  @override
+  String get photoEditCancelRotate => '取消旋轉';
+
+  @override
+  String get photoEditReset => '重設';
+
+  @override
+  String get photoEditCancelEdit => '取消編輯';
+
+  @override
+  String get photoEditConfirm => '確認';
+
+  @override
+  String get photoEditCancelCrop => '取消裁切';
+
+  @override
+  String get photoEditCropFree => '自由';
+
+  @override
+  String get photoEditCropMatchRef => '符合參考圖';
+
+  @override
+  String get photoEditCropOriginal => '原始比例';
+
+  @override
+  String get photoEditRotateRefTooltip => '將參考圖旋轉 90°';
+
+  @override
+  String get photoEditResetOverlayTooltip => '重設疊圖';
+
+  @override
+  String get photoEditHideOverlayTooltip => '隱藏參考圖疊層';
+
+  @override
+  String get photoEditShowOverlayTooltip => '顯示參考圖疊層';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1894,4 +2051,161 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get photoEditSavingBackground => '正在背景儲存…';
+
+  @override
+  String get photoEditCompose => '拼貼合成';
+
+  @override
+  String get photoEditUndo => '復原';
+
+  @override
+  String get photoEditRedo => '重做';
+
+  @override
+  String get photoEditSave => '儲存';
+
+  @override
+  String get collageCutoutWebUnsupported => '網頁版不支援 AI 人物去背，請改用「疊圖」功能。';
+
+  @override
+  String get collageBackToAdjust => '返回調整';
+
+  @override
+  String get collageDeleteLayer => '刪除圖層';
+
+  @override
+  String get collageCompareLayout => '對比版面';
+
+  @override
+  String get collageSideBySide => '左右並排';
+
+  @override
+  String get collageStacked => '上下堆疊';
+
+  @override
+  String get collageCompare => '對比';
+
+  @override
+  String get collageCutout => '去背';
+
+  @override
+  String get collageOverlay => '疊圖';
+
+  @override
+  String photoEditMatchFailed(String error) {
+    return '色調匹配失敗：$error';
+  }
+
+  @override
+  String get photoEditMatchColorTitle => '色調匹配';
+
+  @override
+  String get photoEditMatchColorButton => '色調\n匹配';
+
+  @override
+  String get photoEditBrightness => '亮度';
+
+  @override
+  String get photoEditSharpness => '銳利度';
+
+  @override
+  String get photoEditNoChanges => '沒有需要儲存的變更。';
+
+  @override
+  String get photoEditThisPlaceFrames => '這個地點的動漫參考圖';
+
+  @override
+  String get photoEditAPlaceFrames => '選擇地點的動漫參考圖';
+
+  @override
+  String get photoEditPlaceFramesSubtitle => '照片也會一併儲存到該地點。';
+
+  @override
+  String get photoEditPickGalleryRef => '從相簿選擇參考圖';
+
+  @override
+  String photoEditPickImageFailed(String error) {
+    return '無法選擇圖片：$error';
+  }
+
+  @override
+  String get photoEditFrameUnavailable => '無法取得此參考圖。';
+
+  @override
+  String get photoEditReference => '參考圖';
+
+  @override
+  String get photoEditNoReferenceHint => '尚未選擇參考圖';
+
+  @override
+  String get photoEditRotate => '旋轉';
+
+  @override
+  String get photoEditCrop => '裁切';
+
+  @override
+  String get photoEditStraighten => '拉直';
+
+  @override
+  String get photoEditRotateLeft => '向左 90°';
+
+  @override
+  String get photoEditRotateRight => '向右 90°';
+
+  @override
+  String get photoEditFlipHorizontal => '水平翻轉';
+
+  @override
+  String get photoEditFlipVertical => '垂直翻轉';
+
+  @override
+  String get photoEditStrength => '強度';
+
+  @override
+  String get photoEditBack => '返回';
+
+  @override
+  String get photoEditNoPlace => '未指定地點';
+
+  @override
+  String get photoEditPlaceFallback => '地點';
+
+  @override
+  String get photoEditCancelRotate => '取消旋轉';
+
+  @override
+  String get photoEditReset => '重設';
+
+  @override
+  String get photoEditCancelEdit => '取消編輯';
+
+  @override
+  String get photoEditConfirm => '確認';
+
+  @override
+  String get photoEditCancelCrop => '取消裁切';
+
+  @override
+  String get photoEditCropFree => '自由';
+
+  @override
+  String get photoEditCropMatchRef => '符合參考圖';
+
+  @override
+  String get photoEditCropOriginal => '原始比例';
+
+  @override
+  String get photoEditRotateRefTooltip => '將參考圖旋轉 90°';
+
+  @override
+  String get photoEditResetOverlayTooltip => '重設疊圖';
+
+  @override
+  String get photoEditHideOverlayTooltip => '隱藏參考圖疊層';
+
+  @override
+  String get photoEditShowOverlayTooltip => '顯示參考圖疊層';
 }

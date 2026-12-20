@@ -1003,4 +1003,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'See example routes';
+
+  @override
+  String get photoEditSavingBackground => 'Saving in the background…';
+
+  @override
+  String get photoEditCompose => 'Compose';
+
+  @override
+  String get photoEditUndo => 'Undo';
+
+  @override
+  String get photoEditRedo => 'Redo';
+
+  @override
+  String get photoEditSave => 'Save';
+
+  @override
+  String get collageCutoutWebUnsupported =>
+      'AI character cutout is not supported on Web; try Direct overlay.';
+
+  @override
+  String get collageBackToAdjust => 'Back to Adjust';
+
+  @override
+  String get collageDeleteLayer => 'Delete layer';
+
+  @override
+  String get collageCompareLayout => 'Compare layout';
+
+  @override
+  String get collageSideBySide => 'Side by side';
+
+  @override
+  String get collageStacked => 'Stacked';
+
+  @override
+  String get collageCompare => 'Compare';
+
+  @override
+  String get collageCutout => 'Cutout';
+
+  @override
+  String get collageOverlay => 'Overlay';
+
+  @override
+  String photoEditMatchFailed(String error) {
+    return 'Match failed: $error';
+  }
+
+  @override
+  String get photoEditMatchColorTitle => 'Match Color';
+
+  @override
+  String get photoEditMatchColorButton => 'Match\nColor';
+
+  @override
+  String get photoEditBrightness => 'Brightness';
+
+  @override
+  String get photoEditSharpness => 'Sharpness';
+
+  @override
+  String get photoEditNoChanges => 'No changes to save.';
+
+  @override
+  String get photoEditThisPlaceFrames => 'This place\'s anime frames';
+
+  @override
+  String get photoEditAPlaceFrames => 'A place\'s anime frames';
+
+  @override
+  String get photoEditPlaceFramesSubtitle =>
+      'The photo is also saved to that place.';
+
+  @override
+  String get photoEditPickGalleryRef => 'Pick a reference from the gallery';
+
+  @override
+  String photoEditPickImageFailed(String error) {
+    return 'Could not pick image: $error';
+  }
+
+  @override
+  String get photoEditFrameUnavailable => 'Frame not available.';
+
+  @override
+  String get photoEditReference => 'Reference';
+
+  @override
+  String get photoEditNoReferenceHint => 'No reference image';
+
+  @override
+  String get photoEditRotate => 'Rotate';
+
+  @override
+  String get photoEditCrop => 'Crop';
+
+  @override
+  String get photoEditStraighten => 'Straighten';
+
+  @override
+  String get photoEditRotateLeft => '90° left';
+
+  @override
+  String get photoEditRotateRight => '90° right';
+
+  @override
+  String get photoEditFlipHorizontal => 'Flip ↔';
+
+  @override
+  String get photoEditFlipVertical => 'Flip ↕';
+
+  @override
+  String get photoEditStrength => 'Strength';
+
+  @override
+  String get photoEditBack => 'Back';
+
+  @override
+  String get photoEditNoPlace => 'No place';
+
+  @override
+  String get photoEditPlaceFallback => 'Place';
+
+  @override
+  String get photoEditCancelRotate => 'Cancel rotate';
+
+  @override
+  String get photoEditReset => 'Reset';
+
+  @override
+  String get photoEditCancelEdit => 'Cancel edit';
+
+  @override
+  String get photoEditConfirm => 'Confirm';
+
+  @override
+  String get photoEditCancelCrop => 'Cancel crop';
+
+  @override
+  String get photoEditCropFree => 'Free';
+
+  @override
+  String get photoEditCropMatchRef => 'Match ref';
+
+  @override
+  String get photoEditCropOriginal => 'Original';
+
+  @override
+  String get photoEditRotateRefTooltip => 'Rotate reference 90°';
+
+  @override
+  String get photoEditResetOverlayTooltip => 'Reset overlay';
+
+  @override
+  String get photoEditHideOverlayTooltip => 'Hide reference overlay';
+
+  @override
+  String get photoEditShowOverlayTooltip => 'Show reference overlay';
 }
