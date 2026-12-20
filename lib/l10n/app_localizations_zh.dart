@@ -948,6 +948,116 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get cutoutTitle => '人物去背';
+
+  @override
+  String get cutoutWebUnavailable =>
+      '裝置端 AI 人物去背功能需在 Android、iOS 或桌面版 App 中使用。';
+
+  @override
+  String get cutoutUseAction => '使用去背圖';
+
+  @override
+  String get cutoutReadyHint => '可先框選目標範圍，再點選「開始去背」。';
+
+  @override
+  String get cutoutModelReadyHint => '模型已就緒。可先框選目標範圍，再點選「開始去背」。';
+
+  @override
+  String cutoutDownloadFailed(String error) {
+    return '下載失敗：$error\n請檢查網路連線，或改用 ML Kit 引擎（無需下載模型）。';
+  }
+
+  @override
+  String get cutoutRunningIsnet => '正在執行 isnet-anime 去背…';
+
+  @override
+  String get cutoutDoneHint => '完成——可微調邊緣，或用新增／擦除筆刷修補細節。';
+
+  @override
+  String cutoutFailed(String error) {
+    return '去背失敗：$error';
+  }
+
+  @override
+  String get cutoutDownloadingModel => '正在下載 AI 模型…';
+
+  @override
+  String cutoutDownloadingModelProgress(int percent) {
+    return '正在下載 AI 模型… $percent%';
+  }
+
+  @override
+  String get cutoutDownloadModelButton => '下載 AI 模型（約 176 MB）';
+
+  @override
+  String get cutoutDownloadModelNote => 'isnet 引擎僅需下載一次；也可改用 ML Kit 引擎（免下載）。';
+
+  @override
+  String get cutoutAction => '開始去背';
+
+  @override
+  String get cutoutToolBox => '框選';
+
+  @override
+  String get cutoutToolAdd => '新增';
+
+  @override
+  String get cutoutToolErase => '擦除';
+
+  @override
+  String get cutoutClearBox => '清除選框';
+
+  @override
+  String get cutoutClearBrush => '清除筆刷';
+
+  @override
+  String get cutoutEdgeRefine => '修毛邊';
+
+  @override
+  String get cutoutGuidedFilter => '導向濾波（貼合邊緣）';
+
+  @override
+  String get cutoutKeepMore => '多保留';
+
+  @override
+  String get cutoutFillHoles => '填補空洞';
+
+  @override
+  String get cutoutFeather => '羽化';
+
+  @override
+  String get cutoutMlkitSegmentingSelection => '正在分析框選範圍…';
+
+  @override
+  String get cutoutMlkitSegmentingWhole => '正在分析整張圖片…';
+
+  @override
+  String get cutoutMlkitNoSubjects => '未偵測到主體——請縮小框選範圍再試。';
+
+  @override
+  String cutoutMlkitSubjectsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '偵測到 $count 個主體——請點選下方項目。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cutoutMlkitModelDownloading =>
+      'Google ML Kit 正在背景下載去背模型——請稍候幾秒後重試。';
+
+  @override
+  String cutoutMlkitFailed(String error) {
+    return '去背失敗：$error';
+  }
+
+  @override
+  String get cutoutErode => '內縮';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1894,4 +2004,114 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get cutoutTitle => '人物去背';
+
+  @override
+  String get cutoutWebUnavailable =>
+      '裝置端 AI 人物去背功能需在 Android、iOS 或桌面版 App 中使用。';
+
+  @override
+  String get cutoutUseAction => '使用去背圖';
+
+  @override
+  String get cutoutReadyHint => '可先框選目標範圍，再點選「開始去背」。';
+
+  @override
+  String get cutoutModelReadyHint => '模型已就緒。可先框選目標範圍，再點選「開始去背」。';
+
+  @override
+  String cutoutDownloadFailed(String error) {
+    return '下載失敗：$error\n請檢查網路連線，或改用 ML Kit 引擎（無需下載模型）。';
+  }
+
+  @override
+  String get cutoutRunningIsnet => '正在執行 isnet-anime 去背…';
+
+  @override
+  String get cutoutDoneHint => '完成——可微調邊緣，或用新增／擦除筆刷修補細節。';
+
+  @override
+  String cutoutFailed(String error) {
+    return '去背失敗：$error';
+  }
+
+  @override
+  String get cutoutDownloadingModel => '正在下載 AI 模型…';
+
+  @override
+  String cutoutDownloadingModelProgress(int percent) {
+    return '正在下載 AI 模型… $percent%';
+  }
+
+  @override
+  String get cutoutDownloadModelButton => '下載 AI 模型（約 176 MB）';
+
+  @override
+  String get cutoutDownloadModelNote => 'isnet 引擎僅需下載一次；也可改用 ML Kit 引擎（免下載）。';
+
+  @override
+  String get cutoutAction => '開始去背';
+
+  @override
+  String get cutoutToolBox => '框選';
+
+  @override
+  String get cutoutToolAdd => '新增';
+
+  @override
+  String get cutoutToolErase => '擦除';
+
+  @override
+  String get cutoutClearBox => '清除選框';
+
+  @override
+  String get cutoutClearBrush => '清除筆刷';
+
+  @override
+  String get cutoutEdgeRefine => '修毛邊';
+
+  @override
+  String get cutoutGuidedFilter => '導向濾波（貼合邊緣）';
+
+  @override
+  String get cutoutKeepMore => '多保留';
+
+  @override
+  String get cutoutFillHoles => '填補空洞';
+
+  @override
+  String get cutoutFeather => '羽化';
+
+  @override
+  String get cutoutMlkitSegmentingSelection => '正在分析框選範圍…';
+
+  @override
+  String get cutoutMlkitSegmentingWhole => '正在分析整張圖片…';
+
+  @override
+  String get cutoutMlkitNoSubjects => '未偵測到主體——請縮小框選範圍再試。';
+
+  @override
+  String cutoutMlkitSubjectsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '偵測到 $count 個主體——請點選下方項目。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cutoutMlkitModelDownloading =>
+      'Google ML Kit 正在背景下載去背模型——請稍候幾秒後重試。';
+
+  @override
+  String cutoutMlkitFailed(String error) {
+    return '去背失敗：$error';
+  }
+
+  @override
+  String get cutoutErode => '內縮';
 }

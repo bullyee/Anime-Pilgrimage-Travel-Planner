@@ -952,4 +952,116 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'モデルコースを見る';
+
+  @override
+  String get cutoutTitle => 'キャラクター切り抜き';
+
+  @override
+  String get cutoutWebUnavailable =>
+      '端末上での AI キャラクター切り抜きは Android・iOS・デスクトップアプリで利用できます。';
+
+  @override
+  String get cutoutUseAction => '切り抜きを使う';
+
+  @override
+  String get cutoutReadyHint => '必要に応じて対象を枠で囲んでから「切り抜く」を押してください。';
+
+  @override
+  String get cutoutModelReadyHint =>
+      'モデルの準備ができました。必要に応じて対象を枠で囲んでから「切り抜く」を押してください。';
+
+  @override
+  String cutoutDownloadFailed(String error) {
+    return 'ダウンロードに失敗しました：$error\n接続を確認するか、ML Kit エンジン（ダウンロード不要）に切り替えてください。';
+  }
+
+  @override
+  String get cutoutRunningIsnet => 'isnet-anime を実行中…';
+
+  @override
+  String get cutoutDoneHint => '完了 — 補正を調整するか、追加／消去ブラシで細部を修正できます。';
+
+  @override
+  String cutoutFailed(String error) {
+    return '失敗しました：$error';
+  }
+
+  @override
+  String get cutoutDownloadingModel => 'AI モデルをダウンロード中…';
+
+  @override
+  String cutoutDownloadingModelProgress(int percent) {
+    return 'AI モデルをダウンロード中… $percent%';
+  }
+
+  @override
+  String get cutoutDownloadModelButton => 'AI モデルをダウンロード（約 176 MB）';
+
+  @override
+  String get cutoutDownloadModelNote =>
+      'isnet エンジン用の初回ダウンロードです。ML Kit エンジンならダウンロード不要で使えます。';
+
+  @override
+  String get cutoutAction => '切り抜く';
+
+  @override
+  String get cutoutToolBox => '枠選択';
+
+  @override
+  String get cutoutToolAdd => '追加';
+
+  @override
+  String get cutoutToolErase => '消去';
+
+  @override
+  String get cutoutClearBox => '枠をクリア';
+
+  @override
+  String get cutoutClearBrush => 'ブラシをクリア';
+
+  @override
+  String get cutoutEdgeRefine => 'エッジ補正';
+
+  @override
+  String get cutoutGuidedFilter => 'ガイデッドフィルタ（輪郭吸着）';
+
+  @override
+  String get cutoutKeepMore => '多めに残す';
+
+  @override
+  String get cutoutFillHoles => '穴埋め';
+
+  @override
+  String get cutoutFeather => 'ぼかし';
+
+  @override
+  String get cutoutMlkitSegmentingSelection => '選択範囲を解析中…';
+
+  @override
+  String get cutoutMlkitSegmentingWhole => '画像全体を解析中…';
+
+  @override
+  String get cutoutMlkitNoSubjects => '被写体が検出されませんでした — 枠を小さくして試してください。';
+
+  @override
+  String cutoutMlkitSubjectsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '被写体を $count 件検出 — 下から選択してください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cutoutMlkitModelDownloading =>
+      'Google ML Kit がバックグラウンドで切り抜きモデルをダウンロード中です — 数秒後にもう一度お試しください。';
+
+  @override
+  String cutoutMlkitFailed(String error) {
+    return '切り抜きに失敗しました：$error';
+  }
+
+  @override
+  String get cutoutErode => '収縮';
 }
