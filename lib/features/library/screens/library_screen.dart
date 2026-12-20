@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../shared/map/app_map.dart';
 import '../../../shared/theme/app_theme.dart';
@@ -233,6 +234,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           : AppBar(
               title: const Text('Library'),
               actions: [
+                IconButton(
+                  key: const Key('libraryExploreButton'),
+                  tooltip: context.l10n.exploreTitle,
+                  icon: const Icon(Icons.explore_outlined),
+                  onPressed: () => context.push('/explore'),
+                ),
                 IconButton(
                   tooltip: 'Import from Anitabi',
                   icon: const Icon(Icons.download_outlined),

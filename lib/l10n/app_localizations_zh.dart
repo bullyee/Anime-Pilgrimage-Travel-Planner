@@ -948,6 +948,174 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get exploreTitle => '探索附近聖地';
+
+  @override
+  String get exploreSearchHint => '搜尋城市、車站或座標…';
+
+  @override
+  String get exploreUseMyLocation => '使用目前位置';
+
+  @override
+  String get explorePopularAreas => '熱門巡禮地區';
+
+  @override
+  String get exploreIntro => '選擇停留地區、車站或目前位置，即可探索周邊的動漫聖地。';
+
+  @override
+  String get exploreSearchPlacesEmpty => '找不到符合的地點，請換個關鍵字再試。';
+
+  @override
+  String exploreSearchPlacesFailed(String error) {
+    return '地點搜尋失敗：$error';
+  }
+
+  @override
+  String get exploreLocationServiceOff => '裝置的定位服務尚未開啟。';
+
+  @override
+  String get exploreLocationDenied => '未授予位置權限。';
+
+  @override
+  String get exploreLocationDeniedForever => '位置權限已永久停用，請至系統設定開啟。';
+
+  @override
+  String get exploreLocationNoFix => '無法取得目前位置，請重試或直接搜尋地區。';
+
+  @override
+  String get exploreCurrentLocation => '目前位置';
+
+  @override
+  String exploreRadiusKm(int km) {
+    return '$km 公里';
+  }
+
+  @override
+  String get exploreFilterAnimeHint => '依作品名稱篩選…';
+
+  @override
+  String get exploreShowMap => '地圖';
+
+  @override
+  String get exploreShowList => '清單';
+
+  @override
+  String get exploreLoadingNearby => '正在搜尋周邊聖地…';
+
+  @override
+  String exploreLoadFailed(String error) {
+    return '無法載入周邊聖地：$error';
+  }
+
+  @override
+  String get exploreRetry => '重試';
+
+  @override
+  String exploreEmptyRadius(int km, String area) {
+    return '在「$area」周邊 $km 公里內找不到聖地，可嘗試加大半徑或改選其他地區。';
+  }
+
+  @override
+  String exploreSummary(int works, int spots, int km, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      works,
+      locale: localeName,
+      other: '$area 周邊 $km 公里內共 $works 部作品・$spots 個地點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exploreMatchedSpots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '周邊 $count 個地點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreSourceCurated => '精選路線';
+
+  @override
+  String get exploreSourceAnitabi => 'Anitabi';
+
+  @override
+  String get exploreLoadingSpots => '正在載入地點…';
+
+  @override
+  String exploreSpotsLoadFailed(String error) {
+    return '無法載入地點：$error';
+  }
+
+  @override
+  String exploreShowAllWorkSpots(int count) {
+    return '顯示全部 $count 個地點';
+  }
+
+  @override
+  String exploreWithinRadiusOnly(int km) {
+    return '僅顯示 $km 公里內';
+  }
+
+  @override
+  String get exploreAlreadyInLibrary => '已在景點庫中';
+
+  @override
+  String exploreSaveToLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '儲存 $count 個地點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreAddToTrip => '加入行程';
+
+  @override
+  String get exploreSelectAllNearby => '全選周邊';
+
+  @override
+  String get exploreSelectNone => '全不選';
+
+  @override
+  String exploreSavedSummary(int added, int already) {
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: '已將 $added 個新地點儲存到景點庫。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreSavedAllExisting => '選取的地點原本都已在景點庫中。';
+
+  @override
+  String exploreAddedToTrip(int count, String tripTitle) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 個地點加入「$tripTitle」。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exploreSaveFailed(String error) {
+    return '無法儲存地點：$error';
+  }
+
+  @override
+  String get exploreChoosePlaceResult => '選擇地點';
+
+  @override
+  String get exploreNoFilterMatches => '沒有符合篩選條件的作品。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1894,4 +2062,172 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeSeeRoutes => '看看範例路線';
+
+  @override
+  String get exploreTitle => '探索附近聖地';
+
+  @override
+  String get exploreSearchHint => '搜尋城市、車站或座標…';
+
+  @override
+  String get exploreUseMyLocation => '使用目前位置';
+
+  @override
+  String get explorePopularAreas => '熱門巡禮地區';
+
+  @override
+  String get exploreIntro => '選擇停留地區、車站或目前位置，即可探索周邊的動漫聖地。';
+
+  @override
+  String get exploreSearchPlacesEmpty => '找不到符合的地點，請換個關鍵字再試。';
+
+  @override
+  String exploreSearchPlacesFailed(String error) {
+    return '地點搜尋失敗：$error';
+  }
+
+  @override
+  String get exploreLocationServiceOff => '裝置的定位服務尚未開啟。';
+
+  @override
+  String get exploreLocationDenied => '未授予位置權限。';
+
+  @override
+  String get exploreLocationDeniedForever => '位置權限已永久停用，請至系統設定開啟。';
+
+  @override
+  String get exploreLocationNoFix => '無法取得目前位置，請重試或直接搜尋地區。';
+
+  @override
+  String get exploreCurrentLocation => '目前位置';
+
+  @override
+  String exploreRadiusKm(int km) {
+    return '$km 公里';
+  }
+
+  @override
+  String get exploreFilterAnimeHint => '依作品名稱篩選…';
+
+  @override
+  String get exploreShowMap => '地圖';
+
+  @override
+  String get exploreShowList => '清單';
+
+  @override
+  String get exploreLoadingNearby => '正在搜尋周邊聖地…';
+
+  @override
+  String exploreLoadFailed(String error) {
+    return '無法載入周邊聖地：$error';
+  }
+
+  @override
+  String get exploreRetry => '重試';
+
+  @override
+  String exploreEmptyRadius(int km, String area) {
+    return '在「$area」周邊 $km 公里內找不到聖地，可嘗試加大半徑或改選其他地區。';
+  }
+
+  @override
+  String exploreSummary(int works, int spots, int km, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      works,
+      locale: localeName,
+      other: '$area 周邊 $km 公里內共 $works 部作品・$spots 個地點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exploreMatchedSpots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '周邊 $count 個地點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreSourceCurated => '精選路線';
+
+  @override
+  String get exploreSourceAnitabi => 'Anitabi';
+
+  @override
+  String get exploreLoadingSpots => '正在載入地點…';
+
+  @override
+  String exploreSpotsLoadFailed(String error) {
+    return '無法載入地點：$error';
+  }
+
+  @override
+  String exploreShowAllWorkSpots(int count) {
+    return '顯示全部 $count 個地點';
+  }
+
+  @override
+  String exploreWithinRadiusOnly(int km) {
+    return '僅顯示 $km 公里內';
+  }
+
+  @override
+  String get exploreAlreadyInLibrary => '已在景點庫中';
+
+  @override
+  String exploreSaveToLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '儲存 $count 個地點',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreAddToTrip => '加入行程';
+
+  @override
+  String get exploreSelectAllNearby => '全選周邊';
+
+  @override
+  String get exploreSelectNone => '全不選';
+
+  @override
+  String exploreSavedSummary(int added, int already) {
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: '已將 $added 個新地點儲存到景點庫。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreSavedAllExisting => '選取的地點原本都已在景點庫中。';
+
+  @override
+  String exploreAddedToTrip(int count, String tripTitle) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 個地點加入「$tripTitle」。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exploreSaveFailed(String error) {
+    return '無法儲存地點：$error';
+  }
+
+  @override
+  String get exploreChoosePlaceResult => '選擇地點';
+
+  @override
+  String get exploreNoFilterMatches => '沒有符合篩選條件的作品。';
 }

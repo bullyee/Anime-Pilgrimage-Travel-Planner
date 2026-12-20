@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:trip_planner/core/l10n/l10n.dart';
 import 'package:trip_planner/features/camera/services/anime_camera_launcher.dart';
 
 import '../providers/home_providers.dart';
@@ -51,6 +52,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               icon: const Icon(Icons.picture_in_picture_alt_outlined),
               onPressed: () => floatReference(context, ref),
             ),
+          IconButton(
+            key: const Key('homeExploreButton'),
+            tooltip: context.l10n.exploreTitle,
+            icon: const Icon(Icons.explore_outlined),
+            onPressed: () => context.push('/explore'),
+          ),
           IconButton(
             tooltip: 'Settings',
             icon: const Icon(Icons.settings_outlined),

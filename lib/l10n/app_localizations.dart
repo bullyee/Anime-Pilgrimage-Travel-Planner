@@ -1576,6 +1576,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See example routes'**
   String get homeSeeRoutes;
+
+  /// No description provided for @exploreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore nearby'**
+  String get exploreTitle;
+
+  /// No description provided for @exploreSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search city, station, or coordinates…'**
+  String get exploreSearchHint;
+
+  /// No description provided for @exploreUseMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get exploreUseMyLocation;
+
+  /// No description provided for @explorePopularAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular areas'**
+  String get explorePopularAreas;
+
+  /// No description provided for @exploreIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an area, station, or your current location to discover nearby anime pilgrimage spots.'**
+  String get exploreIntro;
+
+  /// No description provided for @exploreSearchPlacesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No places found for that query.'**
+  String get exploreSearchPlacesEmpty;
+
+  /// No description provided for @exploreSearchPlacesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Place search failed: {error}'**
+  String exploreSearchPlacesFailed(String error);
+
+  /// No description provided for @exploreLocationServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are turned off.'**
+  String get exploreLocationServiceOff;
+
+  /// No description provided for @exploreLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was denied.'**
+  String get exploreLocationDenied;
+
+  /// No description provided for @exploreLocationDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is permanently denied. Enable it in device settings.'**
+  String get exploreLocationDeniedForever;
+
+  /// No description provided for @exploreLocationNoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your current location. Try again or search an area.'**
+  String get exploreLocationNoFix;
+
+  /// No description provided for @exploreCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get exploreCurrentLocation;
+
+  /// No description provided for @exploreRadiusKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String exploreRadiusKm(int km);
+
+  /// No description provided for @exploreFilterAnimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter works by title…'**
+  String get exploreFilterAnimeHint;
+
+  /// No description provided for @exploreShowMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get exploreShowMap;
+
+  /// No description provided for @exploreShowList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get exploreShowList;
+
+  /// No description provided for @exploreLoadingNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding nearby pilgrimage spots…'**
+  String get exploreLoadingNearby;
+
+  /// No description provided for @exploreLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load nearby spots: {error}'**
+  String exploreLoadFailed(String error);
+
+  /// No description provided for @exploreRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get exploreRetry;
+
+  /// No description provided for @exploreEmptyRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'No pilgrimage spots found within {km} km of {area}. Try a wider radius or another area.'**
+  String exploreEmptyRadius(int km, String area);
+
+  /// No description provided for @exploreSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{works, plural, =1{1 work} other{{works} works}} · {spots, plural, =1{1 spot} other{{spots} spots}} within {km} km of {area}'**
+  String exploreSummary(int works, int spots, int km, String area);
+
+  /// No description provided for @exploreMatchedSpots.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 spot nearby} other{{count} spots nearby}}'**
+  String exploreMatchedSpots(int count);
+
+  /// No description provided for @exploreSourceCurated.
+  ///
+  /// In en, this message translates to:
+  /// **'Curated'**
+  String get exploreSourceCurated;
+
+  /// No description provided for @exploreSourceAnitabi.
+  ///
+  /// In en, this message translates to:
+  /// **'Anitabi'**
+  String get exploreSourceAnitabi;
+
+  /// No description provided for @exploreLoadingSpots.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading spots…'**
+  String get exploreLoadingSpots;
+
+  /// No description provided for @exploreSpotsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load spots: {error}'**
+  String exploreSpotsLoadFailed(String error);
+
+  /// No description provided for @exploreShowAllWorkSpots.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} spots'**
+  String exploreShowAllWorkSpots(int count);
+
+  /// No description provided for @exploreWithinRadiusOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Within {km} km only'**
+  String exploreWithinRadiusOnly(int km);
+
+  /// No description provided for @exploreAlreadyInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'In your library'**
+  String get exploreAlreadyInLibrary;
+
+  /// No description provided for @exploreSaveToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Save 1 spot} other{Save {count} spots}}'**
+  String exploreSaveToLibrary(int count);
+
+  /// No description provided for @exploreAddToTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to trip'**
+  String get exploreAddToTrip;
+
+  /// No description provided for @exploreSelectAllNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'All nearby'**
+  String get exploreSelectAllNearby;
+
+  /// No description provided for @exploreSelectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get exploreSelectNone;
+
+  /// No description provided for @exploreSavedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{added, plural, =1{Saved 1 new spot to your library.} other{Saved {added} new spots to your library.}}'**
+  String exploreSavedSummary(int added, int already);
+
+  /// No description provided for @exploreSavedAllExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'All selected spots are already in your library.'**
+  String get exploreSavedAllExisting;
+
+  /// No description provided for @exploreAddedToTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added 1 spot to {tripTitle}.} other{Added {count} spots to {tripTitle}.}}'**
+  String exploreAddedToTrip(int count, String tripTitle);
+
+  /// No description provided for @exploreSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save spots: {error}'**
+  String exploreSaveFailed(String error);
+
+  /// No description provided for @exploreChoosePlaceResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a location'**
+  String get exploreChoosePlaceResult;
+
+  /// No description provided for @exploreNoFilterMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No works match that filter.'**
+  String get exploreNoFilterMatches;
 }
 
 class _AppLocalizationsDelegate
