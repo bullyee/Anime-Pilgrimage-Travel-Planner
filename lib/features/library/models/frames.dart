@@ -1,4 +1,5 @@
 import '../../../core/database/database.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Maximum UTF-16 code-unit length accepted for external frame image links.
 const maxFrameUrlLength = 2000;
@@ -31,16 +32,20 @@ bool isLocalOnlyFrame(NewReferenceImage f) =>
     (f.localPath?.trim().isNotEmpty ?? false) && (f.remoteUrl?.trim().isEmpty ?? true);
 
 /// Validates an external HTTP/HTTPS image URL entered for a reference frame.
-({String? url, String? error}) validateFrameImageUrl(String raw) {
+({String? url, String? error}) validateFrameImageUrl(String raw, {AppLocalizations? l10n}) {
   final trimmed = raw.trim();
   if (trimmed.isEmpty) {
-    return (url: null, error: 'Enter an image link.');
+    return (url: null, error: l10n?.frameUrlEmpty ?? 'Enter an image link.');
   }
   if (trimmed.length > maxFrameUrlLength) {
-    return (url: null, error: 'Image link must be at most $maxFrameUrlLength characters.');
+    return (
+      url: null,
+      error: l10n?.frameUrlTooLong(maxFrameUrlLength) ??
+          'Image link must be at most $maxFrameUrlLength characters.',
+    );
   }
   if (RegExp(r'\s').hasMatch(trimmed)) {
-    return (url: null, error: 'Image link cannot contain spaces.');
+    return (url: null, error: l10n?.frameUrlHasSpaces ?? 'Image link cannot contain spaces.');
   }
   final uri = Uri.tryParse(trimmed);
   if (uri == null ||
@@ -48,7 +53,7 @@ bool isLocalOnlyFrame(NewReferenceImage f) =>
       !uri.hasAuthority ||
       uri.host.isEmpty ||
       uri.userInfo.isNotEmpty) {
-    return (url: null, error: 'Enter a valid http:// or https:// image link.');
+    return (url: null, error: l10n?.frameUrlInvalid ?? 'Enter a valid http:// or https:// image link.');
   }
   return (url: trimmed, error: null);
 }
