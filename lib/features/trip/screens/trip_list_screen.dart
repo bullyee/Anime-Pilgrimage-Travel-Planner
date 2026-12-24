@@ -147,7 +147,7 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
         context.push('/trips/${value.id}');
       case Failure(:final error):
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.tripListCreateFailed('$error'))),
+          SnackBar(content: Text(context.l10n.tripListCreateFailed(error))),
         );
     }
   }
