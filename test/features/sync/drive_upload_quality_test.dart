@@ -65,14 +65,14 @@ void main() {
     (
       'zh_Hant',
       const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
-      '分鏡上傳畫質',
-      '適用於你透過 Google 雲端硬碟分享到行程的分鏡，行程成員會看到此畫質的圖片。',
+      '參考圖上傳畫質',
+      '適用於你透過 Google 雲端硬碟分享到行程的參考圖，行程成員會看到此畫質的圖片。',
       '原始畫質',
       '最高畫質。長邊 1920 px 以內的圖片原檔上傳，超過則縮放至 1920 px。',
       '精簡',
-      '1280 px 高畫質 JPEG。Full HD 分鏡約可節省 30% 流量。',
+      '1280 px 高畫質 JPEG。Full HD 參考圖約可節省 30% 流量。',
       '最小',
-      '1280 px JPEG。Full HD 分鏡約可節省一半流量；純色區塊可能略帶 JPEG 壓縮雜訊。',
+      '1280 px JPEG。Full HD 參考圖約可節省一半流量；純色區塊可能略帶 JPEG 壓縮雜訊。',
       '完成',
     ),
     (

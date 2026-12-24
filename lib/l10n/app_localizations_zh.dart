@@ -100,14 +100,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSignOutSubtitle => '只有在登入狀態下才會同步共享行程。你的景點庫與私人行程不需要登入。';
 
   @override
-  String get settingsFrameUploadQualityTitle => '分鏡上傳畫質';
+  String get settingsFrameUploadQualityTitle => '參考圖上傳畫質';
 
   @override
-  String get settingsDriveRemoveTitle => '從我的 Google 雲端硬碟移除共享分鏡';
+  String get settingsDriveRemoveTitle => '從我的 Google 雲端硬碟移除共享參考圖';
 
   @override
   String get settingsDriveRemoveSubtitle =>
-      '刪除本應用程式上傳到你雲端硬碟的所有分鏡，連結將會失效；行程成員尚未下載的分鏡也會失去來源。';
+      '刪除本應用程式上傳到你雲端硬碟的所有參考圖，連結將會失效；行程成員尚未下載的參考圖也會失去來源。';
 
   @override
   String settingsDriveRemovalsWaiting(int count) {
@@ -125,7 +125,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsBackupSubtitle =>
-      '將你的景點庫（含相片與分鏡）與私人行程打包為單一檔案，方便保存或移轉至新手機。';
+      '將你的景點庫（含相片與參考圖）與私人行程打包為單一檔案，方便保存或移轉至新手機。';
 
   @override
   String get settingsRestoreTitle => '從檔案還原';
@@ -134,7 +134,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRestoreSubtitle => '補入備份中尚未存在於這台裝置的內容，現有資料不會被覆蓋。';
 
   @override
-  String get settingsYourDataTitle => '景點、行程、相片與分鏡';
+  String get settingsYourDataTitle => '景點、行程、相片與參考圖';
 
   @override
   String get settingsMapTilesTitle => '地圖圖磚快取';
@@ -186,7 +186,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsAboutAnitabiTitle => '巡禮景點與分鏡來源：Anitabi';
+  String get settingsAboutAnitabiTitle => '巡禮景點與參考圖來源：Anitabi';
 
   @override
   String get settingsAboutAnitabiSubtitle =>
@@ -3273,7 +3273,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photoPanelYourShot => '你的拍攝';
 
   @override
-  String get photoPanelFrame => '參考分鏡';
+  String get photoPanelFrame => '參考圖';
 
   @override
   String get photoDetailKeptAsIs => '保留原圖';
@@ -5448,7 +5448,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cutoutErode => '內縮';
 
   @override
-  String get driveQualityIntro => '適用於你透過 Google 雲端硬碟分享到行程的分鏡，行程成員會看到此畫質的圖片。';
+  String get driveQualityIntro => '適用於你透過 Google 雲端硬碟分享到行程的參考圖，行程成員會看到此畫質的圖片。';
 
   @override
   String get driveQualityOriginalLabel => '原始畫質';
@@ -5462,38 +5462,38 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get driveQualitySmallerDetail =>
-      '1280 px 高畫質 JPEG。Full HD 分鏡約可節省 30% 流量。';
+      '1280 px 高畫質 JPEG。Full HD 參考圖約可節省 30% 流量。';
 
   @override
   String get driveQualitySmallestLabel => '最小';
 
   @override
   String get driveQualitySmallestDetail =>
-      '1280 px JPEG。Full HD 分鏡約可節省一半流量；純色區塊可能略帶 JPEG 壓縮雜訊。';
+      '1280 px JPEG。Full HD 參考圖約可節省一半流量；純色區塊可能略帶 JPEG 壓縮雜訊。';
 
   @override
-  String get driveRemoveTripTitle => '要從 Google 雲端硬碟移除我的分鏡嗎？';
+  String get driveRemoveTripTitle => '要從 Google 雲端硬碟移除我的參考圖嗎？';
 
   @override
   String driveRemoveTripBody(String tripTitle) {
-    return '你為「$tripTitle」分享的分鏡將從 Google 雲端硬碟永久刪除，原本的連結也會失效。\n\n其他成員若未事先離線下載，將無法再檢視這些分鏡。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
+    return '你為「$tripTitle」分享的參考圖將從 Google 雲端硬碟永久刪除，原本的連結也會失效。\n\n其他成員若未事先離線下載，將無法再檢視這些參考圖。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
   }
 
   @override
   String get driveRemoveButton => '移除';
 
   @override
-  String get driveRemoveAllTitle => '要移除我所有的共享分鏡嗎？';
+  String get driveRemoveAllTitle => '要移除我所有的共享參考圖嗎？';
 
   @override
   String get driveRemoveAllBody =>
-      '本應用程式在你的 Google 雲端硬碟中建立的所有內容都會永久刪除，包括各趟行程的共享分鏡與資料夾，原本的連結也會失效。\n\n共用行程的成員若未事先離線下載，將無法再檢視這些分鏡。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
+      '本應用程式在你的 Google 雲端硬碟中建立的所有內容都會永久刪除，包括各趟行程的共享參考圖與資料夾，原本的連結也會失效。\n\n共用行程的成員若未事先離線下載，將無法再檢視這些參考圖。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
 
   @override
   String get driveRemoveAllButton => '全部移除';
 
   @override
-  String get driveRemovingProgress => '正在從你的 Google 雲端硬碟移除分鏡…';
+  String get driveRemovingProgress => '正在從你的 Google 雲端硬碟移除參考圖…';
 
   @override
   String get driveRemoveSignInCancelled => '已取消 Google 登入，未移除任何檔案。';
@@ -5521,7 +5521,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '有 $count 張分鏡現已改為僅保存在此手機。',
+      other: '有 $count 張參考圖現已改為僅保存在此手機。',
     );
     return '$_temp0';
   }
@@ -5537,13 +5537,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get transferUploadingToDrive => '正在上傳分鏡至 Google 雲端硬碟';
+  String get transferUploadingToDrive => '正在上傳參考圖至 Google 雲端硬碟';
 
   @override
-  String get transferDownloadingFrames => '正在下載分鏡';
+  String get transferDownloadingFrames => '正在下載參考圖';
 
   @override
-  String get transferImportingFrames => '正在匯入分鏡';
+  String get transferImportingFrames => '正在匯入參考圖';
 
   @override
   String transferJobWaiting(String headline) {
@@ -5829,14 +5829,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsSignOutSubtitle => '只有在登入狀態下才會同步共享行程。你的景點庫與私人行程不需要登入。';
 
   @override
-  String get settingsFrameUploadQualityTitle => '分鏡上傳畫質';
+  String get settingsFrameUploadQualityTitle => '參考圖上傳畫質';
 
   @override
-  String get settingsDriveRemoveTitle => '從我的 Google 雲端硬碟移除共享分鏡';
+  String get settingsDriveRemoveTitle => '從我的 Google 雲端硬碟移除共享參考圖';
 
   @override
   String get settingsDriveRemoveSubtitle =>
-      '刪除本應用程式上傳到你雲端硬碟的所有分鏡，連結將會失效；行程成員尚未下載的分鏡也會失去來源。';
+      '刪除本應用程式上傳到你雲端硬碟的所有參考圖，連結將會失效；行程成員尚未下載的參考圖也會失去來源。';
 
   @override
   String settingsDriveRemovalsWaiting(int count) {
@@ -5854,7 +5854,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsBackupSubtitle =>
-      '將你的景點庫（含相片與分鏡）與私人行程打包為單一檔案，方便保存或移轉至新手機。';
+      '將你的景點庫（含相片與參考圖）與私人行程打包為單一檔案，方便保存或移轉至新手機。';
 
   @override
   String get settingsRestoreTitle => '從檔案還原';
@@ -5863,7 +5863,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsRestoreSubtitle => '補入備份中尚未存在於這台裝置的內容，現有資料不會被覆蓋。';
 
   @override
-  String get settingsYourDataTitle => '景點、行程、相片與分鏡';
+  String get settingsYourDataTitle => '景點、行程、相片與參考圖';
 
   @override
   String get settingsMapTilesTitle => '地圖圖磚快取';
@@ -5915,7 +5915,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get settingsAboutAnitabiTitle => '巡禮景點與分鏡來源：Anitabi';
+  String get settingsAboutAnitabiTitle => '巡禮景點與參考圖來源：Anitabi';
 
   @override
   String get settingsAboutAnitabiSubtitle =>
@@ -9002,7 +9002,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get photoPanelYourShot => '你的拍攝';
 
   @override
-  String get photoPanelFrame => '參考分鏡';
+  String get photoPanelFrame => '參考圖';
 
   @override
   String get photoDetailKeptAsIs => '保留原圖';
@@ -11177,7 +11177,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cutoutErode => '內縮';
 
   @override
-  String get driveQualityIntro => '適用於你透過 Google 雲端硬碟分享到行程的分鏡，行程成員會看到此畫質的圖片。';
+  String get driveQualityIntro => '適用於你透過 Google 雲端硬碟分享到行程的參考圖，行程成員會看到此畫質的圖片。';
 
   @override
   String get driveQualityOriginalLabel => '原始畫質';
@@ -11191,38 +11191,38 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get driveQualitySmallerDetail =>
-      '1280 px 高畫質 JPEG。Full HD 分鏡約可節省 30% 流量。';
+      '1280 px 高畫質 JPEG。Full HD 參考圖約可節省 30% 流量。';
 
   @override
   String get driveQualitySmallestLabel => '最小';
 
   @override
   String get driveQualitySmallestDetail =>
-      '1280 px JPEG。Full HD 分鏡約可節省一半流量；純色區塊可能略帶 JPEG 壓縮雜訊。';
+      '1280 px JPEG。Full HD 參考圖約可節省一半流量；純色區塊可能略帶 JPEG 壓縮雜訊。';
 
   @override
-  String get driveRemoveTripTitle => '要從 Google 雲端硬碟移除我的分鏡嗎？';
+  String get driveRemoveTripTitle => '要從 Google 雲端硬碟移除我的參考圖嗎？';
 
   @override
   String driveRemoveTripBody(String tripTitle) {
-    return '你為「$tripTitle」分享的分鏡將從 Google 雲端硬碟永久刪除，原本的連結也會失效。\n\n其他成員若未事先離線下載，將無法再檢視這些分鏡。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
+    return '你為「$tripTitle」分享的參考圖將從 Google 雲端硬碟永久刪除，原本的連結也會失效。\n\n其他成員若未事先離線下載，將無法再檢視這些參考圖。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
   }
 
   @override
   String get driveRemoveButton => '移除';
 
   @override
-  String get driveRemoveAllTitle => '要移除我所有的共享分鏡嗎？';
+  String get driveRemoveAllTitle => '要移除我所有的共享參考圖嗎？';
 
   @override
   String get driveRemoveAllBody =>
-      '本應用程式在你的 Google 雲端硬碟中建立的所有內容都會永久刪除，包括各趟行程的共享分鏡與資料夾，原本的連結也會失效。\n\n共用行程的成員若未事先離線下載，將無法再檢視這些分鏡。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
+      '本應用程式在你的 Google 雲端硬碟中建立的所有內容都會永久刪除，包括各趟行程的共享參考圖與資料夾，原本的連結也會失效。\n\n共用行程的成員若未事先離線下載，將無法再檢視這些參考圖。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
 
   @override
   String get driveRemoveAllButton => '全部移除';
 
   @override
-  String get driveRemovingProgress => '正在從你的 Google 雲端硬碟移除分鏡…';
+  String get driveRemovingProgress => '正在從你的 Google 雲端硬碟移除參考圖…';
 
   @override
   String get driveRemoveSignInCancelled => '已取消 Google 登入，未移除任何檔案。';
@@ -11250,7 +11250,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '有 $count 張分鏡現已改為僅保存在此手機。',
+      other: '有 $count 張參考圖現已改為僅保存在此手機。',
     );
     return '$_temp0';
   }
@@ -11266,13 +11266,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get transferUploadingToDrive => '正在上傳分鏡至 Google 雲端硬碟';
+  String get transferUploadingToDrive => '正在上傳參考圖至 Google 雲端硬碟';
 
   @override
-  String get transferDownloadingFrames => '正在下載分鏡';
+  String get transferDownloadingFrames => '正在下載參考圖';
 
   @override
-  String get transferImportingFrames => '正在匯入分鏡';
+  String get transferImportingFrames => '正在匯入參考圖';
 
   @override
   String transferJobWaiting(String headline) {

@@ -323,7 +323,7 @@ void main() {
     const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
     final zhRouter = await open(tester, location: '/photo/p1', locale: zhHant);
     expect(find.text('你的拍攝'), findsOneWidget);
-    expect(find.text('參考分鏡'), findsOneWidget);
+    expect(find.text('參考圖'), findsOneWidget);
     expect(find.textContaining('2025年11月7日'), findsOneWidget, reason: 'the date is in the app language too');
     expect(photoDayName(DateTime(2025, 11, 7), DateTime(2026, 1, 2), l10n: lookupAppLocalizations(zhHant)), startsWith('2025年11月7日'));
     expect(find.text('開啟景點頁'), findsOneWidget);

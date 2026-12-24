@@ -30,10 +30,10 @@ void main() {
       }
 
       expect(formatDriveCleanupResult(empty, zhHant), '你的 Google 雲端硬碟裡已沒有待移除的項目。');
-      expect(formatDriveCleanupResult(single, zhHant), '已從你的 Google 雲端硬碟移除 1 個項目。 有 1 張分鏡現已改為僅保存在此手機。');
+      expect(formatDriveCleanupResult(single, zhHant), '已從你的 Google 雲端硬碟移除 1 個項目。 有 1 張參考圖現已改為僅保存在此手機。');
       expect(
         formatDriveCleanupResult(many, zhHant),
-        '已從你的 Google 雲端硬碟移除 2 個項目。 有 2 張分鏡現已改為僅保存在此手機。 另有 2 張圖片因其他共用行程仍在使用而予以保留。',
+        '已從你的 Google 雲端硬碟移除 2 個項目。 有 2 張參考圖現已改為僅保存在此手機。 另有 2 張圖片因其他共用行程仍在使用而予以保留。',
       );
       expect(formatDriveCleanupResult(many, zh), formatDriveCleanupResult(many, zhHant));
 
@@ -65,12 +65,12 @@ void main() {
     (
       'zh_Hant',
       const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
-      '要移除我所有的共享分鏡嗎？',
+      '要移除我所有的共享參考圖嗎？',
       '共用行程的成員若未事先離線下載',
       '取消',
       '全部移除',
-      '正在上傳分鏡至 Google 雲端硬碟',
-      '正在下載分鏡',
+      '正在上傳參考圖至 Google 雲端硬碟',
+      '正在下載參考圖',
       ' · 等待中',
       '正在取消…',
       '3 / 10',
