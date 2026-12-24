@@ -5484,4 +5484,134 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cutoutErode => '収縮';
+
+  @override
+  String get driveQualityIntro =>
+      'Google ドライブ経由で旅のメンバーに共有する比較画像に適用されます。メンバーにはこの画質で表示されます。';
+
+  @override
+  String get driveQualityOriginalLabel => 'オリジナル';
+
+  @override
+  String get driveQualityOriginalDetail =>
+      '最高画質。1920 px 以下の画像はそのまま、それ以上は 1920 px に縮小してアップロードします。';
+
+  @override
+  String get driveQualitySmallerLabel => '小さめ';
+
+  @override
+  String get driveQualitySmallerDetail =>
+      '1280 px の高画質 JPEG。フル HD 画像でデータ量を約 30% 削減します。';
+
+  @override
+  String get driveQualitySmallestLabel => '最小';
+
+  @override
+  String get driveQualitySmallestDetail =>
+      '1280 px の JPEG。フル HD 画像でデータ量を約半分に削減します（単色部分に圧縮ノイズが出ることがあります）。';
+
+  @override
+  String get driveRemoveTripTitle => 'Google ドライブから自分の比較画像を削除しますか？';
+
+  @override
+  String driveRemoveTripBody(String tripTitle) {
+    return '「$tripTitle」で共有した比較画像は Google ドライブから完全に削除され、リンクも無効になります。\n\n他のメンバーがオフライン保存していない場合、それらの画像を表示できなくなります。端末内のコピーは残るため、「Google ドライブで同期」からいつでも再共有できます。';
+  }
+
+  @override
+  String get driveRemoveButton => '削除';
+
+  @override
+  String get driveRemoveAllTitle => '共有した比較画像をすべて削除しますか？';
+
+  @override
+  String get driveRemoveAllBody =>
+      'このアプリが Google ドライブに保存したすべての項目（各旅の共有比較画像とフォルダ）が完全に削除され、リンクも無効になります。\n\n共有中の旅のメンバーがオフライン保存していない場合、それらの画像を表示できなくなります。端末内のコピーは残るため、「Google ドライブで同期」からいつでも再共有できます。';
+
+  @override
+  String get driveRemoveAllButton => 'すべて削除';
+
+  @override
+  String get driveRemovingProgress => 'Google ドライブから比較画像を削除しています…';
+
+  @override
+  String get driveRemoveSignInCancelled =>
+      'Google ログインがキャンセルされたため、何も削除されませんでした。';
+
+  @override
+  String driveRemoveFailed(String error) {
+    return '今は削除を完了できませんでした（$error）。次回 Google ドライブに接続できた際に自動で完了します。';
+  }
+
+  @override
+  String get driveCleanupNothingLeft => 'Google ドライブに削除対象は残っていませんでした。';
+
+  @override
+  String driveCleanupRemovedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Google ドライブから $count 件を削除しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driveCleanupFramesReset(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '比較画像 $count 枚はこの端末のみに保存された状態になりました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driveCleanupKeptInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '他の共有中の旅で使用されているため、画像 $count 枚はそのまま残しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferUploadingToDrive => 'Google ドライブへ比較画像をアップロード中';
+
+  @override
+  String get transferDownloadingFrames => '比較画像をダウンロード中';
+
+  @override
+  String get transferImportingFrames => '比較画像をインポート中';
+
+  @override
+  String transferJobWaiting(String headline) {
+    return '$headline · 待機中';
+  }
+
+  @override
+  String get transferCancelling => 'キャンセル中…';
+
+  @override
+  String get transferGettingReady => '準備しています…';
+
+  @override
+  String transferCountOf(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String transferMoreQueued(int count) {
+    return 'ほか $count 件';
+  }
+
+  @override
+  String get transferResume => '再開';
+
+  @override
+  String get transferOpen => '開く';
+
+  @override
+  String get transferDismiss => '閉じる';
 }

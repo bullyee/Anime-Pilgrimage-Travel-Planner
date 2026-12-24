@@ -5440,6 +5440,134 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cutoutErode => '內縮';
+
+  @override
+  String get driveQualityIntro => '適用於你透過 Google 雲端硬碟分享到行程的分鏡，行程成員會看到此畫質的圖片。';
+
+  @override
+  String get driveQualityOriginalLabel => '原始畫質';
+
+  @override
+  String get driveQualityOriginalDetail =>
+      '最高畫質。長邊 1920 px 以內的圖片原檔上傳，超過則縮放至 1920 px。';
+
+  @override
+  String get driveQualitySmallerLabel => '精簡';
+
+  @override
+  String get driveQualitySmallerDetail =>
+      '1280 px 高畫質 JPEG。Full HD 分鏡約可節省 30% 流量。';
+
+  @override
+  String get driveQualitySmallestLabel => '最小';
+
+  @override
+  String get driveQualitySmallestDetail =>
+      '1280 px JPEG。Full HD 分鏡約可節省一半流量；純色區塊可能略帶 JPEG 壓縮雜訊。';
+
+  @override
+  String get driveRemoveTripTitle => '要從 Google 雲端硬碟移除我的分鏡嗎？';
+
+  @override
+  String driveRemoveTripBody(String tripTitle) {
+    return '你為「$tripTitle」分享的分鏡將從 Google 雲端硬碟永久刪除，原本的連結也會失效。\n\n其他成員若未事先離線下載，將無法再檢視這些分鏡。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
+  }
+
+  @override
+  String get driveRemoveButton => '移除';
+
+  @override
+  String get driveRemoveAllTitle => '要移除我所有的共享分鏡嗎？';
+
+  @override
+  String get driveRemoveAllBody =>
+      '本應用程式在你的 Google 雲端硬碟中建立的所有內容都會永久刪除，包括各趟行程的共享分鏡與資料夾，原本的連結也會失效。\n\n共用行程的成員若未事先離線下載，將無法再檢視這些分鏡。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
+
+  @override
+  String get driveRemoveAllButton => '全部移除';
+
+  @override
+  String get driveRemovingProgress => '正在從你的 Google 雲端硬碟移除分鏡…';
+
+  @override
+  String get driveRemoveSignInCancelled => '已取消 Google 登入，未移除任何檔案。';
+
+  @override
+  String driveRemoveFailed(String error) {
+    return '目前無法完成移除作業（$error），將在下次連線至 Google 雲端硬碟時自動完成。';
+  }
+
+  @override
+  String get driveCleanupNothingLeft => '你的 Google 雲端硬碟裡已沒有待移除的項目。';
+
+  @override
+  String driveCleanupRemovedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已從你的 Google 雲端硬碟移除 $count 個項目。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driveCleanupFramesReset(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 張分鏡現已改為僅保存在此手機。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driveCleanupKeptInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 張圖片因其他共用行程仍在使用而予以保留。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferUploadingToDrive => '正在上傳分鏡至 Google 雲端硬碟';
+
+  @override
+  String get transferDownloadingFrames => '正在下載分鏡';
+
+  @override
+  String get transferImportingFrames => '正在匯入分鏡';
+
+  @override
+  String transferJobWaiting(String headline) {
+    return '$headline · 等待中';
+  }
+
+  @override
+  String get transferCancelling => '正在取消…';
+
+  @override
+  String get transferGettingReady => '準備中…';
+
+  @override
+  String transferCountOf(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String transferMoreQueued(int count) {
+    return '另有 $count 項';
+  }
+
+  @override
+  String get transferResume => '繼續';
+
+  @override
+  String get transferOpen => '開啟';
+
+  @override
+  String get transferDismiss => '關閉';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -10878,4 +11006,132 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get cutoutErode => '內縮';
+
+  @override
+  String get driveQualityIntro => '適用於你透過 Google 雲端硬碟分享到行程的分鏡，行程成員會看到此畫質的圖片。';
+
+  @override
+  String get driveQualityOriginalLabel => '原始畫質';
+
+  @override
+  String get driveQualityOriginalDetail =>
+      '最高畫質。長邊 1920 px 以內的圖片原檔上傳，超過則縮放至 1920 px。';
+
+  @override
+  String get driveQualitySmallerLabel => '精簡';
+
+  @override
+  String get driveQualitySmallerDetail =>
+      '1280 px 高畫質 JPEG。Full HD 分鏡約可節省 30% 流量。';
+
+  @override
+  String get driveQualitySmallestLabel => '最小';
+
+  @override
+  String get driveQualitySmallestDetail =>
+      '1280 px JPEG。Full HD 分鏡約可節省一半流量；純色區塊可能略帶 JPEG 壓縮雜訊。';
+
+  @override
+  String get driveRemoveTripTitle => '要從 Google 雲端硬碟移除我的分鏡嗎？';
+
+  @override
+  String driveRemoveTripBody(String tripTitle) {
+    return '你為「$tripTitle」分享的分鏡將從 Google 雲端硬碟永久刪除，原本的連結也會失效。\n\n其他成員若未事先離線下載，將無法再檢視這些分鏡。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
+  }
+
+  @override
+  String get driveRemoveButton => '移除';
+
+  @override
+  String get driveRemoveAllTitle => '要移除我所有的共享分鏡嗎？';
+
+  @override
+  String get driveRemoveAllBody =>
+      '本應用程式在你的 Google 雲端硬碟中建立的所有內容都會永久刪除，包括各趟行程的共享分鏡與資料夾，原本的連結也會失效。\n\n共用行程的成員若未事先離線下載，將無法再檢視這些分鏡。你手機上的本機副本仍會保留，之後隨時可再用「透過我的 Google 雲端硬碟同步」重新分享。';
+
+  @override
+  String get driveRemoveAllButton => '全部移除';
+
+  @override
+  String get driveRemovingProgress => '正在從你的 Google 雲端硬碟移除分鏡…';
+
+  @override
+  String get driveRemoveSignInCancelled => '已取消 Google 登入，未移除任何檔案。';
+
+  @override
+  String driveRemoveFailed(String error) {
+    return '目前無法完成移除作業（$error），將在下次連線至 Google 雲端硬碟時自動完成。';
+  }
+
+  @override
+  String get driveCleanupNothingLeft => '你的 Google 雲端硬碟裡已沒有待移除的項目。';
+
+  @override
+  String driveCleanupRemovedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已從你的 Google 雲端硬碟移除 $count 個項目。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driveCleanupFramesReset(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 張分鏡現已改為僅保存在此手機。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driveCleanupKeptInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 張圖片因其他共用行程仍在使用而予以保留。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferUploadingToDrive => '正在上傳分鏡至 Google 雲端硬碟';
+
+  @override
+  String get transferDownloadingFrames => '正在下載分鏡';
+
+  @override
+  String get transferImportingFrames => '正在匯入分鏡';
+
+  @override
+  String transferJobWaiting(String headline) {
+    return '$headline · 等待中';
+  }
+
+  @override
+  String get transferCancelling => '正在取消…';
+
+  @override
+  String get transferGettingReady => '準備中…';
+
+  @override
+  String transferCountOf(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String transferMoreQueued(int count) {
+    return '另有 $count 項';
+  }
+
+  @override
+  String get transferResume => '繼續';
+
+  @override
+  String get transferOpen => '開啟';
+
+  @override
+  String get transferDismiss => '關閉';
 }

@@ -4493,5 +4493,95 @@
       }
     }
   },
-  "cutoutErode": "Erode"
+  "cutoutErode": "Erode",
+  "driveQualityIntro": "For frames you share with a trip through your Google Drive. Trip members see the frames at this quality.",
+  "driveQualityOriginalLabel": "Original",
+  "driveQualityOriginalDetail": "Best quality. Frames up to 1920 px go up as they are; larger ones are scaled to 1920 px.",
+  "driveQualitySmallerLabel": "Smaller",
+  "driveQualitySmallerDetail": "1280 px at high JPEG quality. About 30% less data for a full HD frame.",
+  "driveQualitySmallestLabel": "Smallest",
+  "driveQualitySmallestDetail": "1280 px JPEG. About half the data for a full HD frame; flat colours can pick up some JPEG noise.",
+  "driveRemoveTripTitle": "Remove my frames from Google Drive?",
+  "driveRemoveTripBody": "The frames you shared for \"{tripTitle}\" are deleted from your Google Drive for good, and their links stop working.\n\nOther members lose those frames unless they downloaded them for offline. Your own copies stay on this phone, and you can share them again with Sync via my Google Drive.",
+  "@driveRemoveTripBody": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "driveRemoveButton": "Remove",
+  "driveRemoveAllTitle": "Remove all my shared frames?",
+  "driveRemoveAllBody": "Everything Trip Planner put on your Google Drive is deleted for good: the frames you shared for every trip and their folders. Their links stop working.\n\nMembers of your shared trips lose those frames unless they downloaded them for offline. Your own copies stay on this phone, and you can share them again with Sync via my Google Drive.",
+  "driveRemoveAllButton": "Remove all",
+  "driveRemovingProgress": "Removing frames from your Google Drive…",
+  "driveRemoveSignInCancelled": "Google sign-in was cancelled, so nothing was removed.",
+  "driveRemoveFailed": "Couldn't finish removing the frames now ({error}). It finishes by itself the next time Google Drive can be reached.",
+  "@driveRemoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "driveCleanupNothingLeft": "Nothing was left to remove from your Google Drive.",
+  "driveCleanupRemovedItems": "{count, plural, =1{Removed 1 item from your Google Drive.} other{Removed {count} items from your Google Drive.}}",
+  "@driveCleanupRemovedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "driveCleanupFramesReset": "{count, plural, =1{1 frame is now only on this phone.} other{{count} frames are now only on this phone.}}",
+  "@driveCleanupFramesReset": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "driveCleanupKeptInUse": "{count, plural, =1{1 image was kept because another shared trip uses it.} other{{count} images were kept because another shared trip uses them.}}",
+  "@driveCleanupKeptInUse": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferUploadingToDrive": "Uploading frames to Google Drive",
+  "transferDownloadingFrames": "Downloading frames",
+  "transferImportingFrames": "Importing frames",
+  "transferJobWaiting": "{headline} · waiting",
+  "@transferJobWaiting": {
+    "placeholders": {
+      "headline": {
+        "type": "String"
+      }
+    }
+  },
+  "transferCancelling": "Cancelling…",
+  "transferGettingReady": "Getting ready…",
+  "transferCountOf": "{done} of {total}",
+  "@transferCountOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "transferMoreQueued": "+{count} more",
+  "@transferMoreQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferResume": "Resume",
+  "transferOpen": "Open",
+  "transferDismiss": "Dismiss"
 }
