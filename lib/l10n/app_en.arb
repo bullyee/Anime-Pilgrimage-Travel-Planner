@@ -4583,5 +4583,70 @@
   },
   "transferResume": "Resume",
   "transferOpen": "Open",
-  "transferDismiss": "Dismiss"
+  "transferDismiss": "Dismiss",
+  "photoEditSavingBackground": "Saving in the background…",
+  "photoEditCompose": "Compose",
+  "photoEditUndo": "Undo",
+  "photoEditRedo": "Redo",
+  "photoEditSave": "Save",
+  "collageCutoutWebUnsupported": "AI character cutout is not supported on Web; try Direct overlay.",
+  "collageBackToAdjust": "Back to Adjust",
+  "collageDeleteLayer": "Delete layer",
+  "collageCompareLayout": "Compare layout",
+  "collageSideBySide": "Side by side",
+  "collageStacked": "Stacked",
+  "collageCompare": "Compare",
+  "collageCutout": "Cutout",
+  "collageOverlay": "Overlay",
+  "photoEditMatchFailed": "Match failed: {error}",
+  "@photoEditMatchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "photoEditMatchColorTitle": "Match Color",
+  "photoEditMatchColorButton": "Match\nColor",
+  "photoEditBrightness": "Brightness",
+  "photoEditSharpness": "Sharpness",
+  "photoEditNoChanges": "No changes to save.",
+  "photoEditThisPlaceFrames": "This place's anime frames",
+  "photoEditAPlaceFrames": "A place's anime frames",
+  "photoEditPlaceFramesSubtitle": "The photo is also saved to that place.",
+  "photoEditPickGalleryRef": "Pick a reference from the gallery",
+  "photoEditPickImageFailed": "Could not pick image: {error}",
+  "@photoEditPickImageFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "photoEditFrameUnavailable": "Frame not available.",
+  "photoEditReference": "Reference",
+  "photoEditNoReferenceHint": "No reference image",
+  "photoEditRotate": "Rotate",
+  "photoEditCrop": "Crop",
+  "photoEditStraighten": "Straighten",
+  "photoEditRotateLeft": "90° left",
+  "photoEditRotateRight": "90° right",
+  "photoEditFlipHorizontal": "Flip ↔",
+  "photoEditFlipVertical": "Flip ↕",
+  "photoEditStrength": "Strength",
+  "photoEditBack": "Back",
+  "photoEditNoPlace": "No place",
+  "photoEditPlaceFallback": "Place",
+  "photoEditCancelRotate": "Cancel rotate",
+  "photoEditReset": "Reset",
+  "photoEditCancelEdit": "Cancel edit",
+  "photoEditConfirm": "Confirm",
+  "photoEditCancelCrop": "Cancel crop",
+  "photoEditCropFree": "Free",
+  "photoEditCropMatchRef": "Match ref",
+  "photoEditCropOriginal": "Original",
+  "photoEditRotateRefTooltip": "Rotate reference 90°",
+  "photoEditResetOverlayTooltip": "Reset overlay",
+  "photoEditHideOverlayTooltip": "Hide reference overlay",
+  "photoEditShowOverlayTooltip": "Show reference overlay"
 }

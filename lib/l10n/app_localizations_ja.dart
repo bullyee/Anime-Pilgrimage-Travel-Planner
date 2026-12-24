@@ -5614,4 +5614,162 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transferDismiss => '閉じる';
+
+  @override
+  String get photoEditSavingBackground => 'バックグラウンドで保存中…';
+
+  @override
+  String get photoEditCompose => '合成';
+
+  @override
+  String get photoEditUndo => '元に戻す';
+
+  @override
+  String get photoEditRedo => 'やり直す';
+
+  @override
+  String get photoEditSave => '保存';
+
+  @override
+  String get collageCutoutWebUnsupported =>
+      'Web 版では AI キャラクター切り抜きに対応していません。「重ね合わせ」をお試しください。';
+
+  @override
+  String get collageBackToAdjust => '調整に戻る';
+
+  @override
+  String get collageDeleteLayer => 'レイヤーを削除';
+
+  @override
+  String get collageCompareLayout => '比較レイアウト';
+
+  @override
+  String get collageSideBySide => '左右に並べる';
+
+  @override
+  String get collageStacked => '上下に並べる';
+
+  @override
+  String get collageCompare => '比較';
+
+  @override
+  String get collageCutout => '切り抜き';
+
+  @override
+  String get collageOverlay => '重ね合わせ';
+
+  @override
+  String photoEditMatchFailed(String error) {
+    return '色合わせに失敗しました：$error';
+  }
+
+  @override
+  String get photoEditMatchColorTitle => '色合わせ';
+
+  @override
+  String get photoEditMatchColorButton => '色合わせ';
+
+  @override
+  String get photoEditBrightness => '明るさ';
+
+  @override
+  String get photoEditSharpness => 'シャープ';
+
+  @override
+  String get photoEditNoChanges => '保存する変更はありません。';
+
+  @override
+  String get photoEditThisPlaceFrames => 'この場所の比較画像';
+
+  @override
+  String get photoEditAPlaceFrames => '場所の比較画像';
+
+  @override
+  String get photoEditPlaceFramesSubtitle => '写真もその場所に保存されます。';
+
+  @override
+  String get photoEditPickGalleryRef => 'ギャラリーから比較画像を選ぶ';
+
+  @override
+  String photoEditPickImageFailed(String error) {
+    return '画像を選択できませんでした：$error';
+  }
+
+  @override
+  String get photoEditFrameUnavailable => '比較画像を利用できません。';
+
+  @override
+  String get photoEditReference => '比較画像';
+
+  @override
+  String get photoEditNoReferenceHint => '比較画像がありません';
+
+  @override
+  String get photoEditRotate => '回転';
+
+  @override
+  String get photoEditCrop => 'トリミング';
+
+  @override
+  String get photoEditStraighten => '傾き補正';
+
+  @override
+  String get photoEditRotateLeft => '左に 90°';
+
+  @override
+  String get photoEditRotateRight => '右に 90°';
+
+  @override
+  String get photoEditFlipHorizontal => '左右反転';
+
+  @override
+  String get photoEditFlipVertical => '上下反転';
+
+  @override
+  String get photoEditStrength => '強さ';
+
+  @override
+  String get photoEditBack => '戻る';
+
+  @override
+  String get photoEditNoPlace => '場所なし';
+
+  @override
+  String get photoEditPlaceFallback => '場所';
+
+  @override
+  String get photoEditCancelRotate => '回転をキャンセル';
+
+  @override
+  String get photoEditReset => 'リセット';
+
+  @override
+  String get photoEditCancelEdit => '編集をキャンセル';
+
+  @override
+  String get photoEditConfirm => '確定';
+
+  @override
+  String get photoEditCancelCrop => 'トリミングをキャンセル';
+
+  @override
+  String get photoEditCropFree => '自由';
+
+  @override
+  String get photoEditCropMatchRef => '比較画像に合わせる';
+
+  @override
+  String get photoEditCropOriginal => '元の比率';
+
+  @override
+  String get photoEditRotateRefTooltip => '比較画像を 90° 回転';
+
+  @override
+  String get photoEditResetOverlayTooltip => '重ね合わせをリセット';
+
+  @override
+  String get photoEditHideOverlayTooltip => '比較画像の重ね合わせを隠す';
+
+  @override
+  String get photoEditShowOverlayTooltip => '比較画像の重ね合わせを表示';
 }

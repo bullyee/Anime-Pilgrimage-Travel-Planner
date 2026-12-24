@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/platform_media.dart';
 import '../../anime/screens/cutout_editor_screen.dart';
 import '../services/background_photo_save.dart';
@@ -187,8 +188,8 @@ class _CollagePageState extends ConsumerState<CollagePage> {
     if (_busy) return;
     if (kIsWeb) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('AI character cutout is not supported on Web; try Direct overlay.'),
+        SnackBar(
+          content: Text(context.l10n.collageCutoutWebUnsupported),
         ),
       );
       return;
@@ -289,7 +290,7 @@ class _CollagePageState extends ConsumerState<CollagePage> {
           ),
         );
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Saving in the background…')),
+      SnackBar(content: Text(context.l10n.photoEditSavingBackground)),
     );
     Navigator.of(context).pop();
   }
@@ -298,6 +299,7 @@ class _CollagePageState extends ConsumerState<CollagePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: Colors.black,
@@ -306,19 +308,19 @@ class _CollagePageState extends ConsumerState<CollagePage> {
         foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back to Adjust',
+          tooltip: l10n.collageBackToAdjust,
           onPressed: _busy ? null : widget.onBack,
         ),
-        title: const Text('Compose', style: TextStyle(fontSize: 16)),
+        title: Text(l10n.photoEditCompose, style: const TextStyle(fontSize: 16)),
         actions: [
           IconButton(
             icon: const Icon(Icons.undo),
-            tooltip: 'Undo',
+            tooltip: l10n.photoEditUndo,
             onPressed: _canUndo && !_busy ? _undo : null,
           ),
           IconButton(
             icon: const Icon(Icons.redo),
-            tooltip: 'Redo',
+            tooltip: l10n.photoEditRedo,
             onPressed: _canRedo && !_busy ? _redo : null,
           ),
           Padding(
@@ -338,7 +340,7 @@ class _CollagePageState extends ConsumerState<CollagePage> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Save'),
+                  : Text(l10n.photoEditSave),
             ),
           ),
         ],
@@ -347,9 +349,9 @@ class _CollagePageState extends ConsumerState<CollagePage> {
         child: Column(
           children: [
             Expanded(child: _buildCanvas()),
-            if (_compare) _buildCompareBar(theme),
-            _buildLayerStrip(theme),
-            _buildToolRow(theme),
+            if (_compare) _buildCompareBar(theme, l10n),
+            _buildLayerStrip(theme, l10n),
+            _buildToolRow(theme, l10n),
           ],
         ),
       ),
@@ -465,7 +467,7 @@ class _CollagePageState extends ConsumerState<CollagePage> {
     );
   }
 
-  Widget _buildLayerStrip(ThemeData theme) {
+  Widget _buildLayerStrip(ThemeData theme, AppLocalizations l10n) {
     if (_layers.isEmpty) return const SizedBox.shrink();
     final sel = _selected;
     return Container(
@@ -503,7 +505,7 @@ class _CollagePageState extends ConsumerState<CollagePage> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.white),
-                  tooltip: 'Delete layer',
+                  tooltip: l10n.collageDeleteLayer,
                   onPressed: sel == null ? null : _deleteSelected,
                 ),
               ],
@@ -529,15 +531,15 @@ class _CollagePageState extends ConsumerState<CollagePage> {
     );
   }
 
-  Widget _buildCompareBar(ThemeData theme) {
+  Widget _buildCompareBar(ThemeData theme, AppLocalizations l10n) {
     return Container(
       color: Colors.black,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('Compare layout',
-              style: TextStyle(color: Colors.white54, fontSize: 12)),
+          Text(l10n.collageCompareLayout,
+              style: const TextStyle(color: Colors.white54, fontSize: 12)),
           const SizedBox(width: 12),
           SegmentedButton<bool>(
             showSelectedIcon: false,
@@ -548,15 +550,15 @@ class _CollagePageState extends ConsumerState<CollagePage> {
               side: const BorderSide(color: Colors.white24),
               visualDensity: VisualDensity.compact,
             ),
-            segments: const [
+            segments: [
               ButtonSegment(
                   value: false,
-                  icon: Icon(Icons.vertical_split),
-                  tooltip: 'Side by side'),
+                  icon: const Icon(Icons.vertical_split),
+                  tooltip: l10n.collageSideBySide),
               ButtonSegment(
                   value: true,
-                  icon: Icon(Icons.horizontal_split),
-                  tooltip: 'Stacked'),
+                  icon: const Icon(Icons.horizontal_split),
+                  tooltip: l10n.collageStacked),
             ],
             selected: {_compareVertical},
             onSelectionChanged: (s) =>
@@ -567,18 +569,18 @@ class _CollagePageState extends ConsumerState<CollagePage> {
     );
   }
 
-  Widget _buildToolRow(ThemeData theme) {
+  Widget _buildToolRow(ThemeData theme, AppLocalizations l10n) {
     return Container(
       color: Colors.black,
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _tool(Icons.compare_arrows, 'Compare',
+          _tool(Icons.compare_arrows, l10n.collageCompare,
               selected: _compare,
               onTap: () => setState(() => _compare = !_compare)),
-          _tool(Icons.auto_fix_high, 'Cutout', onTap: () => _addCutout(null)),
-          _tool(Icons.layers, 'Overlay', onTap: _addDirectOverlay),
+          _tool(Icons.auto_fix_high, l10n.collageCutout, onTap: () => _addCutout(null)),
+          _tool(Icons.layers, l10n.collageOverlay, onTap: _addDirectOverlay),
         ],
       ),
     );
