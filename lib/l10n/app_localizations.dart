@@ -8290,6 +8290,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync via Google Drive'**
   String get localFramesSyncViaDrive;
+
+  /// No description provided for @cutoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut out character'**
+  String get cutoutTitle;
+
+  /// No description provided for @cutoutWebUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI character cutout is available in the Android, iOS, and desktop apps.'**
+  String get cutoutWebUnavailable;
+
+  /// No description provided for @cutoutUseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use cutout'**
+  String get cutoutUseAction;
+
+  /// No description provided for @cutoutReadyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optionally box the object, then \"Cut out\".'**
+  String get cutoutReadyHint;
+
+  /// No description provided for @cutoutModelReadyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Model ready. Optionally box the object, then \"Cut out\".'**
+  String get cutoutModelReadyHint;
+
+  /// No description provided for @cutoutDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed: {error}\nCheck your connection, or switch to the ML Kit engine (no download needed).'**
+  String cutoutDownloadFailed(String error);
+
+  /// No description provided for @cutoutRunningIsnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Running isnet-anime…'**
+  String get cutoutRunningIsnet;
+
+  /// No description provided for @cutoutDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Done — refine, or Add/Erase to fix parts.'**
+  String get cutoutDoneHint;
+
+  /// No description provided for @cutoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {error}'**
+  String cutoutFailed(String error);
+
+  /// No description provided for @cutoutDownloadingModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading AI model…'**
+  String get cutoutDownloadingModel;
+
+  /// No description provided for @cutoutDownloadingModelProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading AI model… {percent}%'**
+  String cutoutDownloadingModelProgress(int percent);
+
+  /// No description provided for @cutoutDownloadModelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Download AI model (~176 MB)'**
+  String get cutoutDownloadModelButton;
+
+  /// No description provided for @cutoutDownloadModelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time download for the isnet engine. Or use the ML Kit engine — no download needed.'**
+  String get cutoutDownloadModelNote;
+
+  /// No description provided for @cutoutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut out'**
+  String get cutoutAction;
+
+  /// No description provided for @cutoutToolBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Box'**
+  String get cutoutToolBox;
+
+  /// No description provided for @cutoutToolAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get cutoutToolAdd;
+
+  /// No description provided for @cutoutToolErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get cutoutToolErase;
+
+  /// No description provided for @cutoutClearBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear box'**
+  String get cutoutClearBox;
+
+  /// No description provided for @cutoutClearBrush.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear brush'**
+  String get cutoutClearBrush;
+
+  /// No description provided for @cutoutEdgeRefine.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge refine'**
+  String get cutoutEdgeRefine;
+
+  /// No description provided for @cutoutGuidedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided filter (edge-snap)'**
+  String get cutoutGuidedFilter;
+
+  /// No description provided for @cutoutKeepMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep more'**
+  String get cutoutKeepMore;
+
+  /// No description provided for @cutoutFillHoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill holes'**
+  String get cutoutFillHoles;
+
+  /// No description provided for @cutoutFeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Feather'**
+  String get cutoutFeather;
+
+  /// No description provided for @cutoutMlkitSegmentingSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Segmenting selection…'**
+  String get cutoutMlkitSegmentingSelection;
+
+  /// No description provided for @cutoutMlkitSegmentingWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Segmenting whole…'**
+  String get cutoutMlkitSegmentingWhole;
+
+  /// No description provided for @cutoutMlkitNoSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No subjects detected — tighten the box.'**
+  String get cutoutMlkitNoSubjects;
+
+  /// No description provided for @cutoutMlkitSubjectsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subject — tap one below.} other{{count} subjects — tap one below.}}'**
+  String cutoutMlkitSubjectsFound(int count);
+
+  /// No description provided for @cutoutMlkitModelDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Google ML Kit is downloading the segmentation model in the background — please retry in a few seconds.'**
+  String get cutoutMlkitModelDownloading;
+
+  /// No description provided for @cutoutMlkitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cutout failed: {error}'**
+  String cutoutMlkitFailed(String error);
+
+  /// No description provided for @cutoutErode.
+  ///
+  /// In en, this message translates to:
+  /// **'Erode'**
+  String get cutoutErode;
 }
 
 class _AppLocalizationsDelegate

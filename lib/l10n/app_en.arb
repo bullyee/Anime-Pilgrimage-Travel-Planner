@@ -4427,5 +4427,71 @@
       }
     }
   },
-  "localFramesSyncViaDrive": "Sync via Google Drive"
+  "localFramesSyncViaDrive": "Sync via Google Drive",
+  "cutoutTitle": "Cut out character",
+  "cutoutWebUnavailable": "On-device AI character cutout is available in the Android, iOS, and desktop apps.",
+  "cutoutUseAction": "Use cutout",
+  "cutoutReadyHint": "Optionally box the object, then \"Cut out\".",
+  "cutoutModelReadyHint": "Model ready. Optionally box the object, then \"Cut out\".",
+  "cutoutDownloadFailed": "Download failed: {error}\nCheck your connection, or switch to the ML Kit engine (no download needed).",
+  "@cutoutDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cutoutRunningIsnet": "Running isnet-anime…",
+  "cutoutDoneHint": "Done — refine, or Add/Erase to fix parts.",
+  "cutoutFailed": "Failed: {error}",
+  "@cutoutFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cutoutDownloadingModel": "Downloading AI model…",
+  "cutoutDownloadingModelProgress": "Downloading AI model… {percent}%",
+  "@cutoutDownloadingModelProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "cutoutDownloadModelButton": "Download AI model (~176 MB)",
+  "cutoutDownloadModelNote": "One-time download for the isnet engine. Or use the ML Kit engine — no download needed.",
+  "cutoutAction": "Cut out",
+  "cutoutToolBox": "Box",
+  "cutoutToolAdd": "Add",
+  "cutoutToolErase": "Erase",
+  "cutoutClearBox": "Clear box",
+  "cutoutClearBrush": "Clear brush",
+  "cutoutEdgeRefine": "Edge refine",
+  "cutoutGuidedFilter": "Guided filter (edge-snap)",
+  "cutoutKeepMore": "Keep more",
+  "cutoutFillHoles": "Fill holes",
+  "cutoutFeather": "Feather",
+  "cutoutMlkitSegmentingSelection": "Segmenting selection…",
+  "cutoutMlkitSegmentingWhole": "Segmenting whole…",
+  "cutoutMlkitNoSubjects": "No subjects detected — tighten the box.",
+  "cutoutMlkitSubjectsFound": "{count, plural, =1{1 subject — tap one below.} other{{count} subjects — tap one below.}}",
+  "@cutoutMlkitSubjectsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cutoutMlkitModelDownloading": "Google ML Kit is downloading the segmentation model in the background — please retry in a few seconds.",
+  "cutoutMlkitFailed": "Cutout failed: {error}",
+  "@cutoutMlkitFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cutoutErode": "Erode"
 }

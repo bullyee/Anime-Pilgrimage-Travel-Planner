@@ -5606,4 +5606,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localFramesSyncViaDrive => 'Sync via Google Drive';
+
+  @override
+  String get cutoutTitle => 'Cut out character';
+
+  @override
+  String get cutoutWebUnavailable =>
+      'On-device AI character cutout is available in the Android, iOS, and desktop apps.';
+
+  @override
+  String get cutoutUseAction => 'Use cutout';
+
+  @override
+  String get cutoutReadyHint => 'Optionally box the object, then \"Cut out\".';
+
+  @override
+  String get cutoutModelReadyHint =>
+      'Model ready. Optionally box the object, then \"Cut out\".';
+
+  @override
+  String cutoutDownloadFailed(String error) {
+    return 'Download failed: $error\nCheck your connection, or switch to the ML Kit engine (no download needed).';
+  }
+
+  @override
+  String get cutoutRunningIsnet => 'Running isnet-anime…';
+
+  @override
+  String get cutoutDoneHint => 'Done — refine, or Add/Erase to fix parts.';
+
+  @override
+  String cutoutFailed(String error) {
+    return 'Failed: $error';
+  }
+
+  @override
+  String get cutoutDownloadingModel => 'Downloading AI model…';
+
+  @override
+  String cutoutDownloadingModelProgress(int percent) {
+    return 'Downloading AI model… $percent%';
+  }
+
+  @override
+  String get cutoutDownloadModelButton => 'Download AI model (~176 MB)';
+
+  @override
+  String get cutoutDownloadModelNote =>
+      'One-time download for the isnet engine. Or use the ML Kit engine — no download needed.';
+
+  @override
+  String get cutoutAction => 'Cut out';
+
+  @override
+  String get cutoutToolBox => 'Box';
+
+  @override
+  String get cutoutToolAdd => 'Add';
+
+  @override
+  String get cutoutToolErase => 'Erase';
+
+  @override
+  String get cutoutClearBox => 'Clear box';
+
+  @override
+  String get cutoutClearBrush => 'Clear brush';
+
+  @override
+  String get cutoutEdgeRefine => 'Edge refine';
+
+  @override
+  String get cutoutGuidedFilter => 'Guided filter (edge-snap)';
+
+  @override
+  String get cutoutKeepMore => 'Keep more';
+
+  @override
+  String get cutoutFillHoles => 'Fill holes';
+
+  @override
+  String get cutoutFeather => 'Feather';
+
+  @override
+  String get cutoutMlkitSegmentingSelection => 'Segmenting selection…';
+
+  @override
+  String get cutoutMlkitSegmentingWhole => 'Segmenting whole…';
+
+  @override
+  String get cutoutMlkitNoSubjects => 'No subjects detected — tighten the box.';
+
+  @override
+  String cutoutMlkitSubjectsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subjects — tap one below.',
+      one: '1 subject — tap one below.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cutoutMlkitModelDownloading =>
+      'Google ML Kit is downloading the segmentation model in the background — please retry in a few seconds.';
+
+  @override
+  String cutoutMlkitFailed(String error) {
+    return 'Cutout failed: $error';
+  }
+
+  @override
+  String get cutoutErode => 'Erode';
 }
