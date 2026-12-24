@@ -217,7 +217,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get placeTitleFallback => '地點';
 
   @override
-  String get placeGone => '這個地點已不在你的景點庫中。';
+  String get placeGone => '這個地點已不在行程中。';
+
+  @override
+  String get libraryPlaceGone => '這個地點已不在你的景點庫中。';
 
   @override
   String placeSpotCount(int count) {
@@ -3509,6 +3512,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get joinTripFinding => '正在尋找行程…';
+
+  @override
+  String get joinTripCheckingMembership => '正在確認你是否已加入…';
 
   @override
   String get joinTripOfflineTitle => '你目前離線';
@@ -5940,7 +5946,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get placeTitleFallback => '地點';
 
   @override
-  String get placeGone => '這個地點已不在你的景點庫中。';
+  String get placeGone => '這個地點已不在行程中。';
+
+  @override
+  String get libraryPlaceGone => '這個地點已不在你的景點庫中。';
 
   @override
   String placeSpotCount(int count) {
@@ -9232,6 +9241,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get joinTripFinding => '正在尋找行程…';
+
+  @override
+  String get joinTripCheckingMembership => '正在確認你是否已加入…';
 
   @override
   String get joinTripOfflineTitle => '你目前離線';

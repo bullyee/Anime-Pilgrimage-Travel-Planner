@@ -70,11 +70,12 @@ class _NextTrip extends ConsumerWidget {
       final days = first.difference(today).inDays;
       when = days == 1 ? l10n.homeNextTripTomorrow : l10n.homeNextTripInDays(days);
     }
+    final md = DateFormat.MMMd(context.dateLocale);
     final range = first == null
         ? null
         : summary.lastDate == null || summary.lastDate == first
-            ? DateFormat('MMM d').format(first)
-            : '${DateFormat('MMM d').format(first)} – ${DateFormat('MMM d').format(summary.lastDate!)}';
+            ? md.format(first)
+            : '${md.format(first)} – ${md.format(summary.lastDate!)}';
     final view = ref.watch(plannerViewProvider(summary.trip.id)).valueOrNull;
     final tripId = summary.trip.id;
     final days = view?.datedDays ?? const <PlannerDay>[];

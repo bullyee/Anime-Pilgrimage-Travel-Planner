@@ -98,7 +98,7 @@ class PhotoScreen extends ConsumerWidget {
             ),
           );
 
-    final when = DateFormat('EEE, MMM d, y · HH:mm').format(entry.time);
+    final when = '${DateFormat.yMMMEd(context.dateLocale).format(entry.time)} · ${DateFormat.Hm().format(entry.time)}';
     final details = [
       when,
       if (trip != null && trip.deletedAt == null) trip.title,

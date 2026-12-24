@@ -220,7 +220,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeTitleFallback => '場所';
 
   @override
-  String get placeGone => 'この場所はもうライブラリにありません。';
+  String get placeGone => 'この場所は旅程から外れています。';
+
+  @override
+  String get libraryPlaceGone => 'この場所はもうライブラリにありません。';
 
   @override
   String placeSpotCount(int count) {
@@ -3538,6 +3541,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get joinTripFinding => '旅を探しています…';
+
+  @override
+  String get joinTripCheckingMembership => '参加済みか確認しています…';
 
   @override
   String get joinTripOfflineTitle => 'オフラインです';

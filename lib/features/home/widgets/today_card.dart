@@ -71,7 +71,7 @@ class TodayCard extends ConsumerWidget {
           children: [
             Expanded(
               child: Text(
-                l10n.homeTodayHeader(DateFormat('EEE, MMM d').format(today).toUpperCase()),
+                l10n.homeTodayHeader(DateFormat.MMMEd(context.dateLocale).format(today).toUpperCase()),
                 style: theme.textTheme.labelMedium?.copyWith(color: p.tea, fontWeight: FontWeight.w700, letterSpacing: 0.6),
               ),
             ),

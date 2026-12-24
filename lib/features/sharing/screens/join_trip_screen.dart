@@ -184,7 +184,7 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
       );
     }
     if (invite != null && checkingMembership) {
-      return const _StateView.busy(title: 'Checking membership…', text: '');
+      return _StateView.busy(title: l10n.joinTripCheckingMembership, text: '');
     }
     if (invite != null && tripHere) {
       return _StateView(
@@ -362,7 +362,7 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
     final start = invite.tripDates == null ? null : DateTime.tryParse(invite.tripDates!);
     final dates = start == null
         ? l10n.sharingNoDatesYet
-        : l10n.sharingFromDate(tripDateLine(firstDate: start, lastDate: start));
+        : l10n.sharingFromDate(tripDateLine(firstDate: start, lastDate: start, l10n: l10n, locale: context.dateLocale));
     final stops = l10n.sharingStopCount(invite.stopCount);
     final isJoining = ref.watch(joinTripControllerProvider.select((s) => s.isJoining));
     return Align(

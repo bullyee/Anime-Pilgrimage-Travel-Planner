@@ -470,8 +470,14 @@ abstract class AppLocalizations {
   /// No description provided for @placeGone.
   ///
   /// In en, this message translates to:
-  /// **'This place is no longer in your library.'**
+  /// **'This place is no longer in the trip.'**
   String get placeGone;
+
+  /// No description provided for @libraryPlaceGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This place is no longer in your library.'**
+  String get libraryPlaceGone;
 
   /// How many spots (shot positions) a place has.
   ///
@@ -5558,6 +5564,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finding the trip…'**
   String get joinTripFinding;
+
+  /// No description provided for @joinTripCheckingMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking membership…'**
+  String get joinTripCheckingMembership;
 
   /// No description provided for @joinTripOfflineTitle.
   ///

@@ -123,7 +123,8 @@
   "@placeTitleFallback": {
     "description": "Title of a trip's place page while its name is unknown."
   },
-  "placeGone": "This place is no longer in your library.",
+  "placeGone": "This place is no longer in the trip.",
+  "libraryPlaceGone": "This place is no longer in your library.",
   "placeSpotCount": "{count, plural, =1{1 spot} other{{count} spots}}",
   "@placeSpotCount": {
     "description": "How many spots (shot positions) a place has.",
@@ -2898,6 +2899,7 @@
   "joinTripJoinedSlowSubtitle": "Its days and stops show up in My Trips once they have downloaded.",
   "joinTripGoToMyTrips": "Go to My Trips",
   "joinTripFinding": "Finding the trip…",
+  "joinTripCheckingMembership": "Checking membership…",
   "joinTripOfflineTitle": "You're offline",
   "joinTripOfflineBody": "Finding and joining a trip needs a connection. Once you’ve joined, it works offline too.",
   "joinTripAlreadyInTitle": "You're already in this trip",

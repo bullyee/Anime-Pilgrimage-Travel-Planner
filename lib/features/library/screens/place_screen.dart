@@ -133,7 +133,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
       return Scaffold(
         appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/library')),
         body: Center(
-          child: placeAsync.isLoading ? const CircularProgressIndicator() : Text(l10n.placeGone),
+          child: placeAsync.isLoading ? const CircularProgressIndicator() : Text(l10n.libraryPlaceGone),
         ),
       );
     }

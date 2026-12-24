@@ -225,7 +225,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeTitleFallback => 'Place';
 
   @override
-  String get placeGone => 'This place is no longer in your library.';
+  String get placeGone => 'This place is no longer in the trip.';
+
+  @override
+  String get libraryPlaceGone => 'This place is no longer in your library.';
 
   @override
   String placeSpotCount(int count) {
@@ -3699,6 +3702,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinTripFinding => 'Finding the trip…';
+
+  @override
+  String get joinTripCheckingMembership => 'Checking membership…';
 
   @override
   String get joinTripOfflineTitle => 'You\'re offline';

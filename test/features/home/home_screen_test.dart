@@ -310,6 +310,14 @@ void main() {
       expect(find.byTooltip('Settings'), findsOneWidget);
     });
 
+    testWidgets("today's date follows the app language", (tester) async {
+      const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+      final trips = [_summary(kyoto, first: _d(14), last: _d(16))];
+      await pump(tester, now: DateTime(2026, 11, 15, 10), trips: trips, locale: zhHant);
+      expect(find.textContaining('11月15日'), findsOneWidget);
+      expect(find.textContaining('NOV 15'), findsNothing);
+    });
+
     testWidgets('renders localized strings in zh_Hant and ja', (tester) async {
       PhotoToEditItem item(String id) => PhotoToEditItem(
             photo: Photo(

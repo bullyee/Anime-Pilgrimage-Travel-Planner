@@ -48,7 +48,8 @@ String photoDayName(DateTime day, DateTime now, {AppLocalizations? l10n}) {
   final d = DateTime(now.year, now.month, now.day).difference(day).inDays;
   if (d == 0) return l10n?.photosDayToday ?? 'Today';
   if (d == 1) return l10n?.photosDayYesterday ?? 'Yesterday';
-  return DateFormat(day.year == now.year ? 'EEE, MMM d' : 'EEE, MMM d, y').format(day);
+  final locale = l10n?.localeName;
+  return (day.year == now.year ? DateFormat.MMMEd(locale) : DateFormat.yMMMEd(locale)).format(day);
 }
 
 /// The Photos tab (roadmap v0.4.0): every photo you've taken, newest first,
@@ -397,7 +398,8 @@ class _Tile extends StatelessWidget {
     final photo = entry.photo;
     final label = [
       entry.place?.name ?? l10n.photosSemanticFallback,
-      DateFormat('MMM d, HH:mm').format(entry.time),
+      DateFormat.MMMd(context.dateLocale).format(entry.time),
+      DateFormat.Hm().format(entry.time),
       if (entry.isEdit) l10n.photosSemanticEdited,
       if (entry.toEdit) l10n.photosSemanticToEdit,
     ].join(', ');
