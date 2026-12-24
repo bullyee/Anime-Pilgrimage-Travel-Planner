@@ -2731,5 +2731,257 @@
   "photoPanelFrame": "The frame",
   "photoDetailKeptAsIs": "kept as it is",
   "photoOpenPlace": "Open the place",
-  "photoEdit": "Edit"
+  "photoEdit": "Edit",
+  "authTagline": "Explore the world. Start your perfect journey here.",
+  "authSignInWithGoogle": "Sign in with Google",
+  "authWaitingBrowserSignIn": "Waiting for sign-in in browser...",
+  "authSigningInDots": "Signing in...",
+  "authCancelling": "Cancelling...",
+  "authCancelSignIn": "Cancel sign-in",
+  "authDesktopPreviewNotice": "Desktop cloud sync is in preview. You can use all planning and mapping features offline without signing in.",
+  "authSignInTimedOut": "Sign-in timed out. Please try again.",
+  "authSignInFailed": "Sign-in failed: {error}",
+  "@authSignInFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingRoleOwner": "Owner",
+  "sharingRoleCanEdit": "Can edit",
+  "sharingRoleCanView": "Can view",
+  "sharingActionCreateInvite": "create the invite",
+  "sharingActionStopInvite": "stop the invite",
+  "sharingErrorOffline": "Couldn't {doing}. You seem to be offline, and it needs a connection.",
+  "@sharingErrorOffline": {
+    "placeholders": {
+      "doing": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingErrorTimeout": "Couldn't {doing}. The server didn't answer, so check your connection and try again.",
+  "@sharingErrorTimeout": {
+    "placeholders": {
+      "doing": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingErrorPermissionDenied": "Couldn't {doing}. Your account isn't allowed to do that in this trip.",
+  "@sharingErrorPermissionDenied": {
+    "placeholders": {
+      "doing": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingErrorGeneric": "Couldn't {doing}: {error}",
+  "@sharingErrorGeneric": {
+    "placeholders": {
+      "doing": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingInviteShareMessage": "Join “{tripTitle}” in Trip Planner: {link}\nOr enter the code {code} in the app. It works until {expires}.",
+  "@sharingInviteShareMessage": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "expires": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingSignedOutNotice": "You're signed out. Sign in to sync this trip, see who's in it, or leave it.",
+  "sharingTryAgain": "Try again",
+  "sharingNoDatesYet": "No dates yet",
+  "sharingFromDate": "From {date}",
+  "@sharingFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingStopCount": "{count, plural, =0{no stops yet} =1{1 stop} other{{count} stops}}",
+  "@sharingStopCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "webJoinInAppTitle": "Open this in Chrome or Safari",
+  "webJoinInAppBody": "Google doesn't allow signing in inside an app's own browser, like LINE's or Instagram's. Copy the link and open it in your browser.",
+  "webJoinCopyLink": "Copy link",
+  "webJoinAndroidTitle": "Have the Android app?",
+  "webJoinAndroidBody": "Join in the app instead. If it isn't installed, this opens its download page.",
+  "webJoinOpenInApp": "Open in the app",
+  "webJoinGetApk": "Get the APK",
+  "webJoinLinkCopied": "Link copied. Paste it in Chrome or Safari.",
+  "inviteSheetTitle": "Invite to {tripTitle}",
+  "@inviteSheetTitle": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteSheetRolePrompt": "What can they do?",
+  "inviteSheetRoleEdit": "Edit",
+  "inviteSheetRoleEditSubtitle": "Add, move and remove stops, and change times and trip notes.",
+  "inviteSheetRoleViewOnly": "View only",
+  "inviteSheetRoleViewOnlySubtitle": "See the plan as it changes, without editing it.",
+  "inviteSheetFirstInviteNote": "This is the trip's first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone (use Share local frames in the Members tab to send custom frames).",
+  "inviteSheetCreateButton": "Create invite",
+  "inviteSheetExpiryHint": "An invite works for 7 days, for anyone who has its link or code. You can stop it any time.",
+  "inviteSheetWorksUntil": "Works until {date}",
+  "@inviteSheetWorksUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteSheetCodeLabel": "Code",
+  "inviteSheetCopyCodeTooltip": "Copy the code",
+  "inviteSheetQrSemantics": "QR code of the invite link",
+  "inviteSheetQrHint": "Scanning it with a phone camera opens the invite.",
+  "inviteSheetCopyLinkTooltip": "Copy the link",
+  "inviteSheetShareButton": "Share invite",
+  "inviteSheetStopButton": "Stop this invite",
+  "inviteSheetSignInTitle": "Sign in to invite people",
+  "inviteSheetSignInBody": "A shared trip belongs to your Google account, so the others can see who invited them. Then you come back to this trip.",
+  "inviteSheetShareSubject": "Join {tripTitle}",
+  "@inviteSheetShareSubject": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTripTitle": "Join a trip",
+  "joinTripInviteTitle": "Invite",
+  "joinTripFallbackTrip": "the trip",
+  "joinTripFallbackInviter": "the person who invited you",
+  "joinTripEnterAnotherCode": "Enter another code",
+  "joinTripJoiningTitle": "Joining {tripTitle}",
+  "@joinTripJoiningTitle": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTripJoiningSubtitle": "Getting its days and stops…",
+  "joinTripJoinedTitle": "You're in {tripTitle}",
+  "@joinTripJoinedTitle": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTripJoinedSlowSubtitle": "Its days and stops show up in My Trips once they have downloaded.",
+  "joinTripGoToMyTrips": "Go to My Trips",
+  "joinTripFinding": "Finding the trip…",
+  "joinTripOfflineTitle": "You're offline",
+  "joinTripOfflineBody": "Finding and joining a trip needs a connection. Once you’ve joined, it works offline too.",
+  "joinTripAlreadyInTitle": "You're already in this trip",
+  "joinTripAlreadyInBody": "{tripTitle} is in your trips.",
+  "@joinTripAlreadyInBody": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTripOpenTrip": "Open trip",
+  "joinTripExpiredTitle": "This invite has expired",
+  "joinTripExpiredBody": "Invites work for 7 days. Ask {inviter} for a new one.",
+  "@joinTripExpiredBody": {
+    "placeholders": {
+      "inviter": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTripStoppedTitle": "This invite was stopped",
+  "joinTripStoppedBody": "Someone in the trip stopped it. Ask {inviter} for a new one if you still want to join.",
+  "@joinTripStoppedBody": {
+    "placeholders": {
+      "inviter": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTripNotFoundTitle": "Couldn't find this invite",
+  "joinTripNotFoundBody": "The link may be cut short. Ask for a new one, or enter its code.",
+  "joinTripEnterCode": "Enter a code",
+  "joinTripLoadFailedTitle": "Couldn't load this invite",
+  "joinTripJoinFailedTitle": "Couldn't join the trip",
+  "joinTripLoadErrorBody": "Something went wrong on the way. Try again in a moment.",
+  "joinTripSignInTitle": "Sign in to join {tripTitle}",
+  "@joinTripSignInTitle": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTripSignInBody": "A shared trip belongs to your Google account, so the others can see who joined. Then you come back to this invite.",
+  "joinTripSigningIn": "Signing in…",
+  "joinTripCodeNotFoundError": "No invite matches this code or link. Check it and try again.",
+  "joinTripLookupFailedError": "Couldn't look it up. Try again in a moment.",
+  "joinTripEnterCodePrompt": "Enter the code from your invite.",
+  "joinTripCodeLabel": "Invite code",
+  "joinTripCodeHelper": "6 letters and numbers. Codes leave out 0, O, 1 and I, so they can't be mixed up.",
+  "joinTripFindButton": "Find the trip",
+  "joinTripOrDivider": "or",
+  "joinTripPasteLink": "Paste an invite link",
+  "joinTripQrHint": "Got a QR code? Scan it with your phone's camera, and the invite opens here.",
+  "joinTripInvitedToEdit": "{inviter} invited you to edit",
+  "@joinTripInvitedToEdit": {
+    "placeholders": {
+      "inviter": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTripInvitedToView": "{inviter} invited you to view",
+  "@joinTripInvitedToView": {
+    "placeholders": {
+      "inviter": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTripWorksUntil": "The invite works until {date}",
+  "@joinTripWorksUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTripPermEdit": "You can add, move and remove stops, and change times and trip notes.",
+  "joinTripPermView": "You can see the plan as it changes, but not edit it.",
+  "joinTripPermSync": "Changes reach everyone in the trip as they happen.",
+  "joinTripPermPrivate": "Your library, notes and photos stay private.",
+  "joinTripJoinButton": "Join trip",
+  "joinTripNotNow": "Not now",
+  "joinTripClipboardEmpty": "There's no invite link or code on the clipboard."
 }

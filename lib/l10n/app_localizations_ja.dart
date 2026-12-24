@@ -3304,4 +3304,367 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get photoEdit => '編集';
+
+  @override
+  String get authTagline => '世界を巡ろう。最高の旅はここから。';
+
+  @override
+  String get authSignInWithGoogle => 'Google でログイン';
+
+  @override
+  String get authWaitingBrowserSignIn => 'ブラウザでのログインを待っています…';
+
+  @override
+  String get authSigningInDots => 'ログイン中…';
+
+  @override
+  String get authCancelling => 'キャンセル中…';
+
+  @override
+  String get authCancelSignIn => 'ログインをキャンセル';
+
+  @override
+  String get authDesktopPreviewNotice =>
+      'デスクトップ版のクラウド同期はプレビュー機能です。ログインしなくても、すべての計画・地図機能をオフラインで使えます。';
+
+  @override
+  String get authSignInTimedOut => 'ログインがタイムアウトしました。もう一度お試しください。';
+
+  @override
+  String authSignInFailed(String error) {
+    return 'ログインに失敗しました：$error';
+  }
+
+  @override
+  String get sharingRoleOwner => 'オーナー';
+
+  @override
+  String get sharingRoleCanEdit => '編集可能';
+
+  @override
+  String get sharingRoleCanView => '閲覧のみ';
+
+  @override
+  String get sharingActionCreateInvite => '招待を作成';
+
+  @override
+  String get sharingActionStopInvite => '招待を停止';
+
+  @override
+  String sharingErrorOffline(String doing) {
+    return '$doingできませんでした。オフラインのようです。この操作には接続が必要です。';
+  }
+
+  @override
+  String sharingErrorTimeout(String doing) {
+    return '$doingできませんでした。サーバーから応答がありませんでした。接続を確認してもう一度お試しください。';
+  }
+
+  @override
+  String sharingErrorPermissionDenied(String doing) {
+    return '$doingできませんでした。このアカウントにはこの旅でその操作を行う権限がありません。';
+  }
+
+  @override
+  String sharingErrorGeneric(String doing, String error) {
+    return '$doingできませんでした：$error';
+  }
+
+  @override
+  String sharingInviteShareMessage(
+    String tripTitle,
+    String link,
+    String code,
+    String expires,
+  ) {
+    return 'Trip Planner で「$tripTitle」に参加：$link\nまたはアプリでコード $code を入力してください。有効期限：$expires まで。';
+  }
+
+  @override
+  String get sharingSignedOutNotice =>
+      'ログアウトしています。この旅を同期したり、メンバーを確認したり、退出するにはログインしてください。';
+
+  @override
+  String get sharingTryAgain => 'もう一度試す';
+
+  @override
+  String get sharingNoDatesYet => '日程は未定';
+
+  @override
+  String sharingFromDate(String date) {
+    return '$date〜';
+  }
+
+  @override
+  String sharingStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'スポット $count 件',
+      zero: 'スポットはまだありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get webJoinInAppTitle => 'Chrome または Safari で開いてください';
+
+  @override
+  String get webJoinInAppBody =>
+      'LINE や Instagram などのアプリ内ブラウザでは Google ログインが許可されていません。リンクをコピーしてブラウザで開いてください。';
+
+  @override
+  String get webJoinCopyLink => 'リンクをコピー';
+
+  @override
+  String get webJoinAndroidTitle => 'Android アプリをお持ちですか？';
+
+  @override
+  String get webJoinAndroidBody => 'アプリで参加できます。未インストールの場合はダウンロードページが開きます。';
+
+  @override
+  String get webJoinOpenInApp => 'アプリで開く';
+
+  @override
+  String get webJoinGetApk => 'APK を入手';
+
+  @override
+  String get webJoinLinkCopied => 'リンクをコピーしました。Chrome または Safari に貼り付けてください。';
+
+  @override
+  String inviteSheetTitle(String tripTitle) {
+    return '「$tripTitle」に招待';
+  }
+
+  @override
+  String get inviteSheetRolePrompt => 'できること';
+
+  @override
+  String get inviteSheetRoleEdit => '編集';
+
+  @override
+  String get inviteSheetRoleEditSubtitle => 'スポットの追加・移動・削除や、時間・旅メモの変更ができます。';
+
+  @override
+  String get inviteSheetRoleViewOnly => '閲覧のみ';
+
+  @override
+  String get inviteSheetRoleViewOnlySubtitle =>
+      '予定の変更をリアルタイムで確認できますが、編集はできません。';
+
+  @override
+  String get inviteSheetFirstInviteNote =>
+      'この旅で初めての招待のため、日程・スポット・旅メモがクラウドに同期されます。あなたのライブラリ、個人メモ、写真、ギャラリーの参考カットはこの端末に残ります（カスタム参考カットを送るには「メンバー」タブの共有機能を使ってください）。';
+
+  @override
+  String get inviteSheetCreateButton => '招待を作成';
+
+  @override
+  String get inviteSheetExpiryHint =>
+      '招待は 7 日間有効で、リンクまたはコードを持つ人なら誰でも参加できます。いつでも停止できます。';
+
+  @override
+  String inviteSheetWorksUntil(String date) {
+    return '$date まで有効';
+  }
+
+  @override
+  String get inviteSheetCodeLabel => 'コード';
+
+  @override
+  String get inviteSheetCopyCodeTooltip => 'コードをコピー';
+
+  @override
+  String get inviteSheetQrSemantics => '招待リンクの QR コード';
+
+  @override
+  String get inviteSheetQrHint => 'スマホのカメラで読み取ると招待が開きます。';
+
+  @override
+  String get inviteSheetCopyLinkTooltip => 'リンクをコピー';
+
+  @override
+  String get inviteSheetShareButton => '招待を共有';
+
+  @override
+  String get inviteSheetStopButton => 'この招待を停止';
+
+  @override
+  String get inviteSheetSignInTitle => 'ログインしてメンバーを招待';
+
+  @override
+  String get inviteSheetSignInBody =>
+      '共有した旅は Google アカウントに紐づけられ、誰が招待したか他のメンバーに表示されます。ログイン後、この旅に戻ります。';
+
+  @override
+  String inviteSheetShareSubject(String tripTitle) {
+    return '「$tripTitle」に参加';
+  }
+
+  @override
+  String get joinTripTitle => '旅に参加';
+
+  @override
+  String get joinTripInviteTitle => '招待';
+
+  @override
+  String get joinTripFallbackTrip => 'この旅';
+
+  @override
+  String get joinTripFallbackInviter => '招待した人';
+
+  @override
+  String get joinTripEnterAnotherCode => '別のコードを入力';
+
+  @override
+  String joinTripJoiningTitle(String tripTitle) {
+    return '「$tripTitle」に参加しています';
+  }
+
+  @override
+  String get joinTripJoiningSubtitle => '日程とスポットを取得中…';
+
+  @override
+  String joinTripJoinedTitle(String tripTitle) {
+    return '「$tripTitle」に参加しました';
+  }
+
+  @override
+  String get joinTripJoinedSlowSubtitle =>
+      '日程とスポットのダウンロードが完了すると、「自分の旅」に表示されます。';
+
+  @override
+  String get joinTripGoToMyTrips => '自分の旅へ';
+
+  @override
+  String get joinTripFinding => '旅を探しています…';
+
+  @override
+  String get joinTripOfflineTitle => 'オフラインです';
+
+  @override
+  String get joinTripOfflineBody =>
+      '旅を探して参加するにはインターネット接続が必要です。参加後はオフラインでも使えます。';
+
+  @override
+  String get joinTripAlreadyInTitle => 'すでにこの旅に参加しています';
+
+  @override
+  String joinTripAlreadyInBody(String tripTitle) {
+    return '「$tripTitle」はあなたの旅リストにあります。';
+  }
+
+  @override
+  String get joinTripOpenTrip => '旅を開く';
+
+  @override
+  String get joinTripExpiredTitle => 'この招待は期限切れです';
+
+  @override
+  String joinTripExpiredBody(String inviter) {
+    return '招待の有効期限は 7 日間です。$inviter に新しい招待をもらってください。';
+  }
+
+  @override
+  String get joinTripStoppedTitle => 'この招待は停止されました';
+
+  @override
+  String joinTripStoppedBody(String inviter) {
+    return '旅のメンバーがこの招待を停止しました。まだ参加したい場合は、$inviter に新しい招待をもらってください。';
+  }
+
+  @override
+  String get joinTripNotFoundTitle => 'この招待が見つかりませんでした';
+
+  @override
+  String get joinTripNotFoundBody =>
+      'リンクが途中で切れている可能性があります。新しいリンクをもらうか、コードを入力してください。';
+
+  @override
+  String get joinTripEnterCode => 'コードを入力';
+
+  @override
+  String get joinTripLoadFailedTitle => 'この招待を読み込めませんでした';
+
+  @override
+  String get joinTripJoinFailedTitle => '旅に参加できませんでした';
+
+  @override
+  String get joinTripLoadErrorBody => '処理中にエラーが発生しました。少し待ってからもう一度お試しください。';
+
+  @override
+  String joinTripSignInTitle(String tripTitle) {
+    return 'ログインして「$tripTitle」に参加';
+  }
+
+  @override
+  String get joinTripSignInBody =>
+      '共有した旅は Google アカウントに紐づけられ、誰が参加したか他のメンバーに表示されます。ログイン後、この招待に戻ります。';
+
+  @override
+  String get joinTripSigningIn => 'ログイン中…';
+
+  @override
+  String get joinTripCodeNotFoundError =>
+      'このコードまたはリンクに一致する招待がありません。確認してもう一度お試しください。';
+
+  @override
+  String get joinTripLookupFailedError => '確認できませんでした。少し待ってからもう一度お試しください。';
+
+  @override
+  String get joinTripEnterCodePrompt => '招待のコードを入力してください。';
+
+  @override
+  String get joinTripCodeLabel => '招待コード';
+
+  @override
+  String get joinTripCodeHelper => '英数字 6 文字です。見間違いを防ぐため 0、O、1、I は使われません。';
+
+  @override
+  String get joinTripFindButton => '旅を探す';
+
+  @override
+  String get joinTripOrDivider => 'または';
+
+  @override
+  String get joinTripPasteLink => '招待リンクを貼り付け';
+
+  @override
+  String get joinTripQrHint => 'QR コードをお持ちですか？スマホのカメラで読み取ると、ここで招待が開きます。';
+
+  @override
+  String joinTripInvitedToEdit(String inviter) {
+    return '$inviter さんから編集者として招待されました';
+  }
+
+  @override
+  String joinTripInvitedToView(String inviter) {
+    return '$inviter さんから閲覧者として招待されました';
+  }
+
+  @override
+  String joinTripWorksUntil(String date) {
+    return 'この招待は $date まで有効です';
+  }
+
+  @override
+  String get joinTripPermEdit => 'スポットの追加・移動・削除や、時間・旅メモの変更ができます。';
+
+  @override
+  String get joinTripPermView => '予定の変更をリアルタイムで確認できますが、編集はできません。';
+
+  @override
+  String get joinTripPermSync => '変更は旅のメンバー全員にリアルタイムで届きます。';
+
+  @override
+  String get joinTripPermPrivate => 'あなたのライブラリ、個人メモ、写真は非公開のまま保たれます。';
+
+  @override
+  String get joinTripJoinButton => '旅に参加';
+
+  @override
+  String get joinTripNotNow => '今はしない';
+
+  @override
+  String get joinTripClipboardEmpty => 'クリップボードに招待リンクまたはコードがありません。';
 }

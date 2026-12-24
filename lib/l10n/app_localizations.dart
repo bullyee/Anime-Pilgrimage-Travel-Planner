@@ -5175,6 +5175,611 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get photoEdit;
+
+  /// No description provided for @authTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore the world. Start your perfect journey here.'**
+  String get authTagline;
+
+  /// No description provided for @authSignInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get authSignInWithGoogle;
+
+  /// No description provided for @authWaitingBrowserSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for sign-in in browser...'**
+  String get authWaitingBrowserSignIn;
+
+  /// No description provided for @authSigningInDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in...'**
+  String get authSigningInDots;
+
+  /// No description provided for @authCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling...'**
+  String get authCancelling;
+
+  /// No description provided for @authCancelSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel sign-in'**
+  String get authCancelSignIn;
+
+  /// No description provided for @authDesktopPreviewNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop cloud sync is in preview. You can use all planning and mapping features offline without signing in.'**
+  String get authDesktopPreviewNotice;
+
+  /// No description provided for @authSignInTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in timed out. Please try again.'**
+  String get authSignInTimedOut;
+
+  /// No description provided for @authSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed: {error}'**
+  String authSignInFailed(String error);
+
+  /// No description provided for @sharingRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get sharingRoleOwner;
+
+  /// No description provided for @sharingRoleCanEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Can edit'**
+  String get sharingRoleCanEdit;
+
+  /// No description provided for @sharingRoleCanView.
+  ///
+  /// In en, this message translates to:
+  /// **'Can view'**
+  String get sharingRoleCanView;
+
+  /// No description provided for @sharingActionCreateInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'create the invite'**
+  String get sharingActionCreateInvite;
+
+  /// No description provided for @sharingActionStopInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'stop the invite'**
+  String get sharingActionStopInvite;
+
+  /// No description provided for @sharingErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t {doing}. You seem to be offline, and it needs a connection.'**
+  String sharingErrorOffline(String doing);
+
+  /// No description provided for @sharingErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t {doing}. The server didn\'t answer, so check your connection and try again.'**
+  String sharingErrorTimeout(String doing);
+
+  /// No description provided for @sharingErrorPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t {doing}. Your account isn\'t allowed to do that in this trip.'**
+  String sharingErrorPermissionDenied(String doing);
+
+  /// No description provided for @sharingErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t {doing}: {error}'**
+  String sharingErrorGeneric(String doing, String error);
+
+  /// No description provided for @sharingInviteShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join “{tripTitle}” in Trip Planner: {link}\nOr enter the code {code} in the app. It works until {expires}.'**
+  String sharingInviteShareMessage(
+    String tripTitle,
+    String link,
+    String code,
+    String expires,
+  );
+
+  /// No description provided for @sharingSignedOutNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed out. Sign in to sync this trip, see who\'s in it, or leave it.'**
+  String get sharingSignedOutNotice;
+
+  /// No description provided for @sharingTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get sharingTryAgain;
+
+  /// No description provided for @sharingNoDatesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No dates yet'**
+  String get sharingNoDatesYet;
+
+  /// No description provided for @sharingFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String sharingFromDate(String date);
+
+  /// No description provided for @sharingStopCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no stops yet} =1{1 stop} other{{count} stops}}'**
+  String sharingStopCount(int count);
+
+  /// No description provided for @webJoinInAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this in Chrome or Safari'**
+  String get webJoinInAppTitle;
+
+  /// No description provided for @webJoinInAppBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Google doesn\'t allow signing in inside an app\'s own browser, like LINE\'s or Instagram\'s. Copy the link and open it in your browser.'**
+  String get webJoinInAppBody;
+
+  /// No description provided for @webJoinCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get webJoinCopyLink;
+
+  /// No description provided for @webJoinAndroidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Have the Android app?'**
+  String get webJoinAndroidTitle;
+
+  /// No description provided for @webJoinAndroidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Join in the app instead. If it isn\'t installed, this opens its download page.'**
+  String get webJoinAndroidBody;
+
+  /// No description provided for @webJoinOpenInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the app'**
+  String get webJoinOpenInApp;
+
+  /// No description provided for @webJoinGetApk.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the APK'**
+  String get webJoinGetApk;
+
+  /// No description provided for @webJoinLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied. Paste it in Chrome or Safari.'**
+  String get webJoinLinkCopied;
+
+  /// No description provided for @inviteSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to {tripTitle}'**
+  String inviteSheetTitle(String tripTitle);
+
+  /// No description provided for @inviteSheetRolePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What can they do?'**
+  String get inviteSheetRolePrompt;
+
+  /// No description provided for @inviteSheetRoleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get inviteSheetRoleEdit;
+
+  /// No description provided for @inviteSheetRoleEditSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add, move and remove stops, and change times and trip notes.'**
+  String get inviteSheetRoleEditSubtitle;
+
+  /// No description provided for @inviteSheetRoleViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get inviteSheetRoleViewOnly;
+
+  /// No description provided for @inviteSheetRoleViewOnlySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See the plan as it changes, without editing it.'**
+  String get inviteSheetRoleViewOnlySubtitle;
+
+  /// No description provided for @inviteSheetFirstInviteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the trip\'s first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone (use Share local frames in the Members tab to send custom frames).'**
+  String get inviteSheetFirstInviteNote;
+
+  /// No description provided for @inviteSheetCreateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create invite'**
+  String get inviteSheetCreateButton;
+
+  /// No description provided for @inviteSheetExpiryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An invite works for 7 days, for anyone who has its link or code. You can stop it any time.'**
+  String get inviteSheetExpiryHint;
+
+  /// No description provided for @inviteSheetWorksUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Works until {date}'**
+  String inviteSheetWorksUntil(String date);
+
+  /// No description provided for @inviteSheetCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get inviteSheetCodeLabel;
+
+  /// No description provided for @inviteSheetCopyCodeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the code'**
+  String get inviteSheetCopyCodeTooltip;
+
+  /// No description provided for @inviteSheetQrSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code of the invite link'**
+  String get inviteSheetQrSemantics;
+
+  /// No description provided for @inviteSheetQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning it with a phone camera opens the invite.'**
+  String get inviteSheetQrHint;
+
+  /// No description provided for @inviteSheetCopyLinkTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the link'**
+  String get inviteSheetCopyLinkTooltip;
+
+  /// No description provided for @inviteSheetShareButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share invite'**
+  String get inviteSheetShareButton;
+
+  /// No description provided for @inviteSheetStopButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this invite'**
+  String get inviteSheetStopButton;
+
+  /// No description provided for @inviteSheetSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to invite people'**
+  String get inviteSheetSignInTitle;
+
+  /// No description provided for @inviteSheetSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A shared trip belongs to your Google account, so the others can see who invited them. Then you come back to this trip.'**
+  String get inviteSheetSignInBody;
+
+  /// No description provided for @inviteSheetShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Join {tripTitle}'**
+  String inviteSheetShareSubject(String tripTitle);
+
+  /// No description provided for @joinTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a trip'**
+  String get joinTripTitle;
+
+  /// No description provided for @joinTripInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get joinTripInviteTitle;
+
+  /// No description provided for @joinTripFallbackTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'the trip'**
+  String get joinTripFallbackTrip;
+
+  /// No description provided for @joinTripFallbackInviter.
+  ///
+  /// In en, this message translates to:
+  /// **'the person who invited you'**
+  String get joinTripFallbackInviter;
+
+  /// No description provided for @joinTripEnterAnotherCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter another code'**
+  String get joinTripEnterAnotherCode;
+
+  /// No description provided for @joinTripJoiningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining {tripTitle}'**
+  String joinTripJoiningTitle(String tripTitle);
+
+  /// No description provided for @joinTripJoiningSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting its days and stops…'**
+  String get joinTripJoiningSubtitle;
+
+  /// No description provided for @joinTripJoinedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in {tripTitle}'**
+  String joinTripJoinedTitle(String tripTitle);
+
+  /// No description provided for @joinTripJoinedSlowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Its days and stops show up in My Trips once they have downloaded.'**
+  String get joinTripJoinedSlowSubtitle;
+
+  /// No description provided for @joinTripGoToMyTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to My Trips'**
+  String get joinTripGoToMyTrips;
+
+  /// No description provided for @joinTripFinding.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the trip…'**
+  String get joinTripFinding;
+
+  /// No description provided for @joinTripOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get joinTripOfflineTitle;
+
+  /// No description provided for @joinTripOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding and joining a trip needs a connection. Once you’ve joined, it works offline too.'**
+  String get joinTripOfflineBody;
+
+  /// No description provided for @joinTripAlreadyInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already in this trip'**
+  String get joinTripAlreadyInTitle;
+
+  /// No description provided for @joinTripAlreadyInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{tripTitle} is in your trips.'**
+  String joinTripAlreadyInBody(String tripTitle);
+
+  /// No description provided for @joinTripOpenTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Open trip'**
+  String get joinTripOpenTrip;
+
+  /// No description provided for @joinTripExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite has expired'**
+  String get joinTripExpiredTitle;
+
+  /// No description provided for @joinTripExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites work for 7 days. Ask {inviter} for a new one.'**
+  String joinTripExpiredBody(String inviter);
+
+  /// No description provided for @joinTripStoppedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite was stopped'**
+  String get joinTripStoppedTitle;
+
+  /// No description provided for @joinTripStoppedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone in the trip stopped it. Ask {inviter} for a new one if you still want to join.'**
+  String joinTripStoppedBody(String inviter);
+
+  /// No description provided for @joinTripNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t find this invite'**
+  String get joinTripNotFoundTitle;
+
+  /// No description provided for @joinTripNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The link may be cut short. Ask for a new one, or enter its code.'**
+  String get joinTripNotFoundBody;
+
+  /// No description provided for @joinTripEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a code'**
+  String get joinTripEnterCode;
+
+  /// No description provided for @joinTripLoadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this invite'**
+  String get joinTripLoadFailedTitle;
+
+  /// No description provided for @joinTripJoinFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t join the trip'**
+  String get joinTripJoinFailedTitle;
+
+  /// No description provided for @joinTripLoadErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on the way. Try again in a moment.'**
+  String get joinTripLoadErrorBody;
+
+  /// No description provided for @joinTripSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to join {tripTitle}'**
+  String joinTripSignInTitle(String tripTitle);
+
+  /// No description provided for @joinTripSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A shared trip belongs to your Google account, so the others can see who joined. Then you come back to this invite.'**
+  String get joinTripSignInBody;
+
+  /// No description provided for @joinTripSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get joinTripSigningIn;
+
+  /// No description provided for @joinTripCodeNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'No invite matches this code or link. Check it and try again.'**
+  String get joinTripCodeNotFoundError;
+
+  /// No description provided for @joinTripLookupFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t look it up. Try again in a moment.'**
+  String get joinTripLookupFailedError;
+
+  /// No description provided for @joinTripEnterCodePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from your invite.'**
+  String get joinTripEnterCodePrompt;
+
+  /// No description provided for @joinTripCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get joinTripCodeLabel;
+
+  /// No description provided for @joinTripCodeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'6 letters and numbers. Codes leave out 0, O, 1 and I, so they can\'t be mixed up.'**
+  String get joinTripCodeHelper;
+
+  /// No description provided for @joinTripFindButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the trip'**
+  String get joinTripFindButton;
+
+  /// No description provided for @joinTripOrDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get joinTripOrDivider;
+
+  /// No description provided for @joinTripPasteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste an invite link'**
+  String get joinTripPasteLink;
+
+  /// No description provided for @joinTripQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Got a QR code? Scan it with your phone\'s camera, and the invite opens here.'**
+  String get joinTripQrHint;
+
+  /// No description provided for @joinTripInvitedToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'{inviter} invited you to edit'**
+  String joinTripInvitedToEdit(String inviter);
+
+  /// No description provided for @joinTripInvitedToView.
+  ///
+  /// In en, this message translates to:
+  /// **'{inviter} invited you to view'**
+  String joinTripInvitedToView(String inviter);
+
+  /// No description provided for @joinTripWorksUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'The invite works until {date}'**
+  String joinTripWorksUntil(String date);
+
+  /// No description provided for @joinTripPermEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add, move and remove stops, and change times and trip notes.'**
+  String get joinTripPermEdit;
+
+  /// No description provided for @joinTripPermView.
+  ///
+  /// In en, this message translates to:
+  /// **'You can see the plan as it changes, but not edit it.'**
+  String get joinTripPermView;
+
+  /// No description provided for @joinTripPermSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes reach everyone in the trip as they happen.'**
+  String get joinTripPermSync;
+
+  /// No description provided for @joinTripPermPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library, notes and photos stay private.'**
+  String get joinTripPermPrivate;
+
+  /// No description provided for @joinTripJoinButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Join trip'**
+  String get joinTripJoinButton;
+
+  /// No description provided for @joinTripNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get joinTripNotNow;
+
+  /// No description provided for @joinTripClipboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no invite link or code on the clipboard.'**
+  String get joinTripClipboardEmpty;
 }
 
 class _AppLocalizationsDelegate
