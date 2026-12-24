@@ -29,20 +29,21 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
   @override
   Widget build(BuildContext context) {
     final summaries = ref.watch(tripSummariesProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Trips'),
+        title: Text(l10n.tripListTitle),
         actions: [
           if (ref.watch(deletedTripsProvider).valueOrNull?.isNotEmpty ?? false)
             IconButton(
               key: const Key('tripListDeleted'),
-              tooltip: 'Recently deleted',
+              tooltip: l10n.tripListRecentlyDeleted,
               icon: const Icon(Icons.restore_from_trash_outlined),
               onPressed: () => context.push('/trips/deleted'),
             ),
           IconButton(
-            tooltip: 'Join a trip',
+            tooltip: l10n.tripListJoin,
             icon: const Icon(Icons.group_add_outlined),
             onPressed: () => context.push('/join'),
           ),
@@ -51,7 +52,7 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
           if (ref.watch(currentUserIdProvider) != guestUserId)
             IconButton(
               key: const Key('tripListAccount'),
-              tooltip: 'Account',
+              tooltip: l10n.tripListAccount,
               icon: const Icon(Icons.account_circle_outlined),
               onPressed: () => context.push('/settings'),
             ),
@@ -62,7 +63,7 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text("Couldn't load your trips: $e", textAlign: TextAlign.center),
+            child: Text(l10n.tripListLoadFailed('$e'), textAlign: TextAlign.center),
           ),
         ),
         data: (trips) {
@@ -81,10 +82,10 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
                       width: double.infinity,
                       child: SegmentedButton<TripFilter>(
                         segments: [
-                          for (final (filter, label) in const [
-                            (TripFilter.all, 'All'),
-                            (TripFilter.shared, 'Shared'),
-                            (TripFilter.private, 'Private'),
+                          for (final (filter, label) in [
+                            (TripFilter.all, l10n.tripListFilterAll),
+                            (TripFilter.shared, l10n.tripListFilterShared),
+                            (TripFilter.private, l10n.tripListFilterPrivate),
                           ])
                             ButtonSegment(value: filter, label: _FilterLabel(label, count(filter))),
                         ],
@@ -101,7 +102,7 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                             children: [
                               for (final (section, items) in groupTripSummaries(shown)) ...[
-                                _SectionHeader(section.title),
+                                _SectionHeader(section.title(l10n)),
                                 for (final t in items)
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 8),
@@ -126,7 +127,7 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
           : FloatingActionButton.extended(
               onPressed: () => _createTrip(context, ref),
               icon: const Icon(Icons.add),
-              label: const Text('New trip'),
+              label: Text(l10n.tripListNewTrip),
             ),
     );
   }
@@ -146,7 +147,7 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
         context.push('/trips/${value.id}');
       case Failure(:final error):
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Couldn't create the trip: $error")),
+          SnackBar(content: Text(context.l10n.tripListCreateFailed('$error'))),
         );
     }
   }
@@ -196,16 +197,17 @@ class _EmptyFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final (icon, title, text) = switch (filter) {
       TripFilter.shared => (
           Icons.group_outlined,
-          'No shared trips yet',
-          'Trips you share with friends, or join from an invite, show up here.',
+          l10n.tripListNoShared,
+          l10n.tripListNoSharedHint,
         ),
       _ => (
           Icons.lock_outline,
-          'No private trips',
-          'Trips only you can see show up here.',
+          l10n.tripListNoPrivate,
+          l10n.tripListNoPrivateHint,
         ),
     };
     return Center(
@@ -232,7 +234,7 @@ class _EmptyFilter extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => context.push('/join'),
                 icon: const Icon(Icons.group_add_outlined),
-                label: const Text('Join a trip'),
+                label: Text(l10n.tripListJoin),
               ),
             ],
           ],
@@ -250,6 +252,7 @@ class _EmptyTrips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -258,10 +261,10 @@ class _EmptyTrips extends StatelessWidget {
           children: [
             Icon(Icons.luggage_outlined, size: 56, color: theme.colorScheme.primary),
             const SizedBox(height: 16),
-            Text('No trips yet', style: theme.textTheme.titleLarge),
+            Text(l10n.tripListEmptyTitle, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
-              'Name your trip and pick the dates, then add the spots you want to visit.',
+              l10n.tripListEmptyBody,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -269,13 +272,13 @@ class _EmptyTrips extends StatelessWidget {
             FilledButton.icon(
               onPressed: onCreate,
               icon: const Icon(Icons.add),
-              label: const Text('New trip'),
+              label: Text(l10n.tripListNewTrip),
             ),
             const SizedBox(height: 8),
             TextButton.icon(
               onPressed: () => context.push('/join'),
               icon: const Icon(Icons.group_add_outlined),
-              label: const Text('Join a trip with an invite'),
+              label: Text(l10n.tripListJoinWithInvite),
             ),
             const SizedBox(height: 16),
             const ExampleRoutesEntry(),

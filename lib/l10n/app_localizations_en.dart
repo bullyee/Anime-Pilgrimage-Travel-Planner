@@ -1003,4 +1003,2248 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSeeRoutes => 'See example routes';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonRemove => 'Remove';
+
+  @override
+  String get commonRename => 'Rename';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonRestore => 'Restore';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonMore => 'More';
+
+  @override
+  String get commonSearch => 'Search';
+
+  @override
+  String get commonNotNow => 'Not now';
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonUndo => 'Undo';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get tripListTitle => 'My Trips';
+
+  @override
+  String get tripListRecentlyDeleted => 'Recently deleted';
+
+  @override
+  String get tripListJoin => 'Join a trip';
+
+  @override
+  String get tripListAccount => 'Account';
+
+  @override
+  String tripListLoadFailed(String error) {
+    return 'Couldn\'t load your trips: $error';
+  }
+
+  @override
+  String get tripListFilterAll => 'All';
+
+  @override
+  String get tripListFilterShared => 'Shared';
+
+  @override
+  String get tripListFilterPrivate => 'Private';
+
+  @override
+  String get tripListNewTrip => 'New trip';
+
+  @override
+  String tripListCreateFailed(String error) {
+    return 'Couldn\'t create the trip: $error';
+  }
+
+  @override
+  String get tripListNoShared => 'No shared trips yet';
+
+  @override
+  String get tripListNoSharedHint =>
+      'Trips you share with friends, or join from an invite, show up here.';
+
+  @override
+  String get tripListNoPrivate => 'No private trips';
+
+  @override
+  String get tripListNoPrivateHint => 'Trips only you can see show up here.';
+
+  @override
+  String get tripListEmptyTitle => 'No trips yet';
+
+  @override
+  String get tripListEmptyBody =>
+      'Name your trip and pick the dates, then add the spots you want to visit.';
+
+  @override
+  String get tripListJoinWithInvite => 'Join a trip with an invite';
+
+  @override
+  String get tripListSectionOngoing => 'Ongoing';
+
+  @override
+  String get tripListSectionComingUp => 'Coming up';
+
+  @override
+  String get tripListSectionUndated => 'No dates yet';
+
+  @override
+  String get tripListSectionFinished => 'Finished';
+
+  @override
+  String get tripCardNoDates => 'No dates yet';
+
+  @override
+  String get tripCardMembersOnlyYou => 'Only you so far';
+
+  @override
+  String tripCardMembersOne(String name) {
+    return 'You and $name';
+  }
+
+  @override
+  String tripCardMembersTwo(String a, String b) {
+    return 'You, $a and $b';
+  }
+
+  @override
+  String tripCardMembersMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You and $count others',
+      one: 'You and 1 other',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripCardShared => 'Shared';
+
+  @override
+  String tripCardStarts(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String get tripFormFirstDayHelp => 'First day of the trip';
+
+  @override
+  String get tripFormEditTitle => 'Edit trip';
+
+  @override
+  String get tripFormName => 'Name';
+
+  @override
+  String get tripFormNameHint => 'Kyoto pilgrimage';
+
+  @override
+  String get tripFormDescription => 'Description (optional)';
+
+  @override
+  String get tripFormDescriptionHint => 'What the trip is about';
+
+  @override
+  String get tripFormStartDate => 'Start date';
+
+  @override
+  String get tripFormDecideLater => 'Decide later';
+
+  @override
+  String get tripFormClearStartDate => 'Clear the start date';
+
+  @override
+  String get tripFormDays => 'Days';
+
+  @override
+  String get tripFormOneDayFewer => 'One day fewer';
+
+  @override
+  String get tripFormOneMoreDay => 'One more day';
+
+  @override
+  String get tripFormDatesLater =>
+      'You can set the dates later. Days can be added or removed in the planner.';
+
+  @override
+  String tripFormEnds(String date) {
+    return 'Ends $date. Days can be added or removed in the planner.';
+  }
+
+  @override
+  String get tripFormDaysInPlanner =>
+      'Days are added and removed in the planner.';
+
+  @override
+  String get tripFormCreate => 'Create trip';
+
+  @override
+  String get tripErrorNeedName => 'Give the trip a name.';
+
+  @override
+  String tripErrorDayCount(int max) {
+    return 'A trip has 1 to $max days.';
+  }
+
+  @override
+  String get tripErrorTripGone => 'This trip no longer exists.';
+
+  @override
+  String tripErrorPinnedTooEarlyNoDate(int day) {
+    return 'Day $day is pinned to an earlier date, which comes too early for this start date. Pick an earlier start date, or unpin that day first.';
+  }
+
+  @override
+  String tripErrorPinnedTooEarly(int day, String date) {
+    return 'Day $day is pinned to $date, which comes too early for this start date. Pick an earlier start date, or unpin that day first.';
+  }
+
+  @override
+  String tripErrorDescriptionTooLong(int max) {
+    return 'A description can be up to $max characters.';
+  }
+
+  @override
+  String get tripErrorNeedStopName => 'Give the stop a name.';
+
+  @override
+  String tripErrorNoteTooLong(int max) {
+    return 'A trip note can be at most $max characters.';
+  }
+
+  @override
+  String get tripErrorNeedSpotName => 'Give the spot a name.';
+
+  @override
+  String get tripErrorStopGone => 'This stop is no longer in the trip.';
+
+  @override
+  String get tripErrorDuplicateImageLink =>
+      'This stop already has that image link.';
+
+  @override
+  String get tripErrorFrameNotOnStop =>
+      'Only frames attached to this stop can be removed here.';
+
+  @override
+  String tripErrorSpotNoteTooLong(int max) {
+    return 'A spot note can be at most $max characters.';
+  }
+
+  @override
+  String get tripErrorGroupNeedsTwo => 'Pick at least two stops to group.';
+
+  @override
+  String get tripErrorMergeNeedsTwo => 'Pick at least two stops to merge.';
+
+  @override
+  String tripErrorMergedNoteTooLong(int max) {
+    return 'Their trip notes together are longer than $max characters. Shorten them first.';
+  }
+
+  @override
+  String get tripErrorKeptStopGone => 'The stop to keep is gone.';
+
+  @override
+  String get tripErrorNeedGroupName => 'Give the group a name.';
+
+  @override
+  String tripErrorGroupNameTooLong(int max) {
+    return 'A group name can be at most $max characters.';
+  }
+
+  @override
+  String get trashEntryDayFallback => 'A day';
+
+  @override
+  String get trashEntryNoStops => 'No stops planned';
+
+  @override
+  String trashEntryWithOne(String name) {
+    return 'With $name';
+  }
+
+  @override
+  String trashEntryWithTwo(String a, String b) {
+    return 'With $a and $b';
+  }
+
+  @override
+  String trashEntryWithMany(String first, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'With $first and $count more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memberNameSomeone => 'Someone';
+
+  @override
+  String get memberNameYou => 'You';
+
+  @override
+  String get memberNameFormer => 'A former member';
+
+  @override
+  String get tripSyncPending => 'Not synced yet';
+
+  @override
+  String get tripSyncOffline =>
+      'Offline. Changes sync once you\'re back online';
+
+  @override
+  String get tripSyncError =>
+      'Couldn\'t sync this trip. Your changes are kept on this phone';
+
+  @override
+  String get tripArrivalGetting => 'Getting this trip\'s days and stops…';
+
+  @override
+  String tripArrivalDriveFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count frames shared on Google Drive aren\'t on this phone yet. Download them?',
+      one:
+          '1 frame shared on Google Drive isn\'t on this phone yet. Download it?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripArrivalDownload => 'Download';
+
+  @override
+  String get tripArrivalDownloading =>
+      'Downloading the frames in the background. The Members tab shows how far it is.';
+
+  @override
+  String tripPlanLoadFailed(String error) {
+    return 'Couldn\'t load this trip: $error';
+  }
+
+  @override
+  String get tripPlanDeleted => 'This trip was deleted.';
+
+  @override
+  String tripPlanDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripPlanViewOnly => 'View only';
+
+  @override
+  String get tripPlanEditTrip => 'Edit trip';
+
+  @override
+  String get tripPlanExportGpx => 'Export route (GPX)';
+
+  @override
+  String get tripPlanExportGeoJson => 'Export route (GeoJSON)';
+
+  @override
+  String get tripPlanRecentlyDeleted => 'Recently deleted';
+
+  @override
+  String get tripPlanDeleteTrip => 'Delete trip';
+
+  @override
+  String get tripPlanLeaveTrip => 'Leave trip';
+
+  @override
+  String get tripPlanPilgrimageMap => 'Pilgrimage map';
+
+  @override
+  String get tripPlanInvitePeople => 'Invite people';
+
+  @override
+  String tripPlanDeleteTitle(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get tripPlanDeleteBodyShared =>
+      'Its days, stops and schedule go too, for everyone in it. For 30 days you can restore it from My Trips → Recently deleted.';
+
+  @override
+  String get tripPlanDeleteBody =>
+      'Its days, stops and schedule go too. For 30 days you can restore it from My Trips → Recently deleted.';
+
+  @override
+  String tripPlanDeleteFailed(String error) {
+    return 'Couldn\'t delete the trip: $error';
+  }
+
+  @override
+  String get tripPlanStillLoading => 'Trip details are still loading.';
+
+  @override
+  String get tripPlanExportNoCoordinates =>
+      'None of the stops in this trip have coordinates to export.';
+
+  @override
+  String tripPlanExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count stops.',
+      one: 'Exported 1 stop.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripPlanExportedSkipped(int count, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count stops ($skipped without coordinates skipped).',
+      one: 'Exported 1 stop ($skipped without coordinates skipped).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripPlanExportFailed(String error) {
+    return 'Couldn\'t export route: $error';
+  }
+
+  @override
+  String get dayMapLocationOff =>
+      'Location service is turned off on this device.';
+
+  @override
+  String get dayMapLocationDenied => 'Location permission denied.';
+
+  @override
+  String get dayMapNoLocation => 'Couldn\'t obtain GPS location.';
+
+  @override
+  String dayMapLocationFailed(String error) {
+    return 'Couldn\'t obtain GPS location: $error';
+  }
+
+  @override
+  String dayMapStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayMapSignInToEdit =>
+      'Please sign in to make changes to a shared trip.';
+
+  @override
+  String get dayMapMarkedVisited => 'Marked visited for the trip.';
+
+  @override
+  String get dayMapMarkedVisitedAndLogged =>
+      'Marked visited for the trip, and added to your visits.';
+
+  @override
+  String get dayMapUnmarkedVisited => 'No longer marked visited.';
+
+  @override
+  String dayMapLoadTripFailed(String error) {
+    return 'Couldn\'t load trip: $error';
+  }
+
+  @override
+  String get dayMapTripUnavailable => 'This trip is not available.';
+
+  @override
+  String dayMapLoadPlanFailed(String error) {
+    return 'Couldn\'t load plan: $error';
+  }
+
+  @override
+  String get dayMapNoPlan => 'This trip has no plan yet.';
+
+  @override
+  String get dayMapFitRoute => 'Fit route on map';
+
+  @override
+  String get dayMapCenterOnMe => 'Center on my location';
+
+  @override
+  String get dayMapEmptyDayTitle => 'No stops on this day';
+
+  @override
+  String get dayMapEmptyDayBody =>
+      'Add stops from the plan or pick another day to view its pilgrimage map.';
+
+  @override
+  String get dayMapNoStops => 'No stops';
+
+  @override
+  String dayMapAllVisited(int count) {
+    return '🎉 All $count visited!';
+  }
+
+  @override
+  String dayMapVisitedProgress(int done, int total, int left) {
+    return '$done of $total visited · $left left';
+  }
+
+  @override
+  String dayMapDayToday(String day) {
+    return '$day (Today)';
+  }
+
+  @override
+  String dayMapGroupPosition(String group, int position, int total) {
+    return '$group · $position of $total';
+  }
+
+  @override
+  String get dayMapPreviousInGroup => 'Previous stop in the group';
+
+  @override
+  String get dayMapNextInGroup => 'Next stop in the group';
+
+  @override
+  String get dayMapVisited => 'Visited';
+
+  @override
+  String get dayMapMarkVisited => 'Mark visited';
+
+  @override
+  String get dayMapTakePhoto => 'Take photo';
+
+  @override
+  String get dayMapStopDetails => 'Stop details';
+
+  @override
+  String tripTrashWhen(String kind, int days, String date) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'ago': '$days days ago',
+      'other': 'on $date',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashLoadFailed(String error) {
+    return 'Couldn\'t load the deleted items: $error';
+  }
+
+  @override
+  String get tripTrashEmpty =>
+      'Nothing deleted in the last 30 days.\nDeleted days and stops wait here for 30 days.';
+
+  @override
+  String get tripTrashIntroEditor =>
+      'Deleted days and stops stay here for 30 days. Restore puts them back where they were, with their schedule.';
+
+  @override
+  String get tripTrashIntroViewer =>
+      'Deleted days and stops stay here for 30 days. People who can edit the trip can restore them.';
+
+  @override
+  String get tripTrashRestoredDay => 'Restored the day.';
+
+  @override
+  String tripTrashRestored(String name) {
+    return 'Restored $name.';
+  }
+
+  @override
+  String tripTrashRestoreFailed(String error) {
+    return 'Couldn\'t restore it: $error';
+  }
+
+  @override
+  String tripTrashDeletedBy(int left, String who, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$who deleted it $when · $left days left',
+      one: '$who deleted it $when · 1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashDayTitle(String title) {
+    return 'Day: $title';
+  }
+
+  @override
+  String get tripTrashTripsTitle => 'Recently deleted trips';
+
+  @override
+  String tripTrashTripsLoadFailed(String error) {
+    return 'Couldn\'t load the deleted trips: $error';
+  }
+
+  @override
+  String get tripTrashTripsEmpty => 'No trips deleted in the last 30 days.';
+
+  @override
+  String get tripTrashTripsIntro =>
+      'A deleted trip stays here for 30 days. Restoring a shared trip brings it back for everyone in it.';
+
+  @override
+  String tripTrashRestoredTrip(String title) {
+    return 'Restored “$title”.';
+  }
+
+  @override
+  String get tripTrashOpen => 'Open';
+
+  @override
+  String tripTrashTripRestoreFailed(String error) {
+    return 'Couldn\'t restore the trip: $error';
+  }
+
+  @override
+  String tripTrashTripDeleted(int left, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: 'Deleted $when · $left days left',
+      one: 'Deleted $when · 1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripTrashTripDeletedShared(int left, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: 'Deleted $when · $left days left · Shared',
+      one: 'Deleted $when · 1 day left · Shared',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripActivityToday => 'Today';
+
+  @override
+  String get tripActivityYesterday => 'Yesterday';
+
+  @override
+  String get tripActivityTitle => 'What changed';
+
+  @override
+  String tripActivityLoadFailed(String error) {
+    return 'Couldn\'t load the changes: $error';
+  }
+
+  @override
+  String get tripActivityEmpty =>
+      'No changes in the last 30 days.\nWhen someone in the trip adds, moves or deletes something, it shows here.';
+
+  @override
+  String tripActivityNotSent(String time) {
+    return '$time · Not sent yet';
+  }
+
+  @override
+  String get tripActivityTooltipNew => 'What changed (new)';
+
+  @override
+  String get tripActivityUnreadLabel => 'Changed since you last looked';
+
+  @override
+  String get stopFactGettingThere => 'Getting there';
+
+  @override
+  String get stopFactAbout => 'About';
+
+  @override
+  String get stopFactHours => 'Hours';
+
+  @override
+  String get stopFactContact => 'Contact';
+
+  @override
+  String get stopFactLinks => 'Links';
+
+  @override
+  String get stopSignInToEdit => 'Please sign in to edit a shared trip.';
+
+  @override
+  String get stopPlaceNotInLibrary =>
+      'This place is no longer in your library.';
+
+  @override
+  String stopChangeFailed(String error) {
+    return 'Couldn\'t change the stop: $error';
+  }
+
+  @override
+  String get stopSavedToLibrary => 'Saved to your library.';
+
+  @override
+  String stopSaveToLibraryFailed(String error) {
+    return 'Couldn\'t save it to your library: $error';
+  }
+
+  @override
+  String stopSavedAllToLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count places to your library.',
+      one: 'Saved 1 place to your library.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stopSaveAllToLibraryFailed(String error) {
+    return 'Couldn\'t save them to your library: $error';
+  }
+
+  @override
+  String get stopNameRequired => 'Give the stop a name.';
+
+  @override
+  String get stopSaved => 'Saved.';
+
+  @override
+  String get stopGone => 'This stop is no longer in the trip.';
+
+  @override
+  String get stopTripUnavailable => 'This trip is not available.';
+
+  @override
+  String get stopNotOnDay => 'Not on a day yet';
+
+  @override
+  String get stopEditing => 'Editing';
+
+  @override
+  String get stopMenuUploadViaDrive => 'Upload photo via Google Drive';
+
+  @override
+  String get stopMenuAddFrameLink => 'Add frame link';
+
+  @override
+  String get stopMenuAddLocalFrame => 'Add local frame';
+
+  @override
+  String get stopAddToDay => 'Add to a day';
+
+  @override
+  String get stopMoveToAnotherDay => 'Move to another day';
+
+  @override
+  String get stopBackToBacklog => 'Back to the backlog';
+
+  @override
+  String get stopTakeOutOfGroup => 'Take out of the group';
+
+  @override
+  String get stopRemoveFromTrip => 'Remove from the trip';
+
+  @override
+  String get stopNoMapsApp => 'Couldn\'t open a maps app.';
+
+  @override
+  String get stopInThePlan => 'In the plan';
+
+  @override
+  String get stopTripNote => 'Trip note';
+
+  @override
+  String get stopTripNoteHint =>
+      'A note for everyone in the trip: where to meet, who has the tickets';
+
+  @override
+  String get stopAboutThisSpot => 'About this spot';
+
+  @override
+  String get stopFactsFooter =>
+      'This trip has its own copy of the facts. Edits change it for everyone in the trip, not your library.';
+
+  @override
+  String get stopVisitAlreadyToday => 'Today is on record already.';
+
+  @override
+  String get stopVisitAddedToday => 'Added a visit for today.';
+
+  @override
+  String get stopMyNote => 'My note';
+
+  @override
+  String get stopMyNoteHint =>
+      'Notes only you can see, in every trip: angles, gear, what to try next time';
+
+  @override
+  String stopSourceCopied(String source) {
+    return '$source · copied into this trip';
+  }
+
+  @override
+  String get stopFrameNotOnPhone =>
+      'This frame isn\'t on this phone yet. Try again when you\'re online.';
+
+  @override
+  String get stopSignInToChange =>
+      'Please sign in to make changes to a shared trip.';
+
+  @override
+  String stopAddedLocalFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count frames (saved on this phone only).',
+      one: 'Added 1 frame (saved on this phone only).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stopUploadingFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uploading $count frames to Google Drive in the background.',
+      one: 'Uploading 1 frame to Google Drive in the background.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopAddedFrameLink => 'Added image link to this stop.';
+
+  @override
+  String get stopAnimeFrame => 'Anime frame';
+
+  @override
+  String get stopFloatFrame => 'Float frame';
+
+  @override
+  String get stopRemoveFromStop => 'Remove from stop';
+
+  @override
+  String get stopRemovedFrame => 'Removed frame from stop.';
+
+  @override
+  String get stopMarkedVisited => 'Marked visited for the trip.';
+
+  @override
+  String get stopUnmarkedVisited => 'No longer marked visited.';
+
+  @override
+  String get stopMarkedVisitedAndAdded =>
+      'Marked visited for the trip, and added to your visits.';
+
+  @override
+  String get stopRenameTitle => 'Rename this stop';
+
+  @override
+  String stopRenamed(String name) {
+    return 'Renamed to $name. Your library keeps its own name.';
+  }
+
+  @override
+  String stopTookOutOfGroup(String name, String group) {
+    return 'Took $name out of $group.';
+  }
+
+  @override
+  String stopMovedToBacklog(String name) {
+    return 'Moved $name to the backlog.';
+  }
+
+  @override
+  String stopRemoveTitle(String name) {
+    return 'Remove “$name”?';
+  }
+
+  @override
+  String get stopRemoveBody =>
+      'It goes for everyone in the trip. Your library is not changed.';
+
+  @override
+  String stopRemoveBodyOnDay(String day) {
+    return 'It goes for everyone in the trip, and comes off $day. Your library is not changed.';
+  }
+
+  @override
+  String stopRemoved(String name) {
+    return 'Removed $name.';
+  }
+
+  @override
+  String stopAddedToDay(String name, String day) {
+    return 'Added $name to $day.';
+  }
+
+  @override
+  String stopMovedToDay(String name, String day) {
+    return 'Moved $name to $day.';
+  }
+
+  @override
+  String get stopLabel => 'Label';
+
+  @override
+  String get stopPlan => 'Plan';
+
+  @override
+  String get stopBacklogHint => 'Not on a day yet. It waits in the backlog.';
+
+  @override
+  String stopMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get stopFixed => 'fixed';
+
+  @override
+  String get stopVisitedFooter =>
+      'Marking it visited shows for everyone in the trip, and also adds a visit to your own history.';
+
+  @override
+  String get stopFirstOfDay => 'First stop of the day';
+
+  @override
+  String stopAfter(String name) {
+    return 'After $name';
+  }
+
+  @override
+  String stopAfterWithTravel(String name, int minutes) {
+    return 'After $name · $minutes min on the way';
+  }
+
+  @override
+  String get stopVisited => 'Visited';
+
+  @override
+  String get stopMarkVisited => 'Mark visited';
+
+  @override
+  String get stopTime => 'Time';
+
+  @override
+  String get stopAddTime => 'Add time (optional)';
+
+  @override
+  String get stopStarts => 'Starts';
+
+  @override
+  String get stopChangeTime => 'Change time';
+
+  @override
+  String get stopSetTime => 'Set a time';
+
+  @override
+  String get stopStay => 'Stay';
+
+  @override
+  String get stopShorter => '5 minutes shorter';
+
+  @override
+  String get stopLonger => '5 minutes longer';
+
+  @override
+  String get stopTravelOn => 'Travel on';
+
+  @override
+  String get stopLessTravel => '5 minutes less travel';
+
+  @override
+  String get stopMoreTravel => '5 minutes more travel';
+
+  @override
+  String stopConflict(String time) {
+    return 'Starts before the stop before it is done ($time).';
+  }
+
+  @override
+  String get stopNotInLibrary => 'Not in your library';
+
+  @override
+  String get stopNotInLibraryBody =>
+      'Save this spot to your library for a note, visits and photos of your own, in every trip. The trip keeps its own copy either way.';
+
+  @override
+  String stopSaveAll(int count) {
+    return 'Save all $count';
+  }
+
+  @override
+  String get stopSaveToMyLibrary => 'Save to my library';
+
+  @override
+  String get stopInLibrary => 'In your library';
+
+  @override
+  String get stopInLibraryBody =>
+      'Your note, visits and photos belong to your place, so they follow you to every trip.';
+
+  @override
+  String get stopOpenMyPlace => 'Open my place';
+
+  @override
+  String get newSpotLinkNoLocation =>
+      'That link has no location in it. Share the place from Google Maps and paste that link.';
+
+  @override
+  String newSpotNothingFound(String query) {
+    return 'Nothing found for “$query”. Try the name in Japanese, or paste a Google Maps link.';
+  }
+
+  @override
+  String get newSpotSearchCredit =>
+      'Search by Nominatim · data © OpenStreetMap contributors';
+
+  @override
+  String get newSpotSearchFailed =>
+      'Couldn\'t search right now. Check the connection and try again.';
+
+  @override
+  String get newSpotMovedPin => 'Moved the pin.';
+
+  @override
+  String newSpotDuplicateTitle(String name) {
+    return '“$name” is already in your library';
+  }
+
+  @override
+  String newSpotDuplicateOpen(int meters) {
+    return 'It is $meters m from this pin. Open it instead of adding a second one?';
+  }
+
+  @override
+  String newSpotDuplicateUse(int meters) {
+    return 'It is $meters m from this pin. Add it to the trip instead of a new spot?';
+  }
+
+  @override
+  String get newSpotAddNew => 'Add a new one';
+
+  @override
+  String get newSpotOpenIt => 'Open it';
+
+  @override
+  String get newSpotUseIt => 'Use it';
+
+  @override
+  String newSpotAddedFromLibrary(String name) {
+    return 'Added $name from your library.';
+  }
+
+  @override
+  String get newSpotLocationOff => 'Location is turned off on this device.';
+
+  @override
+  String get newSpotAllowLocation =>
+      'Allow location access to use your position.';
+
+  @override
+  String get newSpotNoFix =>
+      'Couldn\'t find your position. Try again in the open.';
+
+  @override
+  String newSpotLocateFailed(String error) {
+    return 'Couldn\'t find your position: $error';
+  }
+
+  @override
+  String get newSpotPlaceNameRequired => 'Give the place a name.';
+
+  @override
+  String get newSpotSpotNameRequired => 'Give the spot a name.';
+
+  @override
+  String newSpotAdded(String name) {
+    return 'Added $name.';
+  }
+
+  @override
+  String newSpotAddFailed(String error) {
+    return 'Couldn\'t add the spot: $error';
+  }
+
+  @override
+  String newSpotSavedToLibrary(String name) {
+    return 'Saved $name to your library.';
+  }
+
+  @override
+  String newSpotSaveFailed(String error) {
+    return 'Couldn\'t save the place: $error';
+  }
+
+  @override
+  String get newSpotTitleMove => 'Move the pin';
+
+  @override
+  String get newSpotTitleSpot => 'New spot';
+
+  @override
+  String get newSpotTitlePlace => 'New place';
+
+  @override
+  String get newSpotSearchHint => 'Search a place, or paste a Google Maps link';
+
+  @override
+  String get newSpotUseMyLocation => 'Use my location';
+
+  @override
+  String newSpotPinAt(String lat, String lng) {
+    return 'Move the map so the pin sits on the spot. Pin at $lat, $lng';
+  }
+
+  @override
+  String get newSpotName => 'Name';
+
+  @override
+  String get newSpotAddressOptional => 'Address (optional)';
+
+  @override
+  String get newSpotNotesOptional => 'Notes (optional)';
+
+  @override
+  String get newSpotSaveLocation => 'Save location';
+
+  @override
+  String get newSpotAddToTrip => 'Add to trip';
+
+  @override
+  String get newSpotSaveToLibrary => 'Save to library';
+
+  @override
+  String libraryPickerAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count stops.',
+      one: 'Added 1 stop.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryPickerAddFailed(String error) {
+    return 'Couldn\'t add the stops: $error';
+  }
+
+  @override
+  String get libraryPickerTitle => 'Add from library';
+
+  @override
+  String libraryPickerLoadFailed(String error) {
+    return 'Couldn\'t load your library: $error';
+  }
+
+  @override
+  String get libraryPickerEmpty =>
+      'Your library is empty. Places you save show up here, so you can add them to any trip. For now, add a new spot from the map instead.';
+
+  @override
+  String libraryPickerSearchHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Search $count places',
+      one: 'Search 1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryPickerAlreadyAgain =>
+      'Already in this trip, added again as a second stop';
+
+  @override
+  String get libraryPickerAlready => 'Already in this trip';
+
+  @override
+  String get libraryPickerSavedPlace => 'Saved place';
+
+  @override
+  String get libraryPickerAddTo => 'Add to:';
+
+  @override
+  String get libraryPickerBacklog => 'Backlog';
+
+  @override
+  String get libraryPickerPick => 'Pick places to add';
+
+  @override
+  String libraryPickerAddStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count stops',
+      one: 'Add 1 stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackErrorListMissing =>
+      'This frame pack is damaged: its frame list is missing.';
+
+  @override
+  String get framesPackErrorListUnreadable =>
+      'This frame pack is damaged: its frame list is unreadable.';
+
+  @override
+  String get framesPackErrorTripGone => 'This trip is no longer available.';
+
+  @override
+  String get framesPackErrorNotAPack =>
+      'This file isn\'t a trip frames pack from this app.';
+
+  @override
+  String get framesPackErrorNewerVersion =>
+      'This frame pack is from a newer version of the app. Update the app, then try again.';
+
+  @override
+  String get framesPackErrorInvalid =>
+      'This file isn\'t a valid trip frames pack.';
+
+  @override
+  String get framesPackNotOnWebTitle => 'Not available on Web';
+
+  @override
+  String get framesPackShareNotOnWeb =>
+      'Sharing offline frame pack files requires the mobile or desktop app. Use Google Drive sync instead.';
+
+  @override
+  String get framesPackImportNotOnWeb =>
+      'Importing offline frame pack files requires the mobile or desktop app.';
+
+  @override
+  String get framesPackCantPrepare => 'Can\'t prepare frames pack';
+
+  @override
+  String get framesPackCantRead => 'Can\'t read this frame pack';
+
+  @override
+  String get framesPackNoLocalTitle => 'No local-only frames';
+
+  @override
+  String framesPackAllLinked(String trip) {
+    return 'Every frame in \"$trip\" already has an image link or is not on this device.';
+  }
+
+  @override
+  String get framesPackShareLocal => 'Share local frames';
+
+  @override
+  String framesPackShareBody(String frames, String stops, String size) {
+    return '$frames across $stops, about $size.\n\nOnly frames stored on this device without an image link are included. Send the file to your trip members so they can import them.';
+  }
+
+  @override
+  String framesPackFrames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frames',
+      one: '1 frame',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String framesPackStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackExportShare => 'Export & share';
+
+  @override
+  String get framesPackPacking => 'Packing frames';
+
+  @override
+  String get framesPackExportFailed => 'Couldn\'t export frames';
+
+  @override
+  String get framesPackImportTitle => 'Import local frames?';
+
+  @override
+  String framesPackImportFrom(String trip, String frames, String stops) {
+    return 'From \"$trip\": $frames for $stops.';
+  }
+
+  @override
+  String framesPackImportFromDated(
+    String date,
+    String trip,
+    String frames,
+    String stops,
+  ) {
+    return 'Exported on $date from \"$trip\": $frames for $stops.';
+  }
+
+  @override
+  String framesPackImportOtherTrip(String trip) {
+    return 'Note: this pack was exported from a different trip; only matching spots in \"$trip\" will be updated.';
+  }
+
+  @override
+  String get framesPackImportKeeps =>
+      'Existing frames stay untouched and duplicates are skipped.';
+
+  @override
+  String get framesPackImport => 'Import';
+
+  @override
+  String framesPackImporting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importing $count frames in the background.',
+      one: 'Importing 1 frame in the background.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCannotSyncTitle => 'Cannot sync to trip';
+
+  @override
+  String get framesPackCannotSync =>
+      'Only owners and editors of a shared trip can sync frames via Google Drive.';
+
+  @override
+  String get framesPackSignInTitle => 'Sign in required';
+
+  @override
+  String get framesPackSignInToSync =>
+      'Please sign in with Google before syncing frames through Google Drive.';
+
+  @override
+  String framesPackAlreadyUploading(String trip) {
+    return 'Already uploading the frames of \"$trip\".';
+  }
+
+  @override
+  String get framesPackAllSyncedTitle => 'All frames synced';
+
+  @override
+  String get framesPackSyncTitle => 'Sync via my Google Drive';
+
+  @override
+  String framesPackRelinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count frames\' Drive links no longer work, so they are uploaded again.',
+      one: '1 frame\'s Drive link no longer works, so it is uploaded again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String framesPackSyncBody(int count, String trip, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count local frames in \"$trip\" will be shared with trip members. A small frame (up to 800 px) that is the same image as an Anitabi scene already on this phone uses that Anitabi link. The rest are uploaded to a folder for this trip in \"$folder\" in your own Google Drive, shared as \"anyone with the link can view\" so trip members can load them.',
+      one:
+          '1 local frame in \"$trip\" will be shared with trip members. A small frame (up to 800 px) that is the same image as an Anitabi scene already on this phone uses that Anitabi link. The rest are uploaded to a folder for this trip in \"$folder\" in your own Google Drive, shared as \"anyone with the link can view\" so trip members can load them.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackLinkPrivacy =>
+      'Anyone holding a link can view that image (or, with the folder\'s link, the trip\'s folder). Trip Planner uses the drive.file permission and only accesses files it creates.';
+
+  @override
+  String get framesPackLinkPrivacyShort =>
+      'Anyone holding a link can view that image (or, with the folder\'s link, the trip\'s folder). Trip Planner uses drive.file and only accesses files it creates.';
+
+  @override
+  String get framesPackDriveRemovalHint =>
+      'The files stay in your Google Drive until you remove them: in the trip\'s Members tab (Remove my frames from Google Drive) or in Settings. Deleting, unsharing or leaving the trip removes them too.';
+
+  @override
+  String get framesPackSyncBackground =>
+      'The upload runs in the background: you can keep using the app, switch apps or turn the screen off.';
+
+  @override
+  String get framesPackUploadQuality => 'Upload quality';
+
+  @override
+  String get framesPackUploadSync => 'Upload & sync';
+
+  @override
+  String get framesPackDriveConnectFailed =>
+      'Couldn\'t connect to Google Drive';
+
+  @override
+  String framesPackUploading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uploading $count frames to Google Drive in the background.',
+      one: 'Uploading 1 frame to Google Drive in the background.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCheckingLinks => 'Checking shared links';
+
+  @override
+  String framesPackCheckedLinks(int done, int total) {
+    return 'Checked $done of $total Drive links. Frames whose file is gone from Drive will be uploaded again.';
+  }
+
+  @override
+  String framesPackAlreadyDownloading(String trip) {
+    return 'Already downloading the frames of \"$trip\".';
+  }
+
+  @override
+  String framesPackAllOnPhone(String trip) {
+    return 'Every frame in \"$trip\" is already on this phone.';
+  }
+
+  @override
+  String framesPackDownloading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Downloading $count frames in the background.',
+      one: 'Downloading 1 frame in the background.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesPackCannotUploadTitle => 'Cannot upload to trip';
+
+  @override
+  String get framesPackCannotUpload =>
+      'Only owners and editors of a shared trip can upload frames via Google Drive.';
+
+  @override
+  String get framesPackSignInToUpload =>
+      'Please sign in with Google before uploading frames to Google Drive.';
+
+  @override
+  String get framesPackUploadTitle => 'Upload via my Google Drive';
+
+  @override
+  String framesPackUploadBody(String folder) {
+    return 'Selected photos will be uploaded to a folder for this trip in \"$folder\" in your own Google Drive, shared as \"anyone with the link can view\" so trip members can see them.';
+  }
+
+  @override
+  String get framesPackChoosePhotos => 'Choose photos';
+
+  @override
+  String tripMembersLoadFailed(String error) {
+    return 'Couldn\'t load who\'s in this trip: $error';
+  }
+
+  @override
+  String get tripMembersSignedOut =>
+      'You\'re signed out. Sign in to sync this trip, see who\'s in it, or leave it.';
+
+  @override
+  String get tripMembersPlanTogether => 'Plan this trip together';
+
+  @override
+  String get tripMembersPlanTogetherBody =>
+      'Invite friends with a link, a QR code or a 6-letter code. You choose whether they can edit or only view.';
+
+  @override
+  String get tripMembersInvitePeople => 'Invite people';
+
+  @override
+  String get tripMembersSharedWithTrip => 'Shared with the trip';
+
+  @override
+  String get tripMembersSharedDaysStops => 'Days and stops';
+
+  @override
+  String get tripMembersSharedTimes => 'Times and travel';
+
+  @override
+  String get tripMembersSharedTripNotes => 'Trip notes';
+
+  @override
+  String get tripMembersSharedSpotFacts => 'Spot facts';
+
+  @override
+  String get tripMembersOnlyYou => 'Only you';
+
+  @override
+  String get tripMembersPrivateLibrary => 'Your library';
+
+  @override
+  String get tripMembersPrivateNotes => 'My notes';
+
+  @override
+  String get tripMembersPrivatePhotos => 'Photos, visits & gallery frames';
+
+  @override
+  String tripMembersPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersInvite => 'Invite';
+
+  @override
+  String get tripMembersStopSharing => 'Stop sharing';
+
+  @override
+  String get tripMembersLeaveTrip => 'Leave trip';
+
+  @override
+  String get tripMembersLeaveNote =>
+      'You keep your own copy of the trip, as it is when you leave. It just stops syncing.';
+
+  @override
+  String tripMembersStopSharingTitle(String trip) {
+    return 'Stop sharing $trip?';
+  }
+
+  @override
+  String get tripMembersFailStopSharing => 'Couldn\'t stop sharing';
+
+  @override
+  String get tripMembersGalleryFrames => 'Custom gallery frames';
+
+  @override
+  String get tripMembersGalleryFramesEditor =>
+      'Gallery frames stay on each phone to avoid Firebase Storage egress fees. Sync them through your own Google Drive, or share a compact frames file offline.';
+
+  @override
+  String get tripMembersGalleryFramesViewer =>
+      'Gallery frames stay on each phone. Import a frames file shared by another trip member, or share your own local frames offline.';
+
+  @override
+  String tripMembersFramesNotOnDrive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frames on this phone aren\'t on Google Drive yet.',
+      one: '1 frame on this phone isn\'t on Google Drive yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersRemoveFromDrive => 'Remove my frames from Google Drive';
+
+  @override
+  String tripMembersDownloadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Download $count frames for offline',
+      one: 'Download 1 frame for offline',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersDownloadFrames => 'Download frames for offline';
+
+  @override
+  String get tripMembersImportFrames => 'Import local frames';
+
+  @override
+  String tripMembersLeaveTitle(String trip) {
+    return 'Leave $trip?';
+  }
+
+  @override
+  String get tripMembersLeaveBody =>
+      'You keep your own copy of the trip, as it is when you leave. It just stops syncing. To join again, you need a new invite.';
+
+  @override
+  String get tripMembersLeave => 'Leave';
+
+  @override
+  String get tripMembersFailLeave => 'Couldn\'t leave the trip';
+
+  @override
+  String tripMembersLeft(String trip) {
+    return 'You left $trip. Your copy is still here.';
+  }
+
+  @override
+  String get tripMembersNobodyJoined =>
+      'Nobody else has joined, so it just becomes private again.';
+
+  @override
+  String tripMembersNameList(String names, String last) {
+    return '$names and $last';
+  }
+
+  @override
+  String get tripMembersNameSeparator => ', ';
+
+  @override
+  String tripMembersKeepCopyThen(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$who keep their own copy of the trip, as it is then. It just stops syncing.',
+      one:
+          '$who keeps their own copy of the trip, as it is then. It just stops syncing.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripMembersKeepCopyNow(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$who keep their own copy of the trip, as it is now. It just stops syncing.',
+      one:
+          '$who keeps their own copy of the trip, as it is now. It just stops syncing.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripMembersRoleOwner => 'Owner';
+
+  @override
+  String get tripMembersRoleEditor => 'Can edit';
+
+  @override
+  String get tripMembersRoleViewer => 'Can view';
+
+  @override
+  String get tripMembersYou => 'You';
+
+  @override
+  String tripMembersChangeRole(String name) {
+    return 'Change what $name can do';
+  }
+
+  @override
+  String get tripMembersMakeViewOnly => 'Make view only';
+
+  @override
+  String get tripMembersAllowEditing => 'Allow editing';
+
+  @override
+  String get tripMembersMakeOwner => 'Make owner';
+
+  @override
+  String get tripMembersRemoveFromTrip => 'Remove from trip';
+
+  @override
+  String tripMembersFailChangeRole(String name) {
+    return 'Couldn\'t change what $name can do';
+  }
+
+  @override
+  String tripMembersMakeOwnerTitle(String name) {
+    return 'Make $name the owner?';
+  }
+
+  @override
+  String tripMembersMakeOwnerBody(String name) {
+    return '$name can then invite people, change what the others can do, and stop sharing. You stay in the trip and can still edit it.';
+  }
+
+  @override
+  String tripMembersFailMakeOwner(String name) {
+    return 'Couldn\'t make $name the owner';
+  }
+
+  @override
+  String tripMembersRemoveTitle(String name) {
+    return 'Remove $name from the trip?';
+  }
+
+  @override
+  String tripMembersRemoveBody(String name) {
+    return '$name keeps a copy of the trip as it is now, but it stops syncing.';
+  }
+
+  @override
+  String tripMembersFailRemove(String name) {
+    return 'Couldn\'t remove $name';
+  }
+
+  @override
+  String get tripMembersInvitesLoadFailed => 'Couldn\'t load your invites.';
+
+  @override
+  String get tripMembersInvites => 'Invites';
+
+  @override
+  String tripMembersInviteUntil(String role, String date) {
+    return '$role · until $date';
+  }
+
+  @override
+  String get tripMembersFailStopInvite => 'Couldn\'t stop the invite';
+
+  @override
+  String get tripMembersStopInvite => 'Stop';
+
+  @override
+  String tripMembersErrorOffline(String failed) {
+    return '$failed. You seem to be offline, and it needs a connection.';
+  }
+
+  @override
+  String tripMembersErrorTimeout(String failed) {
+    return '$failed. The server didn\'t answer, so check your connection and try again.';
+  }
+
+  @override
+  String tripMembersErrorDenied(String failed) {
+    return '$failed. Your account isn\'t allowed to do that in this trip.';
+  }
+
+  @override
+  String tripMembersErrorOther(String failed, String error) {
+    return '$failed: $error';
+  }
+
+  @override
+  String plannerStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerBackupDay => 'Backup day';
+
+  @override
+  String plannerBackupTitled(String title) {
+    return 'Backup · $title';
+  }
+
+  @override
+  String get plannerBackup => 'Backup';
+
+  @override
+  String plannerFreeDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'After $count free days',
+      one: 'After 1 free day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerNothingPlannedYet => 'Nothing planned yet';
+
+  @override
+  String get plannerAddFromBacklog => 'Add from backlog';
+
+  @override
+  String get plannerRemoveDay => 'Remove this day';
+
+  @override
+  String get plannerAddStopsToDay => 'Add stops to this day';
+
+  @override
+  String get plannerAddStopsHint =>
+      'Add places now — dates and times are optional.';
+
+  @override
+  String get plannerNothingPlannedForDay => 'Nothing planned for this day yet.';
+
+  @override
+  String get plannerPinnedDate => 'Pinned date';
+
+  @override
+  String get plannerPinDay => 'Pin this day to a date';
+
+  @override
+  String get plannerDayOptions => 'Day options';
+
+  @override
+  String get plannerNameDay => 'Name this day';
+
+  @override
+  String get plannerRenameDay => 'Rename this day';
+
+  @override
+  String get plannerMoveToBackup => 'Move to backup days';
+
+  @override
+  String get plannerAddToTripAsLast => 'Add to the trip as its last day';
+
+  @override
+  String get plannerRemoveDayMoveFirst =>
+      'Remove this day (move its stops first)';
+
+  @override
+  String get plannerMarkNotVisited => 'Mark as not visited';
+
+  @override
+  String get plannerMarkVisited => 'Mark as visited';
+
+  @override
+  String plannerGroupSummary(int count, int visited) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+    );
+    return '$_temp0 · $visited visited';
+  }
+
+  @override
+  String get plannerHideGroupStops => 'Hide its stops';
+
+  @override
+  String get plannerShowGroupStops => 'Show its stops';
+
+  @override
+  String plannerMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get plannerMovedStopToBacklogUnnamed =>
+      'Moved the stop to the backlog.';
+
+  @override
+  String plannerMovedToBacklog(String name) {
+    return 'Moved $name to the backlog.';
+  }
+
+  @override
+  String plannerMovedGroupToBacklog(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Moved $group ($count stops) to the backlog.',
+      one: 'Moved $group (1 stop) to the backlog.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerRemoveDayNotEmpty =>
+      'Move this day\'s stops first, or put them back in the backlog.';
+
+  @override
+  String plannerRemovedDay(String day) {
+    return 'Removed $day.';
+  }
+
+  @override
+  String plannerLoadFailed(String error) {
+    return 'Couldn\'t load the plan: $error';
+  }
+
+  @override
+  String get plannerTripDeleted => 'This trip was deleted.';
+
+  @override
+  String plannerSwappedDays(String first, String second) {
+    return 'Swapped $first and $second.';
+  }
+
+  @override
+  String get plannerBackupDayAdded => 'Added the backup day to the trip.';
+
+  @override
+  String plannerMovedDayToBackup(String day) {
+    return 'Moved $day to the backup days.';
+  }
+
+  @override
+  String plannerNameDayTitle(String day) {
+    return 'Name $day';
+  }
+
+  @override
+  String plannerRenameDayTitle(String day) {
+    return 'Rename $day';
+  }
+
+  @override
+  String get plannerDayNameHint =>
+      'For example \"Uji\" or \"Rainy day\". Leave it empty to take the name off.';
+
+  @override
+  String get plannerAddDayShort => '+ Day';
+
+  @override
+  String get plannerBacklog => 'Backlog';
+
+  @override
+  String get plannerPreviousDay => 'Previous day';
+
+  @override
+  String get plannerNextDay => 'Next day';
+
+  @override
+  String get plannerDropToBacklog => 'Drop here to move it to the backlog';
+
+  @override
+  String plannerAddDayN(int n) {
+    return 'Add Day $n';
+  }
+
+  @override
+  String get plannerNewDayNoDate =>
+      'It gets a date once the trip has a start date.';
+
+  @override
+  String plannerNewDayDate(String date) {
+    return 'It would be $date.';
+  }
+
+  @override
+  String get plannerAddBackupDay => 'Add a backup day';
+
+  @override
+  String get plannerDropForNewDay =>
+      'Or drop a stop here to start a new day with it.';
+
+  @override
+  String get plannerAllPlanned => 'All planned';
+
+  @override
+  String plannerNotPlannedCount(int count) {
+    return '$count not planned';
+  }
+
+  @override
+  String get plannerBacklogEditHint => 'Hold a stop and drag it onto a day.';
+
+  @override
+  String get plannerBacklogHint =>
+      'Stops in this trip that are not on a day yet.';
+
+  @override
+  String get plannerGridEditHint =>
+      'Hold a day and drop it on another to swap them. The dates stay with their places. Pinned days stay where they are.';
+
+  @override
+  String get plannerDropToAddToTrip => 'Drop to add it to the trip';
+
+  @override
+  String get plannerBackupDays => 'Backup days';
+
+  @override
+  String get plannerNoBackupDays => 'No backup days.';
+
+  @override
+  String get plannerDropToMakeBackup => 'Drop to make it a backup day';
+
+  @override
+  String get plannerPinnedDayStays =>
+      'Pinned days stay in place. Unpin it in the day view to move it.';
+
+  @override
+  String get plannerNothingPlanned => 'Nothing planned';
+
+  @override
+  String plannerMoreLines(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get plannerNotOnDay => 'Not on a day yet';
+
+  @override
+  String plannerStopNumber(int n) {
+    return 'Stop #$n';
+  }
+
+  @override
+  String plannerTimeRangeFixed(String range) {
+    return '$range (fixed time)';
+  }
+
+  @override
+  String get plannerOwnSpot => 'Your own spot';
+
+  @override
+  String plannerSpotFrom(String source) {
+    return 'From $source';
+  }
+
+  @override
+  String get plannerFactWhen => 'When';
+
+  @override
+  String get plannerFactGroup => 'Group';
+
+  @override
+  String plannerTookOutOfGroup(String name, String group) {
+    return 'Took $name out of $group.';
+  }
+
+  @override
+  String get plannerTakeOutOfGroup => 'Take out of the group';
+
+  @override
+  String get plannerFactTime => 'Time';
+
+  @override
+  String get plannerAddTime => 'Add time (optional)';
+
+  @override
+  String get plannerFactStarts => 'Starts';
+
+  @override
+  String get plannerStartFixed => 'fixed';
+
+  @override
+  String get plannerStartOfDay => 'start of the day';
+
+  @override
+  String get plannerStartAfterPrevious => 'after the stop before';
+
+  @override
+  String get plannerChangeTime => 'Change';
+
+  @override
+  String get plannerSetTime => 'Set a time';
+
+  @override
+  String get plannerClearFixedTime => 'Clear the fixed time';
+
+  @override
+  String plannerStartsTooEarly(String time) {
+    return 'Starts before the stop before it is done ($time).';
+  }
+
+  @override
+  String get plannerFactStay => 'Stay';
+
+  @override
+  String get plannerStayShorter => '5 minutes shorter';
+
+  @override
+  String get plannerStayLonger => '5 minutes longer';
+
+  @override
+  String get plannerFactTravel => 'Travel on';
+
+  @override
+  String get plannerTravelLess => '5 minutes less travel';
+
+  @override
+  String get plannerTravelMore => '5 minutes more travel';
+
+  @override
+  String plannerTravelToNext(int minutes) {
+    return '$minutes min to the next stop';
+  }
+
+  @override
+  String get plannerFactTripNote => 'Trip note';
+
+  @override
+  String get plannerFactAddress => 'Address';
+
+  @override
+  String get plannerFactAbout => 'About';
+
+  @override
+  String get plannerFactGettingThere => 'Getting there';
+
+  @override
+  String get plannerFactHours => 'Hours';
+
+  @override
+  String get plannerOpenStopPage => 'Open stop page';
+
+  @override
+  String get plannerMoveToBacklog => 'Move to backlog';
+
+  @override
+  String get plannerRemoveFromTrip => 'Remove from the trip';
+
+  @override
+  String get plannerMovesWithGroup =>
+      'It moves with its group. Take it out of the group to move it on its own.';
+
+  @override
+  String get plannerAddToDay => 'Add to a day';
+
+  @override
+  String get plannerMoveToAnotherDay => 'Move to another day';
+
+  @override
+  String plannerMovedToDay(String name, String day) {
+    return 'Moved $name to $day.';
+  }
+
+  @override
+  String plannerRemoveStopTitle(String name) {
+    return 'Remove “$name”?';
+  }
+
+  @override
+  String get plannerRemoveStopBody =>
+      'It goes for everyone in the trip. Your library is not changed.';
+
+  @override
+  String plannerRemoveStopBodyOnDay(String day) {
+    return 'It goes for everyone in the trip, and comes off $day. Your library is not changed.';
+  }
+
+  @override
+  String plannerRemovedStop(String name) {
+    return 'Removed $name.';
+  }
+
+  @override
+  String get plannerStartTime => 'Start time';
+
+  @override
+  String plannerPinPickBetween(String from, String to) {
+    return 'Pick a date between $from and $to.';
+  }
+
+  @override
+  String plannerPinPickFrom(String date) {
+    return 'Pick a date on $date or later.';
+  }
+
+  @override
+  String plannerPinPickUntil(String date) {
+    return 'Pick a date on $date or earlier.';
+  }
+
+  @override
+  String get plannerPinPickAny => 'Pick a date on any date.';
+
+  @override
+  String plannerPinNextPinned(String day, String date) {
+    return '$day is pinned to $date, and the days in between need dates of their own.';
+  }
+
+  @override
+  String plannerPinPickerHelp(String day) {
+    return 'Pin $day to';
+  }
+
+  @override
+  String plannerDayPinned(String day, String date) {
+    return '$day is pinned to $date.';
+  }
+
+  @override
+  String plannerChangePinTitle(String day) {
+    return 'Change the date of $day';
+  }
+
+  @override
+  String plannerPinTitle(String day) {
+    return 'Pin $day to a date';
+  }
+
+  @override
+  String get plannerPinExplain =>
+      'A pinned day keeps its date and stays in place, for events and reservations. The days after it continue from that date.';
+
+  @override
+  String get plannerPinRangeEmpty => 'This day can\'t be pinned right now.';
+
+  @override
+  String plannerDayUnpinned(String day) {
+    return '$day is no longer pinned.';
+  }
+
+  @override
+  String get plannerUnpin => 'Unpin';
+
+  @override
+  String get plannerPickDate => 'Pick a date';
+
+  @override
+  String plannerAddToDayTitle(String day) {
+    return 'Add to $day';
+  }
+
+  @override
+  String get plannerBacklogEmpty =>
+      'Every stop in this trip is on a day. Add places from your library or pick a new spot on the map.';
+
+  @override
+  String get plannerErrorNegativeStay => 'A stay can\'t be negative.';
+
+  @override
+  String get plannerErrorNegativeTime => 'A time can\'t be negative.';
+
+  @override
+  String get plannerErrorNegativeTravel => 'Travel time can\'t be negative.';
+
+  @override
+  String get plannerErrorPinnedDay =>
+      'Pinned days stay in place. Unpin the day first.';
 }

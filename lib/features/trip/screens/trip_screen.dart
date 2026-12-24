@@ -80,10 +80,10 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
     final tripAsync = ref.watch(tripDetailProvider(widget.tripId));
     return tripAsync.when(
       loading: () => Scaffold(appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/trips')), body: const Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/trips')), body: Center(child: Text("Couldn't load this trip: $e"))),
+      error: (e, _) => Scaffold(appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/trips')), body: Center(child: Text(context.l10n.tripPlanLoadFailed('$e')))),
       data: (trip) {
         if (trip == null || trip.deletedAt != null) {
-          return Scaffold(appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/trips')), body: const Center(child: Text('This trip was deleted.')));
+          return Scaffold(appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/trips')), body: Center(child: Text(context.l10n.tripPlanDeleted)));
         }
         return _scaffold(context, trip);
       },
@@ -92,37 +92,36 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
 
   Widget _scaffold(BuildContext context, Trip trip) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final blocks = ref.watch(tripResolvedBlockDatesProvider(trip.id));
     final dated = blocks.where((b) => !b.isBackup && b.date != null).toList();
     final dayCount = blocks.where((b) => !b.isBackup).length;
     final subtitle = dated.isNotEmpty
-        ? tripDateLine(firstDate: dated.first.date, lastDate: dated.last.date)
-        : switch (dayCount) {
-            0 => '',
-            1 => '1 day',
-            final n => '$n days',
-          };
+        ? tripDateLine(firstDate: dated.first.date, lastDate: dated.last.date, l10n: l10n, locale: context.dateLocale)
+        : dayCount == 0
+            ? ''
+            : l10n.tripPlanDayCount(dayCount);
     final tab = TripTab.values[_tabs.index];
     final role = ref.watch(myTripRoleProvider(trip.id));
     final subline = [
       if (subtitle.isNotEmpty) subtitle,
-      if (role == TripMemberRole.viewer) 'View only',
+      if (role == TripMemberRole.viewer) l10n.tripPlanViewOnly,
     ].join(' · ');
     final canEdit = ref.watch(canEditTripProvider(trip.id));
     final shared = trip.sharing == 'group';
     final hasAccess = !shared || role != null;
     final menu = [
-      if (canEdit) const PopupMenuItem(value: 'edit', child: Text('Edit trip')),
+      if (canEdit) PopupMenuItem(value: 'edit', child: Text(l10n.tripPlanEditTrip)),
       if (hasAccess) ...[
-        const PopupMenuItem(value: 'export_gpx', child: Text('Export route (GPX)')),
-        const PopupMenuItem(value: 'export_geojson', child: Text('Export route (GeoJSON)')),
+        PopupMenuItem(value: 'export_gpx', child: Text(l10n.tripPlanExportGpx)),
+        PopupMenuItem(value: 'export_geojson', child: Text(l10n.tripPlanExportGeoJson)),
         // A developer tool for making the example routes (web/routes/).
         if (kDebugMode) const PopupMenuItem(value: 'export_example', child: Text('Export as example route (dev)')),
       ],
-      if (hasAccess) const PopupMenuItem(value: 'trash', child: Text('Recently deleted')),
-      if (role == TripMemberRole.owner) const PopupMenuItem(value: 'delete', child: Text('Delete trip')),
+      if (hasAccess) PopupMenuItem(value: 'trash', child: Text(l10n.tripPlanRecentlyDeleted)),
+      if (role == TripMemberRole.owner) PopupMenuItem(value: 'delete', child: Text(l10n.tripPlanDeleteTrip)),
       if (shared && role != null && role != TripMemberRole.owner)
-        const PopupMenuItem(value: 'leave', child: Text('Leave trip')),
+        PopupMenuItem(value: 'leave', child: Text(l10n.tripPlanLeaveTrip)),
     ];
 
     return Scaffold(
@@ -156,13 +155,13 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
           ),
           if (shared && hasAccess) TripActivityButton(tripId: trip.id),
           IconButton(
-            tooltip: 'Pilgrimage map',
+            tooltip: l10n.tripPlanPilgrimageMap,
             icon: const Icon(Icons.map_outlined),
             onPressed: () => context.push('/trips/${trip.id}/map'),
           ),
           if (role == TripMemberRole.owner || role == TripMemberRole.editor)
             IconButton(
-              tooltip: 'Invite people',
+              tooltip: l10n.tripPlanInvitePeople,
               icon: const Icon(Icons.person_add_alt_1_outlined),
               onPressed: () => showInviteSheet(context, trip),
             ),
@@ -234,15 +233,13 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete “${trip.title}”?'),
+        title: Text(context.l10n.tripPlanDeleteTitle(trip.title)),
         content: Text(
-          trip.sharing == 'group'
-              ? 'Its days, stops and schedule go too, for everyone in it. For 30 days you can restore it from My Trips → Recently deleted.'
-              : 'Its days, stops and schedule go too. For 30 days you can restore it from My Trips → Recently deleted.',
+          trip.sharing == 'group' ? context.l10n.tripPlanDeleteBodyShared : context.l10n.tripPlanDeleteBody,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.commonDelete)),
         ],
       ),
     );
@@ -257,17 +254,18 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
           context.go('/trips');
         }
       case Failure(:final error):
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Couldn't delete the trip: $error")));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.tripPlanDeleteFailed(error))));
     }
   }
 
   /// Saves the trip as an example route file, to put in `web/routes/`.
   Future<void> _exportExample(BuildContext context, Trip trip) async {
     final messenger = ScaffoldMessenger.of(context);
+    final loading = context.l10n.tripPlanStillLoading;
     final share = ref.read(shareRouteFileProvider);
     final view = ref.read(plannerViewProvider(trip.id)).valueOrNull;
     if (view == null) {
-      messenger.showSnackBar(const SnackBar(content: Text('Trip details are still loading.')));
+      messenger.showSnackBar(SnackBar(content: Text(loading)));
       return;
     }
     final db = ref.read(databaseProvider);
@@ -301,7 +299,7 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
     final view = ref.read(plannerViewProvider(trip.id)).valueOrNull;
     if (view == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Trip details are still loading.')),
+        SnackBar(content: Text(context.l10n.tripPlanStillLoading)),
       );
       return;
     }
@@ -313,7 +311,7 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
 
     if (result.stopCount == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('None of the stops in this trip have coordinates to export.')),
+        SnackBar(content: Text(context.l10n.tripPlanExportNoCoordinates)),
       );
       return;
     }
@@ -321,20 +319,19 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
     try {
       await ref.read(shareRouteFileProvider)(result);
       if (!context.mounted) return;
-      final skippedMsg = result.skippedCount > 0
-          ? ' (${result.skippedCount} without coordinates skipped)'
-          : '';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Exported ${result.stopCount} ${result.stopCount == 1 ? 'stop' : 'stops'}$skippedMsg.',
+            result.skippedCount > 0
+                ? context.l10n.tripPlanExportedSkipped(result.stopCount, result.skippedCount)
+                : context.l10n.tripPlanExported(result.stopCount),
           ),
         ),
       );
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Couldn't export route: $e")),
+        SnackBar(content: Text(context.l10n.tripPlanExportFailed('$e'))),
       );
     }
   }
