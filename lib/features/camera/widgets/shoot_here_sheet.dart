@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/services/locate.dart';
 import '../../library/models/frames.dart';
 import '../../library/widgets/place_page_parts.dart';
@@ -215,6 +216,7 @@ class _ShootHereSheetState extends ConsumerState<ShootHereSheet> with SingleTick
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final query = _query;
     if (query != null) {
       // Once per fix: one place with at most one frame goes to the camera by
@@ -238,14 +240,14 @@ class _ShootHereSheetState extends ConsumerState<ShootHereSheet> with SingleTick
               padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Shoot here',
-                      style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
+                      l10n.shootHereTitle,
+                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Find where I am again',
+                    tooltip: l10n.shootHereRefreshTooltip,
                     onPressed: _locating ? null : _locate,
                     icon: const Icon(Icons.my_location),
                     color: Colors.white,
@@ -254,14 +256,14 @@ class _ShootHereSheetState extends ConsumerState<ShootHereSheet> with SingleTick
                 ],
               ),
             ),
-            _nearby(query),
+            _nearby(context, query),
             const Divider(color: Colors.white12, height: 24),
             if (widget.plainCameraOnly)
-              _other(Icons.photo_camera, 'Shoot without a place', ShootHereOther.noReference)
+              _other(Icons.photo_camera, l10n.shootHereWithoutPlace, ShootHereOther.noReference)
             else ...[
-              _other(Icons.bookmarks_outlined, "Another place's frames", ShootHereOther.anotherPlace),
-              _other(Icons.photo_library, 'A reference from the gallery', ShootHereOther.gallery),
-              _other(Icons.photo_camera, 'No reference', ShootHereOther.noReference),
+              _other(Icons.bookmarks_outlined, l10n.shootHereAnotherPlace, ShootHereOther.anotherPlace),
+              _other(Icons.photo_library, l10n.shootHereFromGallery, ShootHereOther.gallery),
+              _other(Icons.photo_camera, l10n.shootHereNoReference, ShootHereOther.noReference),
             ],
             const SizedBox(height: 8),
           ],
@@ -281,43 +283,42 @@ class _ShootHereSheetState extends ConsumerState<ShootHereSheet> with SingleTick
     );
   }
 
-  Widget _nearby(NearbyPlacesQuery? query) {
+  Widget _nearby(BuildContext context, NearbyPlacesQuery? query) {
+    final l10n = context.l10n;
     final found = _found;
-    if (_locating || found == null) return _status('Finding where you are…', busy: true);
+    if (_locating || found == null) return _status(l10n.shootHereLocating, busy: true);
     final position = found.position;
-    if (position == null || query == null) return _problem(found.problem ?? LocateProblem.noFix);
+    if (position == null || query == null) return _problem(l10n, found.problem ?? LocateProblem.noFix);
 
     final rough = position.accuracy > _roughAccuracy
-        ? ' Your location is rough (±${position.accuracy.round()} m), so some may be missing.'
-        : '';
+        ? l10n.shootHereRoughAccuracy(position.accuracy.round())
+        : null;
+    String withRough(String msg) => rough == null ? msg : l10n.shootHereWithRoughAccuracy(msg, rough);
     final radius = '${shootHereRadius.round()} m';
     return ref
         .watch(shootHereProvider(query))
         .when(
-          loading: () => _status('Looking for places nearby…', busy: true),
-          error: (e, _) => _status("Couldn't look up the places nearby: $e"),
+          loading: () => _status(l10n.shootHereLookingNearby, busy: true),
+          error: (e, _) => _status(l10n.shootHereLoadFailed(e.toString())),
           data: (s) {
             if (s.first.isEmpty && s.others.isEmpty) {
               return _status(
-                s.tripDay
-                    ? 'Nothing from your trip or library is within $radius.$rough'
-                    : 'None of your saved places is within $radius.$rough',
+                withRough(
+                  s.tripDay ? l10n.shootHereNothingOnTrip(radius) : l10n.shootHereNothingSaved(radius),
+                ),
               );
             }
             final single = _single;
             final String heading;
             if (single != null) {
-              heading = 'Opening the camera for ${single.name}…';
+              heading = l10n.shootHereOpeningCamera(single.name);
             } else if (s.first.isEmpty) {
-              heading = "None of today's stops is within $radius.$rough";
+              heading = withRough(l10n.shootHereNoneTodayStops(radius));
             } else {
               final n = s.first.length;
-              heading = switch ((s.tripDay, n)) {
-                (true, 1) => "One of today's stops is within $radius.$rough",
-                (true, _) => "$n of today's stops are within $radius, nearest first.$rough",
-                (false, 1) => 'One place within $radius.$rough',
-                (false, _) => '$n places within $radius, nearest first.$rough',
-              };
+              heading = withRough(
+                s.tripDay ? l10n.shootHereTodayStopsCount(n, radius) : l10n.shootHerePlacesCount(n, radius),
+              );
             }
             final othersOpen = _othersOpen ?? s.first.isEmpty;
             return Column(
@@ -337,19 +338,19 @@ class _ShootHereSheetState extends ConsumerState<ShootHereSheet> with SingleTick
                     child: TextButton(
                       key: const Key('shootHereStop'),
                       onPressed: _stopCountdown,
-                      child: const Text('Not this place'),
+                      child: Text(l10n.shootHereNotThisPlace),
                     ),
                   ),
                 ] else
                   const SizedBox(height: 8),
-                if (s.first.isNotEmpty) _row('shootHereFirst', s.first, tripDay: s.tripDay),
+                if (s.first.isNotEmpty) _row(l10n, 'shootHereFirst', s.first, tripDay: s.tripDay),
                 if (s.others.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   ListTile(
                     key: const Key('shootHereOthers'),
                     dense: true,
                     title: Text(
-                      'Other places nearby (${s.others.length})',
+                      l10n.shootHereOtherPlacesNearby(s.others.length),
                       style: const TextStyle(color: Colors.white),
                     ),
                     trailing: Icon(othersOpen ? Icons.expand_less : Icons.expand_more, color: Colors.white),
@@ -358,7 +359,7 @@ class _ShootHereSheetState extends ConsumerState<ShootHereSheet> with SingleTick
                       setState(() => _othersOpen = !othersOpen);
                     },
                   ),
-                  if (othersOpen) _row('shootHereOtherFrames', s.others, tripDay: s.tripDay),
+                  if (othersOpen) _row(l10n, 'shootHereOtherFrames', s.others, tripDay: s.tripDay),
                 ],
               ],
             );
@@ -368,7 +369,7 @@ class _ShootHereSheetState extends ConsumerState<ShootHereSheet> with SingleTick
 
   /// A row of frames, one card per frame (or one without a frame) for each
   /// place.
-  Widget _row(String key, List<NearbyShootingPlace> places, {required bool tripDay}) {
+  Widget _row(AppLocalizations l10n, String key, List<NearbyShootingPlace> places, {required bool tripDay}) {
     final cards = [
       for (final place in places)
         for (final frame in _framesOrNone(place))
@@ -376,7 +377,7 @@ class _ShootHereSheetState extends ConsumerState<ShootHereSheet> with SingleTick
             key: Key('shootHere:${place.placeKey}:${frame?.id ?? '-'}'),
             place: place,
             frame: frame,
-            where: _where(place, tripDay: tripDay),
+            where: _where(l10n, place, tripDay: tripDay),
             onTap: () => _pick(place, frame),
           ),
     ];
@@ -400,11 +401,11 @@ class _ShootHereSheetState extends ConsumerState<ShootHereSheet> with SingleTick
 
   /// Where a place stands in the trip, for its card: the day of another
   /// stop, or that it's from the library.
-  static String? _where(NearbyShootingPlace place, {required bool tripDay}) {
+  static String? _where(AppLocalizations l10n, NearbyShootingPlace place, {required bool tripDay}) {
     if (!tripDay || place.isTargetDayStop) return null;
-    if (place.todayStop == null) return 'Library';
+    if (place.todayStop == null) return l10n.navLibrary;
     final day = place.dayNumber;
-    return day == null ? 'In the trip' : 'Day $day';
+    return day == null ? l10n.shootHereInTrip : l10n.shootHereDayNumber(day);
   }
 
   Widget _status(String text, {bool busy = false}) {
@@ -424,29 +425,28 @@ class _ShootHereSheetState extends ConsumerState<ShootHereSheet> with SingleTick
 
   /// Why the places around can't be found, with what to do about it. The
   /// ways to shoot without a place stay below.
-  Widget _problem(LocateProblem problem) {
+  Widget _problem(AppLocalizations l10n, LocateProblem problem) {
     final (text, action, onPressed) = switch (problem) {
       LocateProblem.serviceOff => (
-        "Location is turned off, so the places around you can't be found. You can still shoot below.",
-        'Open settings',
+        l10n.shootHereLocationOff,
+        l10n.cameraOpenSettings,
         () async {
           await Geolocator.openLocationSettings();
         },
       ),
       LocateProblem.denied => (
-        'Allow location access to see the places around you. You can still shoot below.',
-        'Allow',
+        l10n.shootHereLocationDenied,
+        l10n.shootHereAllow,
         _locate,
       ),
       LocateProblem.deniedForever => (
-        "Location access is off for Trip Planner. Turn it on in the app's settings to see the places around you. "
-            'You can still shoot below.',
-        'Open settings',
+        l10n.shootHereLocationDeniedForever,
+        l10n.cameraOpenSettings,
         () async {
           await Geolocator.openAppSettings();
         },
       ),
-      LocateProblem.noFix => ("Couldn't find where you are. Try again in the open.", 'Try again', _locate),
+      LocateProblem.noFix => (l10n.shootHereNoFix, l10n.cameraTryAgain, _locate),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -478,7 +478,7 @@ class _FrameCard extends StatelessWidget {
     final details = [
       ?where,
       '${place.distanceMeters.round()} m',
-      frame == null ? 'No frame yet' : frameCaption(frame),
+      frame == null ? context.l10n.shootHereNoFrameYet : frameCaption(frame),
     ].nonNulls.join(' · ');
     return SizedBox(
       width: width,

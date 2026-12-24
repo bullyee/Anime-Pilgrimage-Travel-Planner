@@ -2983,5 +2983,505 @@
   "joinTripPermPrivate": "Your library, notes and photos stay private.",
   "joinTripJoinButton": "Join trip",
   "joinTripNotNow": "Not now",
-  "joinTripClipboardEmpty": "There's no invite link or code on the clipboard."
+  "joinTripClipboardEmpty": "There's no invite link or code on the clipboard.",
+  "photosToEditTitle": "Photos to edit",
+  "photosToEditIntro": "Kept on the spot as they were shot. Edit them here, or keep them as they are.",
+  "photosToEditSelectedCount": "{count} selected",
+  "@photosToEditSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosToEditKeepAction": "{count, plural, =1{Keep as it is} other{Keep as they are}}",
+  "@photosToEditKeepAction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosToEditKeepOneTooltip": "Keep as it is",
+  "photosToEditKeptSnackbar": "{count, plural, =1{Kept as it is.} other{Kept {count} photos as they are.}}",
+  "@photosToEditKeptSnackbar": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosToEditUndo": "Undo",
+  "photosToEditToday": "Today",
+  "photosToEditYesterday": "Yesterday",
+  "photosToEditFallbackTitle": "A photo",
+  "photosToEditWithFrame": "with its frame",
+  "photosToEditEmptyTitle": "Nothing to edit",
+  "photosToEditEmptyBody": "Photos you keep on the spot wait here until you edit them or keep them as they are.",
+  "shootHereTitle": "Shoot here",
+  "shootHereRefreshTooltip": "Find where I am again",
+  "shootHereWithoutPlace": "Shoot without a place",
+  "shootHereAnotherPlace": "Another place's frames",
+  "shootHereFromGallery": "A reference from the gallery",
+  "shootHereNoReference": "No reference",
+  "shootHereLocating": "Finding where you are…",
+  "shootHereLookingNearby": "Looking for places nearby…",
+  "shootHereLoadFailed": "Couldn't look up the places nearby: {error}",
+  "@shootHereLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shootHereRoughAccuracy": "Your location is rough (±{meters} m), so some may be missing.",
+  "@shootHereRoughAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "shootHereWithRoughAccuracy": "{message} {rough}",
+  "@shootHereWithRoughAccuracy": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "rough": {
+        "type": "String"
+      }
+    }
+  },
+  "shootHereNothingOnTrip": "Nothing from your trip or library is within {radius}.",
+  "@shootHereNothingOnTrip": {
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "shootHereNothingSaved": "None of your saved places is within {radius}.",
+  "@shootHereNothingSaved": {
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "shootHereOpeningCamera": "Opening the camera for {name}…",
+  "@shootHereOpeningCamera": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shootHereNoneTodayStops": "None of today's stops is within {radius}.",
+  "@shootHereNoneTodayStops": {
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "shootHereTodayStopsCount": "{count, plural, =1{One of today's stops is within {radius}.} other{{count} of today's stops are within {radius}, nearest first.}}",
+  "@shootHereTodayStopsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "shootHerePlacesCount": "{count, plural, =1{One place within {radius}.} other{{count} places within {radius}, nearest first.}}",
+  "@shootHerePlacesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "shootHereNotThisPlace": "Not this place",
+  "shootHereOtherPlacesNearby": "Other places nearby ({count})",
+  "@shootHereOtherPlacesNearby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shootHereInTrip": "In the trip",
+  "shootHereDayNumber": "Day {day}",
+  "@shootHereDayNumber": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "shootHereLocationOff": "Location is turned off, so the places around you can't be found. You can still shoot below.",
+  "shootHereLocationDenied": "Allow location access to see the places around you. You can still shoot below.",
+  "shootHereLocationDeniedForever": "Location access is off for Trip Planner. Turn it on in the app's settings to see the places around you. You can still shoot below.",
+  "shootHereNoFix": "Couldn't find where you are. Try again in the open.",
+  "shootHereAllow": "Allow",
+  "shootHereNoFrameYet": "No frame yet",
+  "cameraOpenSettings": "Open settings",
+  "cameraTryAgain": "Try again",
+  "captureFramesFromWhichPlace": "Frames from which place?",
+  "captureSavePhotoTo": "Save the photo to",
+  "captureSearchPlacesHint": "Search places, anime, tags",
+  "captureNoPlace": "No place",
+  "captureNoPlaceSubtitle": "Only save it to the phone's gallery",
+  "captureNewPlace": "New place",
+  "captureNewPlaceSubtitle": "Add it to your library, then save the photo there",
+  "captureLibraryEmpty": "Your library has no places yet.",
+  "captureNoPlaceMatch": "No place matches “{query}”.",
+  "@captureNoPlaceMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "capturePlacesOnTodaysTrip": "On today's trip",
+  "capturePlacesAll": "All places",
+  "captureFrameCount": "{count, plural, =1{1 frame} other{{count} frames}}",
+  "@captureFrameCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureNoFramesForPlace": "This place has no anime frames yet. Add some on its page.",
+  "captureWhichFrame": "Which frame?",
+  "captureAnimeFrameFallback": "Anime frame",
+  "captureFrameFileMissing": "That frame's file is missing from this phone.",
+  "cameraFloatShown": "The reference now floats over other apps. Switch to your camera and shoot. Double-tap it to shrink it to a dot; tap it for ✕ to close it.",
+  "cameraFloatFailed": "Could not show the reference.",
+  "cameraPickImageFailed": "Could not pick image: {error}",
+  "@cameraPickImageFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraFrameNotOnPhone": "This frame isn't on this phone yet. Try again when you're online.",
+  "cameraRefIntroCamera": "The reference floats over your camera in a small window you can drag and pinch. Tap it for opacity; double-tap it to shrink it to a dot.",
+  "cameraRefIntroFloat": "The reference floats over every app until you close it, so you can shoot as many photos as you like with your own camera app. Double-tap it to shrink it to a dot.",
+  "cameraRefThisPlaceFrames": "This place's anime frames",
+  "cameraRefAPlaceFrames": "A place's anime frames",
+  "cameraRefPickFromGallery": "Pick a reference from the gallery",
+  "cameraRefNoRefSubtitle": "Just open the camera; you can add one in the editor.",
+  "cameraOverlayTitleFloat": "Float the reference over other apps?",
+  "cameraOverlayTitleCamera": "Float the reference over the camera?",
+  "cameraOverlayBodyFloat": "Allow \"Display over other apps\" for Trip Planner, then try again.",
+  "cameraOverlayBodyCamera": "Allow \"Display over other apps\" for Trip Planner, then open the camera again.",
+  "cameraOverlayRestrictedNote": "If Android says the setting is restricted (\"App access denied\"): open App info, tap ⋮ at the top right, choose \"Allow restricted settings\", then come back and allow it. Android asks this of apps installed from a downloaded file.",
+  "cameraOverlayWithoutNote": "Without it you can still shoot — take as many shots as you like, then press Back to pick the ones to keep next to your reference.",
+  "cameraOverlayShootWithout": "Shoot without it",
+  "cameraOverlayAppInfo": "App info",
+  "cameraUnavailable": "Camera unavailable: {error}",
+  "@cameraUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shotPlanFallbackIt": "it",
+  "shotPlanFallbackThisPlace": "this place",
+  "shotPlanMarkedDone": "Marked {name} done.",
+  "@shotPlanMarkedDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shotPlanMarkedNotDone": "Marked {name} not done.",
+  "@shotPlanMarkedNotDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shotPlanAddedToDay": "Added {name} to Day {day}.",
+  "@shotPlanAddedToDay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "shotPlanAddedToDayDone": "Added {name} to Day {day}, done.",
+  "@shotPlanAddedToDayDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "shotPlanUpdateFailed": "Couldn't update {tripTitle}: {error}",
+  "@shotPlanUpdateFailed": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shotPlanProgress": "{total, plural, =1{{shot} of 1 frame} other{{shot} of {total} frames}}",
+  "@shotPlanProgress": {
+    "placeholders": {
+      "shot": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shotPlanPlannedForDay": "planned for Day {day}",
+  "@shotPlanPlannedForDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "shotPlanMarkDone": "Mark {name} done",
+  "@shotPlanMarkDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shotPlanAddToDay": "Add {name} to Day {day}",
+  "@shotPlanAddToDay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "shotPlanNotInTrip": "not in the trip yet",
+  "shotPlanNotOnDay": "not on a day yet",
+  "shotPlanMarkItDone": "Mark it done",
+  "shotSeriesPartialSave": "Saved {saved} of {total}. Try again.",
+  "@shotSeriesPartialSave": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shotSeriesPartialSaveError": "Saved {saved} of {total}: {error}. Try again.",
+  "@shotSeriesPartialSaveError": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shotSeriesFallbackPlace": "the place",
+  "shotSeriesSavedGallery": "{count, plural, =1{Saved the photo to the gallery.} other{Saved {count} photos to the gallery.}}",
+  "@shotSeriesSavedGallery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotSeriesSavedPlaceGalleryFailed": "{count, plural, =1{Saved the photo to {placeName}. Couldn't save to the gallery: {error}} other{Saved {count} photos to {placeName}. Couldn't save to the gallery: {error}}}",
+  "@shotSeriesSavedPlaceGalleryFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "placeName": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shotSeriesSavedPlace": "{count, plural, =1{Saved the photo to {placeName}.} other{Saved {count} photos to {placeName}.}}",
+  "@shotSeriesSavedPlace": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "placeName": {
+        "type": "String"
+      }
+    }
+  },
+  "shotSeriesSavedPlaceAndGallery": "{count, plural, =1{Saved the photo to {placeName} and the gallery.} other{Saved {count} photos to {placeName} and the gallery.}}",
+  "@shotSeriesSavedPlaceAndGallery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "placeName": {
+        "type": "String"
+      }
+    }
+  },
+  "shotSeriesDiscardTitle": "{count, plural, =1{Discard this shot?} other{Discard these {count} shots?}}",
+  "@shotSeriesDiscardTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotSeriesDiscardBody": "They are only kept here until you pick, so this deletes them.",
+  "shotSeriesDiscardButton": "Discard",
+  "shotSeriesFrameOf": "Frame {index} of {total}",
+  "@shotSeriesFrameOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shotSeriesFrameSingle": "Frame",
+  "shotSeriesTitleFallback": "Your shots",
+  "shotSeriesShotCount": "{count, plural, =1{1 shot} other{{count} shots}}",
+  "@shotSeriesShotCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotSeriesOpeningCamera": "Opening the camera…",
+  "shotSeriesReopeningCamera": "{countLabel} · camera reopening…",
+  "@shotSeriesReopeningCamera": {
+    "placeholders": {
+      "countLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "shotSeriesTapToKeep": "{countLabel} · tap the ones to keep",
+  "@shotSeriesTapToKeep": {
+    "placeholders": {
+      "countLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "shotSeriesShotOf": "Shot {index} of {total}",
+  "@shotSeriesShotOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shotSeriesTakeMore": "Take more",
+  "shotSeriesPickToKeep": "Pick to keep",
+  "shotSeriesKeepCount": "Keep {count}",
+  "@shotSeriesKeepCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotSeriesKept": "Kept",
+  "shotSeriesNotKept": "Not kept",
+  "cameraDesktopUnsupported": "Anime Camera is only supported on mobile and Web browsers.",
+  "cameraNotFound": "No camera found.",
+  "cameraError": "Camera error: {error}",
+  "@cameraError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraCaptureFailed": "Capture failed: {error}",
+  "@cameraCaptureFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraScreenCropFailed": "Screen crop failed, using original: {error}",
+  "@cameraScreenCropFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraFlashUnavailable": "Flash unavailable: {error}",
+  "@cameraFlashUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraZoomUnavailable": "Zoom unavailable: {error}",
+  "@cameraZoomUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraUseBrowserPicker": "Use browser camera / photo picker",
+  "cameraGoBack": "Go Back",
+  "cameraPickerFailed": "Could not open picker: {error}",
+  "@cameraPickerFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraRefLoadFailed": "Couldn't load reference frame",
+  "cameraFrameModeNative": "Native",
+  "cameraFrameModeFill": "Fill"
 }
