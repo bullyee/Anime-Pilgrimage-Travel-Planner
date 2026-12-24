@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/platform_media.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../camera/services/photo_edit_route.dart';
@@ -37,22 +38,24 @@ class PhotoScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final entry = ref.watch(photoEntryProvider(photoId));
     return Scaffold(
       appBar: AppBar(
-        title: Text(entry.valueOrNull?.place?.name ?? 'Photo', maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(entry.valueOrNull?.place?.name ?? l10n.photoTitleFallback, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: entry.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("Couldn't load the photo: $e")),
+        error: (e, _) => Center(child: Text(l10n.photoLoadFailed('$e'))),
         data: (entry) => entry == null
-            ? const Center(child: Text('This photo was deleted.'))
+            ? Center(child: Text(l10n.photoDeleted))
             : _body(context, ref, entry),
       ),
     );
   }
 
   Widget _body(BuildContext context, WidgetRef ref, PhotoEntry entry) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final photo = entry.photo;
     final frame = entry.frame;
@@ -75,7 +78,7 @@ class PhotoScreen extends ConsumerWidget {
         );
 
     final shot = panel(
-      entry.isEdit ? 'Edited' : 'Your shot',
+      entry.isEdit ? l10n.photoPanelEdited : l10n.photoPanelYourShot,
       PlatformImage(
         photo.localPath,
         key: const Key('photoScreenShot'),
@@ -88,7 +91,7 @@ class PhotoScreen extends ConsumerWidget {
     final framePanel = frame == null
         ? null
         : panel(
-            'The frame',
+            l10n.photoPanelFrame,
             SizedBox.expand(
               key: const Key('photoScreenFrame'),
               child: FittedBox(fit: BoxFit.contain, child: SizedBox(width: 1280, height: 720, child: FrameImage(frame: frame, cacheWidth: 1280))),
@@ -99,8 +102,8 @@ class PhotoScreen extends ConsumerWidget {
     final details = [
       when,
       if (trip != null && trip.deletedAt == null) trip.title,
-      if (entry.hasEdit) 'edited',
-      if (photo.keepAsIs) 'kept as it is',
+      if (entry.hasEdit) l10n.photosSemanticEdited,
+      if (photo.keepAsIs) l10n.photoDetailKeptAsIs,
     ].join(' · ');
 
     return SafeArea(
@@ -136,7 +139,7 @@ class PhotoScreen extends ConsumerWidget {
                     child: OutlinedButton.icon(
                       onPressed: () => context.push('/library/places/${Uri.encodeComponent(photo.placeKey)}'),
                       icon: const Icon(Icons.place_outlined),
-                      label: const Text('Open the place'),
+                      label: Text(l10n.photoOpenPlace),
                     ),
                   ),
                 if (entry.place != null) const SizedBox(width: 12),
@@ -144,7 +147,7 @@ class PhotoScreen extends ConsumerWidget {
                   child: FilledButton.icon(
                     onPressed: () => _edit(context, ref, entry),
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Edit'),
+                    label: Text(l10n.photoEdit),
                   ),
                 ),
               ],

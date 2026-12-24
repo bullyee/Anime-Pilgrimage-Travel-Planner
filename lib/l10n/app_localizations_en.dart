@@ -3247,4 +3247,217 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get plannerErrorPinnedDay =>
       'Pinned days stay in place. Unpin the day first.';
+
+  @override
+  String get homeFloatFrameTooltip => 'Float a frame over any app';
+
+  @override
+  String homeLoadTripsFailed(String error) {
+    return 'Couldn\'t load your trips: $error';
+  }
+
+  @override
+  String homeLoadTripFailed(String error) {
+    return 'Couldn\'t load the trip: $error';
+  }
+
+  @override
+  String homeTodayHeader(String date) {
+    return 'TODAY · $date';
+  }
+
+  @override
+  String homeDayOfTotal(int day, int total) {
+    return 'Day $day of $total';
+  }
+
+  @override
+  String homeVisitedCount(int done, int total) {
+    return '$done of $total visited';
+  }
+
+  @override
+  String get homeNoDayToday => 'No day of this trip falls on today.';
+
+  @override
+  String homeNothingPlannedDay(int day) {
+    return 'Nothing planned for Day $day.';
+  }
+
+  @override
+  String get homeShootWithoutPlan => 'Shoot works without a plan too.';
+
+  @override
+  String get homeOpenPlan => 'Open the plan';
+
+  @override
+  String get homePlanThisDay => 'Plan this day';
+
+  @override
+  String get homeOpenMap => 'Open map';
+
+  @override
+  String get homeEveryStopDone => 'Every stop for today is done.';
+
+  @override
+  String homeStopDoneSnack(String name) {
+    return '$name done';
+  }
+
+  @override
+  String homeNextStopTag(int number) {
+    return '$number · NEXT';
+  }
+
+  @override
+  String get homeTakePhoto => 'Take photo';
+
+  @override
+  String get homeMarkDone => 'Mark done';
+
+  @override
+  String get homeNextTripNoDates => 'NEXT TRIP · NO DATES YET';
+
+  @override
+  String get homeRecentTripYesterday => 'RECENT TRIP · YESTERDAY';
+
+  @override
+  String homeRecentTripDaysAgo(int days) {
+    return 'RECENT TRIP · $days DAYS AGO';
+  }
+
+  @override
+  String get homeNextTripTomorrow => 'NEXT TRIP · TOMORROW';
+
+  @override
+  String homeNextTripInDays(int days) {
+    return 'NEXT TRIP · IN $days DAYS';
+  }
+
+  @override
+  String homeTripDayStopSummary(int days, int stops) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      stops,
+      locale: localeName,
+      other: '$stops stops',
+      one: '1 stop',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String homeSingleDay(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String homeDayRange(int start, int end) {
+    return 'Days $start–$end';
+  }
+
+  @override
+  String homeDaysNotPlanned(String days) {
+    return '$days not planned';
+  }
+
+  @override
+  String get homeViewTrip => 'View trip';
+
+  @override
+  String get homeContinuePlanning => 'Continue planning';
+
+  @override
+  String get homePlanPilgrimageTitle => 'Plan a pilgrimage';
+
+  @override
+  String get homePlanPilgrimageBody =>
+      'Save the places from an anime to your library, then lay them out day by day.';
+
+  @override
+  String get homePlanTripButton => 'Plan a trip';
+
+  @override
+  String get homeImportAnitabi => 'Import from Anitabi';
+
+  @override
+  String homePhotosToEditCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos to edit',
+      one: '1 photo to edit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homePhotosToEditSubtitle => 'Kept as shot on the spot';
+
+  @override
+  String get homeNearYouTitle => 'Near you';
+
+  @override
+  String get homeNearShowPlaces => 'Show library places near me';
+
+  @override
+  String get homeNearNoLocation => 'Couldn\'t find where you are.';
+
+  @override
+  String get homeNearTryAgain => 'Try again';
+
+  @override
+  String get homeNearEmpty => 'Nothing from your library within 3 km.';
+
+  @override
+  String get homeNearTakePhotoTooltip => 'Take photo here';
+
+  @override
+  String get photosDayToday => 'Today';
+
+  @override
+  String get photosDayYesterday => 'Yesterday';
+
+  @override
+  String get photosSemanticFallback => 'A photo';
+
+  @override
+  String get photosSemanticEdited => 'edited';
+
+  @override
+  String get photosSemanticToEdit => 'to edit';
+
+  @override
+  String get photoTitleFallback => 'Photo';
+
+  @override
+  String photoLoadFailed(String error) {
+    return 'Couldn\'t load the photo: $error';
+  }
+
+  @override
+  String get photoDeleted => 'This photo was deleted.';
+
+  @override
+  String get photoPanelEdited => 'Edited';
+
+  @override
+  String get photoPanelYourShot => 'Your shot';
+
+  @override
+  String get photoPanelFrame => 'The frame';
+
+  @override
+  String get photoDetailKeptAsIs => 'kept as it is';
+
+  @override
+  String get photoOpenPlace => 'Open the place';
+
+  @override
+  String get photoEdit => 'Edit';
 }

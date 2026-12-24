@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_planner/shared/map/app_map.dart';
 import 'package:trip_planner/core/database/database.dart';
+import 'package:trip_planner/core/l10n/l10n.dart';
 import 'package:trip_planner/core/utils/schedule_logic.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
 import 'package:trip_planner/features/camera/models/shooting_core_models.dart';
@@ -193,14 +194,16 @@ void main() {
         {required DateTime now,
         required List<TripSummary> trips,
         bool canEdit = true,
-        List<PhotoToEditItem> toEdit = const []}) async {
+        List<PhotoToEditItem> toEdit = const [],
+        List<LibraryEntry> library = const [],
+        Locale? locale}) async {
       final repo = _Trips();
       await tester.pumpWidget(ProviderScope(
         overrides: [
           homeClockProvider.overrideWithValue(() => now),
           mapTilesProvider.overrideWithValue(false),
           homeWhereProvider.overrideWith((ref) async => (allowed: false, at: null)),
-          libraryEntriesProvider.overrideWith((ref) => const AsyncData(<LibraryEntry>[])),
+          libraryEntriesProvider.overrideWith((ref) => AsyncData(library)),
           tripSummariesProvider.overrideWith((ref) => AsyncData(trips)),
           plannerViewProvider.overrideWith((ref, id) => AsyncData(view)),
           stopReferenceImagesProvider.overrideWith((ref, id) => Stream.value(const <NewReferenceImage>[])),
@@ -210,7 +213,12 @@ void main() {
           authStateChangesProvider.overrideWith((ref) => Stream.value(null)),
           photosToEditStreamProvider.overrideWith((ref) => Stream.value(toEdit)),
         ],
-        child: const MaterialApp(home: HomeScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: locale ?? const Locale('en'),
+          home: const HomeScreen(),
+        ),
       ));
       await tester.pumpAndSettle();
       return repo;
@@ -300,6 +308,61 @@ void main() {
       expect(find.text('Sign out'), findsNothing);
       // The account and the backup are in Settings.
       expect(find.byTooltip('Settings'), findsOneWidget);
+    });
+
+    testWidgets('renders localized strings in zh_Hant and ja', (tester) async {
+      PhotoToEditItem item(String id) => PhotoToEditItem(
+            photo: Photo(
+              id: id,
+              placeKey: 'uji',
+              kind: 'original',
+              localPath: '/$id.jpg',
+              isShared: false,
+              keepAsIs: false,
+              createdAt: DateTime(2026),
+            ),
+          );
+      final saved = [
+        LibraryEntry(place: _place('uji', 34.89, 135.80), labels: const [], tripIds: const {}),
+      ];
+      const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+
+      expect(describeDays([3, 7, 8], l10n: lookupAppLocalizations(zhHant)), '第 3 天, 第 7–8 天');
+      expect(describeDays([3, 7, 8], l10n: lookupAppLocalizations(const Locale('ja'))), '3日目, 7〜8日目');
+
+      await pump(
+        tester,
+        now: DateTime(2026, 11, 6),
+        trips: const [],
+        toEdit: [item('a'), item('b')],
+        library: saved,
+        locale: zhHant,
+      );
+      expect(find.text('規劃聖地巡禮'), findsOneWidget);
+      expect(find.text('建立行程'), findsOneWidget);
+      expect(find.text('從 Anitabi 匯入'), findsOneWidget);
+      expect(find.text('2 張相片待編輯'), findsOneWidget);
+      expect(find.text('附近景點'), findsOneWidget);
+      expect(find.text('顯示附近的景點庫地點'), findsOneWidget);
+      expect(find.byTooltip('設定'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      await pump(
+        tester,
+        now: DateTime(2026, 11, 6),
+        trips: const [],
+        toEdit: [item('a')],
+        library: saved,
+        locale: const Locale('ja'),
+      );
+      expect(find.text('聖地巡礼を計画しよう'), findsOneWidget);
+      expect(find.text('旅行を計画'), findsOneWidget);
+      expect(find.text('Anitabi からインポート'), findsOneWidget);
+      expect(find.text('未編集の写真 1 枚'), findsOneWidget);
+      expect(find.text('近くのスポット'), findsOneWidget);
+      expect(find.text('近くのライブラリのスポットを表示'), findsOneWidget);
+      expect(find.byTooltip('設定'), findsOneWidget);
     });
   });
 }
