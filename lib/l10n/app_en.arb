@@ -123,7 +123,7 @@
   "@placeTitleFallback": {
     "description": "Title of a trip's place page while its name is unknown."
   },
-  "placeGone": "This place is no longer in the trip.",
+  "placeGone": "This place is no longer in your library.",
   "placeSpotCount": "{count, plural, =1{1 spot} other{{count} spots}}",
   "@placeSpotCount": {
     "description": "How many spots (shot positions) a place has.",
@@ -3483,5 +3483,949 @@
   },
   "cameraRefLoadFailed": "Couldn't load reference frame",
   "cameraFrameModeNative": "Native",
-  "cameraFrameModeFill": "Fill"
+  "cameraFrameModeFill": "Fill",
+  "libraryKindAnime": "Anime",
+  "libraryKindTags": "Tags",
+  "libraryKindRegions": "Regions",
+  "libraryMoreTooltip": "More",
+  "libraryNone": "None",
+  "libraryPlaceCount": "{count, plural, =1{1 place} other{{count} places}}",
+  "@libraryPlaceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelRemoveSemantic": "Remove {name}",
+  "@labelRemoveSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelAddTitle": "Add a label",
+  "labelCreateNamed": "Create “{name}”",
+  "@labelCreateNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsTitle": "Labels",
+  "labelsAllInUse": "Every label is in use.",
+  "labelsDeletedUnused": "{count, plural, =1{Deleted 1 unused label.} other{Deleted {count} unused labels.}}",
+  "@labelsDeletedUnused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsDeleteUnusedMenu": "Delete unused labels",
+  "labelsNewButton": "New label",
+  "labelsNewAnimeTitle": "New anime label",
+  "labelsNewTagTitle": "New tag label",
+  "labelsNewRegionTitle": "New region label",
+  "labelsCreated": "Created “{name}”.",
+  "@labelsCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsLoadFailed": "Couldn't load the labels: {error}",
+  "@labelsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsEmptyAnime": "No anime yet. Add labels on a place, or create them here.",
+  "labelsEmptyTags": "No tags yet. Add labels on a place, or create them here.",
+  "labelsEmptyRegions": "No regions yet. Add labels on a place, or create them here.",
+  "labelsOptionsTooltip": "Label options",
+  "labelsMergeIntoMenu": "Merge into…",
+  "labelsRenameTitle": "Rename label",
+  "labelsRenameMerged": "“{name}” already existed, so the two were merged.",
+  "@labelsRenameMerged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsRenamed": "Renamed to “{name}”.",
+  "@labelsRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsMergeSheetTitle": "Merge “{name}” into…",
+  "@labelsMergeSheetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsMerged": "Merged “{source}” into “{target}”.",
+  "@labelsMerged": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsDeleteTitle": "Delete “{name}”?",
+  "@labelsDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsDeleteBodyUnused": "No place has this label.",
+  "labelsDeleteBodyUsed": "It comes off {placesText}. The places stay.",
+  "@labelsDeleteBodyUsed": {
+    "placeholders": {
+      "placesText": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsDeleted": "Deleted “{name}”.",
+  "@labelsDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryBulkAddSubtitle": "Places already in the trip are skipped. The rest wait in its backlog.",
+  "libraryBulkAdded": "Added {placesText} to {tripTitle}.",
+  "@libraryBulkAdded": {
+    "placeholders": {
+      "placesText": {
+        "type": "String"
+      },
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryBulkAddedSkipped": "Added {placesText} to {tripTitle} ({skipped} already there).",
+  "@libraryBulkAddedSkipped": {
+    "placeholders": {
+      "placesText": {
+        "type": "String"
+      },
+      "tripTitle": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryMergeTitle": "Merge {placesText}",
+  "@libraryMergeTitle": {
+    "placeholders": {
+      "placesText": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMergeBody": "For one spot saved more than once. Pick the one to keep: its name and facts stay. The others' labels, frames, photos and visits move to it, their notes are added to its note, and trips that used them switch to it.",
+  "libraryKeepButton": "Keep",
+  "libraryMergedPlaces": "Merged {placesText} into {name}.",
+  "@libraryMergedPlaces": {
+    "placeholders": {
+      "placesText": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryBulkRemoveTitle": "Remove {placesText} from your library?",
+  "@libraryBulkRemoveTitle": {
+    "placeholders": {
+      "placesText": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryBulkRemoveDeletedPart": "{count, plural, =1{One is deleted, with its notes and photos.} other{{count} are deleted, with their notes and photos.}}",
+  "@libraryBulkRemoveDeletedPart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryBulkRemoveHiddenPart": "{count, plural, =1{One is in trips, so it stays there and is only hidden here.} other{{count} are in trips, so they stay there and are only hidden here.}}",
+  "@libraryBulkRemoveHiddenPart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryRemoveButton": "Remove",
+  "libraryBulkRemovedDeleted": "Deleted {placesText}.",
+  "@libraryBulkRemovedDeleted": {
+    "placeholders": {
+      "placesText": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryBulkRemovedHidden": "{count, plural, =1{Hid {placesText} that is in trips.} other{Hid {placesText} that are in trips.}}",
+  "@libraryBulkRemovedHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "placesText": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryStopSelectingTooltip": "Stop selecting",
+  "librarySelectedCount": "{count} selected",
+  "@librarySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySelectAllTooltip": "Select all",
+  "libraryEditLabelsTooltip": "Edit labels",
+  "libraryMergePlacesTooltip": "Merge places",
+  "libraryRemoveFromLibrary": "Remove from library",
+  "libraryImportAnitabi": "Import from Anitabi",
+  "libraryShowAsList": "Show as a list",
+  "libraryShowOnMap": "Show on a map",
+  "libraryLoadFailed": "Couldn't load your library: {error}",
+  "@libraryLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySearchHint": "Search places and labels",
+  "libraryClearSearchTooltip": "Clear the search",
+  "libraryNoPlacesMatch": "No places match.",
+  "libraryNoSavedPlaces": "No saved places. Places that are only in trips are hidden.",
+  "libraryAddPlaceFab": "Add place",
+  "libraryBulkLabelsTitle": "Labels for {placesText}",
+  "@libraryBulkLabelsTitle": {
+    "placeholders": {
+      "placesText": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryBulkLabelAdded": "Added “{name}” to {placesText}.",
+  "@libraryBulkLabelAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "placesText": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryAddLabelToAll": "Add a label to all",
+  "libraryOnThesePlaces": "On these places",
+  "libraryOnCountOfTotal": "On {count} of {total}",
+  "@libraryOnCountOfTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryBulkLabelRemoved": "Took “{name}” off {placesText}.",
+  "@libraryBulkLabelRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "placesText": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryRemoveFromAll": "Remove from all",
+  "libraryOnlyInTripsCount": "Only in trips · {count}",
+  "@libraryOnlyInTripsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryClearLabels": "Clear labels",
+  "libraryLabelFilterHint": "Places with any of the picked labels are shown.",
+  "librarySearchShort": "Search",
+  "libraryShowPlaces": "Show places",
+  "libraryOnlyInTrips": "Only in trips",
+  "libraryInTripsBadge": "{count, plural, =1{In 1 trip} other{In {count} trips}}",
+  "@libraryInTripsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryOpenButton": "Open",
+  "libraryEmptyTitle": "Your library is empty",
+  "libraryEmptyBody": "Save the places you want to visit, and label them by anime, tag and region.",
+  "libraryEmptyAddPlace": "Add a place",
+  "libraryEmptyRestoreBackup": "Restore from a backup file",
+  "tripPickerLoadFailed": "Couldn't load your trips: {error}",
+  "@tripPickerLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tripPickerTitle": "Add to a trip",
+  "tripPickerDefaultSubtitle": "It waits in the trip's backlog until you plan it.",
+  "tripPickerEmpty": "You have no trips yet. Create one in My Trips.",
+  "tripPickerAlreadyInRepeat": "Already in this trip. Pick it to add a second stop.",
+  "tripPickerAlreadyIn": "Already in this trip",
+  "tripPickerStopCount": "{count, plural, =1{1 stop} other{{count} stops}}",
+  "@tripPickerStopCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWebUnavailableTitle": "Not available on Web",
+  "backupWebBackupBody": "Offline library backup files require the mobile or desktop app.",
+  "backupWebRestoreBody": "Restoring from a backup file requires the mobile or desktop app.",
+  "backupConfirmBody": "{contents}, about {size}.\n\nShared trips aren't in the file: they come back when you sign in on the new phone. Frames you added to them yourself are in it.",
+  "@backupConfirmBody": {
+    "placeholders": {
+      "contents": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupConfirmButton": "Back up",
+  "backupProgressTitle": "Backing up",
+  "backupFailedTitle": "Couldn't back up",
+  "backupCannotRestoreTitle": "Can't restore this file",
+  "backupRestoreConfirmTitle": "Restore from this backup?",
+  "backupRestoreConfirmBodyUndated": "It has {contents}.\n\nNothing on this phone is changed or removed: only what isn't here yet is added.",
+  "@backupRestoreConfirmBodyUndated": {
+    "placeholders": {
+      "contents": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreConfirmBodyDated": "Backed up on {date}: {contents}.\n\nNothing on this phone is changed or removed: only what isn't here yet is added.",
+  "@backupRestoreConfirmBodyDated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "contents": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreButton": "Restore",
+  "backupRestoringTitle": "Restoring",
+  "backupRestoreFailedTitle": "Couldn't restore",
+  "backupRestoredTitle": "Restored",
+  "backupCountPlaces": "{count, plural, =1{{formatted} place} other{{formatted} places}}",
+  "@backupCountPlaces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCountPrivateTrips": "{count, plural, =1{{formatted} private trip} other{{formatted} private trips}}",
+  "@backupCountPrivateTrips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCountPhotos": "{count, plural, =1{{formatted} photo} other{{formatted} photos}}",
+  "@backupCountPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCountFrames": "{count, plural, =1{{formatted} frame} other{{formatted} frames}}",
+  "@backupCountFrames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCountFiles": "{count, plural, =1{{formatted} file} other{{formatted} files}}",
+  "@backupCountFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "backupListSeparator": ", ",
+  "backupListLastSeparator": " and ",
+  "backupRestoreNothingNew": "Nothing new to add: this phone already had everything in the backup.",
+  "backupRestoreAdded": "Added {items}.",
+  "@backupRestoreAdded": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreAlreadyHere": "{count, plural, =1{One place or trip was already here and left as it was.} other{{formatted} places and trips were already here and left as they were.}}",
+  "@backupRestoreAlreadyHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreSharedNote": "Shared trips come back when you sign in.",
+  "backupUnder1Mb": "under 1 MB",
+  "backupOkButton": "OK",
+  "backupGettingReady": "Getting ready…",
+  "backupFileProgress": "{done} of {totalFiles}",
+  "@backupFileProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "totalFiles": {
+        "type": "String"
+      }
+    }
+  },
+  "compareSideYourPlace": "Your place",
+  "compareSideThisStop": "This stop",
+  "compareSideYourLibrary": "Your library",
+  "compareDirN": "N",
+  "compareDirNE": "NE",
+  "compareDirE": "E",
+  "compareDirSE": "SE",
+  "compareDirS": "S",
+  "compareDirSW": "SW",
+  "compareDirW": "W",
+  "compareDirNW": "NW",
+  "compareFieldName": "Name",
+  "compareFieldLocation": "Location",
+  "compareFieldDescription": "Description",
+  "compareFieldAddress": "Address",
+  "compareFieldOpeningHours": "Opening hours",
+  "compareFieldContact": "Contact",
+  "compareFieldGettingThere": "Getting there",
+  "compareFieldLinks": "Links",
+  "compareFieldSourceLink": "Source link",
+  "compareNounName": "name",
+  "compareNounDescription": "description",
+  "compareNounAddress": "address",
+  "compareNounOpeningHours": "opening hours",
+  "compareNounContact": "contact",
+  "compareNounAccessTips": "way to get there",
+  "compareNounLinks": "links",
+  "compareNounSourceUrl": "source link",
+  "compareHintPuts": "{other} puts this spot {where}",
+  "@compareHintPuts": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "compareHintMoved": "{other} moved this spot {where}",
+  "@compareHintMoved": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "compareHintWithOneMore": "{lead}, and a different {noun}",
+  "@compareHintWithOneMore": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      },
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "compareHintWithMore": "{lead}, and {count} more differences",
+  "@compareHintWithMore": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compareHintDifferentField": "{other} has a different {noun}",
+  "@compareHintDifferentField": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "compareHintDiffersIn": "{other} differs in {count} things",
+  "@compareHintDiffersIn": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compareHintHasChanges": "{other} has {count} changes to this spot",
+  "@compareHintHasChanges": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compareButton": "Compare",
+  "compareSheetTitleStopLibrary": "This stop and your library",
+  "compareSheetTitlePlaceAnitabi": "Your place and Anitabi",
+  "compareSheetViewerOnly": "You can only view this trip, so its stop stays as it is.",
+  "compareSheetExplainStopLibrary": "Use this copies your library's value into this stop. Keep mine stops showing the difference.",
+  "compareSheetExplainPlaceAnitabi": "Use this copies Anitabi's value into your place. Keep mine stops showing the difference.",
+  "compareNothing": "Nothing",
+  "compareLocationStopFromLibrary": "{other}: {where} of this stop",
+  "@compareLocationStopFromLibrary": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "compareLocationPlaceFromAnitabi": "{other}: {where} of your place",
+  "@compareLocationPlaceFromAnitabi": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "compareKeepMine": "Keep mine",
+  "compareUseThis": "Use this",
+  "anitabiFrameSemantic": "Frame of {name}",
+  "@anitabiFrameSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anitabiNoSpots": "Anitabi has no spots for this anime yet.",
+  "anitabiBlocked": "Anitabi is refusing this network for now. That usually clears within a day; trying again right away makes it last longer.",
+  "anitabiUnreachable": "Couldn't reach Anitabi. Check the connection and try again.",
+  "anitabiSaveToLibrary": "Save to the library",
+  "anitabiSaveToLibrarySubtitle": "{count} spots, labelled with the anime",
+  "@anitabiSaveToLibrarySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anitabiSaveAndAddToTrip": "Save, and add them to a trip",
+  "anitabiSaveAndAddSubtitle": "They wait in the trip's backlog until you plan them",
+  "anitabiTripPickerSubtitle": "Spots already in the trip are skipped.",
+  "anitabiSavingSpots": "Saving spots…",
+  "anitabiDownloadingFrames": "Downloading frames ({done}/{total})…",
+  "@anitabiDownloadingFrames": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "anitabiAddingToTrip": "Adding to {tripTitle}…",
+  "@anitabiAddingToTrip": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "anitabiImportedNew": "{count, plural, =1{Imported 1 new spot.} other{Imported {count} new spots.}}",
+  "@anitabiImportedNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anitabiAlreadyInLibrary": "{count} were already in your library.",
+  "@anitabiAlreadyInLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anitabiAddedToTripSummary": "Added {count} to {tripTitle}.",
+  "@anitabiAddedToTripSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "anitabiFramesDownloading": "{count, plural, =1{1 anime frame is downloading.} other{{count} anime frames are downloading.}}",
+  "@anitabiFramesDownloading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anitabiImportFailed": "Couldn't import the spots: {error}",
+  "@anitabiImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "anitabiSearchHint": "Anime title, e.g. 響け！ユーフォニアム",
+  "anitabiSearchIntro": "Find the anime, then pick which of its pilgrimage spots to save. Spots and frames come from Anitabi (anitabi.cn) under CC BY-NC-SA 4.0.",
+  "anitabiNoAnimeFound": "No anime found. Try the Japanese title.",
+  "anitabiLoadingSpots": "Loading the spots from Anitabi…",
+  "anitabiSpotCount": "{count, plural, =1{1 spot} other{{count} spots}}",
+  "@anitabiSpotCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anitabiWithoutLocation": "{count} without a location",
+  "@anitabiWithoutLocation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anitabiChipAll": "All {count}",
+  "@anitabiChipAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anitabiChipWithFrames": "With frames {count}",
+  "@anitabiChipWithFrames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anitabiInYourLibrary": "in your library",
+  "anitabiNoLocationLabel": "no location on Anitabi",
+  "anitabiImporting": "Importing…",
+  "anitabiImportButton": "{count, plural, =1{Import 1 spot} other{Import {count} spots}}",
+  "@anitabiImportButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeNameRequired": "Give the place a name.",
+  "placeSaved": "Saved.",
+  "placeEditingTitle": "Editing",
+  "placeAddAnimeFrames": "Add anime frames",
+  "placeUseAsCoverMenu": "Use this frame as the cover",
+  "placeSaveToLibrary": "Save to library",
+  "placeAddToTrip": "Add to trip",
+  "placeVisitAlreadyToday": "Today is on record already.",
+  "placeVisitAddedToday": "Added a visit for today.",
+  "placeAboutThisSpot": "About this spot",
+  "placeMyNote": "My note",
+  "placeMyNoteHint": "Notes only you can see, in every trip: angles, gear, what to try next time",
+  "placeFrameNotOnPhone": "This frame isn't on this phone yet. Try again when you're online.",
+  "placeAddedGalleryFrames": "{count, plural, =1{Added 1 frame (saved on this phone only — gallery frames do not auto-sync).} other{Added {count} frames (saved on this phone only — gallery frames do not auto-sync).}}",
+  "@placeAddedGalleryFrames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeAddedImageLink": "Added image link.",
+  "placeCoverUpdated": "This frame is now the cover.",
+  "placeSavedToLibrary": "Saved to your library.",
+  "placeDeleteTitle": "Delete “{name}”?",
+  "@placeDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeDeleteBody": "Its frames, notes and photos are deleted with it. Your labels stay.",
+  "placeDeleted": "Deleted {name}.",
+  "@placeDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeRemovedKeptInTrips": "Removed from your library. Its trips keep it.",
+  "placeDirectionsFailed": "Couldn't open a maps app.",
+  "placeAnitabiMissing": "Anitabi's data for this spot isn't on this phone any more.",
+  "placeUpdateFailed": "Couldn't change the place: {error}",
+  "@placeUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "placeAddAgainTitle": "Add “{name}” again?",
+  "@placeAddAgainTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeAddSecondStopAction": "Add a second stop",
+  "placeAddAgainMessage": "{tripTitle} already has it. A second stop gets its own plan, for example one visit at dusk and one at night. Name it so the two are easy to tell apart.",
+  "@placeAddAgainMessage": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "placeAddedToTrip": "Added to {tripTitle}. It waits in the backlog until you plan it.",
+  "@placeAddedToTrip": {
+    "placeholders": {
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "placeAnimeFrameFallback": "Anime frame",
+  "placeUseAsCover": "Use as cover",
+  "placeDeletedFrame": "Deleted the frame.",
+  "placeFactGettingThere": "Getting there",
+  "placeFactAbout": "About",
+  "placeFactHours": "Hours",
+  "placeFactContact": "Contact",
+  "placeFactLinks": "Links",
+  "placeLabelChip": "Label",
+  "placeSourceAnitabi": "Spot data from Anitabi, CC BY-NC-SA 4.0",
+  "placeSourceOther": "Spot data from {source}",
+  "@placeSourceOther": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "placeInYourTrips": "In your trips",
+  "placeNoDatesYet": "No dates yet",
+  "placeNoFramesYet": "No anime frames yet",
+  "placeAddFrameButton": "Add a frame",
+  "placeFrameSemantic": "Anime frame {index}",
+  "@placeFrameSemantic": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "placePreviousFrame": "Previous frame",
+  "placeNextFrame": "Next frame",
+  "placeFrameDotLabel": "Frame {index}",
+  "@placeFrameDotLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "placeTakePhotoNoFrame": "no frame",
+  "placeTakePhotoWithFrame": "with this frame",
+  "placeFloatFrame": "Float frame",
+  "placeDirections": "Directions",
+  "scopeSharedWithTrip": "Shared with the trip",
+  "scopeOnlyYou": "Only you",
+  "visitsNotVisited": "Not visited yet",
+  "visitsCount": "{count, plural, =1{Visited once} other{Visited {count} times}}",
+  "@visitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitsLastDate": "last {date}",
+  "@visitsLastDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "visitsImHere": "I'm here",
+  "placeFieldAddress": "Address",
+  "placeFieldGettingThereHint": "Nearest station, where to stand, the best time of day",
+  "placeFieldLinksHint": "One link per line",
+  "placeEditTooltip": "Edit",
+  "placeDiscardChangesTitle": "Discard your changes?",
+  "placeKeepEditing": "Keep editing",
+  "placeDiscardButton": "Discard",
+  "placeMyPhotos": "My photos",
+  "placeAddPhotosTooltip": "Add photos",
+  "placeMyPhotosEmpty": "Photos you take here, or add from your gallery, show up here.",
+  "placePhotosNoTrip": "No trip",
+  "placePhotosDeletedTrip": "A deleted trip",
+  "placeSaveToDevice": "Save to device",
+  "placeSavedToGallery": "Saved to your gallery.",
+  "placeDeletedPhoto": "Deleted the photo.",
+  "placeLocationTitle": "Location",
+  "placeMovePin": "Move pin",
+  "placeThisPlace": "This place",
+  "placeMapAttribution": "{coords} · map © OpenStreetMap contributors",
+  "@placeMapAttribution": {
+    "placeholders": {
+      "coords": {
+        "type": "String"
+      }
+    }
+  },
+  "addFrameSheetTitle": "Add anime frame",
+  "addFrameChoosePhotos": "Choose from photos",
+  "addFrameChoosePhotosSubtitle": "Saved on this phone only — gallery frames do not auto-sync to shared trips.",
+  "addFrameAddLink": "Add image link",
+  "addFrameAddLinkSubtitle": "Paste an https:// image URL — syncs with everyone in a shared trip.",
+  "frameUrlLabel": "Image URL",
+  "frameUrlEpisodeLabel": "Episode (optional)",
+  "frameUrlEpisodeHint": "e.g. 5",
+  "frameUrlSyncNote": "Image links sync automatically across trip members. No image file is uploaded to our server.",
+  "frameUrlAddButton": "Add",
+  "frameUrlEmpty": "Enter an image link.",
+  "frameUrlTooLong": "Image link must be at most {max} characters.",
+  "@frameUrlTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "frameUrlHasSpaces": "Image link cannot contain spaces.",
+  "frameUrlInvalid": "Enter a valid http:// or https:// image link.",
+  "addStopFrameSheetTitle": "Add anime frame to stop",
+  "addStopFrameDriveTitle": "Upload photo via Google Drive",
+  "addStopFrameDriveSubtitle": "Uploads to your Google Drive (drive.file) with an \"anyone with the link\" URL so trip members see it.",
+  "addStopFrameLinkSubtitle": "Paste an https:// image URL — syncs with everyone in this trip.",
+  "addStopFrameLocalTitle": "Choose from photos (this device only)",
+  "addStopFrameLocalSubtitle": "Stays on this phone and does not upload or auto-sync.",
+  "localFramesSyncNote": "{count, plural, =1{1 frame is saved on this phone only and will not auto-sync to trip members. Sync via your Google Drive, Share local frames in the Members tab, or add an image link.} other{{count} frames are saved on this phone only and will not auto-sync to trip members. Sync via your Google Drive, Share local frames in the Members tab, or add an image link.}}",
+  "@localFramesSyncNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "localFramesSyncViaDrive": "Sync via Google Drive"
 }
