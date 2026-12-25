@@ -111,6 +111,14 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('a place gone from the trip says so, not that it left the library', (tester) async {
+    final container = containerFor();
+    final ids = (await tester.runAsync(() => seedUji(container)))!;
+    await pump(tester, container, ids.tripId, 'gone');
+    expect(find.text('This place is no longer in the trip.'), findsOneWidget);
+    await unmount(tester);
+  });
+
   testWidgets('one stop: spots by note, its day, counts, and the stop page in the menu', (tester) async {
     final container = containerFor();
     late ({String tripId, String stopId}) ids;

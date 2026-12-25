@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/browser_info.dart';
 import '../invite_links.dart';
 import '../web_join_help.dart';
@@ -22,6 +23,7 @@ class WebJoinHelp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final inApp = browser.inApp && !signedIn;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -30,14 +32,13 @@ class WebJoinHelp extends StatelessWidget {
         if (inApp)
           _HelpCard(
             icon: Icons.open_in_browser,
-            title: 'Open this in Chrome or Safari',
-            text: "Google doesn't allow signing in inside an app's own browser, like LINE's or Instagram's. "
-                'Copy the link and open it in your browser.',
+            title: l10n.webJoinInAppTitle,
+            text: l10n.webJoinInAppBody,
             actions: [
               OutlinedButton.icon(
                 onPressed: () => _copyLink(context),
                 icon: const Icon(Icons.copy, size: 18),
-                label: const Text('Copy link'),
+                label: Text(l10n.webJoinCopyLink),
               ),
             ],
           ),
@@ -45,16 +46,16 @@ class WebJoinHelp extends StatelessWidget {
         if (browser.android)
           _HelpCard(
             icon: Icons.phone_android,
-            title: 'Have the Android app?',
-            text: "Join in the app instead. If it isn't installed, this opens its download page.",
+            title: l10n.webJoinAndroidTitle,
+            text: l10n.webJoinAndroidBody,
             actions: [
               FilledButton.tonal(
                 onPressed: () => openUrlInThisTab(openInAppUrl(token)),
-                child: const Text('Open in the app'),
+                child: Text(l10n.webJoinOpenInApp),
               ),
               TextButton(
                 onPressed: () => launchUrl(Uri.parse(apkReleasesUrl), mode: LaunchMode.externalApplication),
-                child: const Text('Get the APK'),
+                child: Text(l10n.webJoinGetApk),
               ),
             ],
           ),
@@ -64,8 +65,9 @@ class WebJoinHelp extends StatelessWidget {
 
   Future<void> _copyLink(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    final copiedText = context.l10n.webJoinLinkCopied;
     await Clipboard.setData(ClipboardData(text: inviteLink(token)));
-    messenger.showSnackBar(const SnackBar(content: Text('Link copied. Paste it in Chrome or Safari.')));
+    messenger.showSnackBar(SnackBar(content: Text(copiedText)));
   }
 }
 

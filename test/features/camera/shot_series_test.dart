@@ -20,6 +20,7 @@ import 'package:trip_planner/features/camera/services/camera_overlay.dart';
 import 'package:trip_planner/features/camera/services/kept_shots.dart';
 import 'package:trip_planner/features/sharing/providers/group_sharing_providers.dart';
 import 'package:trip_planner/features/trip/repositories/trip_repository.dart';
+import 'package:trip_planner/l10n/app_localizations.dart';
 
 class _FakePathProvider extends Fake with MockPlatformInterfaceMixin implements PathProviderPlatform {
   _FakePathProvider(this.docsPath);
@@ -855,5 +856,49 @@ void main() {
       expect(gallery, isEmpty);
       expect(find.text('home'), findsOneWidget);
     });
+
+    for (final (locale, label) in [
+      (const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'), 'zh_Hant'),
+      (const Locale('ja'), 'ja'),
+    ]) {
+      final l10n = lookupAppLocalizations(locale);
+
+      testWidgets('renders localized copy and discard dialog in $label', (tester) async {
+        final queue = ['a.jpg', 'b.jpg'];
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              shotSeriesStoreProvider.overrideWithValue(store),
+              currentUserIdProvider.overrideWithValue('me'),
+            ],
+            child: MaterialApp(
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: ShotSeriesScreen(
+                args: const ShotSeriesArgs(),
+                camera: () async => queue.isEmpty ? null : queue.removeAt(0),
+                gallery: (path) async => gallery.add(path),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.shotSeriesTitleFallback), findsOneWidget);
+        expect(find.text(l10n.shotSeriesTapToKeep(l10n.shotSeriesShotCount(2))), findsOneWidget);
+        expect(find.text(l10n.shotSeriesShotOf(2, 2)), findsOneWidget);
+        expect(find.text(l10n.shotSeriesTakeMore), findsOneWidget);
+        expect(find.text(l10n.shotSeriesPickToKeep), findsOneWidget);
+
+        await tester.tap(find.byTooltip(l10n.shotSeriesDiscardButton));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.shotSeriesDiscardTitle(2)), findsOneWidget);
+        expect(find.text(l10n.shotSeriesDiscardBody), findsOneWidget);
+        expect(find.text(l10n.commonCancel), findsOneWidget);
+        await close(tester);
+      });
+    }
   });
 }

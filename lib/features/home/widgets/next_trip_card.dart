@@ -29,7 +29,7 @@ class NextTripCard extends ConsumerWidget {
 }
 
 /// "Day 3, Days 7–11" for the unplanned day numbers [numbers], in order.
-String describeDays(List<int> numbers) {
+String describeDays(List<int> numbers, {AppLocalizations? l10n}) {
   final runs = <(int, int)>[];
   for (final n in numbers) {
     if (runs.isNotEmpty && runs.last.$2 == n - 1) {
@@ -38,7 +38,12 @@ String describeDays(List<int> numbers) {
       runs.add((n, n));
     }
   }
-  return runs.map((r) => r.$1 == r.$2 ? 'Day ${r.$1}' : 'Days ${r.$1}–${r.$2}').join(', ');
+  return runs.map((r) {
+    if (r.$1 == r.$2) {
+      return l10n == null ? 'Day ${r.$1}' : l10n.homeSingleDay(r.$1);
+    }
+    return l10n == null ? 'Days ${r.$1}–${r.$2}' : l10n.homeDayRange(r.$1, r.$2);
+  }).join(', ');
 }
 
 class _NextTrip extends ConsumerWidget {
@@ -48,6 +53,7 @@ class _NextTrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final p = theme.trip;
     final today = normalizeDateOnly(ref.watch(homeClockProvider)());
@@ -56,19 +62,20 @@ class _NextTrip extends ConsumerWidget {
     final isPast = last != null && last.isBefore(today);
     final String when;
     if (first == null) {
-      when = 'NEXT TRIP · NO DATES YET';
+      when = l10n.homeNextTripNoDates;
     } else if (isPast) {
       final daysAgo = today.difference(last).inDays;
-      when = daysAgo == 1 ? 'RECENT TRIP · YESTERDAY' : 'RECENT TRIP · $daysAgo DAYS AGO';
+      when = daysAgo == 1 ? l10n.homeRecentTripYesterday : l10n.homeRecentTripDaysAgo(daysAgo);
     } else {
       final days = first.difference(today).inDays;
-      when = days == 1 ? 'NEXT TRIP · TOMORROW' : 'NEXT TRIP · IN $days DAYS';
+      when = days == 1 ? l10n.homeNextTripTomorrow : l10n.homeNextTripInDays(days);
     }
+    final md = DateFormat.MMMd(context.dateLocale);
     final range = first == null
         ? null
         : summary.lastDate == null || summary.lastDate == first
-            ? DateFormat('MMM d').format(first)
-            : '${DateFormat('MMM d').format(first)} – ${DateFormat('MMM d').format(summary.lastDate!)}';
+            ? md.format(first)
+            : '${md.format(first)} – ${md.format(summary.lastDate!)}';
     final view = ref.watch(plannerViewProvider(summary.trip.id)).valueOrNull;
     final tripId = summary.trip.id;
     final days = view?.datedDays ?? const <PlannerDay>[];
@@ -111,7 +118,7 @@ class _NextTrip extends ConsumerWidget {
               const SizedBox(height: 12),
               HomeMiniMap(
                 key: const Key('homeTripMap'),
-                openLabel: 'Open map',
+                openLabel: l10n.homeOpenMap,
                 onOpen: () => context.push('/trips/$tripId/map?day=${Uri.encodeQueryComponent(firstPlanned!.day.id)}'),
                 // One pin per block of each day, numbered by its day.
                 pins: [
@@ -135,13 +142,13 @@ class _NextTrip extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${days.length == 1 ? '1 day' : '${days.length} days'} · ${stops == 1 ? '1 stop' : '$stops stops'}',
+                    l10n.homeTripDayStopSummary(days.length, stops),
                     style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                   const SizedBox(width: 12),
                   if (unplanned.isNotEmpty)
                     Expanded(
-                      child: Text('${describeDays(unplanned)} not planned',
+                      child: Text(l10n.homeDaysNotPlanned(describeDays(unplanned, l10n: l10n)),
                           textAlign: TextAlign.end,
                           style: theme.textTheme.bodyMedium?.copyWith(color: p.vermilion, fontWeight: FontWeight.w600)),
                     ),
@@ -152,7 +159,7 @@ class _NextTrip extends ConsumerWidget {
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: p.wisteria),
               onPressed: () => context.push('/trips/$tripId?tab=plan'),
-              child: Text(isPast ? 'View trip' : 'Continue planning'),
+              child: Text(isPast ? l10n.homeViewTrip : l10n.homeContinuePlanning),
             ),
           ],
         ),
@@ -166,6 +173,7 @@ class _NoTrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final p = theme.trip;
     return Card(
@@ -178,20 +186,20 @@ class _NoTrip extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Plan a pilgrimage', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(l10n.homePlanPilgrimageTitle, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Text(
-              'Save the places from an anime to your library, then lay them out day by day.',
+              l10n.homePlanPilgrimageBody,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
-            FilledButton(onPressed: () => context.go('/trips'), child: const Text('Plan a trip')),
+            FilledButton(onPressed: () => context.go('/trips'), child: Text(l10n.homePlanTripButton)),
             const SizedBox(height: 4),
-            TextButton(onPressed: () => context.push('/library/import'), child: const Text('Import from Anitabi')),
+            TextButton(onPressed: () => context.push('/library/import'), child: Text(l10n.homeImportAnitabi)),
             TextButton(
               key: const Key('homeSeeRoutes'),
               onPressed: () => context.push('/t'),
-              child: Text(context.l10n.homeSeeRoutes),
+              child: Text(l10n.homeSeeRoutes),
             ),
           ],
         ),

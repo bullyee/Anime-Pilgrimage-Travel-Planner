@@ -11,6 +11,16 @@ import '../../../core/database/database.dart';
 import '../../../core/utils/archive_isolate.dart';
 import '../../library/models/frames.dart';
 
+/// What is wrong with a frames pack, so the screen can say it in the UI language.
+enum FramesPackProblem { listMissing, listUnreadable, tripGone, notAPack, newerVersion, invalid }
+
+/// A [BackupFormatException] from [TripFramesPackService], with its [problem].
+class FramesPackFormatException extends BackupFormatException {
+  final FramesPackProblem problem;
+
+  const FramesPackFormatException(this.problem, super.message);
+}
+
 /// Metadata describing a trip local-frames pack, shown before exporting or importing.
 class TripFramesPackContents {
   final String tripId;
@@ -137,14 +147,14 @@ class TripFramesPackService {
     final manifest = _checkManifest(entries['manifest.json']);
     final rawFrames = entries['frames.json'];
     if (rawFrames == null) {
-      throw const BackupFormatException('This frame pack is damaged: its frame list is missing.');
+      throw const FramesPackFormatException(FramesPackProblem.listMissing, 'This frame pack is damaged: its frame list is missing.');
     }
 
     final Map<String, dynamic> payload;
     try {
       payload = jsonDecode(rawFrames) as Map<String, dynamic>;
     } catch (_) {
-      throw const BackupFormatException('This frame pack is damaged: its frame list is unreadable.');
+      throw const FramesPackFormatException(FramesPackProblem.listUnreadable, 'This frame pack is damaged: its frame list is unreadable.');
     }
 
     final sourceTripId = manifest['tripId'] as String? ?? '';
@@ -318,7 +328,7 @@ class TripFramesPackService {
   Future<_FramesSnapshot> _collect(AppDatabase db, String tripId) async {
     final trip = await (db.select(db.trips)..where((t) => t.id.equals(tripId))).getSingleOrNull();
     if (trip == null || trip.deletedAt != null) {
-      throw const BackupFormatException('This trip is no longer available.');
+      throw const FramesPackFormatException(FramesPackProblem.tripGone, 'This trip is no longer available.');
     }
 
     final liveStops = await (db.select(db.stops)
@@ -418,24 +428,25 @@ class TripFramesPackService {
   }
 
   Map<String, dynamic> _checkManifest(String? raw) {
-    if (raw == null) throw const BackupFormatException("This file isn't a trip frames pack from this app.");
+    if (raw == null) throw const FramesPackFormatException(FramesPackProblem.notAPack, "This file isn't a trip frames pack from this app.");
     final Map<String, dynamic> manifest;
     try {
       manifest = jsonDecode(raw) as Map<String, dynamic>;
     } catch (_) {
-      throw const BackupFormatException("This file isn't a trip frames pack from this app.");
+      throw const FramesPackFormatException(FramesPackProblem.notAPack, "This file isn't a trip frames pack from this app.");
     }
     if (manifest['format'] != format) {
-      throw const BackupFormatException("This file isn't a trip frames pack from this app.");
+      throw const FramesPackFormatException(FramesPackProblem.notAPack, "This file isn't a trip frames pack from this app.");
     }
     final v = (manifest['version'] as num?)?.toInt() ?? 0;
     if (v > version) {
-      throw const BackupFormatException(
+      throw const FramesPackFormatException(
+        FramesPackProblem.newerVersion,
         'This frame pack is from a newer version of the app. Update the app, then try again.',
       );
     }
     if (v < 1) {
-      throw const BackupFormatException("This file isn't a valid trip frames pack.");
+      throw const FramesPackFormatException(FramesPackProblem.invalid, "This file isn't a valid trip frames pack.");
     }
     return manifest;
   }

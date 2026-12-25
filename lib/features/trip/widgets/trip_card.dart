@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/schedule_logic.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -13,20 +14,23 @@ import '../screens/trip_activity_screen.dart';
 import 'trip_sync_icon.dart';
 
 /// "Apr 29 – May 4", or "No dates yet". The year is added when the trip
-/// isn't in the current year.
+/// isn't in the current year. [l10n] and [locale] (a `DateFormat` locale,
+/// see [AppL10nX.dateLocale]) give the UI language; English without them.
 String tripDateLine({
   required DateTime? firstDate,
   required DateTime? lastDate,
   DateTime? now,
+  AppLocalizations? l10n,
+  String? locale,
 }) {
-  if (firstDate == null || lastDate == null) return 'No dates yet';
+  if (firstDate == null || lastDate == null) {
+    return (l10n ?? lookupAppLocalizations(const Locale('en'))).tripCardNoDates;
+  }
   final thisYear = (now ?? DateTime.now()).year;
-  final md = DateFormat.MMMd();
-  final range = firstDate == lastDate
-      ? md.format(firstDate)
-      : '${md.format(firstDate)} – ${md.format(lastDate)}';
-  final year = lastDate.year == thisYear && firstDate.year == thisYear ? '' : ', ${lastDate.year}';
-  return '$range$year';
+  final md = DateFormat.MMMd(locale);
+  // The last date carries the year: "Apr 29 – May 4, 2028".
+  final last = lastDate.year == thisYear && firstDate.year == thisYear ? md : DateFormat.yMMMd(locale);
+  return firstDate == lastDate ? last.format(lastDate) : '${md.format(firstDate)} – ${last.format(lastDate)}';
 }
 
 /// A trip in the list: its first date and its title, its description when
@@ -102,13 +106,17 @@ class TripCard extends StatelessWidget {
 }
 
 /// "You and Aki", "You, Aki and Ren" or "You and 3 others", after the
-/// others' avatars; "Only you so far" before anyone joins.
-String membersLine(List<String> otherNames) => switch (otherNames) {
-      [] => 'Only you so far',
-      [final a] => 'You and $a',
-      [final a, final b] => 'You, $a and $b',
-      _ => 'You and ${otherNames.length} others',
-    };
+/// others' avatars; "Only you so far" before anyone joins. English
+/// without [l10n].
+String membersLine(List<String> otherNames, [AppLocalizations? l10n]) {
+  final s = l10n ?? lookupAppLocalizations(const Locale('en'));
+  return switch (otherNames) {
+    [] => s.tripCardMembersOnlyYou,
+    [final a] => s.tripCardMembersOne(a),
+    [final a, final b] => s.tripCardMembersTwo(a, b),
+    _ => s.tripCardMembersMany(otherNames.length),
+  };
+}
 
 /// Who a shared trip is shared with: the others' avatars, up to three, and
 /// [membersLine]. Until the members load, or when they can't (signed out,
@@ -133,7 +141,7 @@ class TripMembersLine extends ConsumerWidget {
         children: [
           Icon(Icons.group_outlined, size: 18, color: color),
           const SizedBox(width: 6),
-          Text('Shared', style: style),
+          Text(context.l10n.tripCardShared, style: style),
         ],
       );
     }
@@ -171,7 +179,7 @@ class TripMembersLine extends ConsumerWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            membersLine([for (final m in others) m.displayName]),
+            membersLine([for (final m in others) m.displayName], context.l10n),
             style: style,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -208,7 +216,7 @@ class TripDateBadge extends StatelessWidget {
     final d = date;
     final otherYear = d != null && d.year != DateTime.now().year;
     return Semantics(
-      label: d == null ? 'No dates yet' : 'Starts ${DateFormat.yMMMd().format(d)}',
+      label: d == null ? context.l10n.tripCardNoDates : context.l10n.tripCardStarts(DateFormat.yMMMd(context.dateLocale).format(d)),
       excludeSemantics: true,
       child: Container(
         width: 54,
@@ -220,7 +228,7 @@ class TripDateBadge extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    DateFormat.MMM().format(d).toUpperCase(),
+                    DateFormat.MMM(context.dateLocale).format(d).toUpperCase(),
                     style: theme.textTheme.labelSmall
                         ?.copyWith(color: foreground, fontWeight: FontWeight.w700, letterSpacing: 1, height: 1.1),
                   ),
