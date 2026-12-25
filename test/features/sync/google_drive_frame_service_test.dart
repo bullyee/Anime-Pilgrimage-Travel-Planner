@@ -61,6 +61,45 @@ void main() {
       expect(await GoogleDriveFrameService.compressForDriveUpload(small, quality: DriveUploadQuality.smallest), small);
     });
 
+    Uint8List makeJpegWithGps(int width, int height) {
+      final im = img.Image(width: width, height: height);
+      img.fill(im, color: img.ColorRgb8(10, 20, 30));
+      im.exif.imageIfd.orientation = 6;
+      im.exif.imageIfd['Make'] = 'ProbeCam';
+      im.exif.gpsIfd.gpsLatitude = 34.89;
+      im.exif.gpsIfd.gpsLatitudeRef = 'N';
+      im.exif.gpsIfd.gpsLongitude = 135.80;
+      im.exif.gpsIfd.gpsLongitudeRef = 'E';
+      return Uint8List.fromList(img.encodeJpg(im));
+    }
+
+    test('a frame that goes up at its own size loses its GPS and camera, keeps its orientation', () async {
+      final raw = makeJpegWithGps(1600, 900);
+      expect(img.decodeJpgExif(raw)!.gpsIfd.isEmpty, isFalse, reason: 'the fixture carries GPS');
+
+      final out = await GoogleDriveFrameService.compressForDriveUpload(raw);
+      // `decodeJpg` applies the orientation, so read the EXIF on its own.
+      final exif = img.decodeJpgExif(out)!;
+      expect(exif.gpsIfd.isEmpty, isTrue);
+      expect(exif.imageIfd['Make'], isNull);
+      expect(exif.imageIfd.orientation, 6);
+      final decoded = img.decodeJpg(out)!;
+      expect((decoded.width, decoded.height), (900, 1600));
+    });
+
+    test('a scaled frame loses its GPS and camera, with the orientation baked in', () async {
+      final raw = makeJpegWithGps(2560, 1440);
+
+      final out = await GoogleDriveFrameService.compressForDriveUpload(raw);
+      final exif = img.decodeJpgExif(out);
+      expect(exif == null || exif.gpsIfd.isEmpty, isTrue);
+      expect(exif?.imageIfd['Make'], isNull);
+      expect(exif?.imageIfd.orientation, isNull);
+      final decoded = img.decodeJpg(out)!;
+      // Orientation 6 turns the landscape file upright before scaling.
+      expect((decoded.width, decoded.height), (1080, 1920));
+    });
+
     test('the service compresses with the quality chosen when the upload runs', () async {
       var chosen = DriveUploadQuality.original;
       final sent = <Uint8List>[];
