@@ -38,28 +38,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final focus = ref.watch(homeFocusProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Trip Planner'),
+        title: Text(l10n.appTitle),
         actions: [
           // The floating window (Android). Editing a photo from the gallery
           // is in the Photos tab.
           if (floatingReferenceSupported)
             IconButton(
-              tooltip: 'Float a frame over any app',
+              tooltip: l10n.homeFloatFrameTooltip,
               icon: const Icon(Icons.picture_in_picture_alt_outlined),
               onPressed: () => floatReference(context, ref),
             ),
           IconButton(
             key: const Key('homeExploreButton'),
-            tooltip: context.l10n.exploreTitle,
+            tooltip: l10n.exploreTitle,
             icon: const Icon(Icons.explore_outlined),
             onPressed: () => context.push('/explore'),
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: l10n.settingsTitle,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push('/settings'),
           ),
@@ -74,7 +75,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               focus.when(
                 loading: () => const SizedBox(height: 160, child: Center(child: CircularProgressIndicator())),
-                error: (e, _) => Text("Couldn't load your trips: $e"),
+                error: (e, _) => Text(l10n.homeLoadTripsFailed('$e')),
                 data: (focus) => switch (focus) {
                   HomeTripDay(:final trip) => TodayCard(key: ValueKey(trip.trip.id), tripId: trip.trip.id),
                   HomeNextTrip(:final trip) => NextTripCard(next: trip),

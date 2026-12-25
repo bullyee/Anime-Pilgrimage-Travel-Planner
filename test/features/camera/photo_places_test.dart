@@ -18,6 +18,7 @@ import 'package:trip_planner/features/library/services/photo_trip.dart';
 import 'package:trip_planner/features/poi/services/media_asset_service.dart';
 import 'package:trip_planner/features/trip/controllers/trips_controller.dart' show isoDate;
 import 'package:trip_planner/features/trip/screens/new_spot_screen.dart';
+import 'package:trip_planner/l10n/app_localizations.dart';
 
 class _FakePathProvider extends Fake with MockPlatformInterfaceMixin implements PathProviderPlatform {
   _FakePathProvider(this.docsPath);
@@ -307,5 +308,46 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
     });
+
+    for (final (locale, label) in [
+      (const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'), 'zh_Hant'),
+      (const Locale('ja'), 'ja'),
+    ]) {
+      final l10n = lookupAppLocalizations(locale);
+
+      testWidgets('place picker renders localized copy in $label', (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [databaseProvider.overrideWithValue(db), currentUserIdProvider.overrideWithValue('u1')],
+            child: MaterialApp(
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Consumer(
+                builder: (context, ref, _) => Scaffold(
+                  body: TextButton(
+                    onPressed: () => pickPhotoPlace(context, ref, current: 'motosu'),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.captureSavePhotoTo), findsOneWidget);
+        expect(find.text(l10n.captureNoPlace), findsOneWidget);
+        expect(find.text(l10n.captureNewPlace), findsOneWidget);
+        expect(find.text(l10n.capturePlacesOnTodaysTrip.toUpperCase()), findsOneWidget);
+        expect(find.text(l10n.capturePlacesAll.toUpperCase()), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 1));
+      });
+    }
   });
 }

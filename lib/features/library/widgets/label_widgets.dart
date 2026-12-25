@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../models/library_entry.dart';
 
@@ -54,7 +55,12 @@ class LabelPill extends StatelessWidget {
               onTap: onRemove,
               child: Padding(
                 padding: const EdgeInsets.all(2),
-                child: Icon(Icons.close, size: 14, color: foreground, semanticLabel: 'Remove ${label.name}'),
+                child: Icon(
+                  Icons.close,
+                  size: 14,
+                  color: foreground,
+                  semanticLabel: context.l10n.labelRemoveSemantic(label.name),
+                ),
               ),
             ),
         ],
@@ -101,6 +107,7 @@ class _AddLabelSheetState extends State<_AddLabelSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final typed = _name.text.trim();
     final q = typed.toLowerCase();
     final matches = [
@@ -120,14 +127,18 @@ class _AddLabelSheetState extends State<_AddLabelSheet> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: Text('Add a label', style: theme.textTheme.titleLarge),
+                child: Text(l10n.labelAddTitle, style: theme.textTheme.titleLarge),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: SegmentedButton<String>(
                   segments: [
                     for (final kind in labelKinds)
-                      ButtonSegment(value: kind, label: Text(labelKindTitle(kind)), icon: Icon(labelKindIcon(kind))),
+                      ButtonSegment(
+                        value: kind,
+                        label: Text(labelKindTitle(kind, l10n: l10n)),
+                        icon: Icon(labelKindIcon(kind)),
+                      ),
                   ],
                   selected: {_kind},
                   showSelectedIcon: false,
@@ -141,7 +152,7 @@ class _AddLabelSheetState extends State<_AddLabelSheet> {
                   controller: _name,
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Name', prefixIcon: Icon(Icons.search)),
+                  decoration: InputDecoration(labelText: l10n.placesDayName, prefixIcon: const Icon(Icons.search)),
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) {
                     if (typed.isNotEmpty) Navigator.pop(context, (_kind, typed));
@@ -155,7 +166,7 @@ class _AddLabelSheetState extends State<_AddLabelSheet> {
                     if (typed.isNotEmpty && !exact)
                       ListTile(
                         leading: const Icon(Icons.add),
-                        title: Text('Create “$typed”'),
+                        title: Text(l10n.labelCreateNamed(typed)),
                         onTap: () => Navigator.pop(context, (_kind, typed)),
                       ),
                     for (final l in matches)

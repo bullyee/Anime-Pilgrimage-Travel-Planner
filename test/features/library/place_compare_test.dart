@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trip_planner/core/database/database.dart';
+import 'package:trip_planner/core/l10n/l10n.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
 import 'package:trip_planner/features/library/models/place_diff.dart';
@@ -52,6 +53,24 @@ void main() {
           compareHintText(
               _diff([_field(PlaceFieldType.location, meters: 1500, dir: 'N'), _field(PlaceFieldType.name)]), CompareSides.anitabi),
           'Anitabi moved this spot 1.5 km N, and a different name');
+    });
+
+    test('localizes hint lines in zh_Hant and ja', () {
+      final zhHant = lookupAppLocalizations(const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'));
+      final ja = lookupAppLocalizations(const Locale('ja'));
+      final moved = _diff([_field(PlaceFieldType.location, meters: 120, dir: 'SE')]);
+      final desc = _diff([_field(PlaceFieldType.description)]);
+      final many = _diff([_field(PlaceFieldType.name), _field(PlaceFieldType.address), _field(PlaceFieldType.links)]);
+
+      expect(compareHintText(moved, CompareSides.anitabi, l10n: zhHant), 'Anitabi 將這個地點移動了 120 m 東南');
+      expect(compareHintText(moved, CompareSides.library, l10n: zhHant), '你的景點庫 的位置偏 120 m 西北');
+      expect(compareHintText(desc, CompareSides.library, l10n: zhHant), '你的景點庫 的簡介不同');
+      expect(compareHintText(many, CompareSides.anitabi, l10n: zhHant), 'Anitabi 對這個地點有 3 項更新');
+
+      expect(compareHintText(moved, CompareSides.anitabi, l10n: ja), 'Anitabi でこのスポットが 120 m 南東 移動しました');
+      expect(compareHintText(moved, CompareSides.library, l10n: ja), 'ライブラリ ではこのスポットが 120 m 北西 にあります');
+      expect(compareHintText(desc, CompareSides.library, l10n: ja), 'ライブラリ の説明が異なります');
+      expect(compareHintText(many, CompareSides.anitabi, l10n: ja), 'Anitabi でこのスポットに 3 件の変更があります');
     });
   });
 
@@ -127,7 +146,7 @@ void main() {
       return (trip, (await trips.getStop(stop.id))!);
     }
 
-    Future<void> pump(WidgetTester tester, Trip trip, Stop stop, {List<Override> overrides = const []}) async {
+    Future<void> pump(WidgetTester tester, Trip trip, Stop stop, {List<Override> overrides = const [], Locale? locale}) async {
       tallScreen(tester);
       final router = GoRouter(initialLocation: '/trips/${trip.id}/stops/${stop.id}', routes: [
         GoRoute(
@@ -142,7 +161,12 @@ void main() {
           placeCompareKeptStoreProvider.overrideWithValue(kept),
           ...overrides,
         ],
-        child: MaterialApp.router(routerConfig: router),
+        child: MaterialApp.router(
+          locale: locale,
+          localizationsDelegates: locale == null ? null : AppLocalizations.localizationsDelegates,
+          supportedLocales: locale == null ? const [Locale('en')] : AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
       ));
       await tester.pumpAndSettle();
     }
@@ -231,6 +255,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Saved 2 places to your library.'), findsOneWidget);
       expect((await places.getPlace('anitabi:s3'))!.visibility, 'saved');
+      await disposeApp(tester);
+    });
+
+    testWidgets('compare hint and sheet render in zh_Hant and ja', (tester) async {
+      final (trip, stop) = await diverged();
+      const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+      const ja = Locale('ja');
+
+      await pump(tester, trip, stop, locale: zhHant);
+      expect(find.textContaining('你的景點庫 的位置偏'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('placeCompareHint')));
+      await tester.pumpAndSettle();
+      expect(find.text('此停留點與景點庫'), findsOneWidget);
+      expect(find.text('保留原本'), findsWidgets);
+      expect(find.text('採用這個'), findsWidgets);
+      await disposeApp(tester);
+
+      await pump(tester, trip, stop, locale: ja);
+      expect(find.textContaining('ライブラリ ではこのスポットが'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('placeCompareHint')));
+      await tester.pumpAndSettle();
+      expect(find.text('このスポットとライブラリ'), findsOneWidget);
+      expect(find.text('自分のまま残す'), findsWidgets);
+      expect(find.text('こちらを使う'), findsWidgets);
       await disposeApp(tester);
     });
   });

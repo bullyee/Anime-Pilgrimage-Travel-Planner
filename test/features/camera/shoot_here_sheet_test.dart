@@ -7,6 +7,7 @@ import 'package:trip_planner/core/services/locate.dart';
 import 'package:trip_planner/features/camera/models/shooting_core_models.dart';
 import 'package:trip_planner/features/camera/providers/shooting_core_providers.dart';
 import 'package:trip_planner/features/camera/widgets/shoot_here_sheet.dart';
+import 'package:trip_planner/l10n/app_localizations.dart';
 
 Position _at(double lat, double lng, {double accuracy = 10}) => Position(
   latitude: lat,
@@ -361,5 +362,54 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('bench'), findsOneWidget);
+  });
+
+  group('Localization', () {
+    for (final (locale, label) in [
+      (const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'), 'zh_Hant'),
+      (const Locale('ja'), 'ja'),
+    ]) {
+      final l10n = lookupAppLocalizations(locale);
+
+      testWidgets('ShootHereSheet renders localized copy in $label', (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              locateProvider.overrideWithValue(() async => LocateResult.found(_at(34.891, 135.808, accuracy: 120))),
+              todayTripProvider.overrideWith((ref) async => null),
+              nearbyShootingPlacesProvider.overrideWith((ref, query) async => const []),
+            ],
+            child: MaterialApp(
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => pickShootHere(context),
+                  child: const Text('shoot'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('shoot'));
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.shootHereTitle), findsOneWidget);
+        expect(find.byTooltip(l10n.shootHereRefreshTooltip), findsOneWidget);
+        expect(find.text(l10n.shootHereAnotherPlace), findsOneWidget);
+        expect(find.text(l10n.shootHereFromGallery), findsOneWidget);
+        expect(find.text(l10n.shootHereNoReference), findsOneWidget);
+        expect(
+          find.text(
+            l10n.shootHereWithRoughAccuracy(
+              l10n.shootHereNothingSaved('150 m'),
+              l10n.shootHereRoughAccuracy(120),
+            ),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
   });
 }

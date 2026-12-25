@@ -220,10 +220,13 @@ class GoogleDriveFrameService {
             quality: uploadQuality == null ? DriveUploadQuality.original : await uploadQuality(),
           );
 
-  /// What goes to Drive for a frame: the file itself, untouched, when its
-  /// longest edge is at most [quality]'s `maxEdge` (no second round of JPEG
-  /// loss, and a PNG stays lossless); otherwise a copy scaled down to that
-  /// size as a JPEG at its `jpegQuality`. Undecodable bytes go as they are.
+  /// What goes to Drive for a frame: the file itself when its longest edge
+  /// is at most [quality]'s `maxEdge` (no second round of JPEG loss, and a
+  /// PNG stays lossless); otherwise a copy scaled down to that size as a JPEG
+  /// at its `jpegQuality`. Either way its metadata goes (EXIF with GPS and
+  /// camera, XMP, comments), since the Drive file is visible to anyone with
+  /// the link and a frame can be the user's own photo; only the orientation
+  /// is kept, or baked in when scaling. Undecodable bytes go as they are.
   static Future<Uint8List> compressForDriveUpload(
     Uint8List rawBytes, {
     DriveUploadQuality quality = DriveUploadQuality.original,
@@ -239,17 +242,36 @@ class GoogleDriveFrameService {
   static Uint8List _encodeDriveJpeg(Uint8List rawBytes, int maxUploadDimension, int jpegQuality) {
     // The header is enough to know whether the file can go as it is.
     final info = _imageInfo(rawBytes);
-    if (info != null && math.max(info.$1, info.$2) <= maxUploadDimension) return rawBytes;
+    if (info != null && math.max(info.$1, info.$2) <= maxUploadDimension) return _stripFrameMetadata(rawBytes);
     final decoded = img.decodeImage(rawBytes);
     if (decoded == null) {
       return rawBytes;
     }
     final longest = decoded.width > decoded.height ? decoded.width : decoded.height;
-    if (longest <= maxUploadDimension) return rawBytes;
-    final resized = decoded.width >= decoded.height
-        ? img.copyResize(decoded, width: maxUploadDimension, interpolation: img.Interpolation.average)
-        : img.copyResize(decoded, height: maxUploadDimension, interpolation: img.Interpolation.average);
+    if (longest <= maxUploadDimension) return _stripFrameMetadata(rawBytes);
+    // `copyResize` and `encodeJpg` carry the EXIF over, GPS included, so
+    // bake the orientation into the pixels and drop the rest.
+    final upright = img.bakeOrientation(decoded);
+    final resized = upright.width >= upright.height
+        ? img.copyResize(upright, width: maxUploadDimension, interpolation: img.Interpolation.average)
+        : img.copyResize(upright, height: maxUploadDimension, interpolation: img.Interpolation.average);
+    resized.exif = img.ExifData();
+    resized.textData = null;
     return Uint8List.fromList(img.encodeJpg(resized, quality: jpegQuality));
+  }
+
+  /// A frame that goes up at its own size, without its metadata: JPEG, PNG
+  /// and WebP lose it without re-encoding (orientation kept). Other formats,
+  /// such as GIF, carry no EXIF and go as they are, and so do bytes that
+  /// can't be decoded.
+  static Uint8List _stripFrameMetadata(Uint8List rawBytes) {
+    final isJpeg = rawBytes.length >= 4 && rawBytes[0] == 0xFF && rawBytes[1] == 0xD8;
+    if (!isJpeg && !_isPng(rawBytes) && !_isWebp(rawBytes)) return rawBytes;
+    try {
+      return _stripTripPhotoMetadataLossless(rawBytes);
+    } on FormatException {
+      return rawBytes;
+    }
   }
 
   /// Max edge and JPEG quality for opt-in downscaled user pilgrimage photos.

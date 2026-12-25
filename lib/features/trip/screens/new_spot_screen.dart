@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/services/locate.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../shared/map/app_map.dart';
@@ -112,7 +113,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
         final at = isShortMapsLink(link) ? await _searcher.resolveShortLink(link) : coordinatesInMapsLink(link);
         if (!mounted) return;
         if (at == null) {
-          _say('That link has no location in it. Share the place from Google Maps and paste that link.');
+          _say(context.l10n.newSpotLinkNoLocation);
         } else {
           _map.move(at, 17);
         }
@@ -126,7 +127,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
       final found = await _searcher.search(query);
       if (!mounted) return;
       if (found.isEmpty) {
-        _say('Nothing found for “$query”. Try the name in Japanese, or paste a Google Maps link.');
+        _say(context.l10n.newSpotNothingFound(query));
         return;
       }
       final picked = await showModalBottomSheet<FoundPlace>(
@@ -149,7 +150,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                   child: Text(
-                    'Search by Nominatim · data © OpenStreetMap contributors',
+                    context.l10n.newSpotSearchCredit,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ),
@@ -162,7 +163,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
       _map.move(picked.at, 17);
       if (!_moving && _name.text.trim().isEmpty) _name.text = picked.name;
     } catch (e) {
-      if (mounted) _say(e is PlaceSearchException ? e.message : "Couldn't search right now. Check the connection and try again.");
+      if (mounted) _say(e is PlaceSearchException ? e.message : context.l10n.newSpotSearchFailed);
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -176,7 +177,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
     setState(() => _saving = false);
     switch (result) {
       case Success():
-        _say('Moved the pin.');
+        _say(context.l10n.newSpotMovedPin);
         if (context.canPop()) {
           context.pop();
         } else {
@@ -200,14 +201,15 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
     final choice = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('“${match.place.name}” is already in your library'),
-        content: Text('It is ${match.meters.round()} m from this pin. '
-            '${tripId == null ? 'Open it instead of adding a second one?' : 'Add it to the trip instead of a new spot?'}'),
+        title: Text(context.l10n.newSpotDuplicateTitle(match.place.name)),
+        content: Text(tripId == null
+            ? context.l10n.newSpotDuplicateOpen(match.meters.round())
+            : context.l10n.newSpotDuplicateUse(match.meters.round())),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, 'new'), child: const Text('Add a new one')),
+          TextButton(onPressed: () => Navigator.pop(context, 'new'), child: Text(context.l10n.newSpotAddNew)),
           FilledButton(
             onPressed: () => Navigator.pop(context, 'existing'),
-            child: Text(tripId == null && !widget.returnsPlaceKey ? 'Open it' : 'Use it'),
+            child: Text(tripId == null && !widget.returnsPlaceKey ? context.l10n.newSpotOpenIt : context.l10n.newSpotUseIt),
           ),
         ],
       ),
@@ -222,7 +224,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
       final result = await ref.read(tripStopsControllerProvider.notifier).addFromLibrary(tripId: tripId, placeKeys: [key], repeat: true);
       if (!mounted) return false;
       if (result is Success) {
-        _say('Added ${match.place.name} from your library.');
+        _say(context.l10n.newSpotAddedFromLibrary(match.place.name));
         if (context.canPop()) {
           context.pop();
         } else {
@@ -237,21 +239,22 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
 
   Future<void> _locate() async {
     setState(() => _locating = true);
+    final l10n = context.l10n;
     String? problem;
     try {
       final found = await locateOnce();
       final position = found.position;
       problem = switch (found.problem) {
-        LocateProblem.serviceOff => 'Location is turned off on this device.',
-        LocateProblem.denied || LocateProblem.deniedForever => 'Allow location access to use your position.',
-        LocateProblem.noFix => "Couldn't find your position. Try again in the open.",
+        LocateProblem.serviceOff => l10n.newSpotLocationOff,
+        LocateProblem.denied || LocateProblem.deniedForever => l10n.newSpotAllowLocation,
+        LocateProblem.noFix => l10n.newSpotNoFix,
         null => null,
       };
       if (position != null && mounted) {
         _map.move(LatLng(position.latitude, position.longitude), 17);
       }
     } catch (e) {
-      problem = "Couldn't find your position: $e";
+      problem = l10n.newSpotLocateFailed('$e');
     }
     if (!mounted) return;
     setState(() => _locating = false);
@@ -264,11 +267,12 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
     if (_moving) return _saveMove();
     final tripId = widget.tripId;
     if (_name.text.trim().isEmpty) {
-      setState(() => _nameError = tripId == null ? 'Give the place a name.' : 'Give the spot a name.');
+      setState(() => _nameError = tripId == null ? context.l10n.newSpotPlaceNameRequired : context.l10n.newSpotSpotNameRequired);
       return;
     }
     final at = _center.value;
     if (!await _confirmNotDuplicate(at) || !mounted) return;
+    final l10n = context.l10n;
     setState(() => _saving = true);
     String? createdKey;
     final AppResult<String> result;
@@ -281,8 +285,8 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
         address: _address.text,
         description: _about.text,
       )) {
-        Success(:final value) => Success('Added ${value.name}.'),
-        Failure(:final error) => Failure("Couldn't add the spot: $error"),
+        Success(:final value) => Success(l10n.newSpotAdded(value.name)),
+        Failure(:final error) => Failure(l10n.newSpotAddFailed(error)),
       };
     } else {
       final created = await ref.read(libraryControllerProvider.notifier).createPlace(
@@ -294,8 +298,8 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
       );
       if (created case Success(:final value)) createdKey = value.placeKey;
       result = switch (created) {
-        Success(:final value) => Success('Saved ${value.name} to your library.'),
-        Failure(:final error) => Failure("Couldn't save the place: $error"),
+        Success(:final value) => Success(l10n.newSpotSavedToLibrary(value.name)),
+        Failure(:final error) => Failure(l10n.newSpotSaveFailed(error)),
       };
     }
     if (!mounted) return;
@@ -317,8 +321,9 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final forTrip = widget.tripId != null;
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(_moving ? 'Move the pin' : forTrip ? 'New spot' : 'New place')),
+      appBar: AppBar(title: Text(_moving ? l10n.newSpotTitleMove : forTrip ? l10n.newSpotTitleSpot : l10n.newSpotTitlePlace)),
       body: Column(
         children: [
           Expanded(
@@ -354,7 +359,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
                       textInputAction: TextInputAction.search,
                       onSubmitted: _search,
                       decoration: InputDecoration(
-                        hintText: 'Search a place, or paste a Google Maps link',
+                        hintText: l10n.newSpotSearchHint,
                         filled: false,
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
@@ -367,7 +372,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
                               )
                             : const Icon(Icons.search),
                         suffixIcon: IconButton(
-                          tooltip: 'Search',
+                          tooltip: l10n.commonSearch,
                           icon: const Icon(Icons.arrow_forward),
                           onPressed: () => _search(_query.text),
                         ),
@@ -380,7 +385,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
                   bottom: 36,
                   child: FloatingActionButton.small(
                     heroTag: 'newSpotLocate',
-                    tooltip: 'Use my location',
+                    tooltip: l10n.newSpotUseMyLocation,
                     onPressed: _locating ? null : _locate,
                     child: _locating
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -396,7 +401,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
               child: ValueListenableBuilder<LatLng>(
                 valueListenable: _center,
                 builder: (_, at, _) => Text(
-                  'Move the map so the pin sits on the spot. Pin at ${at.latitude.toStringAsFixed(5)}, ${at.longitude.toStringAsFixed(5)}',
+                  l10n.newSpotPinAt(at.latitude.toStringAsFixed(5), at.longitude.toStringAsFixed(5)),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
@@ -410,7 +415,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
                 ValueListenableBuilder<LatLng>(
                   valueListenable: _center,
                   builder: (_, at, _) => Text(
-                    'Move the map so the pin sits on the spot. Pin at ${at.latitude.toStringAsFixed(5)}, ${at.longitude.toStringAsFixed(5)}',
+                    l10n.newSpotPinAt(at.latitude.toStringAsFixed(5), at.longitude.toStringAsFixed(5)),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),
@@ -419,7 +424,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
                   key: const Key('spotNameField'),
                   controller: _name,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(labelText: 'Name', errorText: _nameError),
+                  decoration: InputDecoration(labelText: l10n.newSpotName, errorText: _nameError),
                   onChanged: (_) {
                     if (_nameError != null) setState(() => _nameError = null);
                   },
@@ -427,7 +432,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _address,
-                  decoration: const InputDecoration(labelText: 'Address (optional)'),
+                  decoration: InputDecoration(labelText: l10n.newSpotAddressOptional),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -435,7 +440,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
                   minLines: 2,
                   maxLines: 4,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Notes (optional)'),
+                  decoration: InputDecoration(labelText: l10n.newSpotNotesOptional),
                 ),
               ],
             ),
@@ -448,7 +453,7 @@ class _NewSpotScreenState extends ConsumerState<NewSpotScreen> {
           child: FilledButton(
             key: const Key('spotSave'),
             onPressed: _saving ? null : _save,
-            child: Text(_moving ? 'Save location' : forTrip ? 'Add to trip' : 'Save to library'),
+            child: Text(_moving ? l10n.newSpotSaveLocation : forTrip ? l10n.newSpotAddToTrip : l10n.newSpotSaveToLibrary),
           ),
         ),
       ),

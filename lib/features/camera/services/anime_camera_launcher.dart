@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/database/database.dart' show NewReferenceImage;
+import '../../../core/l10n/l10n.dart';
 import '../../library/widgets/place_page_parts.dart' show framePath, framePathOnDevice;
 import '../models/shot_series.dart';
 import '../screens/shot_series_screen.dart';
@@ -113,11 +114,7 @@ Future<void> floatReferenceImage(BuildContext context, String path) async {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Text(
-        shown
-            ? 'The reference now floats over other apps. Switch to your '
-                  'camera and shoot. Double-tap it to shrink it to a dot; tap '
-                  'it for ✕ to close it.'
-            : 'Could not show the reference.',
+        shown ? context.l10n.cameraFloatShown : context.l10n.cameraFloatFailed,
       ),
     ),
   );
@@ -135,7 +132,7 @@ Future<void> editPhotoFromGallery(BuildContext context, WidgetRef ref) async {
   } on PlatformException catch (e) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Could not pick image: ${e.message ?? e.code}')),
+      SnackBar(content: Text(context.l10n.cameraPickImageFailed(e.message ?? e.code))),
     );
     return;
   }
@@ -281,7 +278,7 @@ Future<void> shootWithFrames(
     if (!context.mounted) return;
     if (resolved == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("This frame isn't on this phone yet. Try again when you're online.")),
+        SnackBar(content: Text(context.l10n.cameraFrameNotOnPhone)),
       );
       return;
     }
@@ -402,7 +399,7 @@ Future<_Reference?> _pickReference(
         if (!context.mounted) return null;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not pick image: ${e.message ?? e.code}'),
+            content: Text(context.l10n.cameraPickImageFailed(e.message ?? e.code)),
           ),
         );
         return null;
@@ -419,14 +416,10 @@ Future<_ReferenceSource?> _askReferenceSource(
   required bool hasPlace,
   _SheetMode mode = _SheetMode.camera,
 }) {
+  final l10n = context.l10n;
   final intro = switch (mode) {
-    _SheetMode.camera =>
-      'The reference floats over your camera in a small window you can drag '
-          'and pinch. Tap it for opacity; double-tap it to shrink it to a dot.',
-    _SheetMode.floatOnly =>
-      'The reference floats over every app until you close it, so you can '
-          'shoot as many photos as you like with your own camera app. '
-          'Double-tap it to shrink it to a dot.',
+    _SheetMode.camera => l10n.cameraRefIntroCamera,
+    _SheetMode.floatOnly => l10n.cameraRefIntroFloat,
   };
   return showModalBottomSheet<_ReferenceSource>(
     context: context,
@@ -442,29 +435,29 @@ Future<_ReferenceSource?> _askReferenceSource(
           ListTile(
             leading: const Icon(Icons.collections, color: Colors.white),
             title: Text(
-              hasPlace ? "This place's anime frames" : "A place's anime frames",
+              hasPlace ? ctx.l10n.cameraRefThisPlaceFrames : ctx.l10n.cameraRefAPlaceFrames,
               style: const TextStyle(color: Colors.white),
             ),
             onTap: () => Navigator.pop(ctx, _ReferenceSource.place),
           ),
           ListTile(
             leading: const Icon(Icons.photo_library, color: Colors.white),
-            title: const Text(
-              'Pick a reference from the gallery',
-              style: TextStyle(color: Colors.white),
+            title: Text(
+              ctx.l10n.cameraRefPickFromGallery,
+              style: const TextStyle(color: Colors.white),
             ),
             onTap: () => Navigator.pop(ctx, _ReferenceSource.gallery),
           ),
           if (mode != _SheetMode.floatOnly)
             ListTile(
               leading: const Icon(Icons.photo_camera, color: Colors.white),
-              title: const Text(
-                'No reference',
-                style: TextStyle(color: Colors.white),
+              title: Text(
+                ctx.l10n.shootHereNoReference,
+                style: const TextStyle(color: Colors.white),
               ),
-              subtitle: const Text(
-                'Just open the camera; you can add one in the editor.',
-                style: TextStyle(color: Colors.white54),
+              subtitle: Text(
+                ctx.l10n.cameraRefNoRefSubtitle,
+                style: const TextStyle(color: Colors.white54),
               ),
               onTap: () => Navigator.pop(ctx, _ReferenceSource.none),
             ),
@@ -488,47 +481,38 @@ Future<bool?> _askOverlayPermission(
   if (!context.mounted) return null;
   return showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(
-        floatOnly
-            ? 'Float the reference over other apps?'
-            : 'Float the reference over the camera?',
-      ),
-      content: Text(
-        [
-          floatOnly
-              ? 'Allow "Display over other apps" for Trip Planner, then try '
-                    'again.'
-              : 'Allow "Display over other apps" for Trip Planner, then open '
-                    'the camera again.',
-          if (restricted)
-            'If Android says the setting is restricted ("App access denied"): '
-                'open App info, tap ⋮ at the top right, choose "Allow '
-                'restricted settings", then come back and allow it. Android '
-                'asks this of apps installed from a downloaded file.',
-          if (!floatOnly)
-            'Without it you can still shoot — take as many shots as you like, '
-                'then press Back to pick the ones to keep next to your reference.',
-        ].join('\n\n'),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, floatOnly ? null : false),
-          child: Text(floatOnly ? 'Cancel' : 'Shoot without it'),
+    builder: (ctx) {
+      final l10n = ctx.l10n;
+      return AlertDialog(
+        title: Text(
+          floatOnly ? l10n.cameraOverlayTitleFloat : l10n.cameraOverlayTitleCamera,
         ),
-        if (restricted)
+        content: Text(
+          [
+            floatOnly ? l10n.cameraOverlayBodyFloat : l10n.cameraOverlayBodyCamera,
+            if (restricted) l10n.cameraOverlayRestrictedNote,
+            if (!floatOnly) l10n.cameraOverlayWithoutNote,
+          ].join('\n\n'),
+        ),
+        actions: [
           TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              CameraOverlay.openAppInfo();
-            },
-            child: const Text('App info'),
+            onPressed: () => Navigator.pop(ctx, floatOnly ? null : false),
+            child: Text(floatOnly ? l10n.commonCancel : l10n.cameraOverlayShootWithout),
           ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Open settings'),
-        ),
-      ],
-    ),
+          if (restricted)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                CameraOverlay.openAppInfo();
+              },
+              child: Text(l10n.cameraOverlayAppInfo),
+            ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.cameraOpenSettings),
+          ),
+        ],
+      );
+    },
   );
 }

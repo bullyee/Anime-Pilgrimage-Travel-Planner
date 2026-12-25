@@ -10,6 +10,7 @@ import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../services/cutout_refine.dart';
 import 'cutout_checker.dart';
 
@@ -30,6 +31,16 @@ class MlkitCutoutPanel extends StatefulWidget {
   State<MlkitCutoutPanel> createState() => _MlkitCutoutPanelState();
 }
 
+enum _MlkitStatus {
+  ready,
+  segmentingSelection,
+  segmentingWhole,
+  noSubjects,
+  subjectsFound,
+  modelDownloading,
+  failed,
+}
+
 class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
   int _origW = 0;
   int _origH = 0;
@@ -45,7 +56,8 @@ class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
   Uint8List? _refinedPng;
 
   bool _processing = false;
-  String? _status;
+  _MlkitStatus? _status;
+  String? _statusError;
 
   @override
   void initState() {
@@ -73,7 +85,8 @@ class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
       _results = const [];
       _selected = null;
       _refinedPng = null;
-      _status = 'Optionally box the object, then "Cut out".';
+      _status = _MlkitStatus.ready;
+      _statusError = null;
     });
     widget.onResult(null);
   }
@@ -104,7 +117,10 @@ class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
       _results = const [];
       _selected = null;
       _refinedPng = null;
-      _status = _roi != null ? 'Segmenting selection…' : 'Segmenting whole…';
+      _status = _roi != null
+          ? _MlkitStatus.segmentingSelection
+          : _MlkitStatus.segmentingWhole;
+      _statusError = null;
     });
     widget.onResult(null);
     final segmenter = SubjectSegmenter(
@@ -126,26 +142,30 @@ class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
         _results = result.subjects;
         _processing = false;
         _status = result.subjects.isEmpty
-            ? 'No subjects detected — tighten the box.'
-            : '${result.subjects.length} subject'
-                '${result.subjects.length == 1 ? '' : 's'} — tap one below.';
+            ? _MlkitStatus.noSubjects
+            : _MlkitStatus.subjectsFound;
+        _statusError = null;
       });
     } catch (e) {
       if (!mounted) return;
       final msg = e.toString();
-      final String status;
+      final _MlkitStatus status;
+      String? error;
       if ((e is PlatformException && (e.code == 'UNAVAILABLE' || e.code == '14')) ||
           msg.contains('Waiting for the subject segmentation optional module to be downloaded') ||
           msg.contains('module to be downloaded')) {
-        status = 'Google ML Kit is downloading the segmentation model in the background — please retry in a few seconds.';
+        status = _MlkitStatus.modelDownloading;
       } else if (e is PlatformException && e.message != null && e.message!.isNotEmpty) {
-        status = 'Cutout failed: ${e.message}';
+        status = _MlkitStatus.failed;
+        error = e.message;
       } else {
-        status = 'Cutout failed: $e';
+        status = _MlkitStatus.failed;
+        error = '$e';
       }
       setState(() {
         _processing = false;
         _status = status;
+        _statusError = error;
       });
     } finally {
       await segmenter.close();
@@ -161,8 +181,21 @@ class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
     widget.onResult(_refinedPng);
   }
 
+  String? _statusText(AppLocalizations l10n) => switch (_status) {
+        null => null,
+        _MlkitStatus.ready => l10n.cutoutReadyHint,
+        _MlkitStatus.segmentingSelection => l10n.cutoutMlkitSegmentingSelection,
+        _MlkitStatus.segmentingWhole => l10n.cutoutMlkitSegmentingWhole,
+        _MlkitStatus.noSubjects => l10n.cutoutMlkitNoSubjects,
+        _MlkitStatus.subjectsFound => l10n.cutoutMlkitSubjectsFound(_results.length),
+        _MlkitStatus.modelDownloading => l10n.cutoutMlkitModelDownloading,
+        _MlkitStatus.failed => l10n.cutoutMlkitFailed(_statusError ?? ''),
+      };
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final statusText = _statusText(l10n);
     final canvasH = MediaQuery.sizeOf(context).height * 0.34;
     return Column(
       children: [
@@ -173,7 +206,7 @@ class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
             child: Center(child: _buildImage(canvasH - 24)),
           ),
         ),
-        _buildControls(),
+        _buildControls(l10n),
         const Divider(height: 1),
         Expanded(
           child: ListView(
@@ -181,11 +214,11 @@ class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
             children: [
               if (_processing)
                 const Center(child: CircularProgressIndicator())
-              else if (_status != null)
-                Text(_status!, style: Theme.of(context).textTheme.bodyMedium),
+              else if (statusText != null)
+                Text(statusText, style: Theme.of(context).textTheme.bodyMedium),
               if (_results.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                _buildResults(),
+                _buildResults(l10n),
               ],
             ],
           ),
@@ -247,7 +280,7 @@ class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
     );
   }
 
-  Widget _buildControls() {
+  Widget _buildControls(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(
@@ -255,19 +288,19 @@ class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
           FilledButton.icon(
             onPressed: _processing ? null : _segment,
             icon: const Icon(Icons.content_cut),
-            label: const Text('Cut out'),
+            label: Text(l10n.cutoutAction),
           ),
           const Spacer(),
           TextButton(
             onPressed: _processing ? null : () => setState(() => _roi = null),
-            child: const Text('Clear box'),
+            child: Text(l10n.cutoutClearBox),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildResults() {
+  Widget _buildResults(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -308,8 +341,8 @@ class _MlkitCutoutPanelState extends State<MlkitCutoutPanel> {
                 _refinedPng ?? _results[_selected!].bitmap ?? Uint8List(0)),
           ),
           const SizedBox(height: 8),
-          _refineSlider('Erode', _erode, 0, 6, (v) => _erode = v),
-          _refineSlider('Feather (羽化)', _feather, 0, 12, (v) => _feather = v),
+          _refineSlider(l10n.cutoutErode, _erode, 0, 6, (v) => _erode = v),
+          _refineSlider(l10n.cutoutFeather, _feather, 0, 12, (v) => _feather = v),
         ],
       ],
     );

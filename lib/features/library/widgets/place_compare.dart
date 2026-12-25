@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../models/place_diff.dart';
 
 /// Which side of a [PlaceDiff] is the user's, on the page showing it.
@@ -38,33 +39,81 @@ class CompareSides {
 
 String _distance(double meters) => meters < 1000 ? '${meters.round()} m' : '${(meters / 1000).toStringAsFixed(1)} km';
 
-const _fieldNouns = {
-  PlaceFieldType.name: 'name',
-  PlaceFieldType.description: 'description',
-  PlaceFieldType.address: 'address',
-  PlaceFieldType.businessHours: 'opening hours',
-  PlaceFieldType.contactInfo: 'contact',
-  PlaceFieldType.accessTips: 'way to get there',
-  PlaceFieldType.links: 'links',
-  PlaceFieldType.sourceUrl: 'source link',
-};
+String _directionLabel(String dir, AppLocalizations? l10n) => switch (dir) {
+      'N' => l10n?.compareDirN ?? 'N',
+      'NE' => l10n?.compareDirNE ?? 'NE',
+      'E' => l10n?.compareDirE ?? 'E',
+      'SE' => l10n?.compareDirSE ?? 'SE',
+      'S' => l10n?.compareDirS ?? 'S',
+      'SW' => l10n?.compareDirSW ?? 'SW',
+      'W' => l10n?.compareDirW ?? 'W',
+      'NW' => l10n?.compareDirNW ?? 'NW',
+      _ => dir,
+    };
+
+String _fieldNoun(PlaceFieldType field, AppLocalizations? l10n) => switch (field) {
+      PlaceFieldType.name => l10n?.compareNounName ?? 'name',
+      PlaceFieldType.location => l10n?.compareFieldLocation ?? 'location',
+      PlaceFieldType.description => l10n?.compareNounDescription ?? 'description',
+      PlaceFieldType.address => l10n?.compareNounAddress ?? 'address',
+      PlaceFieldType.businessHours => l10n?.compareNounOpeningHours ?? 'opening hours',
+      PlaceFieldType.contactInfo => l10n?.compareNounContact ?? 'contact',
+      PlaceFieldType.accessTips => l10n?.compareNounAccessTips ?? 'way to get there',
+      PlaceFieldType.links => l10n?.compareNounLinks ?? 'links',
+      PlaceFieldType.sourceUrl => l10n?.compareNounSourceUrl ?? 'source link',
+    };
+
+String _fieldLabelText(PlaceFieldDiff diff, AppLocalizations? l10n) {
+  if (l10n == null) return diff.fieldLabel;
+  return switch (diff.field) {
+    PlaceFieldType.name => l10n.compareFieldName,
+    PlaceFieldType.location => l10n.compareFieldLocation,
+    PlaceFieldType.description => l10n.compareFieldDescription,
+    PlaceFieldType.address => l10n.compareFieldAddress,
+    PlaceFieldType.businessHours => l10n.compareFieldOpeningHours,
+    PlaceFieldType.contactInfo => l10n.compareFieldContact,
+    PlaceFieldType.accessTips => l10n.compareFieldGettingThere,
+    PlaceFieldType.links => l10n.compareFieldLinks,
+    PlaceFieldType.sourceUrl => l10n.compareFieldSourceLink,
+  };
+}
+
+String _mineLabel(CompareSides sides, AppLocalizations? l10n) => sides.mineIsRemote
+    ? (l10n?.compareSideThisStop ?? sides.mine)
+    : (l10n?.compareSideYourPlace ?? sides.mine);
+
+String _otherLabel(CompareSides sides, AppLocalizations? l10n) => sides.mineIsRemote
+    ? (l10n?.compareSideYourLibrary ?? sides.other)
+    : sides.other;
 
 /// The hint's one line: "Anitabi moved this spot 120 m SE",
 /// "Your library has a different note", "Anitabi has 3 changes to this spot".
-String compareHintText(PlaceDiff diff, CompareSides sides) {
+String compareHintText(PlaceDiff diff, CompareSides sides, {AppLocalizations? l10n}) {
+  final other = _otherLabel(sides, l10n);
   final location = diff.locationDiff;
   final others = diff.differences.where((d) => d.field != PlaceFieldType.location).toList();
   final String lead;
   if (location != null) {
-    final where = '${_distance(location.distanceMeters ?? 0)} ${sides.directionToOther(location) ?? ''}'.trim();
-    lead = sides.mineIsRemote ? '${sides.other} puts this spot $where' : '${sides.other} moved this spot $where';
+    final dir = sides.directionToOther(location);
+    final localizedDir = dir == null ? '' : _directionLabel(dir, l10n);
+    final where = '${_distance(location.distanceMeters ?? 0)} $localizedDir'.trim();
+    lead = sides.mineIsRemote
+        ? (l10n?.compareHintPuts(other, where) ?? '$other puts this spot $where')
+        : (l10n?.compareHintMoved(other, where) ?? '$other moved this spot $where');
     if (others.isEmpty) return lead;
-    return '$lead, and ${others.length == 1 ? 'a different ${_fieldNouns[others.single.field]}' : '${others.length} more differences'}';
+    if (others.length == 1) {
+      final noun = _fieldNoun(others.single.field, l10n);
+      return l10n?.compareHintWithOneMore(lead, noun) ?? '$lead, and a different $noun';
+    }
+    return l10n?.compareHintWithMore(lead, others.length) ?? '$lead, and ${others.length} more differences';
   }
-  if (others.length == 1) return '${sides.other} has a different ${_fieldNouns[others.single.field]}';
+  if (others.length == 1) {
+    final noun = _fieldNoun(others.single.field, l10n);
+    return l10n?.compareHintDifferentField(other, noun) ?? '$other has a different $noun';
+  }
   return sides.mineIsRemote
-      ? '${sides.other} differs in ${others.length} things'
-      : '${sides.other} has ${others.length} changes to this spot';
+      ? (l10n?.compareHintDiffersIn(other, others.length) ?? '$other differs in ${others.length} things')
+      : (l10n?.compareHintHasChanges(other, others.length) ?? '$other has ${others.length} changes to this spot');
 }
 
 /// One tappable line under a page's title when the other version of the
@@ -79,6 +128,7 @@ class PlaceCompareHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Material(
       color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(14),
@@ -94,13 +144,13 @@ class PlaceCompareHint extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  compareHintText(diff, sides),
+                  compareHintText(diff, sides, l10n: l10n),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSecondaryContainer),
                 ),
               ),
-              Text('Compare', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSecondaryContainer)),
+              Text(l10n.compareButton, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSecondaryContainer)),
               Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.onSecondaryContainer),
             ],
           ),
@@ -166,7 +216,12 @@ class _CompareSheetState extends State<_CompareSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final sides = widget.sides;
+    final title = sides.mineIsRemote ? l10n.compareSheetTitleStopLibrary : l10n.compareSheetTitlePlaceAnitabi;
+    final explain = widget.onUse == null
+        ? l10n.compareSheetViewerOnly
+        : (sides.mineIsRemote ? l10n.compareSheetExplainStopLibrary : l10n.compareSheetExplainPlaceAnitabi);
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
@@ -174,13 +229,10 @@ class _CompareSheetState extends State<_CompareSheet> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
-            Text('${sides.mine} and ${sides.other.replaceFirst('Your ', 'your ')}', style: theme.textTheme.titleLarge),
+            Text(title, style: theme.textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
-              widget.onUse == null
-                  ? 'You can only view this trip, so its stop stays as it is.'
-                  : 'Use this copies ${sides.other == 'Anitabi' ? "Anitabi's" : "your library's"} value into ${sides.mine.toLowerCase()}. '
-                      'Keep mine stops showing the difference.',
+              explain,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
@@ -213,7 +265,15 @@ class _FieldRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final isLocation = diff.field == PlaceFieldType.location;
+    final other = _otherLabel(sides, l10n);
+    final mine = _mineLabel(sides, l10n);
+    final dir = sides.directionToOther(diff);
+    final localizedDir = dir == null ? '' : _directionLabel(dir, l10n);
+    final where = isLocation && diff.distanceMeters != null
+        ? '${_distance(diff.distanceMeters!)} $localizedDir'.trim()
+        : '';
     Widget value(String title, String? text) => Expanded(
           child: Container(
             padding: const EdgeInsets.all(10),
@@ -227,7 +287,7 @@ class _FieldRow extends StatelessWidget {
                 Text(title, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 const SizedBox(height: 4),
                 Text(
-                  text ?? 'Nothing',
+                  text ?? l10n.compareNothing,
                   maxLines: 8,
                   overflow: TextOverflow.ellipsis,
                   style: text == null
@@ -242,10 +302,12 @@ class _FieldRow extends StatelessWidget {
       key: Key('compareRow-${diff.field.name}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(diff.fieldLabel, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        Text(_fieldLabelText(diff, l10n), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         if (isLocation && diff.distanceMeters != null)
           Text(
-            '${sides.other}: ${_distance(diff.distanceMeters!)} ${sides.directionToOther(diff) ?? ''} of ${sides.mine.toLowerCase()}',
+            sides.mineIsRemote
+                ? l10n.compareLocationStopFromLibrary(other, where)
+                : l10n.compareLocationPlaceFromAnitabi(other, where),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         const SizedBox(height: 6),
@@ -253,9 +315,9 @@ class _FieldRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              value(sides.mine, sides.mineValue(diff)),
+              value(mine, sides.mineValue(diff)),
               const SizedBox(width: 8),
-              value(sides.other, sides.otherValue(diff)),
+              value(other, sides.otherValue(diff)),
             ],
           ),
         ),
@@ -264,10 +326,10 @@ class _FieldRow extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             if (busy) const Padding(padding: EdgeInsets.all(8), child: SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))),
-            TextButton(key: Key('keepMine-${diff.field.name}'), onPressed: onKeep, child: const Text('Keep mine')),
+            TextButton(key: Key('keepMine-${diff.field.name}'), onPressed: onKeep, child: Text(l10n.compareKeepMine)),
             if (onUse != null || busy) ...[
               const SizedBox(width: 4),
-              FilledButton.tonal(key: Key('useThis-${diff.field.name}'), onPressed: onUse, child: const Text('Use this')),
+              FilledButton.tonal(key: Key('useThis-${diff.field.name}'), onPressed: onUse, child: Text(l10n.compareUseThis)),
             ],
           ],
         ),
