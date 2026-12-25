@@ -10,6 +10,7 @@ import 'package:trip_planner/features/poi/services/anitabi_static_data.dart';
 import '../models/catalog_models.dart';
 import 'pilgrimage_catalog.dart';
 import 'spatial_grid_client.dart';
+import 'text_normalizer.dart';
 
 typedef BangumiSearchFn = Future<List<BangumiSubject>> Function(
   String query, {
@@ -139,16 +140,17 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
     String query,
     int limit,
   ) {
-    final lower = query.toLowerCase();
+    final normalizedQuery = normalizeCatalogQuery(query);
+    if (normalizedQuery.isEmpty) return const [];
     final hits = <CatalogWorkSummary>[];
     for (final work in index.works) {
-      final matchesTitle = work.title.toLowerCase().contains(lower) ||
-          (work.localizedTitle?.toLowerCase().contains(lower) ?? false);
+      final matchesTitle = work.searchTokens.any((t) => t.contains(normalizedQuery));
       if (!matchesTitle) continue;
       hits.add(CatalogWorkSummary(
         workId: work.workId,
         title: work.title,
         localizedTitle: work.localizedTitle,
+        area: work.city,
         spotCount: work.spots.length,
         source: CatalogSourceKind.anitabi,
         hasDetails: work.spots.isNotEmpty,
@@ -315,12 +317,18 @@ class _IndexedWork {
   final String workId;
   final String title;
   final String? localizedTitle;
+  final String? enTitle;
+  final String? city;
+  final List<String> searchTokens;
   final List<_IndexedSpotCoord> spots;
 
   const _IndexedWork({
     required this.workId,
     required this.title,
     this.localizedTitle,
+    this.enTitle,
+    this.city,
+    required this.searchTokens,
     required this.spots,
   });
 }
@@ -361,10 +369,18 @@ _ParsedSpatialIndex _parseSpatialIndex(String body) {
     }
 
     final cnTitle = textAt(1);
+    final enTitle = textAt(2);
     final jpTitle = textAt(3);
-    final title = jpTitle ?? cnTitle ?? workId;
+    final city = textAt(4);
+    final shortAlias = textAt(17);
+    final title = jpTitle ?? cnTitle ?? enTitle ?? workId;
     final localizedTitle =
         (cnTitle != null && cnTitle != title) ? cnTitle : null;
+
+    final tokens = <String>[
+      for (final candidate in [title, localizedTitle, enTitle, shortAlias, city])
+        if (candidate != null) normalizeCatalogQuery(candidate),
+    ];
 
     final spots = <_IndexedSpotCoord>[];
     final flat = raw.length > 12 && raw[12] is List
@@ -392,6 +408,9 @@ _ParsedSpatialIndex _parseSpatialIndex(String body) {
       workId: workId,
       title: title,
       localizedTitle: localizedTitle,
+      enTitle: enTitle,
+      city: city,
+      searchTokens: tokens,
       spots: spots,
     );
     works.add(indexed);

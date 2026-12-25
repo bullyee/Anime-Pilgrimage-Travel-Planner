@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "workAliases": {
+    "1424": ["K-ON!", "K-On!", "輕音少女", "輕音部"],
+    "1608": ["SLAM DUNK", "Slam Dunk", "灌籃高手", "男兒當入樽"],
+    "115908": ["Hibike! Euphonium", "Sound! Euphonium", "吹響吧！上低音號", "吹響！上低音號"],
+    "120001": ["Your Name", "Kimi no Na wa", "你的名字", "你的名字。"],
+    "262897": ["Laid-Back Camp", "Yuru Camp", "搖曳露營", "搖曳露營△"],
+    "272510": ["The Demon Girl Next Door", "Machikado Mazoku", "街角魔族"],
+    "328609": ["Bocchi the Rock!", "孤獨搖滾", "孤獨搖滾！"],
+    "364450": ["Lycoris Recoil", "莉可麗絲"],
+    "431767": ["GIRLS BAND CRY", "Girls Band Cry", "少女樂團吶喊吧"]
+  },
+  "spotOverrides": {}
+}

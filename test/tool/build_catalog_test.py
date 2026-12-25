@@ -525,6 +525,78 @@ class BuildCatalogTest(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+    def test_overrides_and_region_search_indexes(self) -> None:
+        in_dir = self.root / "input_enriched"
+        out_dir = self.root / "site_enriched"
+        in_dir.mkdir()
+        g_bytes, g0_bytes, g1_bytes = _make_sample_dataset(version="v200")
+        (in_dir / "g.json").write_bytes(g_bytes)
+        (in_dir / "g0.json").write_bytes(g0_bytes)
+        (in_dir / "g1.json").write_bytes(g1_bytes)
+
+        overrides_path = REPO_ROOT / "data" / "catalog_overrides.json"
+        bc.build_catalog(
+            output_dir=out_dir,
+            input_dir=in_dir,
+            overrides_file=overrides_path,
+            min_works=3,
+            min_spots=4,
+        )
+
+        manifest = json.loads(
+            (out_dir / "catalog" / "manifest.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(manifest["searchIndexPath"], "search/works_index.json")
+        self.assertEqual(manifest["regionsIndexPath"], "spatial/regions_index.json")
+        self.assertEqual(manifest["overridesPath"], "overrides.json")
+        for key in ("spatial/regions_index.json", "search/works_index.json", "overrides.json"):
+            self.assertIn(key, manifest["files"])
+            raw = (out_dir / "catalog" / key).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest["files"][key]["sha256"])
+
+        regions_idx = json.loads(
+            (out_dir / "catalog" / "spatial" / "regions_index.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(regions_idx["regions"]["JP-26"]["zhHant"], "京都府")
+        self.assertEqual(regions_idx["regions"]["JP-26"]["spotCount"], 2)
+        self.assertEqual(regions_idx["regions"]["JP-26"]["cells"], ["34_135"])
+        self.assertEqual(regions_idx["regions"]["JP-13"]["spotCount"], 1)
+
+        works_idx = json.loads(
+            (out_dir / "catalog" / "search" / "works_index.json").read_text(encoding="utf-8")
+        )
+        by_id = {w["id"]: w for w in works_idx["works"]}
+        self.assertEqual(by_id["115908"]["r"], ["JP-26"])
+        self.assertIn("吹響吧！上低音號", by_id["115908"]["a"])
+        self.assertIn("Hibike! Euphonium", by_id["115908"]["a"])
+
+        # Rebuilding with the same datasetVersion AND same overrides skips cleanly;
+        # changing overrides forces rebuild without bumping g.json version.
+        skipped = bc.build_catalog(
+            output_dir=out_dir,
+            input_dir=in_dir,
+            previous_manifest_ref=str(out_dir / "catalog" / "manifest.json"),
+            overrides_file=overrides_path,
+            min_works=3,
+            min_spots=4,
+        )
+        self.assertFalse(skipped["changed"])
+
+        modified_overrides = self.root / "overrides_mod.json"
+        modified_overrides.write_text(
+            json.dumps({"schema": 1, "workAliases": {"120001": ["你的名字繁中"]}, "spotOverrides": {}}),
+            encoding="utf-8",
+        )
+        rebuilt = bc.build_catalog(
+            output_dir=out_dir,
+            input_dir=in_dir,
+            previous_manifest_ref=str(out_dir / "catalog" / "manifest.json"),
+            overrides_file=modified_overrides,
+            min_works=3,
+            min_spots=4,
+        )
+        self.assertTrue(rebuilt["changed"])
+
 
 if __name__ == "__main__":
     unittest.main()

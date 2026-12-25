@@ -50,6 +50,9 @@ jobs:
             --previous-manifest https://bullyee.github.io/Anime-Pilgrimage-Travel-Planner/catalog/manifest.json
             --github-output "$GITHUB_OUTPUT"
           )
+          if [ -f data/catalog_overrides.json ]; then
+            args+=(--overrides-file data/catalog_overrides.json)
+          fi
           if [ "$FORCE_REBUILD" = "true" ]; then
             args+=(--force)
           fi
