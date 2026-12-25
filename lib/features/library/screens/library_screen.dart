@@ -13,6 +13,7 @@ import '../controllers/library_controller.dart';
 import '../models/library_entry.dart';
 import '../providers/library_providers.dart';
 import '../providers/place_providers.dart';
+import '../services/place_display_name.dart';
 import '../widgets/label_widgets.dart';
 import '../widgets/library_backup_flow.dart';
 import '../widgets/spot_thumb.dart';
@@ -108,15 +109,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   ),
                 ),
                 for (final e in picked)
-                  ListTile(
-                    leading: PlaceThumb(entry: e),
-                    title: Text(e.place.name),
-                    subtitle: Text([
-                      if (e.place.address?.isNotEmpty ?? false) e.place.address!,
-                      if (e.labels.isNotEmpty) e.labels.map((l) => l.name).join(' · '),
-                    ].join('\n'), maxLines: 2, overflow: TextOverflow.ellipsis),
-                    trailing: Text(sL10n.libraryKeepButton),
-                    onTap: () => Navigator.pop(context, e),
+                  Builder(
+                    builder: (context) {
+                      final locale = localeForContext(context);
+                      return ListTile(
+                        leading: PlaceThumb(entry: e),
+                        title: Text(placeDisplayName(e.place, locale)),
+                        subtitle: Text([
+                          ?placeSecondaryName(e.place, locale),
+                          if (e.place.address?.isNotEmpty ?? false) e.place.address!,
+                          if (e.labels.isNotEmpty) e.labels.map((l) => l.name).join(' · '),
+                        ].join('\n'), maxLines: 2, overflow: TextOverflow.ellipsis),
+                        trailing: Text(sL10n.libraryKeepButton),
+                        onTap: () => Navigator.pop(context, e),
+                      );
+                    },
                   ),
               ],
             ),
@@ -125,13 +132,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       },
     );
     if (keep == null || !mounted) return;
+    final keptName = placeDisplayName(keep.place, localeForContext(context));
     final result = await ref.read(libraryControllerProvider.notifier).mergePlaces(
           keep: keep.place.placeKey,
           others: [for (final e in picked) e.place.placeKey],
         );
     if (!mounted) return;
     final msgL10n = context.l10n;
-    _report(result, msgL10n.libraryMergedPlaces(msgL10n.libraryPlaceCount(picked.length), keep.place.name));
+    _report(result, msgL10n.libraryMergedPlaces(msgL10n.libraryPlaceCount(picked.length), keptName));
     if (result is Success) setState(_selected.clear);
   }
 
@@ -613,8 +621,15 @@ class _PlaceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final place = entry.place;
+    final locale = localeForContext(context);
+    final displayName = placeDisplayName(place, locale);
+    final secondaryName = placeSecondaryName(place, locale);
     final labelLine = entry.labels.map((l) => l.name).join(' · ');
-    final subtitle = labelLine.isNotEmpty ? labelLine : (place.address ?? '');
+    final subtitleParts = <String>[
+      ?secondaryName,
+      if (labelLine.isNotEmpty) labelLine else if (place.address?.isNotEmpty ?? false) place.address!,
+    ];
+    final subtitle = subtitleParts.join(' · ');
     final trips = entry.tripIds.length;
     return ListTile(
       selected: selected,
@@ -622,7 +637,7 @@ class _PlaceTile extends StatelessWidget {
       selectedColor: theme.colorScheme.onSurface,
       onLongPress: onLongPress,
       leading: PlaceThumb(entry: entry),
-      title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: subtitle.isEmpty ? null : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: selecting
           ? Container(
@@ -694,6 +709,7 @@ class _LibraryMapState extends State<_LibraryMap> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final locale = localeForContext(context);
     final byKey = {for (final e in widget.entries) e.place.placeKey: e};
     final selected = byKey[_selected];
     final pins = [
@@ -701,7 +717,7 @@ class _LibraryMapState extends State<_LibraryMap> {
         MapPin(
           id: e.place.placeKey,
           point: LatLng(e.place.lat, e.place.lng),
-          name: e.place.name,
+          name: placeDisplayName(e.place, locale),
           color: animeColor(e.labelsOf('anime').firstOrNull?.id, none: theme.trip.tea),
           selected: e.place.placeKey == _selected,
         ),
@@ -742,7 +758,8 @@ class _LibraryMapState extends State<_LibraryMap> {
             for (final e in entries)
               ListTile(
                 leading: PlaceThumb(entry: e),
-                title: Text(e.place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                title: Text(placeDisplayName(e.place, localeForContext(context)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: _animeLine(e) == null ? null : Text(_animeLine(e)!, maxLines: 1, overflow: TextOverflow.ellipsis),
                 onTap: () => Navigator.pop(context, e.place.placeKey),
               ),
@@ -787,7 +804,7 @@ class _MapPlaceCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(entry.place.name,
+                    Text(placeDisplayName(entry.place, localeForContext(context)),
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     if (anime != null)
                       Text(anime,

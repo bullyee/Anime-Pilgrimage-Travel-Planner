@@ -1,5 +1,6 @@
 import '../../../core/database/database.dart';
 import '../../../l10n/app_localizations.dart';
+import '../services/place_display_name.dart';
 
 /// The label kinds, in the order the library shows them.
 const labelKinds = ['anime', 'tag', 'region'];
@@ -85,15 +86,18 @@ List<LibraryEntry> filterLibrary(List<LibraryEntry> entries, LibraryFilter filte
     final kind = kindOf[id];
     if (kind != null) pickedByKind.putIfAbsent(kind, () => {}).add(id);
   }
-  final q = filter.query.trim().toLowerCase();
+  final nq = normalizePlaceSearchText(filter.query);
   return [
     for (final e in entries)
       if ((e.isSaved || filter.includeTripOnly) &&
           pickedByKind.values.every((picked) => e.labels.any((l) => picked.contains(l.id))) &&
-          (q.isEmpty ||
-              e.place.name.toLowerCase().contains(q) ||
-              (e.place.address?.toLowerCase().contains(q) ?? false) ||
-              e.labels.any((l) => l.name.toLowerCase().contains(q))))
+          (nq.isEmpty ||
+              normalizePlaceSearchText(e.place.name).contains(nq) ||
+              (e.place.chineseName != null &&
+                  normalizePlaceSearchText(e.place.chineseName!).contains(nq)) ||
+              (e.place.address != null &&
+                  normalizePlaceSearchText(e.place.address!).contains(nq)) ||
+              e.labels.any((l) => normalizePlaceSearchText(l.name).contains(nq))))
         e,
   ];
 }
