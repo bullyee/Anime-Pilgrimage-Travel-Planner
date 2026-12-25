@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trip_planner/core/database/database.dart';
+import 'package:trip_planner/core/l10n/l10n.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/core/utils/app_result.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
@@ -264,7 +265,7 @@ void main() {
     setUp(() => db = AppDatabase.forTesting(NativeDatabase.memory()));
     tearDown(() => db.close());
 
-    Future<void> pump(WidgetTester tester) async {
+    Future<void> pump(WidgetTester tester, {Locale? locale}) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -276,7 +277,12 @@ void main() {
       ]);
       await tester.pumpWidget(ProviderScope(
         overrides: [databaseProvider.overrideWithValue(db), currentUserIdProvider.overrideWithValue('u1')],
-        child: MaterialApp.router(routerConfig: router),
+        child: MaterialApp.router(
+          locale: locale,
+          localizationsDelegates: locale == null ? null : AppLocalizations.localizationsDelegates,
+          supportedLocales: locale == null ? const [Locale('en')] : AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
       ));
       await tester.pumpAndSettle();
     }
@@ -416,6 +422,90 @@ void main() {
       final labels = await DriftPlaceRepository(db).getLabelsForPlace('p1');
       expect(labels.single.kind, 'region');
       expect(labels.single.name, 'Uji');
+      await disposeApp(tester);
+    });
+
+    testWidgets('empty and populated library render in zh_Hant and ja', (tester) async {
+      const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+      const ja = Locale('ja');
+
+      await pump(tester, locale: zhHant);
+      expect(find.text('你的景點庫還是空的'), findsOneWidget);
+      expect(find.widgetWithText(FloatingActionButton, '新增地點'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, '新增地點'), findsOneWidget);
+      expect(find.text('從備份檔還原'), findsOneWidget);
+      await disposeApp(tester);
+
+      await pump(tester, locale: ja);
+      expect(find.text('ライブラリはまだ空です'), findsOneWidget);
+      expect(find.widgetWithText(FloatingActionButton, '場所を追加'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, '場所を追加'), findsOneWidget);
+      expect(find.text('バックアップから復元'), findsOneWidget);
+      await disposeApp(tester);
+
+      final places = DriftPlaceRepository(db);
+      await _savePlace(db, 'p1', 'Uji Bridge');
+      await _savePlace(db, 'p2', 'Lake Motosu');
+      final euph = await places.getOrCreateLabel(kind: 'anime', name: 'Hibike! Euphonium');
+      await places.attachLabelToPlace('p1', euph.id);
+
+      await pump(tester, locale: zhHant);
+      await tester.enterText(find.byType(TextField), 'motosu');
+      await tester.pumpAndSettle();
+      expect(find.text('Lake Motosu'), findsOneWidget);
+      await tester.tap(find.byTooltip('清除搜尋'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, '作品'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Hibike! Euphonium'));
+      await tester.tap(find.text('顯示地點'));
+      await tester.pumpAndSettle();
+      expect(find.text('作品 · 1'), findsOneWidget);
+      expect(find.text('新增地點'), findsOneWidget);
+      await disposeApp(tester);
+
+      await pump(tester, locale: ja);
+      await tester.enterText(find.byType(TextField), 'motosu');
+      await tester.pumpAndSettle();
+      expect(find.text('Lake Motosu'), findsOneWidget);
+      await tester.tap(find.byTooltip('検索をクリア'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'アニメ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Hibike! Euphonium'));
+      await tester.tap(find.text('場所を表示'));
+      await tester.pumpAndSettle();
+      expect(find.text('アニメ · 1'), findsOneWidget);
+      expect(find.text('場所を追加'), findsOneWidget);
+      await disposeApp(tester);
+    });
+
+    testWidgets('place page empty hero, visits, and edit mode render in zh_Hant and ja', (tester) async {
+      await _savePlace(db, 'anitabi:42', 'Uji Bridge');
+      const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+      const ja = Locale('ja');
+
+      await pump(tester, locale: zhHant);
+      await tester.tap(find.text('Uji Bridge'));
+      await tester.pumpAndSettle();
+      expect(find.text('還沒有動漫參考圖'), findsOneWidget);
+      expect(find.text('尚未造訪'), findsOneWidget);
+      await tester.tap(find.text('我來過這裡'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('造訪過 1 次'), findsOneWidget);
+      await tester.tap(find.byTooltip('編輯'));
+      await tester.pumpAndSettle();
+      expect(find.text('完成'), findsOneWidget);
+      await disposeApp(tester);
+
+      await pump(tester, locale: ja);
+      await tester.tap(find.text('Uji Bridge'));
+      await tester.pumpAndSettle();
+      expect(find.text('比較画像はまだありません'), findsOneWidget);
+      expect(find.textContaining('1 回訪問'), findsOneWidget);
+      await tester.tap(find.byTooltip('編集'));
+      await tester.pumpAndSettle();
+      expect(find.text('完了'), findsOneWidget);
       await disposeApp(tester);
     });
   });

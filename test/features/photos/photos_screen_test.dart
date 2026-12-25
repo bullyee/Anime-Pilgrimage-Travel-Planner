@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trip_planner/core/database/database.dart';
+import 'package:trip_planner/core/l10n/l10n.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
 import 'package:trip_planner/features/camera/services/photo_edit_route.dart';
@@ -48,7 +49,13 @@ void main() {
         () => db.into(db.places).insert(PlacesCompanion.insert(placeKey: key, name: name, lat: 34.89, lng: 135.8)),
       );
 
-  Future<GoRouter> open(WidgetTester tester, {String location = '/photos', Size size = const Size(360, 800), double textScale = 1}) async {
+  Future<GoRouter> open(
+    WidgetTester tester, {
+    String location = '/photos',
+    Size size = const Size(360, 800),
+    double textScale = 1,
+    Locale? locale,
+  }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -74,6 +81,9 @@ void main() {
       overrides: [databaseProvider.overrideWithValue(db), currentUserIdProvider.overrideWithValue('me')],
       child: MaterialApp.router(
         routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: locale ?? const Locale('en'),
         builder: (context, child) =>
             MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)), child: child!),
       ),
@@ -294,5 +304,39 @@ void main() {
     ]);
     expect(photoDayName(DateTime(2026, 1, 2), DateTime(2026, 1, 2, 10)), 'Today');
     expect(photoDayName(DateTime(2026, 1, 1), DateTime(2026, 1, 2, 10)), 'Yesterday');
+    const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+    expect(photoDayName(DateTime(2026, 1, 2), DateTime(2026, 1, 2, 10), l10n: lookupAppLocalizations(zhHant)), '今天');
+    expect(photoDayName(DateTime(2026, 1, 1), DateTime(2026, 1, 2, 10), l10n: lookupAppLocalizations(const Locale('ja'))), '昨日');
+  });
+
+  testWidgets('PhotoScreen renders localized zh_Hant and ja labels', (tester) async {
+    await place(tester, 'uji', 'Uji Bridge');
+    await tester.runAsync(() => db.into(db.newReferenceImages).insert(
+          NewReferenceImagesCompanion.insert(
+            id: 'f1',
+            placeKey: const Value('uji'),
+            localPath: const Value('/frames/f1.jpg'),
+          ),
+        ));
+    await photo(tester, 'p1', 'uji', DateTime(2025, 11, 7, 8), frameId: 'f1');
+
+    const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+    final zhRouter = await open(tester, location: '/photo/p1', locale: zhHant);
+    expect(find.text('你的拍攝'), findsOneWidget);
+    expect(find.text('參考圖'), findsOneWidget);
+    expect(find.textContaining('2025年11月7日'), findsOneWidget, reason: 'the date is in the app language too');
+    expect(photoDayName(DateTime(2025, 11, 7), DateTime(2026, 1, 2), l10n: lookupAppLocalizations(zhHant)), startsWith('2025年11月7日'));
+    expect(find.text('開啟景點頁'), findsOneWidget);
+    expect(find.text('編輯'), findsOneWidget);
+    zhRouter.dispose();
+    await close(tester);
+
+    final jaRouter = await open(tester, location: '/photo/p1', locale: const Locale('ja'));
+    expect(find.text('撮影した写真'), findsOneWidget);
+    expect(find.text('比較画像'), findsOneWidget);
+    expect(find.text('スポットを開く'), findsOneWidget);
+    expect(find.text('編集'), findsOneWidget);
+    jaRouter.dispose();
+    await close(tester);
   });
 }

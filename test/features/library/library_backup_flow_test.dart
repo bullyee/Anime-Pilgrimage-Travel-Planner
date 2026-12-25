@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trip_planner/core/database/database.dart';
+import 'package:trip_planner/core/l10n/l10n.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
 import 'package:trip_planner/features/library/screens/library_screen.dart';
@@ -209,5 +210,22 @@ void main() {
     );
     expect(formatBytes(1536 * 1024 * 1024), '1.5 GB');
     expect(formatBytes(0), 'under 1 MB');
+  });
+
+  test('backup descriptions, summary, and size text localize in zh_Hant and ja', () {
+    final zhHant = lookupAppLocalizations(const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'));
+    final ja = lookupAppLocalizations(const Locale('ja'));
+    const emptySummary = LibraryImportSummary(places: 0, privateTrips: 0, photos: 0, frames: 0, alreadyHere: 5);
+    const addedSummary = LibraryImportSummary(places: 40, privateTrips: 1, photos: 1, frames: 300, alreadyHere: 272);
+
+    expect(describeContents(_contents, l10n: zhHant), '312 個地點、2 趟私人行程、1 張照片 與 2,800 張參考圖');
+    expect(restoreSummaryText(emptySummary, l10n: zhHant), startsWith('沒有需要新增的項目'));
+    expect(restoreSummaryText(addedSummary, l10n: zhHant), contains('已新增 40 個地點、1 趟私人行程、1 張照片 與 300 張參考圖。'));
+    expect(formatBytes(0, l10n: zhHant), '不到 1 MB');
+
+    expect(describeContents(_contents, l10n: ja), '場所 312 か所、非公開の旅 2 件、写真 1 枚、比較画像 2,800 枚');
+    expect(restoreSummaryText(emptySummary, l10n: ja), startsWith('新しく追加する項目はありませんでした'));
+    expect(restoreSummaryText(addedSummary, l10n: ja), contains('場所 40 か所、非公開の旅 1 件、写真 1 枚、比較画像 300 枚 を追加しました。'));
+    expect(formatBytes(0, l10n: ja), '1 MB 未満');
   });
 }

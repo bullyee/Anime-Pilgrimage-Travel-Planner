@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:trip_planner/core/l10n/l10n.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -42,11 +43,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
       // Catch the thrown error and display it cleanly on the UI
       if (mounted) {
+        final l10n = context.l10n;
         final message = e is AuthConfigurationException
             ? e.message
             : e is TimeoutException
-                ? 'Sign-in timed out. Please try again.'
-                : 'Sign-in failed: ${e.toString()}';
+                ? l10n.authSignInTimedOut
+                : l10n.authSignInFailed(e.toString());
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(message),
@@ -85,6 +87,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -118,9 +121,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 32),
-                    const Text(
-                      'Trip Planner',
-                      style: TextStyle(
+                    Text(
+                      l10n.appTitle,
+                      style: const TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -129,7 +132,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Explore the world. Start your perfect journey here.',
+                      l10n.authTagline,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 16,
@@ -162,21 +165,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ),
                                 ),
                               )
-                            : const Row(
+                            : Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.g_mobiledata,
                                     size: 36,
                                     color: Colors.blue,
                                   ),
-                                  SizedBox(width: 8),
+                                  const SizedBox(width: 8),
                                   Flexible(
                                     child: Text(
-                                      'Sign in with Google',
+                                      l10n.authSignInWithGoogle,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
+                                      style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -190,8 +193,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: 16),
                       Text(
                         _isDesktop
-                            ? 'Waiting for sign-in in browser...'
-                            : 'Signing in...',
+                            ? l10n.authWaitingBrowserSignIn
+                            : l10n.authSigningInDots,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.9),
@@ -219,7 +222,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   color: Colors.white,
                                 ),
                           label: Text(
-                            _isCancelling ? 'Cancelling...' : 'Cancel sign-in',
+                            _isCancelling
+                                ? l10n.authCancelling
+                                : l10n.authCancelSignIn,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14,
@@ -232,7 +237,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     if (!_isLoading && _isDesktop && !isDesktopAuthAvailable) ...[
                       const SizedBox(height: 16),
                       Text(
-                        'Desktop cloud sync is in preview. You can use all planning and mapping features offline without signing in.',
+                        l10n.authDesktopPreviewNotice,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.75),

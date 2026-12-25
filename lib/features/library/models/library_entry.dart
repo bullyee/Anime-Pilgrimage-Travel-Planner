@@ -1,12 +1,13 @@
 import '../../../core/database/database.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// The label kinds, in the order the library shows them.
 const labelKinds = ['anime', 'tag', 'region'];
 
-String labelKindTitle(String kind) => switch (kind) {
-      'anime' => 'Anime',
-      'tag' => 'Tags',
-      'region' => 'Regions',
+String labelKindTitle(String kind, {AppLocalizations? l10n}) => switch (kind) {
+      'anime' => l10n?.libraryKindAnime ?? 'Anime',
+      'tag' => l10n?.libraryKindTags ?? 'Tags',
+      'region' => l10n?.libraryKindRegions ?? 'Regions',
       _ => kind,
     };
 

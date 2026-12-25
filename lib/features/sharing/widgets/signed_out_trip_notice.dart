@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/group_sharing_providers.dart';
 
@@ -18,7 +19,9 @@ Future<void> signInForSharedTrip(BuildContext context, WidgetRef ref) async {
     await ref.read(authControllerProvider.notifier).signInWithGoogle();
   } catch (e) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Couldn't sign in: $e")));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.settingsSignInFailed(e.toString()))),
+    );
   }
 }
 
@@ -29,6 +32,7 @@ class SignedOutTripStrip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Material(
       key: const Key('signedOutTripStrip'),
       color: theme.colorScheme.surfaceContainerHigh,
@@ -41,10 +45,13 @@ class SignedOutTripStrip extends ConsumerWidget {
               children: [
                 Icon(Icons.cloud_off_outlined, size: 20, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(width: 12),
-                Expanded(child: Text(signedOutTripText, style: theme.textTheme.bodyMedium)),
+                Expanded(child: Text(l10n.sharingSignedOutNotice, style: theme.textTheme.bodyMedium)),
               ],
             ),
-            TextButton(onPressed: () => signInForSharedTrip(context, ref), child: const Text('Sign in')),
+            TextButton(
+              onPressed: () => signInForSharedTrip(context, ref),
+              child: Text(l10n.settingsSignInButton),
+            ),
           ],
         ),
       ),

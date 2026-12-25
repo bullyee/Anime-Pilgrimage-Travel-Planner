@@ -1,6 +1,9 @@
+import 'dart:ui' show Locale;
+
 import 'package:drift/drift.dart' show Value;
 
 import '../../../core/database/database.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// The longest trip note, in UTF-16 code units: Dart's `String.length`, and
 /// what the Firestore rules' `size()` counts. The rules refuse a longer note,
@@ -67,8 +70,9 @@ String suggestedGroupName(List<String> names) {
   return name.length >= 2 ? name : first;
 }
 
-/// "1 stop", "7 stops".
-String stopCount(int n) => n == 1 ? '1 stop' : '$n stops';
+/// "1 stop", "7 stops", in [l10n]'s language (English without it).
+String stopCount(int n, [AppLocalizations? l10n]) =>
+    (l10n ?? lookupAppLocalizations(const Locale('en'))).plannerStopCount(n);
 
 final _spotSeparators = RegExp(r'^[\s,、・·\-–—/(（:：]+');
 
