@@ -253,6 +253,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               title: Text(l10n.navLibrary),
               actions: [
                 IconButton(
+                  key: const Key('libraryExploreButton'),
+                  tooltip: l10n.exploreTitle,
+                  icon: const Icon(Icons.explore_outlined),
+                  onPressed: () => context.push('/explore'),
+                ),
+                IconButton(
                   tooltip: l10n.libraryImportAnitabi,
                   icon: const Icon(Icons.download_outlined),
                   onPressed: () => context.push('/library/import'),

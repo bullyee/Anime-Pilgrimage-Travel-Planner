@@ -4650,5 +4650,156 @@
   "photoEditRotateRefTooltip": "Rotate reference 90°",
   "photoEditResetOverlayTooltip": "Reset overlay",
   "photoEditHideOverlayTooltip": "Hide reference overlay",
-  "photoEditShowOverlayTooltip": "Show reference overlay"
+  "photoEditShowOverlayTooltip": "Show reference overlay",
+  "exploreTitle": "Explore nearby",
+  "exploreSearchHint": "Search city, station, or coordinates…",
+  "exploreUseMyLocation": "Use my location",
+  "explorePopularAreas": "Popular areas",
+  "exploreIntro": "Pick an area, station, or your current location to discover nearby anime pilgrimage spots.",
+  "exploreSearchPlacesEmpty": "No places found for that query.",
+  "exploreSearchPlacesFailed": "Place search failed: {error}",
+  "@exploreSearchPlacesFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreLocationServiceOff": "Location services are turned off.",
+  "exploreLocationDenied": "Location permission was denied.",
+  "exploreLocationDeniedForever": "Location permission is permanently denied. Enable it in device settings.",
+  "exploreLocationNoFix": "Couldn't get your current location. Try again or search an area.",
+  "exploreCurrentLocation": "Current location",
+  "exploreRadiusKm": "{km} km",
+  "@exploreRadiusKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreFilterAnimeHint": "Filter works by title…",
+  "exploreShowMap": "Map",
+  "exploreShowList": "List",
+  "exploreLoadingNearby": "Finding nearby pilgrimage spots…",
+  "exploreLoadFailed": "Couldn't load nearby spots: {error}",
+  "@exploreLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreRetry": "Retry",
+  "exploreEmptyRadius": "No pilgrimage spots found within {km} km of {area}. Try a wider radius or another area.",
+  "@exploreEmptyRadius": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreSummary": "{works, plural, =1{1 work} other{{works} works}} · {spots, plural, =1{1 spot} other{{spots} spots}} within {km} km of {area}",
+  "@exploreSummary": {
+    "placeholders": {
+      "works": {
+        "type": "int"
+      },
+      "spots": {
+        "type": "int"
+      },
+      "km": {
+        "type": "int"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreMatchedSpots": "{count, plural, =1{1 spot nearby} other{{count} spots nearby}}",
+  "@exploreMatchedSpots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreSourceCurated": "Curated",
+  "exploreSourceAnitabi": "Anitabi",
+  "exploreLoadingSpots": "Loading spots…",
+  "exploreSpotsLoadFailed": "Couldn't load spots: {error}",
+  "@exploreSpotsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreShowAllWorkSpots": "Show all {count} spots",
+  "@exploreShowAllWorkSpots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreWithinRadiusOnly": "Within {km} km only",
+  "@exploreWithinRadiusOnly": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreAlreadyInLibrary": "In your library",
+  "exploreSaveToLibrary": "{count, plural, =1{Save 1 spot} other{Save {count} spots}}",
+  "@exploreSaveToLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreAddToTrip": "Add to trip",
+  "exploreSelectAllNearby": "All nearby",
+  "exploreSelectNone": "None",
+  "exploreSavedSummary": "{added, plural, =1{Saved 1 new spot to your library.} other{Saved {added} new spots to your library.}}",
+  "@exploreSavedSummary": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "already": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreSavedAllExisting": "All selected spots are already in your library.",
+  "exploreAddedToTrip": "{count, plural, =1{Added 1 spot to {tripTitle}.} other{Added {count} spots to {tripTitle}.}}",
+  "@exploreAddedToTrip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "tripTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreSaveFailed": "Couldn't save spots: {error}",
+  "@exploreSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreChoosePlaceResult": "Choose a location",
+  "exploreNoFilterMatches": "No works match that filter.",
+  "exploreSearchThisArea": "Search this area",
+  "exploreTapMapHint": "Drag the map anywhere or tap a point to find pilgrimage spots.",
+  "exploreMapAreaLabel": "Selected area"
 }

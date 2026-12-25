@@ -5778,4 +5778,182 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get photoEditShowOverlayTooltip => '比較画像の重ね合わせを表示';
+
+  @override
+  String get exploreTitle => '周辺の聖地を探す';
+
+  @override
+  String get exploreSearchHint => '都市・駅名・座標を検索…';
+
+  @override
+  String get exploreUseMyLocation => '現在地を使う';
+
+  @override
+  String get explorePopularAreas => '人気の巡礼エリア';
+
+  @override
+  String get exploreIntro => '滞在エリアや駅、現在地を選んで周辺の聖地スポットを探せます。';
+
+  @override
+  String get exploreSearchPlacesEmpty => '該当する場所が見つかりませんでした。';
+
+  @override
+  String exploreSearchPlacesFailed(String error) {
+    return '場所の検索に失敗しました：$error';
+  }
+
+  @override
+  String get exploreLocationServiceOff => '端末の位置情報サービスがオフになっています。';
+
+  @override
+  String get exploreLocationDenied => '位置情報の権限が許可されていません。';
+
+  @override
+  String get exploreLocationDeniedForever =>
+      '位置情報の権限が拒否されています。端末の設定から許可してください。';
+
+  @override
+  String get exploreLocationNoFix => '現在地を取得できませんでした。再試行するかエリアを検索してください。';
+
+  @override
+  String get exploreCurrentLocation => '現在地';
+
+  @override
+  String exploreRadiusKm(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get exploreFilterAnimeHint => '作品名で絞り込み…';
+
+  @override
+  String get exploreShowMap => '地図';
+
+  @override
+  String get exploreShowList => 'リスト';
+
+  @override
+  String get exploreLoadingNearby => '周辺の聖地を検索中…';
+
+  @override
+  String exploreLoadFailed(String error) {
+    return '周辺の聖地を読み込めませんでした：$error';
+  }
+
+  @override
+  String get exploreRetry => '再試行';
+
+  @override
+  String exploreEmptyRadius(int km, String area) {
+    return '「$area」の周囲 $km km 以内に聖地は見つかりませんでした。範囲を広げるか別のエリアを試してください。';
+  }
+
+  @override
+  String exploreSummary(int works, int spots, int km, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      works,
+      locale: localeName,
+      other: '$area の周囲 $km km に $works 作品・$spots か所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exploreMatchedSpots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '周辺に $count か所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreSourceCurated => 'モデルコース';
+
+  @override
+  String get exploreSourceAnitabi => 'Anitabi';
+
+  @override
+  String get exploreLoadingSpots => 'スポットを読み込み中…';
+
+  @override
+  String exploreSpotsLoadFailed(String error) {
+    return 'スポットを読み込めませんでした：$error';
+  }
+
+  @override
+  String exploreShowAllWorkSpots(int count) {
+    return '全 $count か所を表示';
+  }
+
+  @override
+  String exploreWithinRadiusOnly(int km) {
+    return '$km km 以内のみ';
+  }
+
+  @override
+  String get exploreAlreadyInLibrary => 'ライブラリに保存済み';
+
+  @override
+  String exploreSaveToLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count か所を保存',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreAddToTrip => '旅に追加';
+
+  @override
+  String get exploreSelectAllNearby => '周辺を全選択';
+
+  @override
+  String get exploreSelectNone => '選択解除';
+
+  @override
+  String exploreSavedSummary(int added, int already) {
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: '新しいスポットを $added か所ライブラリに保存しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreSavedAllExisting => '選択したスポットはすべてライブラリに保存済みです。';
+
+  @override
+  String exploreAddedToTrip(int count, String tripTitle) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count か所を「$tripTitle」に追加しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exploreSaveFailed(String error) {
+    return 'スポットを保存できませんでした：$error';
+  }
+
+  @override
+  String get exploreChoosePlaceResult => '場所を選択';
+
+  @override
+  String get exploreNoFilterMatches => '絞り込み条件に一致する作品がありません。';
+
+  @override
+  String get exploreSearchThisArea => 'このエリアを検索';
+
+  @override
+  String get exploreTapMapHint => '地図を自由に動かしたりタップして、周辺の聖地スポットを探せます。';
+
+  @override
+  String get exploreMapAreaLabel => '選択したエリア';
 }

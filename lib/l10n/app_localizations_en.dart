@@ -6018,4 +6018,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoEditShowOverlayTooltip => 'Show reference overlay';
+
+  @override
+  String get exploreTitle => 'Explore nearby';
+
+  @override
+  String get exploreSearchHint => 'Search city, station, or coordinates…';
+
+  @override
+  String get exploreUseMyLocation => 'Use my location';
+
+  @override
+  String get explorePopularAreas => 'Popular areas';
+
+  @override
+  String get exploreIntro =>
+      'Pick an area, station, or your current location to discover nearby anime pilgrimage spots.';
+
+  @override
+  String get exploreSearchPlacesEmpty => 'No places found for that query.';
+
+  @override
+  String exploreSearchPlacesFailed(String error) {
+    return 'Place search failed: $error';
+  }
+
+  @override
+  String get exploreLocationServiceOff => 'Location services are turned off.';
+
+  @override
+  String get exploreLocationDenied => 'Location permission was denied.';
+
+  @override
+  String get exploreLocationDeniedForever =>
+      'Location permission is permanently denied. Enable it in device settings.';
+
+  @override
+  String get exploreLocationNoFix =>
+      'Couldn\'t get your current location. Try again or search an area.';
+
+  @override
+  String get exploreCurrentLocation => 'Current location';
+
+  @override
+  String exploreRadiusKm(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get exploreFilterAnimeHint => 'Filter works by title…';
+
+  @override
+  String get exploreShowMap => 'Map';
+
+  @override
+  String get exploreShowList => 'List';
+
+  @override
+  String get exploreLoadingNearby => 'Finding nearby pilgrimage spots…';
+
+  @override
+  String exploreLoadFailed(String error) {
+    return 'Couldn\'t load nearby spots: $error';
+  }
+
+  @override
+  String get exploreRetry => 'Retry';
+
+  @override
+  String exploreEmptyRadius(int km, String area) {
+    return 'No pilgrimage spots found within $km km of $area. Try a wider radius or another area.';
+  }
+
+  @override
+  String exploreSummary(int works, int spots, int km, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      works,
+      locale: localeName,
+      other: '$works works',
+      one: '1 work',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      spots,
+      locale: localeName,
+      other: '$spots spots',
+      one: '1 spot',
+    );
+    return '$_temp0 · $_temp1 within $km km of $area';
+  }
+
+  @override
+  String exploreMatchedSpots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spots nearby',
+      one: '1 spot nearby',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreSourceCurated => 'Curated';
+
+  @override
+  String get exploreSourceAnitabi => 'Anitabi';
+
+  @override
+  String get exploreLoadingSpots => 'Loading spots…';
+
+  @override
+  String exploreSpotsLoadFailed(String error) {
+    return 'Couldn\'t load spots: $error';
+  }
+
+  @override
+  String exploreShowAllWorkSpots(int count) {
+    return 'Show all $count spots';
+  }
+
+  @override
+  String exploreWithinRadiusOnly(int km) {
+    return 'Within $km km only';
+  }
+
+  @override
+  String get exploreAlreadyInLibrary => 'In your library';
+
+  @override
+  String exploreSaveToLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count spots',
+      one: 'Save 1 spot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreAddToTrip => 'Add to trip';
+
+  @override
+  String get exploreSelectAllNearby => 'All nearby';
+
+  @override
+  String get exploreSelectNone => 'None';
+
+  @override
+  String exploreSavedSummary(int added, int already) {
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: 'Saved $added new spots to your library.',
+      one: 'Saved 1 new spot to your library.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreSavedAllExisting =>
+      'All selected spots are already in your library.';
+
+  @override
+  String exploreAddedToTrip(int count, String tripTitle) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count spots to $tripTitle.',
+      one: 'Added 1 spot to $tripTitle.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exploreSaveFailed(String error) {
+    return 'Couldn\'t save spots: $error';
+  }
+
+  @override
+  String get exploreChoosePlaceResult => 'Choose a location';
+
+  @override
+  String get exploreNoFilterMatches => 'No works match that filter.';
+
+  @override
+  String get exploreSearchThisArea => 'Search this area';
+
+  @override
+  String get exploreTapMapHint =>
+      'Drag the map anywhere or tap a point to find pilgrimage spots.';
+
+  @override
+  String get exploreMapAreaLabel => 'Selected area';
 }

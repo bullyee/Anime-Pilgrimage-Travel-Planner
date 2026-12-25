@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart'; // Add this
 import 'package:trip_planner/features/auth/screens/login_screen.dart'; // Add this
 
+import '../../features/catalog/screens/explore_nearby_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/photos/providers/photos_providers.dart';
 import '../../features/photos/screens/photo_screen.dart';
@@ -216,6 +217,18 @@ GoRouter router(RouterRef ref) {
       GoRoute(
         path: '/library/import',
         builder: (context, state) => const AnitabiImportScreen(),
+      ),
+      GoRoute(
+        path: '/explore',
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          return ExploreNearbyScreen(
+            initialLat: double.tryParse(q['lat'] ?? ''),
+            initialLng: double.tryParse(q['lng'] ?? ''),
+            initialLabel: q['label'],
+            initialRadiusMeters: double.tryParse(q['radius'] ?? '') ?? 5000,
+          );
+        },
       ),
       GoRoute(
         path: '/library/places/:placeKey',

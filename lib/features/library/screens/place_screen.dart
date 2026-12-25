@@ -166,6 +166,22 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
           actions: [
             EditModeButton(editing: draft != null, onEdit: () => _edit(place), onDone: _done),
             if (draft == null)
+              IconButton(
+                key: const Key('placeExploreNearbyButton'),
+                tooltip: context.l10n.exploreTitle,
+                icon: const Icon(Icons.explore_outlined),
+                onPressed: () => context.push(
+                  Uri(
+                    path: '/explore',
+                    queryParameters: {
+                      'lat': '${place.lat}',
+                      'lng': '${place.lng}',
+                      'label': place.name,
+                    },
+                  ).toString(),
+                ),
+              ),
+            if (draft == null)
               PopupMenuButton<String>(
                 tooltip: l10n.libraryMoreTooltip,
                 onSelected: (action) => _onMenu(action, place, current),

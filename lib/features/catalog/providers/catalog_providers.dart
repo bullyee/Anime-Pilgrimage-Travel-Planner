@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:trip_planner/features/library/services/place_search.dart';
 import 'package:trip_planner/features/poi/services/anitabi_api_service.dart';
 import 'package:trip_planner/features/poi/services/anitabi_static_data.dart';
 import 'package:trip_planner/features/routes/providers/example_routes_providers.dart';
@@ -56,4 +57,12 @@ final placeEnrichmentServiceProvider = Provider<PlaceEnrichmentService>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
   return PlaceEnrichmentService(client: client);
+});
+
+/// Shared OpenStreetMap Nominatim place search client (rate-limited, swappable
+/// in widget tests).
+final placeSearchProvider = Provider<PlaceSearch>((ref) {
+  final search = PlaceSearch();
+  ref.onDispose(search.close);
+  return search;
 });

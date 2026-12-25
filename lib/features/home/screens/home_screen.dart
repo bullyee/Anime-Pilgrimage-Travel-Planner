@@ -54,6 +54,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onPressed: () => floatReference(context, ref),
             ),
           IconButton(
+            key: const Key('homeExploreButton'),
+            tooltip: l10n.exploreTitle,
+            icon: const Icon(Icons.explore_outlined),
+            onPressed: () => context.push('/explore'),
+          ),
+          IconButton(
             tooltip: l10n.settingsTitle,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push('/settings'),
