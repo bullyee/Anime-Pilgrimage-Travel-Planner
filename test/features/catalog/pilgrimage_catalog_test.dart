@@ -143,6 +143,7 @@ void main() {
             name: '響け！ユーフォニアム',
             nameCn: '吹响！上低音号',
             imageUrl: 'https://bgm.example/cover.jpg',
+            summary: '吹奏楽部ストーリー',
           ),
           const BangumiSubject(
             id: '999999',
@@ -155,13 +156,27 @@ void main() {
       expect(hits, hasLength(2));
       expect(hits[0].workId, '115908');
       expect(hits[0].source, CatalogSourceKind.anitabi);
+      expect(hits[0].summary, '吹奏楽部ストーリー');
       expect(hits[0].spotCount, 2); // [0,0] placeholder excluded during indexing
       expect(hits[0].hasDetails, isTrue);
       expect(hits[1].workId, '999999');
       expect(hits[1].source, CatalogSourceKind.bangumi);
       expect(hits[1].hasDetails, isFalse);
 
-      // 2) Bangumi throws -> transparently falls back to offline cached g.json
+      // 2) Bangumi returns empty list with cached g.json -> matches offline index without network
+      final emptyBangumiSource = AnitabiCatalogSource(
+        staticData: AnitabiStaticData(
+          client: failClient,
+          cacheDir: () async => cacheDir,
+        ),
+        bangumiSearch: (_, {int limit = 20}) async => const [],
+      );
+      final emptyFallbackHits = await emptyBangumiSource.searchWorks('君の名は');
+      expect(emptyFallbackHits, hasLength(1));
+      expect(emptyFallbackHits.single.workId, '120001');
+      expect(emptyFallbackHits.single.spotCount, 1);
+
+      // 3) Bangumi throws -> transparently falls back to offline cached g.json
       final offlineSource = AnitabiCatalogSource(
         staticData: AnitabiStaticData(
           client: failClient,
@@ -175,6 +190,42 @@ void main() {
       expect(offlineHits, hasLength(1));
       expect(offlineHits.single.workId, '115908');
       expect(offlineHits.single.displayTitle, '吹响！上低音号 (響け！ユーフォニアム)');
+    });
+
+    test('genuine empty Bangumi result does NOT fetch g.json, while offline failure throws', () async {
+      var staticFetches = 0;
+      final countingClient = MockClient((req) async {
+        if (req.url.path.endsWith('/g.json')) {
+          staticFetches++;
+          return http.Response('should not download', 500);
+        }
+        return http.Response('offline', 503);
+      });
+
+      final emptyOnline = AnitabiCatalogSource(
+        staticData: AnitabiStaticData(
+          client: countingClient,
+          cacheDir: () async => cacheDir,
+        ),
+        bangumiSearch: (_, {int limit = 20}) async => const [],
+      );
+
+      expect(await emptyOnline.searchWorks('no-such-anime-xyz'), isEmpty);
+      expect(staticFetches, 0);
+
+      // Default BangumiSearchService (with throwOnError: true) + unreachable g.json -> throws.
+      final offlineBoth = AnitabiCatalogSource(
+        staticData: AnitabiStaticData(
+          client: countingClient,
+          cacheDir: () async => cacheDir,
+        ),
+        client: countingClient,
+      );
+      await expectLater(
+        offlineBoth.searchWorks('euphonium'),
+        throwsA(isA<AnitabiStaticDataUnavailableException>()),
+      );
+      expect(staticFetches, greaterThan(0));
     });
 
     test('getWorkSpots reads page rows and filters out invalid geo entries', () async {

@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/database/database.dart';
+import '../../catalog/services/catalog_mirror_config.dart';
 import '../../poi/services/anitabi_api_service.dart';
 import '../../poi/services/anitabi_static_data.dart';
 import '../repositories/place_repository.dart';
@@ -216,6 +217,7 @@ class AnitabiImport {
       final work = await AnitabiStaticData(
         client: httpClient,
         cacheDir: cacheDir ?? AnitabiApiService.staticDataCacheDir,
+        baseUrls: CatalogMirrorConfig.resolveAnitabiBaseUrls(),
       ).work(bangumiId);
       if (work == null) return null;
       return AnitabiWork(title: work.title, spots: [for (final raw in work.spots) ?AnitabiSpot.fromJson(raw)]);

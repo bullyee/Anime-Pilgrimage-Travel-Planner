@@ -9,6 +9,7 @@ import 'package:trip_planner/features/poi/services/anitabi_static_data.dart';
 
 import '../models/catalog_models.dart';
 import 'pilgrimage_catalog.dart';
+import 'spatial_grid_client.dart';
 
 typedef BangumiSearchFn = Future<List<BangumiSubject>> Function(
   String query, {
@@ -16,9 +17,11 @@ typedef BangumiSearchFn = Future<List<BangumiSubject>> Function(
 });
 
 /// [PilgrimageCatalogSource] backed by Anitabi's static map dataset (`g.json`
-/// + `g<page>.<version>.json`) and Bangumi title search with offline fallback.
+/// + `g<page>.<version>.json`), optional spatial shard fast-path
+/// ([SpatialGridClient]), and Bangumi title search with offline fallback.
 class AnitabiCatalogSource implements PilgrimageCatalogSource {
   final AnitabiStaticData staticData;
+  final SpatialGridClient? spatialGridClient;
   final BangumiSearchFn _bangumiSearch;
 
   _ParsedSpatialIndex? _spatialCache;
@@ -27,6 +30,7 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
 
   AnitabiCatalogSource({
     required this.staticData,
+    this.spatialGridClient,
     http.Client? client,
     BangumiSearchFn? bangumiSearch,
   }) : _bangumiSearch = bangumiSearch ??
@@ -37,6 +41,7 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
                   q,
                   limit: limit,
                   client: client ?? owned,
+                  throwOnError: true,
                 );
               } finally {
                 owned?.close();
@@ -93,12 +98,21 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
 
     try {
       final subjects = await _bangumiSearch(trimmed, limit: limit);
-      return [
-        for (final s in subjects)
-          _summaryFromBangumi(s, localIndex?.byId[s.id]),
-      ];
+      if (subjects.isNotEmpty) {
+        return [
+          for (final s in subjects)
+            _summaryFromBangumi(s, localIndex?.byId[s.id]),
+        ];
+      }
+      // Genuine empty result from Bangumi: check any already-cached offline
+      // index without spending a network download on g.json.
+      if (localIndex != null) {
+        return _searchOfflineIndex(localIndex, trimmed, limit);
+      }
+      return const [];
     } catch (_) {
-      final offline = localIndex ?? await _loadSpatialIndex(allowNetwork: true);
+      final offline =
+          localIndex ?? await _loadSpatialIndex(allowNetwork: true);
       if (offline == null) rethrow;
       return _searchOfflineIndex(offline, trimmed, limit);
     }
@@ -113,6 +127,7 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
         title: subject.name,
         localizedTitle: subject.nameCn,
         coverUrl: subject.imageUrl,
+        summary: subject.summary,
         spotCount: indexed?.spots.length,
         source:
             indexed != null ? CatalogSourceKind.anitabi : CatalogSourceKind.bangumi,
@@ -194,6 +209,17 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
     int limit = 50,
   }) async {
     if (radiusMeters <= 0 || limit <= 0) return const [];
+
+    if (spatialGridClient != null) {
+      final sharded = await spatialGridClient!.queryNearby(
+        lat: lat,
+        lng: lng,
+        radiusMeters: radiusMeters,
+        limit: limit,
+      );
+      if (sharded != null) return sharded;
+    }
+
     final index = await _loadSpatialIndex(allowNetwork: true);
     if (index == null) return const [];
 

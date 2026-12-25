@@ -7,7 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../anime/models/bangumi_subject.dart';
-import '../../anime/services/bangumi_search_service.dart';
+import '../../catalog/providers/catalog_providers.dart';
 import '../../poi/services/anitabi_api_service.dart';
 import '../../trip/controllers/trip_stops_controller.dart';
 import '../../trip/models/trip_summary.dart';
@@ -18,13 +18,16 @@ import '../widgets/trip_picker.dart';
 /// Imports an anime's pilgrimage spots from Anitabi into the library: find
 /// the anime, tick the spots, and optionally add them to a trip as well.
 class AnitabiImportScreen extends ConsumerStatefulWidget {
-  /// Bangumi search and Anitabi loading, replaceable in tests.
-  final Future<List<BangumiSubject>> Function(String query) searchAnime;
+  /// Catalog/Bangumi search and Anitabi loading, replaceable in tests.
+  final Future<List<BangumiSubject>> Function(String query)? searchAnime;
   final Future<AnitabiWork?> Function(String bangumiId) loadWork;
 
-  const AnitabiImportScreen({super.key, this.searchAnime = _search, this.loadWork = _load});
+  const AnitabiImportScreen({
+    super.key,
+    this.searchAnime,
+    this.loadWork = _load,
+  });
 
-  static Future<List<BangumiSubject>> _search(String query) => BangumiSearchService.searchByName(query);
   static Future<AnitabiWork?> _load(String bangumiId) => AnitabiImport.loadWork(bangumiId);
 
   @override
@@ -34,6 +37,7 @@ class AnitabiImportScreen extends ConsumerStatefulWidget {
 class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
   final _query = TextEditingController();
   List<BangumiSubject>? _results;
+  String? _searchError;
   bool _searching = false;
 
   BangumiSubject? _subject;
@@ -149,13 +153,43 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
   Future<void> _search(String text) async {
     if (text.trim().isEmpty) return;
     FocusScope.of(context).unfocus();
-    setState(() => _searching = true);
-    final results = await widget.searchAnime(text);
-    if (!mounted) return;
     setState(() {
-      _searching = false;
-      _results = results;
+      _searching = true;
+      _searchError = null;
     });
+    try {
+      final List<BangumiSubject> results;
+      if (widget.searchAnime != null) {
+        results = await widget.searchAnime!(text);
+      } else {
+        final works =
+            await ref.read(anitabiCatalogSourceProvider).searchWorks(text);
+        results = [
+          for (final w in works)
+            BangumiSubject(
+              id: w.workId,
+              name: w.title,
+              nameCn: w.localizedTitle,
+              imageUrl: w.coverUrl,
+              summary: w.summary ??
+                  (w.spotCount != null && w.spotCount! > 0
+                      ? '${w.spotCount} spots on Anitabi'
+                      : null),
+            ),
+        ];
+      }
+      if (!mounted) return;
+      setState(() => _results = results);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _searchError =
+            "Couldn't search anime right now. Check your connection and try again.";
+        _results = null;
+      });
+    } finally {
+      if (mounted) setState(() => _searching = false);
+    }
   }
 
   Future<void> _open(BangumiSubject subject) async {
@@ -324,25 +358,35 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
             ),
           ),
           Expanded(
-            child: results == null
-                ? Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      l10n.anitabiSearchIntro,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            child: _searchError != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        _searchError!,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   )
-                : results.isEmpty
-                    ? Center(child: Text(l10n.anitabiNoAnimeFound))
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-                        children: [
-                          // Posters come from Bangumi; Anitabi's images are only
-                          // fetched once a work is picked.
-                          for (final s in results) _SubjectCard(subject: s, onTap: () => _open(s)),
-                        ],
-                      ),
+                : results == null
+                    ? Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          l10n.anitabiSearchIntro,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        ),
+                      )
+                    : results.isEmpty
+                        ? Center(child: Text(l10n.anitabiNoAnimeFound))
+                        : ListView(
+                            padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                            children: [
+                              // Posters come from Bangumi; Anitabi's images are only
+                              // fetched once a work is picked.
+                              for (final s in results) _SubjectCard(subject: s, onTap: () => _open(s)),
+                            ],
+                          ),
           ),
         ],
       ),
