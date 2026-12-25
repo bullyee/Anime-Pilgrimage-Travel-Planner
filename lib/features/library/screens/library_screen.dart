@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../shared/map/app_map.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/bounded_chip.dart';
 import '../../trip/controllers/trip_stops_controller.dart';
 import '../controllers/library_controller.dart';
 import '../models/library_entry.dart';
@@ -475,27 +476,31 @@ class _FilterBar extends ConsumerWidget {
                   final picked = labels.where((l) => l.kind == kind && filter.labelIds.contains(l.id)).length;
                   final (background, foreground) = labelColors(theme, kind);
                   final title = labelKindTitle(kind, l10n: l10n);
-                  return FilterChip(
-                    avatar: Icon(labelKindIcon(kind), size: 18, color: picked > 0 ? foreground : null),
-                    label: Text(picked > 0 ? '$title · $picked' : title),
-                    selected: picked > 0,
-                    showCheckmark: false,
-                    selectedColor: background,
-                    labelStyle: picked > 0 ? TextStyle(color: foreground, fontWeight: FontWeight.w700) : null,
-                    onSelected: (_) => onPickLabels(kind),
+                  return BoundedChip(
+                    child: FilterChip(
+                      avatar: Icon(labelKindIcon(kind), size: 18, color: picked > 0 ? foreground : null),
+                      label: Text(picked > 0 ? '$title · $picked' : title),
+                      selected: picked > 0,
+                      showCheckmark: false,
+                      selectedColor: background,
+                      labelStyle: picked > 0 ? TextStyle(color: foreground, fontWeight: FontWeight.w700) : null,
+                      onSelected: (_) => onPickLabels(kind),
+                    ),
                   );
                 }),
               ),
           if (tripOnlyCount > 0)
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: FilterChip(
-                label: Text(l10n.libraryOnlyInTripsCount(tripOnlyCount)),
-                selected: filter.includeTripOnly,
-                onSelected: (_) => onToggleTripOnly(),
+              child: BoundedChip(
+                child: FilterChip(
+                  label: Text(l10n.libraryOnlyInTripsCount(tripOnlyCount)),
+                  selected: filter.includeTripOnly,
+                  onSelected: (_) => onToggleTripOnly(),
+                ),
               ),
             ),
-          if (filter.labelIds.isNotEmpty) ActionChip(label: Text(l10n.libraryClearLabels), onPressed: onClear),
+          if (filter.labelIds.isNotEmpty) BoundedChip(child: ActionChip(label: Text(l10n.libraryClearLabels), onPressed: onClear)),
         ],
       ),
     );

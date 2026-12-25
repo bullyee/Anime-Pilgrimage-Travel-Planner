@@ -4650,5 +4650,34 @@
   "photoEditRotateRefTooltip": "Rotate reference 90°",
   "photoEditResetOverlayTooltip": "Reset overlay",
   "photoEditHideOverlayTooltip": "Hide reference overlay",
-  "photoEditShowOverlayTooltip": "Show reference overlay"
+  "photoEditShowOverlayTooltip": "Show reference overlay",
+  "photoEditMissingSource": "Missing source path.",
+  "@photoEditMissingSource": {
+    "description": "Shown when the photo editor route is opened without a source path."
+  },
+  "photoEditNotFound": "Photo not found.",
+  "@photoEditNotFound": {
+    "description": "Shown when the photo editor route cannot find the requested photo ID."
+  },
+  "photoEditFrameLoadFailed": "Couldn't load frame: {error}",
+  "@photoEditFrameLoadFailed": {
+    "description": "Shown when loading a reference frame for the photo editor fails.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mapClusterSemantics": "{count, plural, =1{1 stop here: {names}} other{{count} stops here: {names}}}",
+  "@mapClusterSemantics": {
+    "description": "Accessibility label for a cluster bubble on the map.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  }
 }
