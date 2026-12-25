@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -307,9 +308,18 @@ class TripPhotoService {
       throw StateError('Only the sharer or trip owner can remove this shared photo.');
     }
 
-    await _firestoreSync
-        .deleteTripPhoto(tripId: photo.tripId, photoId: photo.id)
-        .timeout(_cloudDeleteTimeout);
+    var timedOut = false;
+    try {
+      await _firestoreSync
+          .deleteTripPhoto(tripId: photo.tripId, photoId: photo.id)
+          .timeout(_cloudDeleteTimeout);
+    } on TimeoutException {
+      // Firestore keeps the offline delete queued and sends it once online.
+      // Clear local state and defer Drive deletion via cleanup journal so the
+      // photo is not left publicly accessible with no retry path.
+      debugPrint('[TripPhotoService] Firestore delete timed out for ${photo.id}; deferring Drive cleanup');
+      timedOut = true;
+    }
 
     await (_db.update(_db.photos)
           ..where((p) =>
@@ -322,14 +332,19 @@ class TripPhotoService {
     var driveDeferred = false;
 
     if (isSharer && photo.driveFileId.isNotEmpty) {
-      try {
-        final outcome = await _driveService.deleteDriveFile(photo.driveFileId, interactive: interactive);
-        driveDeleted = outcome == DriveDeleteOutcome.deleted;
-        await _cleanupJournal?.forget([photo.driveFileId]);
-      } catch (e) {
-        debugPrint('[TripPhotoService] Deferred Drive cleanup for ${photo.driveFileId}: $e');
+      if (timedOut) {
         await _cleanupJournal?.recordPhotoFile(photo.driveFileId, photo.tripId);
         driveDeferred = true;
+      } else {
+        try {
+          final outcome = await _driveService.deleteDriveFile(photo.driveFileId, interactive: interactive);
+          driveDeleted = outcome == DriveDeleteOutcome.deleted;
+          await _cleanupJournal?.forget([photo.driveFileId]);
+        } catch (e) {
+          debugPrint('[TripPhotoService] Deferred Drive cleanup for ${photo.driveFileId}: $e');
+          await _cleanupJournal?.recordPhotoFile(photo.driveFileId, photo.tripId);
+          driveDeferred = true;
+        }
       }
     }
 

@@ -14,10 +14,7 @@ import 'package:trip_planner/features/settings/screens/settings_screen.dart';
 import 'package:trip_planner/features/settings/services/storage_usage.dart';
 import 'package:trip_planner/features/sync/providers/drive_cleanup_providers.dart';
 import 'package:trip_planner/features/sync/providers/drive_upload_quality_provider.dart';
-import 'package:trip_planner/features/sync/providers/trip_photo_upload_quality_provider.dart';
 import 'package:trip_planner/features/sync/services/drive_upload_quality.dart';
-import 'package:trip_planner/features/sync/services/google_drive_frame_service.dart';
-import 'package:trip_planner/features/sync/services/trip_photo_upload_quality_store.dart';
 
 class _FakeUser extends Fake implements User {
   @override
@@ -36,7 +33,6 @@ void main() {
   late StorageUsage usage;
   var waiting = 0;
   var qualityStore = InMemoryDriveUploadQualityStore();
-  var tripPhotoQualityStore = InMemoryTripPhotoUploadQualityStore();
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -44,7 +40,6 @@ void main() {
     modelDeletes = 0;
     waiting = 0;
     qualityStore = InMemoryDriveUploadQualityStore();
-    tripPhotoQualityStore = InMemoryTripPhotoUploadQualityStore();
     usage = const StorageUsage(total: 900 * _mb, mapTiles: 120 * _mb, cutoutModel: 176 * _mb);
   });
   tearDown(() => db.close());
@@ -60,7 +55,6 @@ void main() {
         storageUsageProvider.overrideWith((ref) async => usage),
         driveRemovalsWaitingProvider.overrideWith((ref) => Stream.value(waiting)),
         driveUploadQualityStoreProvider.overrideWithValue(qualityStore),
-        tripPhotoUploadQualityStoreProvider.overrideWithValue(tripPhotoQualityStore),
         openLinkProvider.overrideWithValue((uri) async => opened.add(uri)),
         deleteCutoutModelProvider.overrideWithValue(() async {
           modelDeletes++;
@@ -117,26 +111,10 @@ void main() {
     await disposeApp(tester);
   });
 
-  testWidgets('Shared photo upload quality defaults to Original and persists Smaller (2048 px)', (tester) async {
-    await pump(tester, user: _FakeUser(displayName: 'Mika', email: 'mika@example.com'));
-    expect(find.byKey(const Key('settingsTripPhotoUploadQuality')), findsOneWidget);
-    expect(find.textContaining('Original: Full resolution'), findsOneWidget);
-    await tester.tap(find.text('Shared photo upload quality'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Smaller (2048 px)'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
-    expect(tripPhotoQualityStore.value, TripPhotoUploadQuality.downscaled);
-    expect(find.textContaining('Smaller (2048 px): Resized to 2048 px'), findsOneWidget);
-    await disposeApp(tester);
-  });
-
   testWidgets('signed out: no Drive row', (tester) async {
     await pump(tester);
     expect(find.byKey(const Key('settingsDriveRemoval')), findsNothing);
     expect(find.byKey(const Key('settingsUploadQuality')), findsNothing);
-    expect(find.byKey(const Key('settingsTripPhotoUploadQuality')), findsNothing);
     await disposeApp(tester);
   });
 
