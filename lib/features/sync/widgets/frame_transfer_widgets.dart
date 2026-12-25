@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_router.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../services/frame_transfer_queue.dart';
+
+String _headlineFor(TransferKind kind, AppLocalizations l10n) => switch (kind) {
+  TransferKind.driveUpload || TransferKind.stopUpload => l10n.transferUploadingToDrive,
+  TransferKind.download => l10n.transferDownloadingFrames,
+  TransferKind.packImport => l10n.transferImportingFrames,
+};
+
+String _countTextFor(TransferJobView job, AppLocalizations l10n) =>
+    job.total <= 0 ? l10n.transferGettingReady : l10n.transferCountOf(job.done, job.total);
 
 IconData _iconFor(TransferKind kind) => switch (kind) {
   TransferKind.driveUpload || TransferKind.stopUpload => Icons.cloud_upload_outlined,
@@ -21,8 +31,10 @@ class TransferJobStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
+    final headline = _headlineFor(job.kind, l10n);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Column(
@@ -34,20 +46,20 @@ class TransferJobStrip extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  queued ? '${job.kind.headline} · waiting' : job.kind.headline,
+                  queued ? l10n.transferJobWaiting(headline) : headline,
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
               TextButton(
                 onPressed: job.cancelling ? null : () => ref.read(frameTransferQueueProvider.notifier).cancel(job.id),
-                child: Text(job.cancelling ? 'Cancelling…' : 'Cancel'),
+                child: Text(job.cancelling ? l10n.transferCancelling : l10n.commonCancel),
               ),
             ],
           ),
           if (!queued) ...[
             LinearProgressIndicator(value: job.fraction),
             const SizedBox(height: 4),
-            Text(job.countText, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+            Text(_countTextFor(job, l10n), style: theme.textTheme.bodySmall?.copyWith(color: muted)),
           ],
         ],
       ),
@@ -85,9 +97,9 @@ class TransferNoticeTile extends ConsumerWidget {
           Icon(icon, size: 18, color: color),
           const SizedBox(width: 8),
           Expanded(child: Text(notice.message, style: theme.textTheme.bodySmall)),
-          if (onResume != null && notice.offersResume) TextButton(onPressed: onResume, child: const Text('Resume')),
+          if (onResume != null && notice.offersResume) TextButton(onPressed: onResume, child: Text(context.l10n.transferResume)),
           IconButton(
-            tooltip: 'Dismiss',
+            tooltip: context.l10n.transferDismiss,
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.close, size: 18),
             onPressed: () => ref.read(frameTransferQueueProvider.notifier).dismissNotice(notice.id),
@@ -145,6 +157,7 @@ class _StatusBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final queue = ref.read(frameTransferQueueProvider.notifier);
@@ -162,7 +175,7 @@ class _StatusBar extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  [job.kind.headline, job.countText, if (more > 0) '+$more more'].join(' · '),
+                  [_headlineFor(job.kind, l10n), _countTextFor(job, l10n), if (more > 0) l10n.transferMoreQueued(more)].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall,
@@ -170,7 +183,7 @@ class _StatusBar extends ConsumerWidget {
               ),
               TextButton(
                 onPressed: job.cancelling ? null : queue.cancelCurrent,
-                child: Text(job.cancelling ? 'Cancelling…' : 'Cancel'),
+                child: Text(job.cancelling ? l10n.transferCancelling : l10n.commonCancel),
               ),
             ],
           ),
@@ -191,9 +204,12 @@ class _StatusBar extends ConsumerWidget {
             Expanded(
               child: Text(n.message, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),
             ),
-            TextButton(onPressed: () => _openTrip(ref, n.tripId), child: Text(n.offersResume ? 'Resume' : 'Open')),
+            TextButton(
+              onPressed: () => _openTrip(ref, n.tripId),
+              child: Text(n.offersResume ? l10n.transferResume : l10n.transferOpen),
+            ),
             IconButton(
-              tooltip: 'Dismiss',
+              tooltip: l10n.transferDismiss,
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.close, size: 18),
               onPressed: () => queue.dismissNotice(n.id),

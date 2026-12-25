@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/platform_media.dart';
 import '../../../core/utils/schedule_logic.dart' show TripStatus;
 import '../../library/models/frames.dart';
@@ -38,7 +39,7 @@ class PhotoPlaceChoice {
 /// Sheet of the library's places to take a frame from. Returns the picked
 /// place's key, or null when the sheet is dismissed.
 Future<String?> pickPlaceKey(BuildContext context, WidgetRef ref) async {
-  final choice = await _showPlaceSheet(context, title: 'Frames from which place?');
+  final choice = await _showPlaceSheet(context, title: context.l10n.captureFramesFromWhichPlace);
   return choice?.placeKey;
 }
 
@@ -50,7 +51,7 @@ Future<PhotoPlaceChoice?> pickPhotoPlace(
   WidgetRef ref, {
   String? current,
 }) =>
-    _showPlaceSheet(context, title: 'Save the photo to', current: current, choices: true);
+    _showPlaceSheet(context, title: context.l10n.captureSavePhotoTo, current: current, choices: true);
 
 Future<PhotoPlaceChoice?> _showPlaceSheet(
   BuildContext context, {
@@ -92,6 +93,7 @@ class _PlaceSheetState extends ConsumerState<_PlaceSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final entries = ref.watch(libraryEntriesProvider).valueOrNull;
     final labels = ref.watch(labelsListProvider(null)).valueOrNull ?? const <Label>[];
     final frames = ref.watch(placeFramePathsProvider).valueOrNull ?? const <String, List<String>>{};
@@ -120,7 +122,7 @@ class _PlaceSheetState extends ConsumerState<_PlaceSheet> {
             style: const TextStyle(color: Colors.white),
             cursorColor: Colors.white,
             decoration: InputDecoration(
-              hintText: 'Search places, anime, tags',
+              hintText: l10n.captureSearchPlacesHint,
               hintStyle: const TextStyle(color: Colors.white54),
               prefixIcon: const Icon(Icons.search, color: Colors.white54),
               filled: true,
@@ -134,16 +136,15 @@ class _PlaceSheetState extends ConsumerState<_PlaceSheet> {
         if (widget.choices) ...[
           ListTile(
             leading: const Icon(Icons.location_off, color: Colors.white),
-            title: const Text('No place', style: TextStyle(color: Colors.white)),
-            subtitle: const Text("Only save it to the phone's gallery", style: TextStyle(color: Colors.white54)),
+            title: Text(l10n.captureNoPlace, style: const TextStyle(color: Colors.white)),
+            subtitle: Text(l10n.captureNoPlaceSubtitle, style: const TextStyle(color: Colors.white54)),
             trailing: widget.current == null ? _tick : null,
             onTap: () => Navigator.pop(context, const PhotoPlaceChoice.none()),
           ),
           ListTile(
             leading: const Icon(Icons.add_location_alt, color: Colors.white),
-            title: const Text('New place', style: TextStyle(color: Colors.white)),
-            subtitle: const Text('Add it to your library, then save the photo there',
-                style: TextStyle(color: Colors.white54)),
+            title: Text(l10n.captureNewPlace, style: const TextStyle(color: Colors.white)),
+            subtitle: Text(l10n.captureNewPlaceSubtitle, style: const TextStyle(color: Colors.white54)),
             onTap: () => Navigator.pop(context, const PhotoPlaceChoice.create()),
           ),
           const Divider(color: Colors.white24, height: 1),
@@ -157,8 +158,8 @@ class _PlaceSheetState extends ConsumerState<_PlaceSheet> {
                         padding: const EdgeInsets.all(24),
                         child: Text(
                           _query.trim().isEmpty
-                              ? 'Your library has no places yet.'
-                              : 'No place matches “${_query.trim()}”.',
+                              ? l10n.captureLibraryEmpty
+                              : l10n.captureNoPlaceMatch(_query.trim()),
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: Colors.white54),
                         ),
@@ -168,9 +169,9 @@ class _PlaceSheetState extends ConsumerState<_PlaceSheet> {
                       padding: const EdgeInsets.only(bottom: 16),
                       children: [
                         if (first.isNotEmpty) ...[
-                          const _Header("On today's trip"),
+                          _Header(l10n.capturePlacesOnTodaysTrip),
                           for (final e in first) _row(e, frames[e.place.placeKey]),
-                          if (rest.isNotEmpty) const _Header('All places'),
+                          if (rest.isNotEmpty) _Header(l10n.capturePlacesAll),
                         ],
                         for (final e in rest) _row(e, frames[e.place.placeKey]),
                       ],
@@ -185,7 +186,7 @@ class _PlaceSheetState extends ConsumerState<_PlaceSheet> {
     final anime = entry.labelsOf('anime').map((l) => l.name).join(', ');
     final about = [
       if (anime.isNotEmpty) anime else if (place.address?.isNotEmpty ?? false) place.address!,
-      if (framePaths != null) framePaths.length == 1 ? '1 frame' : '${framePaths.length} frames',
+      if (framePaths != null) context.l10n.captureFrameCount(framePaths.length),
     ].join(' · ');
     return ListTile(
       leading: ClipRRect(
@@ -310,9 +311,10 @@ Future<NewReferenceImage?> pickPlaceFrame(
     tripId: tripId,
   );
   if (!context.mounted) return null;
+  final l10n = context.l10n;
   if (frames.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('This place has no anime frames yet. Add some on its page.')),
+      SnackBar(content: Text(l10n.captureNoFramesForPlace)),
     );
     return null;
   }
@@ -329,11 +331,11 @@ Future<NewReferenceImage?> pickPlaceFrame(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                   child: Text(
-                    'Which frame?',
-                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
+                    ctx.l10n.captureWhichFrame,
+                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                 ),
                 Expanded(
@@ -368,7 +370,7 @@ Future<NewReferenceImage?> pickPlaceFrame(
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                frameCaption(frame) ?? 'Anime frame',
+                                frameCaption(frame) ?? ctx.l10n.captureAnimeFrameFallback,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(color: Colors.white70, fontSize: 12),
@@ -388,7 +390,7 @@ Future<NewReferenceImage?> pickPlaceFrame(
   if (await framePathOnDevice(ref, picked) == null) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("That frame's file is missing from this phone.")),
+        SnackBar(content: Text(context.l10n.captureFrameFileMissing)),
       );
     }
     return null;

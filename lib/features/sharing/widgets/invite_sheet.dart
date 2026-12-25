@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../invite_links.dart';
@@ -68,42 +68,41 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
 
   Widget _choose(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Invite to ${widget.trip.title}', style: theme.textTheme.titleLarge),
+        Text(l10n.inviteSheetTitle(widget.trip.title), style: theme.textTheme.titleLarge),
         const SizedBox(height: 16),
-        Text('What can they do?', style: theme.textTheme.titleSmall),
+        Text(l10n.inviteSheetRolePrompt, style: theme.textTheme.titleSmall),
         RadioGroup<TripMemberRole>(
           groupValue: _role,
           onChanged: (role) {
             if (role != null && !_busy) setState(() => _role = role);
           },
-          child: const Column(
+          child: Column(
             children: [
               RadioListTile<TripMemberRole>(
                 value: TripMemberRole.editor,
                 contentPadding: EdgeInsets.zero,
-                title: Text('Edit'),
-                subtitle: Text('Add, move and remove stops, and change times and trip notes.'),
+                title: Text(l10n.inviteSheetRoleEdit),
+                subtitle: Text(l10n.inviteSheetRoleEditSubtitle),
               ),
               RadioListTile<TripMemberRole>(
                 value: TripMemberRole.viewer,
                 contentPadding: EdgeInsets.zero,
-                title: Text('View only'),
-                subtitle: Text('See the plan as it changes, without editing it.'),
+                title: Text(l10n.inviteSheetRoleViewOnly),
+                subtitle: Text(l10n.inviteSheetRoleViewOnlySubtitle),
               ),
             ],
           ),
         ),
         if (widget.trip.sharing != 'group') ...[
           const SizedBox(height: 8),
-          const _Note(
+          _Note(
             icon: Icons.cloud_upload_outlined,
-            text: "This is the trip's first invite, so its days, stops and trip notes go to the cloud now. "
-                'Your library, notes, photos and gallery frames stay on this phone '
-                '(use Share local frames in the Members tab to send custom frames).',
+            text: l10n.inviteSheetFirstInviteNote,
           ),
         ],
         ..._errorLine(context),
@@ -112,11 +111,11 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
           onPressed: _busy ? null : _create,
           child: _busy
               ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Create invite'),
+              : Text(l10n.inviteSheetCreateButton),
         ),
         const SizedBox(height: 12),
         Text(
-          'An invite works for 7 days, for anyone who has its link or code. You can stop it any time.',
+          l10n.inviteSheetExpiryHint,
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           textAlign: TextAlign.center,
         ),
@@ -126,13 +125,14 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
 
   Widget _ready(BuildContext context, TripInvite invite) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final muted = theme.colorScheme.onSurfaceVariant;
     final link = inviteLink(invite.token);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Invite to ${widget.trip.title}', style: theme.textTheme.titleLarge),
+        Text(l10n.inviteSheetTitle(widget.trip.title), style: theme.textTheme.titleLarge),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -140,13 +140,13 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
           children: [
             _Chip(
               icon: invite.role == TripMemberRole.viewer ? Icons.visibility_outlined : Icons.edit_outlined,
-              text: roleLabel(invite.role),
+              text: roleLabel(invite.role, l10n: l10n),
             ),
-            _Chip(icon: Icons.schedule, text: 'Works until ${DateFormat.MMMd().format(invite.expiresAt)}'),
+            _Chip(icon: Icons.schedule, text: l10n.inviteSheetWorksUntil(formatSharingMonthDay(invite.expiresAt, l10n))),
           ],
         ),
         const SizedBox(height: 20),
-        Text('Code', style: theme.textTheme.labelLarge?.copyWith(color: muted)),
+        Text(l10n.inviteSheetCodeLabel, style: theme.textTheme.labelLarge?.copyWith(color: muted)),
         Row(
           children: [
             Expanded(
@@ -156,7 +156,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
               ),
             ),
             IconButton(
-              tooltip: 'Copy the code',
+              tooltip: l10n.inviteSheetCopyCodeTooltip,
               icon: Icon(_copied == 'code' ? Icons.check : Icons.copy),
               onPressed: () => _copy('code', invite.shortCode),
             ),
@@ -173,13 +173,13 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
               size: 200,
               padding: EdgeInsets.zero,
               backgroundColor: Colors.white,
-              semanticsLabel: 'QR code of the invite link',
+              semanticsLabel: l10n.inviteSheetQrSemantics,
             ),
           ),
         ),
         const SizedBox(height: 8),
         Text(
-          'Scanning it with a phone camera opens the invite.',
+          l10n.inviteSheetQrHint,
           style: theme.textTheme.bodySmall?.copyWith(color: muted),
           textAlign: TextAlign.center,
         ),
@@ -195,7 +195,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
               ),
             ),
             IconButton(
-              tooltip: 'Copy the link',
+              tooltip: l10n.inviteSheetCopyLinkTooltip,
               icon: Icon(_copied == 'link' ? Icons.check : Icons.link),
               onPressed: () => _copy('link', link),
             ),
@@ -206,13 +206,13 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
         FilledButton.icon(
           onPressed: () => _share(invite),
           icon: const Icon(Icons.share),
-          label: const Text('Share invite'),
+          label: Text(l10n.inviteSheetShareButton),
         ),
         const SizedBox(height: 4),
         TextButton(
           onPressed: _busy ? null : () => _stop(invite),
           style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
-          child: const Text('Stop this invite'),
+          child: Text(l10n.inviteSheetStopButton),
         ),
       ],
     );
@@ -220,15 +220,15 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
 
   Widget _signIn(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Sign in to invite people', style: theme.textTheme.titleLarge),
+        Text(l10n.inviteSheetSignInTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         Text(
-          'A shared trip belongs to your Google account, so the others can see who invited them. '
-          'Then you come back to this trip.',
+          l10n.inviteSheetSignInBody,
           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
         ..._errorLine(context),
@@ -236,7 +236,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
         FilledButton.icon(
           onPressed: _signInNow,
           icon: const Icon(Icons.login),
-          label: const Text('Sign in with Google'),
+          label: Text(l10n.authSignInWithGoogle),
         ),
       ],
     );
@@ -279,9 +279,10 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
       });
     } catch (e) {
       if (!mounted) return;
+      final l10n = context.l10n;
       setState(() {
         _busy = false;
-        _error = sharingErrorText(e, 'create the invite');
+        _error = sharingErrorText(e, l10n.sharingActionCreateInvite, l10n: l10n);
       });
     }
   }
@@ -296,9 +297,10 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
+      final l10n = context.l10n;
       setState(() {
         _busy = false;
-        _error = sharingErrorText(e, 'stop the invite');
+        _error = sharingErrorText(e, l10n.sharingActionStopInvite, l10n: l10n);
       });
     }
   }
@@ -309,11 +311,12 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
   }
 
   Future<void> _share(TripInvite invite) async {
+    final l10n = context.l10n;
     // Where the share sheet points from on an iPad.
     final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(ShareParams(
-      text: inviteShareText(invite),
-      subject: 'Join ${widget.trip.title}',
+      text: inviteShareText(invite, l10n: l10n),
+      subject: l10n.inviteSheetShareSubject(widget.trip.title),
       sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
     ));
   }
@@ -323,7 +326,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
     try {
       await ref.read(authControllerProvider.notifier).signInWithGoogle();
     } catch (e) {
-      if (mounted) setState(() => _error = "Couldn't sign in: $e");
+      if (mounted) setState(() => _error = context.l10n.settingsSignInFailed(e.toString()));
     }
   }
 }

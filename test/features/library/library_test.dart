@@ -316,10 +316,10 @@ void main() {
       await tester.pumpWidget(ProviderScope(
         overrides: [databaseProvider.overrideWithValue(db), currentUserIdProvider.overrideWithValue('u1')],
         child: MaterialApp.router(
+          locale: locale,
+          localizationsDelegates: locale == null ? null : AppLocalizations.localizationsDelegates,
+          supportedLocales: locale == null ? const [Locale('en')] : AppLocalizations.supportedLocales,
           routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: locale ?? const Locale('en'),
         ),
       ));
       await tester.pumpAndSettle();
@@ -488,10 +488,10 @@ void main() {
       expect(find.text('鎌倉高校前駅'), findsOneWidget);
 
       // Editing only address must preserve original place.name and chineseName.
-      await tester.tap(find.byTooltip('Edit'));
+      await tester.tap(find.byTooltip('編輯'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('placeField_address')), 'Kanagawa, Japan');
-      await tester.tap(find.text('Done'));
+      await tester.tap(find.text('完成'));
       await tester.pumpAndSettle();
 
       final places = DriftPlaceRepository(db);
@@ -501,10 +501,10 @@ void main() {
       expect(afterAddr.chineseName, '镰仓高校前车站');
 
       // Explicitly renaming clears chineseName so the user's custom name is shown.
-      await tester.tap(find.byTooltip('Edit'));
+      await tester.tap(find.byTooltip('編輯'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('placeField_name')), '灌籃高手平交道');
-      await tester.tap(find.text('Done'));
+      await tester.tap(find.text('完成'));
       await tester.pumpAndSettle();
 
       final afterRename = (await places.getPlace('p_kamakura'))!;
@@ -512,6 +512,90 @@ void main() {
       expect(afterRename.chineseName, isNull);
       expect(find.text('灌籃高手平交道'), findsAtLeastNWidgets(1));
       expect(find.text('鎌倉高校前駅'), findsNothing);
+      await disposeApp(tester);
+    });
+
+    testWidgets('empty and populated library render in zh_Hant and ja', (tester) async {
+      const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+      const ja = Locale('ja');
+
+      await pump(tester, locale: zhHant);
+      expect(find.text('你的景點庫還是空的'), findsOneWidget);
+      expect(find.widgetWithText(FloatingActionButton, '新增地點'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, '新增地點'), findsOneWidget);
+      expect(find.text('從備份檔還原'), findsOneWidget);
+      await disposeApp(tester);
+
+      await pump(tester, locale: ja);
+      expect(find.text('ライブラリはまだ空です'), findsOneWidget);
+      expect(find.widgetWithText(FloatingActionButton, '場所を追加'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, '場所を追加'), findsOneWidget);
+      expect(find.text('バックアップから復元'), findsOneWidget);
+      await disposeApp(tester);
+
+      final places = DriftPlaceRepository(db);
+      await _savePlace(db, 'p1', 'Uji Bridge');
+      await _savePlace(db, 'p2', 'Lake Motosu');
+      final euph = await places.getOrCreateLabel(kind: 'anime', name: 'Hibike! Euphonium');
+      await places.attachLabelToPlace('p1', euph.id);
+
+      await pump(tester, locale: zhHant);
+      await tester.enterText(find.byType(TextField), 'motosu');
+      await tester.pumpAndSettle();
+      expect(find.text('Lake Motosu'), findsOneWidget);
+      await tester.tap(find.byTooltip('清除搜尋'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, '作品'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Hibike! Euphonium'));
+      await tester.tap(find.text('顯示地點'));
+      await tester.pumpAndSettle();
+      expect(find.text('作品 · 1'), findsOneWidget);
+      expect(find.text('新增地點'), findsOneWidget);
+      await disposeApp(tester);
+
+      await pump(tester, locale: ja);
+      await tester.enterText(find.byType(TextField), 'motosu');
+      await tester.pumpAndSettle();
+      expect(find.text('Lake Motosu'), findsOneWidget);
+      await tester.tap(find.byTooltip('検索をクリア'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'アニメ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Hibike! Euphonium'));
+      await tester.tap(find.text('場所を表示'));
+      await tester.pumpAndSettle();
+      expect(find.text('アニメ · 1'), findsOneWidget);
+      expect(find.text('場所を追加'), findsOneWidget);
+      await disposeApp(tester);
+    });
+
+    testWidgets('place page empty hero, visits, and edit mode render in zh_Hant and ja', (tester) async {
+      await _savePlace(db, 'anitabi:42', 'Uji Bridge');
+      const zhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+      const ja = Locale('ja');
+
+      await pump(tester, locale: zhHant);
+      await tester.tap(find.text('Uji Bridge'));
+      await tester.pumpAndSettle();
+      expect(find.text('還沒有動漫參考圖'), findsOneWidget);
+      expect(find.text('尚未造訪'), findsOneWidget);
+      await tester.tap(find.text('我來過這裡'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('造訪過 1 次'), findsOneWidget);
+      await tester.tap(find.byTooltip('編輯'));
+      await tester.pumpAndSettle();
+      expect(find.text('完成'), findsOneWidget);
+      await disposeApp(tester);
+
+      await pump(tester, locale: ja);
+      await tester.tap(find.text('Uji Bridge'));
+      await tester.pumpAndSettle();
+      expect(find.text('比較画像はまだありません'), findsOneWidget);
+      expect(find.textContaining('1 回訪問'), findsOneWidget);
+      await tester.tap(find.byTooltip('編集'));
+      await tester.pumpAndSettle();
+      expect(find.text('完了'), findsOneWidget);
       await disposeApp(tester);
     });
   });

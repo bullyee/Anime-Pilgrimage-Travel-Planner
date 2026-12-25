@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../shared/map/app_map.dart';
 import '../../../shared/theme/app_theme.dart';
@@ -56,21 +57,27 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   Future<void> _bulkAddToTrip(List<LibraryEntry> picked) async {
+    final l10n = context.l10n;
     // Trips that already have every picked place can't take any of them.
     final full = picked.map((e) => e.tripIds).reduce((a, b) => a.intersection(b));
     final trip = await pickTripToAddTo(
       context,
       full: full,
-      subtitle: 'Places already in the trip are skipped. The rest wait in its backlog.',
+      subtitle: l10n.libraryBulkAddSubtitle,
     );
     if (trip == null || !mounted) return;
     final result = await ref
         .read(tripStopsControllerProvider.notifier)
         .addFromLibrary(tripId: trip.trip.id, placeKeys: [for (final e in picked) e.place.placeKey]);
     if (!mounted) return;
+    final msgL10n = context.l10n;
     if (result case Success(:final value)) {
       final skipped = picked.length - value;
-      _report(result, 'Added ${_placesText(value)} to ${trip.trip.title}${skipped > 0 ? ' ($skipped already there)' : ''}.');
+      final placesText = msgL10n.libraryPlaceCount(value);
+      final msg = skipped > 0
+          ? msgL10n.libraryBulkAddedSkipped(placesText, trip.trip.title, skipped)
+          : msgL10n.libraryBulkAdded(placesText, trip.trip.title);
+      _report(result, msg);
       setState(_selected.clear);
     } else {
       _report(result, '');
@@ -82,46 +89,47 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-                child: Text('Merge ${_placesText(picked.length)}', style: Theme.of(context).textTheme.titleLarge),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Text(
-                  'For one spot saved more than once. Pick the one to keep: its name and facts stay. '
-                  'The others\' labels, frames, photos and visits move to it, their notes are added to its note, '
-                  'and trips that used them switch to it.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      builder: (context) {
+        final sL10n = context.l10n;
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                  child: Text(sL10n.libraryMergeTitle(sL10n.libraryPlaceCount(picked.length)), style: Theme.of(context).textTheme.titleLarge),
                 ),
-              ),
-              for (final e in picked)
-                Builder(
-                  builder: (context) {
-                    final locale = localeForContext(context);
-                    return ListTile(
-                      leading: PlaceThumb(entry: e),
-                      title: Text(placeDisplayName(e.place, locale)),
-                      subtitle: Text([
-                        ?placeSecondaryName(e.place, locale),
-                        if (e.place.address?.isNotEmpty ?? false) e.place.address!,
-                        if (e.labels.isNotEmpty) e.labels.map((l) => l.name).join(' · '),
-                      ].join('\n'), maxLines: 2, overflow: TextOverflow.ellipsis),
-                      trailing: const Text('Keep'),
-                      onTap: () => Navigator.pop(context, e),
-                    );
-                  },
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Text(
+                    sL10n.libraryMergeBody,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  ),
                 ),
-            ],
+                for (final e in picked)
+                  Builder(
+                    builder: (context) {
+                      final locale = localeForContext(context);
+                      return ListTile(
+                        leading: PlaceThumb(entry: e),
+                        title: Text(placeDisplayName(e.place, locale)),
+                        subtitle: Text([
+                          ?placeSecondaryName(e.place, locale),
+                          if (e.place.address?.isNotEmpty ?? false) e.place.address!,
+                          if (e.labels.isNotEmpty) e.labels.map((l) => l.name).join(' · '),
+                        ].join('\n'), maxLines: 2, overflow: TextOverflow.ellipsis),
+                        trailing: Text(sL10n.libraryKeepButton),
+                        onTap: () => Navigator.pop(context, e),
+                      );
+                    },
+                  ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
     if (keep == null || !mounted) return;
     final keptName = placeDisplayName(keep.place, localeForContext(context));
@@ -130,7 +138,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           others: [for (final e in picked) e.place.placeKey],
         );
     if (!mounted) return;
-    _report(result, 'Merged ${_placesText(picked.length)} into $keptName.');
+    final msgL10n = context.l10n;
+    _report(result, msgL10n.libraryMergedPlaces(msgL10n.libraryPlaceCount(picked.length), keptName));
     if (result is Success) setState(_selected.clear);
   }
 
@@ -139,24 +148,33 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final free = picked.length - inTrips;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Remove ${_placesText(picked.length)} from your library?'),
-        content: Text([
-          if (free > 0) '${free == 1 ? 'One is' : '$free are'} deleted, with ${free == 1 ? 'its' : 'their'} notes and photos.',
-          if (inTrips > 0)
-            '${inTrips == 1 ? 'One is' : '$inTrips are'} in trips, so ${inTrips == 1 ? 'it stays there and is' : 'they stay there and are'} only hidden here.',
-        ].join(' ')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
-        ],
-      ),
+      builder: (context) {
+        final dL10n = context.l10n;
+        return AlertDialog(
+          title: Text(dL10n.libraryBulkRemoveTitle(dL10n.libraryPlaceCount(picked.length))),
+          content: Text([
+            if (free > 0) dL10n.libraryBulkRemoveDeletedPart(free),
+            if (inTrips > 0) dL10n.libraryBulkRemoveHiddenPart(inTrips),
+          ].join(' ')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(dL10n.commonCancel)),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(dL10n.libraryRemoveButton)),
+          ],
+        );
+      },
     );
     if (confirmed != true || !mounted) return;
     final result = await ref.read(libraryControllerProvider.notifier).removeManyFromLibrary(picked);
     if (!mounted) return;
+    final msgL10n = context.l10n;
     if (result case Success(value: (final hidden, final deleted))) {
-      _report(result, [if (deleted > 0) 'Deleted ${_placesText(deleted)}.', if (hidden > 0) 'Hid ${_placesText(hidden)} that ${hidden == 1 ? 'is' : 'are'} in trips.'].join(' '));
+      _report(
+        result,
+        [
+          if (deleted > 0) msgL10n.libraryBulkRemovedDeleted(msgL10n.libraryPlaceCount(deleted)),
+          if (hidden > 0) msgL10n.libraryBulkRemovedHidden(hidden, msgL10n.libraryPlaceCount(hidden)),
+        ].join(' '),
+      );
       setState(_selected.clear);
     } else {
       _report(result, '');
@@ -182,6 +200,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final entriesAsync = ref.watch(libraryEntriesProvider);
     final labels = ref.watch(labelsListProvider(null)).valueOrNull ?? const <Label>[];
     final all = entriesAsync.valueOrNull ?? const <LibraryEntry>[];
@@ -200,19 +219,19 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       appBar: selecting
           ? AppBar(
               leading: IconButton(
-                tooltip: 'Stop selecting',
+                tooltip: l10n.libraryStopSelectingTooltip,
                 icon: const Icon(Icons.close),
                 onPressed: () => setState(_selected.clear),
               ),
-              title: Text('${picked.length} selected'),
+              title: Text(l10n.librarySelectedCount(picked.length)),
               actions: [
                 IconButton(
-                  tooltip: 'Select all',
+                  tooltip: l10n.librarySelectAllTooltip,
                   icon: const Icon(Icons.select_all),
                   onPressed: () => setState(() => _selected.addAll(shownKeys)),
                 ),
                 IconButton(
-                  tooltip: 'Edit labels',
+                  tooltip: l10n.libraryEditLabelsTooltip,
                   icon: const Icon(Icons.label_outline),
                   onPressed: () => showModalBottomSheet<void>(
                     context: context,
@@ -222,37 +241,37 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Add to a trip',
+                  tooltip: l10n.tripPickerTitle,
                   icon: const Icon(Icons.playlist_add),
                   onPressed: () => _bulkAddToTrip(picked),
                 ),
                 IconButton(
-                  tooltip: 'Merge places',
+                  tooltip: l10n.libraryMergePlacesTooltip,
                   icon: const Icon(Icons.merge),
                   onPressed: picked.length < 2 ? null : () => _bulkMerge(picked),
                 ),
                 IconButton(
-                  tooltip: 'Remove from library',
+                  tooltip: l10n.libraryRemoveFromLibrary,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => _bulkRemove(picked),
                 ),
               ],
             )
           : AppBar(
-              title: const Text('Library'),
+              title: Text(l10n.navLibrary),
               actions: [
                 IconButton(
-                  tooltip: 'Import from Anitabi',
+                  tooltip: l10n.libraryImportAnitabi,
                   icon: const Icon(Icons.download_outlined),
                   onPressed: () => context.push('/library/import'),
                 ),
                 IconButton(
-                  tooltip: _map ? 'Show as a list' : 'Show on a map',
+                  tooltip: _map ? l10n.libraryShowAsList : l10n.libraryShowOnMap,
                   icon: Icon(_map ? Icons.view_list_outlined : Icons.map_outlined),
                   onPressed: () => setState(() => _map = !_map),
                 ),
                 IconButton(
-                  tooltip: 'Labels',
+                  tooltip: l10n.labelsTitle,
                   icon: const Icon(Icons.label_outline),
                   onPressed: () => context.push('/library/labels'),
                 ),
@@ -260,7 +279,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             ),
       body: entriesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("Couldn't load your library: $e")),
+        error: (e, _) => Center(child: Text(l10n.libraryLoadFailed(e.toString()))),
         data: (all) {
           if (all.isEmpty) {
             return _EmptyLibrary(onAdd: () => context.push('/library/new'), onRestore: () => restoreLibrary(context, ref));
@@ -273,13 +292,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 child: TextField(
                   controller: _search,
                   decoration: InputDecoration(
-                    hintText: 'Search places and labels',
+                    hintText: l10n.librarySearchHint,
                     prefixIcon: const Icon(Icons.search),
                     isDense: true,
                     suffixIcon: _filter.query.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: 'Clear the search',
+                            tooltip: l10n.libraryClearSearchTooltip,
                             icon: const Icon(Icons.close),
                             onPressed: () {
                               _search.clear();
@@ -304,7 +323,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         child: Padding(
                           padding: const EdgeInsets.all(32),
                           child: Text(
-                            _filter.narrows ? 'No places match.' : 'No saved places. Places that are only in trips are hidden.',
+                            _filter.narrows ? l10n.libraryNoPlacesMatch : l10n.libraryNoSavedPlaces,
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -335,7 +354,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           : FloatingActionButton.extended(
               onPressed: () => context.push('/library/new'),
               icon: const Icon(Icons.add_location_alt_outlined),
-              label: const Text('Add place'),
+              label: Text(l10n.libraryAddPlaceFab),
             ),
       ),
     );
@@ -352,6 +371,7 @@ class _BulkLabelSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final entries = ref.watch(libraryEntriesProvider).valueOrNull ?? const <LibraryEntry>[];
     final allLabels = ref.watch(labelsListProvider(null)).valueOrNull ?? const <Label>[];
     final picked = [for (final e in entries) if (placeKeys.contains(e.place.placeKey)) e];
@@ -375,7 +395,7 @@ class _BulkLabelSheet extends ConsumerWidget {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           children: [
-            Text('Labels for ${_placesText(picked.length)}', style: theme.textTheme.titleLarge),
+            Text(l10n.libraryBulkLabelsTitle(l10n.libraryPlaceCount(picked.length)), style: theme.textTheme.titleLarge),
             const SizedBox(height: 12),
             FilledButton.tonalIcon(
               onPressed: () async {
@@ -383,35 +403,43 @@ class _BulkLabelSheet extends ConsumerWidget {
                 if (label == null) return;
                 final result = await controller.addLabelToPlaces(placeKeys, kind: label.$1, name: label.$2);
                 messenger.showSnackBar(SnackBar(
-                  content: Text(result is Failure ? (result as Failure).error : 'Added “${label.$2}” to ${_placesText(picked.length)}.'),
+                  content: Text(
+                    result is Failure
+                        ? (result as Failure).error
+                        : l10n.libraryBulkLabelAdded(label.$2, l10n.libraryPlaceCount(picked.length)),
+                  ),
                 ));
               },
               icon: const Icon(Icons.add),
-              label: const Text('Add a label to all'),
+              label: Text(l10n.libraryAddLabelToAll),
             ),
             if (present.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text('On these places', style: theme.textTheme.titleSmall),
+              Text(l10n.libraryOnThesePlaces, style: theme.textTheme.titleSmall),
               for (final l in present)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Align(alignment: Alignment.centerLeft, child: LabelPill(label: l)),
-                  subtitle: Text('On ${counts[l.id]} of ${picked.length}'),
+                  subtitle: Text(l10n.libraryOnCountOfTotal(counts[l.id] ?? 0, picked.length)),
                   trailing: TextButton(
                     onPressed: () async {
                       final result = await controller.removeLabelFromPlaces(placeKeys, l.id);
                       messenger.showSnackBar(SnackBar(
-                        content: Text(result is Failure ? result.error : 'Took “${l.name}” off ${_placesText(counts[l.id] ?? 0)}.'),
+                        content: Text(
+                          result is Failure
+                              ? result.error
+                              : l10n.libraryBulkLabelRemoved(l.name, l10n.libraryPlaceCount(counts[l.id] ?? 0)),
+                        ),
                       ));
                     },
-                    child: const Text('Remove from all'),
+                    child: Text(l10n.libraryRemoveFromAll),
                   ),
                 ),
             ],
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
-              child: FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+              child: FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonDone)),
             ),
           ],
         ),
@@ -440,6 +468,7 @@ class _FilterBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return SizedBox(
       height: 52,
       child: ListView(
@@ -453,9 +482,10 @@ class _FilterBar extends ConsumerWidget {
                 child: Builder(builder: (context) {
                   final picked = labels.where((l) => l.kind == kind && filter.labelIds.contains(l.id)).length;
                   final (background, foreground) = labelColors(theme, kind);
+                  final title = labelKindTitle(kind, l10n: l10n);
                   return FilterChip(
                     avatar: Icon(labelKindIcon(kind), size: 18, color: picked > 0 ? foreground : null),
-                    label: Text(picked > 0 ? '${labelKindTitle(kind)} · $picked' : labelKindTitle(kind)),
+                    label: Text(picked > 0 ? '$title · $picked' : title),
                     selected: picked > 0,
                     showCheckmark: false,
                     selectedColor: background,
@@ -468,12 +498,12 @@ class _FilterBar extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: FilterChip(
-                label: Text('Only in trips · $tripOnlyCount'),
+                label: Text(l10n.libraryOnlyInTripsCount(tripOnlyCount)),
                 selected: filter.includeTripOnly,
                 onSelected: (_) => onToggleTripOnly(),
               ),
             ),
-          if (filter.labelIds.isNotEmpty) ActionChip(label: const Text('Clear labels'), onPressed: onClear),
+          if (filter.labelIds.isNotEmpty) ActionChip(label: Text(l10n.libraryClearLabels), onPressed: onClear),
         ],
       ),
     );
@@ -499,6 +529,7 @@ class _LabelFilterSheetState extends ConsumerState<_LabelFilterSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final counts = ref.watch(labelPlaceCountsProvider);
     final q = _query.trim().toLowerCase();
     final shown = [
@@ -518,18 +549,20 @@ class _LabelFilterSheetState extends ConsumerState<_LabelFilterSheet> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-                child: Text(labelKindTitle(widget.kind), style: theme.textTheme.titleLarge),
+                child: Text(labelKindTitle(widget.kind, l10n: l10n), style: theme.textTheme.titleLarge),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Text('Places with any of the picked labels are shown.',
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                child: Text(
+                  l10n.libraryLabelFilterHint,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
               ),
               if (widget.labels.length > 8)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                   child: TextField(
-                    decoration: const InputDecoration(hintText: 'Search', prefixIcon: Icon(Icons.search), isDense: true),
+                    decoration: InputDecoration(hintText: l10n.librarySearchShort, prefixIcon: const Icon(Icons.search), isDense: true),
                     onChanged: (v) => setState(() => _query = v),
                   ),
                 ),
@@ -542,7 +575,7 @@ class _LabelFilterSheetState extends ConsumerState<_LabelFilterSheet> {
                         value: _selected.contains(l.id),
                         activeColor: foreground,
                         title: Text(l.name),
-                        subtitle: Text(_placesText(counts[l.id] ?? 0)),
+                        subtitle: Text(l10n.libraryPlaceCount(counts[l.id] ?? 0)),
                         onChanged: (on) => setState(() => on == true ? _selected.add(l.id) : _selected.remove(l.id)),
                       ),
                   ],
@@ -552,9 +585,9 @@ class _LabelFilterSheetState extends ConsumerState<_LabelFilterSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                 child: Row(
                   children: [
-                    TextButton(onPressed: () => setState(_selected.clear), child: const Text('None')),
+                    TextButton(onPressed: () => setState(_selected.clear), child: Text(l10n.libraryNone)),
                     const Spacer(),
-                    FilledButton(onPressed: () => Navigator.pop(context, _selected), child: const Text('Show places')),
+                    FilledButton(onPressed: () => Navigator.pop(context, _selected), child: Text(l10n.libraryShowPlaces)),
                   ],
                 ),
               ),
@@ -565,8 +598,6 @@ class _LabelFilterSheetState extends ConsumerState<_LabelFilterSheet> {
     );
   }
 }
-
-String _placesText(int n) => n == 1 ? '1 place' : '$n places';
 
 /// Opens a library place's page.
 void openPlace(BuildContext context, String placeKey) => context.push('/library/places/${Uri.encodeComponent(placeKey)}');
@@ -620,14 +651,14 @@ class _PlaceTile extends StatelessWidget {
               child: selected ? Icon(Icons.check, size: 18, color: theme.colorScheme.surface) : null,
             )
           : !entry.isSaved
-          ? Text('Only in trips', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))
+          ? Text(context.l10n.libraryOnlyInTrips, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))
           : trips == 0
               ? null
               : Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(color: theme.trip.teaSoft, borderRadius: BorderRadius.circular(999)),
                   child: Text(
-                    trips == 1 ? 'In 1 trip' : 'In $trips trips',
+                    context.l10n.libraryInTripsBadge(trips),
                     style: theme.textTheme.labelSmall?.copyWith(color: theme.trip.tea, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -783,8 +814,8 @@ class _MapPlaceCard extends StatelessWidget {
                   ],
                 ),
               ),
-              TextButton(onPressed: () => openPlace(context, entry.place.placeKey), child: const Text('Open')),
-              IconButton(tooltip: 'Close', icon: const Icon(Icons.close), onPressed: onClose),
+              TextButton(onPressed: () => openPlace(context, entry.place.placeKey), child: Text(context.l10n.libraryOpenButton)),
+              IconButton(tooltip: context.l10n.mapClose, icon: const Icon(Icons.close), onPressed: onClose),
             ],
           ),
         ),
@@ -804,6 +835,7 @@ class _EmptyLibrary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -817,25 +849,25 @@ class _EmptyLibrary extends StatelessWidget {
               child: Icon(Icons.bookmarks_outlined, size: 44, color: theme.trip.tea),
             ),
             const SizedBox(height: 16),
-            Text('Your library is empty', style: theme.textTheme.titleLarge),
+            Text(l10n.libraryEmptyTitle, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
-              'Save the places you want to visit, and label them by anime, tag and region.',
+              l10n.libraryEmptyBody,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 20),
-            FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add_location_alt_outlined), label: const Text('Add a place')),
+            FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add_location_alt_outlined), label: Text(l10n.libraryEmptyAddPlace)),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => context.push('/library/import'),
               icon: const Icon(Icons.download_outlined),
-              label: const Text('Import from Anitabi'),
+              label: Text(l10n.libraryImportAnitabi),
             ),
             TextButton.icon(
               onPressed: onRestore,
               icon: const Icon(Icons.restore),
-              label: const Text('Restore from a backup file'),
+              label: Text(l10n.libraryEmptyRestoreBackup),
             ),
           ],
         ),

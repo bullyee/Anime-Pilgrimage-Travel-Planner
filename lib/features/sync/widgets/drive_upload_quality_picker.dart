@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../providers/drive_upload_quality_provider.dart';
 import '../services/drive_upload_quality.dart';
+
+String _qualityLabel(DriveUploadQuality q, AppLocalizations l10n) => switch (q) {
+      DriveUploadQuality.original => l10n.driveQualityOriginalLabel,
+      DriveUploadQuality.smaller => l10n.driveQualitySmallerLabel,
+      DriveUploadQuality.smallest => l10n.driveQualitySmallestLabel,
+    };
+
+String _qualityDetail(DriveUploadQuality q, AppLocalizations l10n) => switch (q) {
+      DriveUploadQuality.original => l10n.driveQualityOriginalDetail,
+      DriveUploadQuality.smaller => l10n.driveQualitySmallerDetail,
+      DriveUploadQuality.smallest => l10n.driveQualitySmallestDetail,
+    };
 
 /// The upload quality choices as radio rows. A choice is saved at once and
 /// used for every upload after it (also by the upload dialogs).
@@ -11,6 +24,7 @@ class DriveUploadQualityOptions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final quality = ref.watch(driveUploadQualityProvider);
     return RadioGroup<DriveUploadQuality>(
       groupValue: quality,
@@ -25,8 +39,8 @@ class DriveUploadQualityOptions extends ConsumerWidget {
               key: ValueKey('driveUploadQuality-${q.name}'),
               value: q,
               contentPadding: EdgeInsets.zero,
-              title: Text(q.label),
-              subtitle: Text(q.detail),
+              title: Text(_qualityLabel(q, l10n)),
+              subtitle: Text(_qualityDetail(q, l10n)),
             ),
         ],
       ),
@@ -38,23 +52,25 @@ class DriveUploadQualityOptions extends ConsumerWidget {
 Future<void> showDriveUploadQualityPicker(BuildContext context) {
   return showDialog<void>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Frame upload quality'),
-      content: const SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('For frames you share with a trip through your Google Drive. '
-                'Trip members see the frames at this quality.'),
-            SizedBox(height: 8),
-            DriveUploadQualityOptions(),
-          ],
+    builder: (context) {
+      final l10n = context.l10n;
+      return AlertDialog(
+        title: Text(l10n.settingsFrameUploadQualityTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.driveQualityIntro),
+              const SizedBox(height: 8),
+              const DriveUploadQualityOptions(),
+            ],
+          ),
         ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
-      ],
-    ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonDone)),
+        ],
+      );
+    },
   );
 }

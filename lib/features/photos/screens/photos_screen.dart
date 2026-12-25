@@ -44,11 +44,12 @@ enum PhotosFilter {
 enum _GroupBy { day, place }
 
 /// "Today", "Yesterday", "Sun, Nov 8", or with the year when it isn't this one.
-String photoDayName(DateTime day, DateTime now) {
+String photoDayName(DateTime day, DateTime now, {AppLocalizations? l10n}) {
   final d = DateTime(now.year, now.month, now.day).difference(day).inDays;
-  if (d == 0) return 'Today';
-  if (d == 1) return 'Yesterday';
-  return DateFormat(day.year == now.year ? 'EEE, MMM d' : 'EEE, MMM d, y').format(day);
+  if (d == 0) return l10n?.photosDayToday ?? 'Today';
+  if (d == 1) return l10n?.photosDayYesterday ?? 'Yesterday';
+  final locale = l10n?.localeName;
+  return (day.year == now.year ? DateFormat.MMMEd(locale) : DateFormat.yMMMEd(locale)).format(day);
 }
 
 /// The Photos tab (roadmap v0.4.0): every photo you've taken, newest first,
@@ -295,7 +296,7 @@ class _PhotosScreenState extends ConsumerState<PhotosScreen> {
     final sections = switch (_groupBy) {
       _GroupBy.day => [
           for (final (day, group) in groupEntriesByDay(entries))
-            (_DayHeader(key: ValueKey('day:$day'), day: photoDayName(day, now), group: group) as Widget, group),
+            (_DayHeader(key: ValueKey('day:$day'), day: photoDayName(day, now, l10n: context.l10n), group: group) as Widget, group),
         ],
       _GroupBy.place => [
           for (final (place, group) in groupEntriesByPlace(entries))
@@ -392,13 +393,15 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final photo = entry.photo;
     final label = [
-      entry.place?.name ?? 'A photo',
-      DateFormat('MMM d, HH:mm').format(entry.time),
-      if (entry.isEdit) 'edited',
-      if (entry.toEdit) 'to edit',
+      entry.place?.name ?? l10n.photosSemanticFallback,
+      DateFormat.MMMd(context.dateLocale).format(entry.time),
+      DateFormat.Hm().format(entry.time),
+      if (entry.isEdit) l10n.photosSemanticEdited,
+      if (entry.toEdit) l10n.photosSemanticToEdit,
     ].join(', ');
     return Semantics(
       button: true,

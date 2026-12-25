@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/name_dialog.dart';
@@ -102,7 +103,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
     if (_saving || draft == null) return;
     if (!draft.changed) return _leaveEdit();
     if (draft.name.text.trim().isEmpty) {
-      setState(() => _nameError = 'Give the place a name.');
+      setState(() => _nameError = context.l10n.placeNameRequired);
       return;
     }
     setState(() => _saving = true);
@@ -134,7 +135,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
       }
       if (!mounted) return;
       _leaveEdit();
-      _report(const Success(null), 'Saved.');
+      _report(const Success(null), context.l10n.placeSaved);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -149,13 +150,14 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final placeAsync = ref.watch(placeDetailProvider(_key));
     final place = placeAsync.valueOrNull;
     if (place == null) {
       return Scaffold(
         appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/library')),
         body: Center(
-          child: placeAsync.isLoading ? const CircularProgressIndicator() : const Text('This place is no longer in your library.'),
+          child: placeAsync.isLoading ? const CircularProgressIndicator() : Text(l10n.libraryPlaceGone),
         ),
       );
     }
@@ -166,7 +168,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
     if (_frame >= visibleFrames.length) _frame = 0;
     final current = visibleFrames.isEmpty ? null : visibleFrames[_frame];
     final draft = _draft;
-    final facts = placeFacts(place);
+    final facts = placeFacts(place, l10n: l10n);
     // Anitabi changed the spot since the import (from data already on the phone).
     final anitabiDiff = draft == null ? ref.watch(anitabiPlaceDiffProvider(_key)).valueOrNull : null;
     final entry = ref.watch(libraryEntriesProvider).valueOrNull?.where((e) => e.place.placeKey == _key).firstOrNull;
@@ -186,17 +188,20 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
         appBar: AppBar(
           leading: UpButton.ifAlone(context, fallback: '/library'),
           centerTitle: false,
-          title: Text(draft == null ? displayName : 'Editing', maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: Text(draft == null ? displayName : l10n.placeEditingTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             EditModeButton(editing: draft != null, onEdit: () => _edit(place, locale), onDone: () => _done(place)),
             if (draft == null)
               PopupMenuButton<String>(
-                tooltip: 'More',
+                tooltip: l10n.libraryMoreTooltip,
                 onSelected: (action) => _onMenu(action, place, current),
-                itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'frames', child: Text('Add anime frames')),
-                  if (current != null) const PopupMenuItem(value: 'cover', child: Text('Use this frame as the cover')),
-                  PopupMenuItem(value: 'remove', child: Text(place.visibility == 'saved' ? 'Remove from library' : 'Save to library')),
+                itemBuilder: (ctx) => [
+                  PopupMenuItem(value: 'frames', child: Text(ctx.l10n.placeAddAnimeFrames)),
+                  if (current != null) PopupMenuItem(value: 'cover', child: Text(ctx.l10n.placeUseAsCoverMenu)),
+                  PopupMenuItem(
+                    value: 'remove',
+                    child: Text(place.visibility == 'saved' ? ctx.l10n.libraryRemoveFromLibrary : ctx.l10n.placeSaveToLibrary),
+                  ),
                 ],
               ),
           ],
@@ -224,16 +229,18 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
                     onShoot: () => shootWithFrames(context, ref, placeKey: _key, frames: visibleFrames, index: _frame),
                     onFloat: current == null ? null : () => _float(current),
                     onDirections: () => _directions(place),
-                    last: (icon: Icons.playlist_add, label: 'Add to trip', onTap: () => _addToTrip(place)),
+                    last: (icon: Icons.playlist_add, label: l10n.placeAddToTrip, onTap: () => _addToTrip(place)),
                   ),
                   const SizedBox(height: 16),
                   _TitleBlock(place: place, placeKey: _key, draft: draft, nameError: _nameError),
                   const SizedBox(height: 8),
                   VisitsRow(placeKey: _key, onHere: () async {
                     final result = await _place.addVisitToday(_key);
+                    if (!mounted) return;
+                    final msgL10n = this.context.l10n;
                     _report(result, switch (result) {
-                      Success(value: false) => 'Today is on record already.',
-                      _ => 'Added a visit for today.',
+                      Success(value: false) => msgL10n.placeVisitAlreadyToday,
+                      _ => msgL10n.placeVisitAddedToday,
                     });
                   }),
                   const SizedBox(height: 14),
@@ -241,20 +248,20 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
                     if (anitabiDiff != null)
                       PlaceCompareHint(diff: anitabiDiff, sides: CompareSides.anitabi, onTap: () => _compareWithAnitabi(anitabiDiff)),
                     if (draft != null)
-                      FactsFields(title: 'About this spot', draft: draft)
+                      FactsFields(title: l10n.placeAboutThisSpot, draft: draft)
                     else if (anyFacts(facts))
-                      FactsCard(title: 'About this spot', facts: facts),
+                      FactsCard(title: l10n.placeAboutThisSpot, facts: facts),
                     if (trips.isNotEmpty) _TripsCard(trips: trips),
                     if (draft != null)
                       NoteField(
-                        title: 'My note',
+                        title: l10n.placeMyNote,
                         controller: draft.notes['mine']!,
-                        hint: 'Notes only you can see, in every trip: angles, gear, what to try next time',
+                        hint: l10n.placeMyNoteHint,
                         scope: SectionScope.onlyYou,
                         fieldKey: const Key('placeNoteField'),
                       )
                     else if (note.isNotEmpty)
-                      NoteView(title: 'My note', note: note, scope: SectionScope.onlyYou),
+                      NoteView(title: l10n.placeMyNote, note: note, scope: SectionScope.onlyYou),
                     PhotosCard(
                       placeKey: _key,
                       frames: frames,
@@ -265,7 +272,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
                       lng: place.lng,
                       onMovePin: draft == null ? null : () => context.push('/library/places/${Uri.encodeComponent(_key)}/location'),
                     ),
-                    if (place.source != null) SourceNote(sourceLine(place.source!)),
+                    if (place.source != null) SourceNote(sourceLine(place.source!, l10n: l10n)),
                   ]),
                 ],
               ),
@@ -280,8 +287,8 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
 
   Future<String?> _resolveFramePath(NewReferenceImage frame) async {
     final path = await framePath(ref, frame);
-    if (path == null) {
-      _report(const Failure("This frame isn't on this phone yet. Try again when you're online."));
+    if (path == null && mounted) {
+      _report(Failure(context.l10n.placeFrameNotOnPhone));
     }
     return path;
   }
@@ -294,10 +301,7 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
         final result = await _place.addFramesFromGallery(_key);
         if (!mounted) return;
         if (result case Success(:final value) when value > 0) {
-          _report(
-            result,
-            'Added $value ${value == 1 ? 'frame' : 'frames'} (saved on this phone only — gallery frames do not auto-sync).',
-          );
+          _report(result, context.l10n.placeAddedGalleryFrames(value));
         } else if (result is Failure) {
           _report(result);
         }
@@ -305,7 +309,8 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
         final input = await askFrameImageUrl(context);
         if (input == null || !mounted) return;
         final result = await _place.addFrameFromUrl(_key, url: input.url, episode: input.episode);
-        _report(result, 'Added image link.');
+        if (!mounted) return;
+        _report(result, context.l10n.placeAddedImageLink);
     }
   }
 
@@ -318,13 +323,12 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
   Future<void> _setCover(NewReferenceImage frame) async {
     final path = frame.localPath ?? (frame.remoteUrl != null ? await framePath(ref, frame) : null);
     if (path == null && frame.remoteUrl == null) {
-      _report(const Failure("This frame isn't on this phone yet. Try again when you're online."));
+      if (mounted) _report(Failure(context.l10n.placeFrameNotOnPhone));
       return;
     }
-    _report(
-      await _place.setCover(_key, path, remoteUrl: frame.remoteUrl),
-      'This frame is now the cover.',
-    );
+    final result = await _place.setCover(_key, path, remoteUrl: frame.remoteUrl);
+    if (!mounted) return;
+    _report(result, context.l10n.placeCoverUpdated);
   }
 
   Future<void> _onMenu(String action, Place place, NewReferenceImage? current) async {
@@ -336,7 +340,9 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
         if (current != null) await _setCover(current);
       case 'remove':
         if (place.visibility != 'saved') {
-          _report(await ref.read(libraryControllerProvider.notifier).saveToLibrary(_key), 'Saved to your library.');
+          final result = await ref.read(libraryControllerProvider.notifier).saveToLibrary(_key);
+          if (!mounted) return;
+          _report(result, context.l10n.placeSavedToLibrary);
           return;
         }
         final entry = ref.read(libraryEntriesProvider).valueOrNull?.where((e) => e.place.placeKey == _key).firstOrNull;
@@ -344,14 +350,17 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
         if (entry.tripIds.isEmpty) {
           final confirmed = await showDialog<bool>(
             context: context,
-            builder: (context) => AlertDialog(
-              title: Text('Delete “$displayName”?'),
-              content: const Text('Its frames, notes and photos are deleted with it. Your labels stay.'),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-                FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
-              ],
-            ),
+            builder: (context) {
+              final dL10n = context.l10n;
+              return AlertDialog(
+                title: Text(dL10n.placeDeleteTitle(displayName)),
+                content: Text(dL10n.placeDeleteBody),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(context, false), child: Text(dL10n.commonCancel)),
+                  FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(dL10n.commonDelete)),
+                ],
+              );
+            },
           );
           if (confirmed != true) return;
         }
@@ -360,43 +369,48 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
         if (result case Success(value: RemovedPlace.deleted)) {
           context.pop();
         }
-        _report(result, entry.tripIds.isEmpty ? 'Deleted $displayName.' : 'Removed from your library. Its trips keep it.');
+        final msgL10n = context.l10n;
+        _report(result, entry.tripIds.isEmpty ? msgL10n.placeDeleted(displayName) : msgL10n.placeRemovedKeptInTrips);
     }
   }
 
   Future<void> _directions(Place place) async {
     if (!await openDirections(place.lat, place.lng) && mounted) {
-      _report(const Failure("Couldn't open a maps app."));
+      _report(Failure(context.l10n.placeDirectionsFailed));
     }
   }
 
   /// The side-by-side of the place and Anitabi's spot. Use this writes
   /// Anitabi's value into the place; Keep mine hides the difference until
   /// Anitabi changes it again.
-  Future<void> _compareWithAnitabi(PlaceDiff diff) => showCompareSheet(
-        context,
-        diff: diff,
-        sides: CompareSides.anitabi,
-        onKeep: (d) async {
-          await ref.read(placeCompareKeptProvider.notifier).keep(PlaceCompareKept.anitabi, _key, d.field, d.remoteValue);
+  Future<void> _compareWithAnitabi(PlaceDiff diff) {
+    final l10n = context.l10n;
+    return showCompareSheet(
+      context,
+      diff: diff,
+      sides: CompareSides.anitabi,
+      onKeep: (d) async {
+        await ref.read(placeCompareKeptProvider.notifier).keep(PlaceCompareKept.anitabi, _key, d.field, d.remoteValue);
+        return null;
+      },
+      onUse: (d) async {
+        final spot = await ref.read(cachedAnitabiSpotProvider(_key).future);
+        if (spot == null) return l10n.placeAnitabiMissing;
+        try {
+          await ref.read(placeComparisonServiceProvider).applyAnitabiToPlace(_key, spot, fieldsToUpdate: [d.field]);
           return null;
-        },
-        onUse: (d) async {
-          final spot = await ref.read(cachedAnitabiSpotProvider(_key).future);
-          if (spot == null) return "Anitabi's data for this spot isn't on this phone any more.";
-          try {
-            await ref.read(placeComparisonServiceProvider).applyAnitabiToPlace(_key, spot, fieldsToUpdate: [d.field]);
-            return null;
-          } catch (e) {
-            return "Couldn't change the place: $e";
-          }
-        },
-      );
+        } catch (e) {
+          return l10n.placeUpdateFailed(e.toString());
+        }
+      },
+    );
+  }
 
   Future<void> _addToTrip(Place place) async {
     final inTrips = ref.read(libraryEntriesProvider).valueOrNull?.where((e) => e.place.placeKey == _key).firstOrNull?.tripIds ?? const {};
     final trip = await pickTripToAddTo(context, full: inTrips, allowRepeat: true);
     if (trip == null || !mounted) return;
+    final l10n = context.l10n;
     final again = inTrips.contains(trip.trip.id);
     String? name;
     if (again) {
@@ -404,11 +418,10 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
       // A second stop of the same place needs a name of its own to tell the two apart.
       name = await askName(
         context,
-        title: 'Add “$displayName” again?',
-        action: 'Add a second stop',
+        title: l10n.placeAddAgainTitle(displayName),
+        action: l10n.placeAddSecondStopAction,
         initial: '$displayName (2)',
-        message: '${trip.trip.title} already has it. A second stop gets its own plan, for example one visit '
-            'at dusk and one at night. Name it so the two are easy to tell apart.',
+        message: l10n.placeAddAgainMessage(trip.trip.title),
       );
       if (name == null || !mounted) return;
     }
@@ -418,29 +431,35 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
           repeat: again,
           names: {_key: ?name},
         );
-    _report(result, 'Added to ${trip.trip.title}. It waits in the backlog until you plan it.');
+    if (!mounted) return;
+    _report(result, context.l10n.placeAddedToTrip(trip.trip.title));
   }
 
   Future<void> _openFrame(List<NewReferenceImage> frames, int index, Place place) async {
     final frame = frames[index];
     final path = await _resolveFramePath(frame);
     if (path == null || !mounted) return;
+    final l10n = context.l10n;
     var deleting = false;
     late final MaterialPageRoute<void> route;
     route = MaterialPageRoute<void>(
       builder: (_) => ImageViewer(
         path: path,
-        title: frameCaption(frame) ?? 'Anime frame',
+        title: frameCaption(frame) ?? l10n.placeAnimeFrameFallback,
         actions: [
-          ViewerAction('Take photo', () => shootWithFrames(context, ref, placeKey: _key, frames: frames, index: index), primary: true),
-          ViewerAction('Use as cover', () async => _setCover(frame)),
-          ViewerAction('Delete', () async {
+          ViewerAction(
+            l10n.placeTakePhoto,
+            () => shootWithFrames(context, ref, placeKey: _key, frames: frames, index: index),
+            primary: true,
+          ),
+          ViewerAction(l10n.placeUseAsCover, () async => _setCover(frame)),
+          ViewerAction(l10n.commonDelete, () async {
             if (deleting) return;
             deleting = true;
             try {
               final result = await _place.deleteFrame(frame);
               if (!mounted) return;
-              _report(result, 'Deleted the frame.');
+              _report(result, context.l10n.placeDeletedFrame);
               if (result is Success && route.isCurrent && Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
               }
@@ -456,12 +475,12 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
 }
 
 /// A place's facts in the order its page shows them.
-List<(String, String?)> placeFacts(Place place) => [
-      ('Getting there', place.accessTips),
-      ('About', place.description),
-      ('Hours', place.businessHours),
-      ('Contact', place.contactInfo),
-      ('Links', place.links),
+List<(String, String?)> placeFacts(Place place, {AppLocalizations? l10n}) => [
+      (l10n?.placeFactGettingThere ?? 'Getting there', place.accessTips),
+      (l10n?.placeFactAbout ?? 'About', place.description),
+      (l10n?.placeFactHours ?? 'Hours', place.businessHours),
+      (l10n?.placeFactContact ?? 'Contact', place.contactInfo),
+      (l10n?.placeFactLinks ?? 'Links', place.links),
     ];
 
 /// Opens directions to a point in the maps app, and says whether one opened.
@@ -527,7 +546,7 @@ class _TitleBlock extends ConsumerWidget {
               if (editing)
                 ActionChip(
                   avatar: const Icon(Icons.add, size: 18),
-                  label: const Text('Label'),
+                  label: Text(context.l10n.placeLabelChip),
                   onPressed: () async {
                     final picked = await showAddLabelSheet(context, labels: allLabels, exclude: labels.map((l) => l.id).toSet());
                     if (picked != null) await controller.addLabel(placeKey, kind: picked.$1, name: picked.$2);
@@ -542,8 +561,10 @@ class _TitleBlock extends ConsumerWidget {
 }
 
 /// Where a spot's data came from, with Anitabi's license.
-String sourceLine(String source) =>
-    source.toLowerCase() == 'anitabi' ? 'Spot data from Anitabi, CC BY-NC-SA 4.0' : 'Spot data from $source';
+String sourceLine(String source, {AppLocalizations? l10n}) =>
+    source.toLowerCase() == 'anitabi'
+        ? (l10n?.placeSourceAnitabi ?? 'Spot data from Anitabi, CC BY-NC-SA 4.0')
+        : (l10n?.placeSourceOther(source) ?? 'Spot data from $source');
 
 class _TripsCard extends StatelessWidget {
   final List<TripSummary> trips;
@@ -553,8 +574,9 @@ class _TripsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return PageSection(
-      title: 'In your trips',
+      title: l10n.placeInYourTrips,
       child: Column(
         children: [
           for (final t in trips)
@@ -562,7 +584,7 @@ class _TripsCard extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(backgroundColor: theme.trip.teaSoft, foregroundColor: theme.trip.tea, child: const Icon(Icons.flight_takeoff, size: 20)),
               title: Text(t.trip.title),
-              subtitle: Text(tripLine(t)),
+              subtitle: Text(tripLine(t, l10n: l10n)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/trips/${t.trip.id}?tab=stops'),
             ),
@@ -572,8 +594,18 @@ class _TripsCard extends StatelessWidget {
   }
 }
 
-String tripLine(TripSummary t) {
-  final f = DateFormat.MMMd();
-  if (t.firstDate == null || t.lastDate == null) return 'No dates yet';
+String tripLine(TripSummary t, {AppLocalizations? l10n}) {
+  if (t.firstDate == null || t.lastDate == null) return l10n?.placeNoDatesYet ?? 'No dates yet';
+  DateFormat f = DateFormat.MMMd();
+  final locale = l10n?.localeName;
+  if (locale != null) {
+    try {
+      if (DateFormat.localeExists(locale)) {
+        f = DateFormat.MMMd(locale);
+      }
+    } catch (_) {
+      // Fall back to default locale formatting if date symbols aren't initialized.
+    }
+  }
   return t.firstDate == t.lastDate ? f.format(t.firstDate!) : '${f.format(t.firstDate!)} – ${f.format(t.lastDate!)}';
 }

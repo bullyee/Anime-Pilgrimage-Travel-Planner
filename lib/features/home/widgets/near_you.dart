@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../camera/services/anime_camera_launcher.dart';
 import '../../library/providers/library_providers.dart';
@@ -17,6 +18,7 @@ class NearYou extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final p = theme.trip;
     final where = ref.watch(homeWhereProvider).valueOrNull;
@@ -25,8 +27,8 @@ class NearYou extends ConsumerWidget {
 
     final header = Row(
       children: [
-        Expanded(child: Text('Near you', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-        TextButton(onPressed: () => context.go('/library'), child: const Text('Library')),
+        Expanded(child: Text(l10n.homeNearYouTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+        TextButton(onPressed: () => context.go('/library'), child: Text(l10n.navLibrary)),
       ],
     );
 
@@ -39,7 +41,7 @@ class NearYou extends ConsumerWidget {
           OutlinedButton.icon(
             onPressed: () => allowHomeLocation(ref),
             icon: Icon(Icons.near_me_outlined, color: p.tea),
-            label: const Text('Show library places near me'),
+            label: Text(l10n.homeNearShowPlaces),
           ),
         ],
       );
@@ -53,13 +55,13 @@ class NearYou extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           header,
-          Text("Couldn't find where you are.",
+          Text(l10n.homeNearNoLocation,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () => ref.invalidate(homeWhereProvider),
             icon: Icon(Icons.my_location, color: p.tea),
-            label: const Text('Try again'),
+            label: Text(l10n.homeNearTryAgain),
           ),
         ],
       );
@@ -72,7 +74,7 @@ class NearYou extends ConsumerWidget {
       children: [
         header,
         if (near.isEmpty)
-          Text('Nothing from your library within 3 km.',
+          Text(l10n.homeNearEmpty,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant))
         else
           for (final n in near)
@@ -97,7 +99,7 @@ class NearYou extends ConsumerWidget {
               ),
               trailing: animeCameraSupported
                   ? IconButton(
-                      tooltip: 'Take photo here',
+                      tooltip: l10n.homeNearTakePhotoTooltip,
                       icon: const Icon(Icons.photo_camera_outlined),
                       onPressed: () => openAnimeCamera(context, ref, placeKey: n.entry.place.placeKey),
                     )

@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/thumbnail_cache_provider.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../core/utils/platform_media.dart';
@@ -180,6 +181,7 @@ class _FrameHeroState extends State<FrameHero> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final p = theme.trip;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final maxHeroHeight = math.min(380.0, screenHeight * 0.45);
@@ -201,10 +203,10 @@ class _FrameHeroState extends State<FrameHero> {
                 children: [
                   Icon(Icons.movie_filter_outlined, size: 44, color: p.wisteria),
                   const SizedBox(height: 8),
-                  Text('No anime frames yet', style: theme.textTheme.titleMedium),
+                  Text(l10n.placeNoFramesYet, style: theme.textTheme.titleMedium),
                   if (widget.onAdd != null) ...[
                     const SizedBox(height: 4),
-                    TextButton.icon(onPressed: widget.onAdd, icon: const Icon(Icons.add_photo_alternate_outlined), label: const Text('Add a frame')),
+                    TextButton.icon(onPressed: widget.onAdd, icon: const Icon(Icons.add_photo_alternate_outlined), label: Text(l10n.placeAddFrameButton)),
                   ],
                 ],
               ),
@@ -239,7 +241,7 @@ class _FrameHeroState extends State<FrameHero> {
                         onTap: () => widget.onOpen(i),
                         child: FrameImage(
                           frame: widget.frames[i],
-                          semanticLabel: frameCaption(widget.frames[i]) ?? 'Anime frame ${i + 1}',
+                          semanticLabel: frameCaption(widget.frames[i]) ?? l10n.placeFrameSemantic(i + 1),
                         ),
                       ),
                     ),
@@ -252,7 +254,7 @@ class _FrameHeroState extends State<FrameHero> {
                       child: Center(
                         child: _HeroNavButton(
                           icon: Icons.chevron_left,
-                          tooltip: 'Previous frame',
+                          tooltip: l10n.placePreviousFrame,
                           onPressed: () => _goTo(index - 1),
                         ),
                       ),
@@ -265,7 +267,7 @@ class _FrameHeroState extends State<FrameHero> {
                       child: Center(
                         child: _HeroNavButton(
                           icon: Icons.chevron_right,
-                          tooltip: 'Next frame',
+                          tooltip: l10n.placeNextFrame,
                           onPressed: () => _goTo(index + 1),
                         ),
                       ),
@@ -286,7 +288,7 @@ class _FrameHeroState extends State<FrameHero> {
                 for (var i = 0; i < widget.frames.length; i++)
                   Semantics(
                     button: true,
-                    label: 'Frame ${i + 1}',
+                    label: l10n.placeFrameDotLabel(i + 1),
                     child: MouseRegion(
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
@@ -377,6 +379,7 @@ class PageActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final p = theme.trip;
     Widget small(IconData icon, String label, VoidCallback? onTap) => Expanded(
           child: OutlinedButton(
@@ -413,15 +416,21 @@ class PageActions extends StatelessWidget {
                 children: [
                   const Icon(Icons.photo_camera_outlined),
                   const SizedBox(height: 4),
-                  const Text('Take photo', style: TextStyle(fontWeight: FontWeight.w700)),
-                  Text(frame == null ? 'no frame' : 'with this frame', style: const TextStyle(fontSize: 11)),
+                  Text(l10n.placeTakePhoto, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(
+                    frame == null ? l10n.placeTakePhotoNoFrame : l10n.placeTakePhotoWithFrame,
+                    style: const TextStyle(fontSize: 11),
+                  ),
                 ],
               ),
             ),
           ),
-        if (floatingReferenceSupported) ...[const SizedBox(width: 8), small(Icons.picture_in_picture_alt_outlined, 'Float frame', onFloat)],
+        if (floatingReferenceSupported) ...[
+          const SizedBox(width: 8),
+          small(Icons.picture_in_picture_alt_outlined, l10n.placeFloatFrame, onFloat),
+        ],
         const SizedBox(width: 8),
-        small(Icons.directions_outlined, 'Directions', onDirections),
+        small(Icons.directions_outlined, l10n.placeDirections, onDirections),
         const SizedBox(width: 8),
         small(last.icon, last.label, last.onTap),
       ],
@@ -497,7 +506,7 @@ class ScopeMark extends StatelessWidget {
           const SizedBox(width: 3),
           Flexible(
             child: Text(
-              shared ? 'Shared with the trip' : 'Only you',
+              shared ? context.l10n.scopeSharedWithTrip : context.l10n.scopeOnlyYou,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
@@ -520,10 +529,21 @@ class VisitsRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final p = theme.trip;
     final visits = [...?ref.watch(placeVisitsProvider(placeKey)).valueOrNull]..sort((a, b) => b.date.compareTo(a.date));
     final n = visits.length;
     final last = visits.isEmpty ? null : DateTime.tryParse(visits.first.date);
+    String formatLastDate(DateTime date) {
+      final locale = l10n.localeName;
+      try {
+        if (DateFormat.localeExists(locale)) {
+          return DateFormat.yMMMd(locale).format(date);
+        }
+      } catch (_) {}
+      return DateFormat.yMMMd().format(date);
+    }
+
     return Row(
       children: [
         Icon(n == 0 ? Icons.flag_outlined : Icons.flag, size: 18, color: n == 0 ? theme.colorScheme.onSurfaceVariant : p.wisteria),
@@ -531,13 +551,16 @@ class VisitsRow extends ConsumerWidget {
         Expanded(
           child: Text(
             [
-              n == 0 ? 'Not visited yet' : n == 1 ? 'Visited once' : 'Visited $n times',
-              if (last != null) 'last ${DateFormat.yMMMd().format(last)}',
+              n == 0 ? l10n.visitsNotVisited : l10n.visitsCount(n),
+              if (last != null) l10n.visitsLastDate(formatLastDate(last)),
             ].join(' · '),
             style: theme.textTheme.bodyMedium?.copyWith(color: n == 0 ? theme.colorScheme.onSurfaceVariant : null),
           ),
         ),
-        if (onHere != null) TextButton(onPressed: onHere, child: const Text("I'm here")) else const ScopeMark(SectionScope.onlyYou),
+        if (onHere != null)
+          TextButton(onPressed: onHere, child: Text(l10n.visitsImHere))
+        else
+          const ScopeMark(SectionScope.onlyYou),
       ],
     );
   }
@@ -687,12 +710,15 @@ class NameFields extends StatelessWidget {
   const NameFields({super.key, required this.draft, this.nameError});
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          _field(context, 'name', draft.name, 'Name', error: nameError),
-          _field(context, 'address', draft.address, 'Address'),
-        ],
-      );
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        _field(context, 'name', draft.name, l10n.placesDayName, error: nameError),
+        _field(context, 'address', draft.address, l10n.placeFieldAddress),
+      ],
+    );
+  }
 }
 
 /// The facts as fields, in edit mode.
@@ -707,6 +733,7 @@ class FactsFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return PageSection(
       title: title,
       scope: scope,
@@ -714,11 +741,11 @@ class FactsFields extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 4),
-          _field(context, 'access', draft.access, 'Getting there', lines: 3, hint: 'Nearest station, where to stand, the best time of day'),
-          _field(context, 'about', draft.about, 'About', lines: 3),
-          _field(context, 'hours', draft.hours, 'Hours'),
-          _field(context, 'contact', draft.contact, 'Contact'),
-          _field(context, 'links', draft.links, 'Links', lines: 2, hint: 'One link per line'),
+          _field(context, 'access', draft.access, l10n.placeFactGettingThere, lines: 3, hint: l10n.placeFieldGettingThereHint),
+          _field(context, 'about', draft.about, l10n.placeFactAbout, lines: 3),
+          _field(context, 'hours', draft.hours, l10n.placeFactHours),
+          _field(context, 'contact', draft.contact, l10n.placeFactContact),
+          _field(context, 'links', draft.links, l10n.placeFactLinks, lines: 2, hint: l10n.placeFieldLinksHint),
           if (footer != null)
             Text(footer!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ],
@@ -819,25 +846,31 @@ class EditModeButton extends StatelessWidget {
   const EditModeButton({super.key, required this.editing, required this.onEdit, required this.onDone});
 
   @override
-  Widget build(BuildContext context) => editing
-      ? Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: FilledButton.icon(onPressed: onDone, icon: const Icon(Icons.check), label: const Text('Done')),
-        )
-      : IconButton(tooltip: 'Edit', icon: const Icon(Icons.edit_outlined), onPressed: onEdit);
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return editing
+        ? Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilledButton.icon(onPressed: onDone, icon: const Icon(Icons.check), label: Text(l10n.commonDone)),
+          )
+        : IconButton(tooltip: l10n.placeEditTooltip, icon: const Icon(Icons.edit_outlined), onPressed: onEdit);
+  }
 }
 
 /// Asks whether to drop the changes made in edit mode. True to drop them.
 Future<bool> confirmDiscard(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Discard your changes?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Keep editing')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Discard')),
-        ],
-      ),
+      builder: (dialogContext) {
+        final l10n = dialogContext.l10n;
+        return AlertDialog(
+          title: Text(l10n.placeDiscardChangesTitle),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.placeKeepEditing)),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l10n.placeDiscardButton)),
+          ],
+        );
+      },
     ) ??
     false;
 
@@ -857,6 +890,7 @@ class PhotosCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final photos = [...?ref.watch(placePhotosProvider(placeKey)).valueOrNull]
       ..sort((a, b) => (b.takenAt ?? b.createdAt).compareTo(a.takenAt ?? a.createdAt));
     final trips = {for (final t in ref.watch(tripSummariesProvider).valueOrNull ?? const <TripSummary>[]) t.trip.id: t.trip.title};
@@ -866,12 +900,12 @@ class PhotosCard extends ConsumerWidget {
       groups.putIfAbsent(photo.tripId, () => []).add(photo);
     }
     return PageSection(
-      title: 'My photos',
+      title: l10n.placeMyPhotos,
       scope: SectionScope.onlyYou,
-      trailing: IconButton(tooltip: 'Add photos', icon: const Icon(Icons.add_photo_alternate_outlined), onPressed: onAdd),
+      trailing: IconButton(tooltip: l10n.placeAddPhotosTooltip, icon: const Icon(Icons.add_photo_alternate_outlined), onPressed: onAdd),
       child: photos.isEmpty
           ? Text(
-              'Photos you take here, or add from your gallery, show up here.',
+              l10n.placeMyPhotosEmpty,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             )
           : Column(
@@ -881,7 +915,7 @@ class PhotosCard extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 4, bottom: 6),
                     child: Text(
-                      (tripId == null ? 'No trip' : trips[tripId] ?? 'A deleted trip').toUpperCase(),
+                      (tripId == null ? l10n.placePhotosNoTrip : trips[tripId] ?? l10n.placePhotosDeletedTrip).toUpperCase(),
                       style: theme.textTheme.labelSmall?.copyWith(letterSpacing: 1, color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ),
@@ -920,14 +954,25 @@ class PhotosCard extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref, Photo photo) async {
     final place = ref.read(placeControllerProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     // The frame it was matched with, preloaded in the editor for a comparison.
     final frame = frames.where((f) => f.id == photo.referenceImageId).firstOrNull;
+    String formatTitle(DateTime date) {
+      final locale = l10n.localeName;
+      try {
+        if (DateFormat.localeExists(locale)) {
+          return DateFormat.yMMMd(locale).add_Hm().format(date);
+        }
+      } catch (_) {}
+      return DateFormat.yMMMd().add_Hm().format(date);
+    }
+
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (viewerContext) => ImageViewer(
         path: photo.localPath,
-        title: DateFormat.yMMMd().add_Hm().format(photo.takenAt ?? photo.createdAt),
+        title: formatTitle(photo.takenAt ?? photo.createdAt),
         actions: [
-          ViewerAction('Edit', () async {
+          ViewerAction(l10n.placeEditTooltip, () async {
             final frameRefPath = frame == null ? null : await framePathOnDevice(ref, frame);
             if (!viewerContext.mounted) return;
             viewerContext.push(PhotoEditArgs(
@@ -939,14 +984,18 @@ class PhotosCard extends ConsumerWidget {
               referenceImageId: frame?.id,
             ).location);
           }, primary: true),
-          ViewerAction('Save to device', () async {
+          ViewerAction(l10n.placeSaveToDevice, () async {
             final result = await place.saveToGallery(photo.localPath);
-            messenger.showSnackBar(SnackBar(content: Text(result is Failure ? result.error : 'Saved to your gallery.')));
+            messenger.showSnackBar(
+              SnackBar(content: Text(result is Failure ? result.error : l10n.placeSavedToGallery)),
+            );
           }),
-          ViewerAction('Delete', () async {
+          ViewerAction(l10n.commonDelete, () async {
             Navigator.of(viewerContext).pop();
             final result = await place.deletePhoto(photo);
-            messenger.showSnackBar(SnackBar(content: Text(result is Failure ? result.error : 'Deleted the photo.')));
+            messenger.showSnackBar(
+              SnackBar(content: Text(result is Failure ? result.error : l10n.placeDeletedPhoto)),
+            );
           }),
         ],
       ),
@@ -966,10 +1015,11 @@ class LocationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final at = LatLng(lat, lng);
     return PageSection(
-      title: 'Location',
-      trailing: onMovePin == null ? null : TextButton(onPressed: onMovePin, child: const Text('Move pin')),
+      title: l10n.placeLocationTitle,
+      trailing: onMovePin == null ? null : TextButton(onPressed: onMovePin, child: Text(l10n.placeMovePin)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -979,7 +1029,7 @@ class LocationCard extends StatelessWidget {
               height: 140,
               child: IgnorePointer(
                 child: AppMap(
-                  pins: [MapPin(id: 'here', point: at, name: 'This place', color: theme.trip.wisteria)],
+                  pins: [MapPin(id: 'here', point: at, name: l10n.placeThisPlace, color: theme.trip.wisteria)],
                   interactive: false,
                   cluster: false,
                   attribution: false,
@@ -991,7 +1041,7 @@ class LocationCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)} · map © OpenStreetMap contributors',
+            l10n.placeMapAttribution('${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
@@ -1066,30 +1116,33 @@ Future<AddFrameMethod?> showAddPlaceFrameSheet(BuildContext context) {
     context: context,
     showDragHandle: true,
     useSafeArea: true,
-    builder: (sheetContext) => SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text('Add anime frame', style: Theme.of(sheetContext).textTheme.titleLarge),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Choose from photos'),
-            subtitle: const Text('Saved on this phone only — gallery frames do not auto-sync to shared trips.'),
-            onTap: () => Navigator.pop(sheetContext, AddFrameMethod.gallery),
-          ),
-          ListTile(
-            leading: const Icon(Icons.link_outlined),
-            title: const Text('Add image link'),
-            subtitle: const Text('Paste an https:// image URL — syncs with everyone in a shared trip.'),
-            onTap: () => Navigator.pop(sheetContext, AddFrameMethod.link),
-          ),
-        ],
-      ),
-    ),
+    builder: (sheetContext) {
+      final l10n = sheetContext.l10n;
+      return SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(l10n.addFrameSheetTitle, style: Theme.of(sheetContext).textTheme.titleLarge),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(l10n.addFrameChoosePhotos),
+              subtitle: Text(l10n.addFrameChoosePhotosSubtitle),
+              onTap: () => Navigator.pop(sheetContext, AddFrameMethod.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.link_outlined),
+              title: Text(l10n.addFrameAddLink),
+              subtitle: Text(l10n.addFrameAddLinkSubtitle),
+              onTap: () => Navigator.pop(sheetContext, AddFrameMethod.link),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }
 
@@ -1122,7 +1175,7 @@ class _FrameUrlDialogState extends State<_FrameUrlDialog> {
   }
 
   void _submit() {
-    final check = validateFrameImageUrl(_url.text);
+    final check = validateFrameImageUrl(_url.text, l10n: context.l10n);
     if (check.error != null) {
       setState(() => _error = check.error);
       return;
@@ -1134,8 +1187,9 @@ class _FrameUrlDialogState extends State<_FrameUrlDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Add image link'),
+      title: Text(l10n.addFrameAddLink),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1145,7 +1199,7 @@ class _FrameUrlDialogState extends State<_FrameUrlDialog> {
             autofocus: true,
             keyboardType: TextInputType.url,
             decoration: InputDecoration(
-              labelText: 'Image URL',
+              labelText: l10n.frameUrlLabel,
               hintText: 'https://example.com/frame.jpg',
               errorText: _error,
               border: const OutlineInputBorder(),
@@ -1158,23 +1212,23 @@ class _FrameUrlDialogState extends State<_FrameUrlDialog> {
           const SizedBox(height: 12),
           TextField(
             controller: _episode,
-            decoration: const InputDecoration(
-              labelText: 'Episode (optional)',
-              hintText: 'e.g. 5',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.frameUrlEpisodeLabel,
+              hintText: l10n.frameUrlEpisodeHint,
+              border: const OutlineInputBorder(),
             ),
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: 10),
           Text(
-            'Image links sync automatically across trip members. No image file is uploaded to our server.',
+            l10n.frameUrlSyncNote,
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _submit, child: const Text('Add')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonCancel)),
+        FilledButton(onPressed: _submit, child: Text(l10n.frameUrlAddButton)),
       ],
     );
   }
@@ -1190,36 +1244,39 @@ Future<AddStopFrameMethod?> showAddStopFrameSheet(BuildContext context) {
     context: context,
     showDragHandle: true,
     useSafeArea: true,
-    builder: (sheetContext) => SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text('Add anime frame to stop', style: Theme.of(sheetContext).textTheme.titleLarge),
-          ),
-          ListTile(
-            leading: const Icon(Icons.cloud_upload_outlined),
-            title: const Text('Upload photo via Google Drive'),
-            subtitle: const Text('Uploads to your Google Drive (drive.file) with an "anyone with the link" URL so trip members see it.'),
-            onTap: () => Navigator.pop(sheetContext, AddStopFrameMethod.driveUpload),
-          ),
-          ListTile(
-            leading: const Icon(Icons.link_outlined),
-            title: const Text('Add image link'),
-            subtitle: const Text('Paste an https:// image URL — syncs with everyone in this trip.'),
-            onTap: () => Navigator.pop(sheetContext, AddStopFrameMethod.link),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Choose from photos (this device only)'),
-            subtitle: const Text('Stays on this phone and does not upload or auto-sync.'),
-            onTap: () => Navigator.pop(sheetContext, AddStopFrameMethod.localGallery),
-          ),
-        ],
-      ),
-    ),
+    builder: (sheetContext) {
+      final l10n = sheetContext.l10n;
+      return SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(l10n.addStopFrameSheetTitle, style: Theme.of(sheetContext).textTheme.titleLarge),
+            ),
+            ListTile(
+              leading: const Icon(Icons.cloud_upload_outlined),
+              title: Text(l10n.addStopFrameDriveTitle),
+              subtitle: Text(l10n.addStopFrameDriveSubtitle),
+              onTap: () => Navigator.pop(sheetContext, AddStopFrameMethod.driveUpload),
+            ),
+            ListTile(
+              leading: const Icon(Icons.link_outlined),
+              title: Text(l10n.addFrameAddLink),
+              subtitle: Text(l10n.addStopFrameLinkSubtitle),
+              onTap: () => Navigator.pop(sheetContext, AddStopFrameMethod.link),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(l10n.addStopFrameLocalTitle),
+              subtitle: Text(l10n.addStopFrameLocalSubtitle),
+              onTap: () => Navigator.pop(sheetContext, AddStopFrameMethod.localGallery),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }
 
@@ -1234,7 +1291,7 @@ class LocalFramesSyncNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final label = count == 1 ? '1 frame is' : '$count frames are';
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -1251,8 +1308,7 @@ class LocalFramesSyncNote extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  '$label saved on this phone only and will not auto-sync to trip members. '
-                  'Sync via your Google Drive, Share local frames in the Members tab, or add an image link.',
+                  l10n.localFramesSyncNote(count),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
@@ -1265,7 +1321,7 @@ class LocalFramesSyncNote extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: onSyncViaDrive,
                 icon: const Icon(Icons.cloud_upload_outlined, size: 18),
-                label: const Text('Sync via Google Drive'),
+                label: Text(l10n.localFramesSyncViaDrive),
               ),
             ),
           ],
