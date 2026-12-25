@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../core/utils/schedule_logic.dart';
 import '../../../shared/theme/app_theme.dart';
@@ -189,6 +190,9 @@ class _DayPlannerState extends ConsumerState<DayPlanner> {
   void _report(AppResult<dynamic> result, {String? ok, SnackBarAction? action}) =>
       reportResult(context, result, ok: ok, action: action);
 
+  /// Safe after an await: once unmounted, [_report] shows nothing anyway.
+  AppLocalizations get _l10n => mounted ? context.l10n : lookupAppLocalizations(const Locale('en'));
+
   void _toggleGroup(String key) =>
       setState(() => _openGroups.contains(key) ? _openGroups.remove(key) : _openGroups.add(key));
 
@@ -218,16 +222,16 @@ class _DayPlannerState extends ConsumerState<DayPlanner> {
   Future<void> _toBacklog(PlannerDrag drag, PlannerView view) async {
     switch (drag) {
       case ItemDrag(:final itemId):
-        final name = view.days.expand((d) => d.items).where((it) => it.item.id == itemId).firstOrNull?.stop.name ?? 'the stop';
+        final name = view.days.expand((d) => d.items).where((it) => it.item.id == itemId).firstOrNull?.stop.name;
         final result = await _controller.unschedule(itemId);
         _report(result,
-            ok: 'Moved $name to the backlog.',
-            action: SnackBarAction(label: 'Undo', onPressed: () => _controller.restoreItem(itemId)));
+            ok: name == null ? _l10n.plannerMovedStopToBacklogUnnamed : _l10n.plannerMovedToBacklog(name),
+            action: SnackBarAction(label: _l10n.commonUndo, onPressed: () => _controller.restoreItem(itemId)));
       case GroupDrag(:final itemIds, :final group):
         final result = await _controller.unscheduleItems(itemIds);
         _report(result,
-            ok: 'Moved $group (${stopCount(itemIds.length)}) to the backlog.',
-            action: SnackBarAction(label: 'Undo', onPressed: () => _controller.restoreItems(itemIds)));
+            ok: _l10n.plannerMovedGroupToBacklog(itemIds.length, group),
+            action: SnackBarAction(label: _l10n.commonUndo, onPressed: () => _controller.restoreItems(itemIds)));
       case BacklogDrag() || BacklogGroupDrag():
         break;
     }
@@ -254,10 +258,10 @@ class _DayPlannerState extends ConsumerState<DayPlanner> {
 
   Future<void> _removeDay(PlannerDay day) async {
     if (day.items.isNotEmpty) {
-      _report(const Failure('Move this day\'s stops first, or put them back in the backlog.'));
+      _report(Failure(_l10n.plannerRemoveDayNotEmpty));
       return;
     }
-    _report(await _controller.removeDay(widget.tripId, day.day.id), ok: 'Removed ${dayLabel(day)}.');
+    _report(await _controller.removeDay(widget.tripId, day.day.id), ok: _l10n.plannerRemovedDay(dayLabel(day, _l10n)));
   }
 
   void _showDayFromGrid(PlannerView view, {PlannerDay? day, bool backlog = false}) {
@@ -302,9 +306,9 @@ class _DayPlannerState extends ConsumerState<DayPlanner> {
     final viewAsync = ref.watch(plannerViewProvider(widget.tripId));
     return viewAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text("Couldn't load the plan: $e")),
+      error: (e, _) => Center(child: Text(context.l10n.plannerLoadFailed('$e'))),
       data: (view) {
-        if (view == null) return const Center(child: Text('This trip was deleted.'));
+        if (view == null) return Center(child: Text(context.l10n.plannerTripDeleted));
         // The view can come before the trip's days do. Wait for them, so the
         // carousel is first built on the right day.
         final days = ref.watch(tripDaysProvider(widget.tripId));
@@ -336,11 +340,11 @@ class _DayPlannerState extends ConsumerState<DayPlanner> {
       onOpenDay: (day) => _showDayFromGrid(view, day: day),
       onOpenBacklog: () => _showDayFromGrid(view, backlog: true),
       onSwap: (dragged, target) async =>
-          _report(await _controller.swapDays(a: dragged.day, b: target.day), ok: 'Swapped ${dayLabel(dragged)} and ${dayLabel(target)}.'),
+          _report(await _controller.swapDays(a: dragged.day, b: target.day), ok: _l10n.plannerSwappedDays(dayLabel(dragged, _l10n), dayLabel(target, _l10n))),
       onMoveToTrip: (day) async =>
-          _report(await _controller.moveDayToTrip(widget.tripId, day.day), ok: 'Added the backup day to the trip.'),
+          _report(await _controller.moveDayToTrip(widget.tripId, day.day), ok: _l10n.plannerBackupDayAdded),
       onMoveToBackup: (day) async =>
-          _report(await _controller.moveDayToBackup(widget.tripId, day.day), ok: 'Moved ${dayLabel(day)} to the backup days.'),
+          _report(await _controller.moveDayToBackup(widget.tripId, day.day), ok: _l10n.plannerMovedDayToBackup(dayLabel(day, _l10n))),
       onAddDay: () => _addDay(backup: false),
       onAddBackup: () => _addDay(backup: true),
       onNotice: (message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message))),
@@ -357,18 +361,18 @@ class _DayPlannerState extends ConsumerState<DayPlanner> {
       onPin: (day) => showPinSheet(context, ref, view, day),
       onAddFromBacklog: (day) => showAddFromBacklogSheet(context, tripId: widget.tripId, day: day),
       onMoveToBackup: (day) async =>
-          _report(await _controller.moveDayToBackup(widget.tripId, day.day), ok: 'Moved ${dayLabel(day)} to the backup days.'),
+          _report(await _controller.moveDayToBackup(widget.tripId, day.day), ok: _l10n.plannerMovedDayToBackup(dayLabel(day, _l10n))),
       onMoveToTrip: (day) async =>
-          _report(await _controller.moveDayToTrip(widget.tripId, day.day), ok: 'Added the backup day to the trip.'),
+          _report(await _controller.moveDayToTrip(widget.tripId, day.day), ok: _l10n.plannerBackupDayAdded),
       onRemove: _removeDay,
       onRename: (day) async {
         final title = await askName(
           context,
-          title: day.day.title == null ? 'Name ${dayLabel(day)}' : 'Rename ${dayLabel(day)}',
-          action: 'Save',
+          title: day.day.title == null ? _l10n.plannerNameDayTitle(dayLabel(day, _l10n)) : _l10n.plannerRenameDayTitle(dayLabel(day, _l10n)),
+          action: _l10n.commonSave,
           initial: day.day.title ?? '',
           allowEmpty: true,
-          message: 'For example "Uji" or "Rainy day". Leave it empty to take the name off.',
+          message: _l10n.plannerDayNameHint,
         );
         if (title == null) return;
         _report(await _controller.setDayTitle(day.day.id, title));
@@ -553,12 +557,12 @@ class _DaySwitcherBarState extends State<_DaySwitcherBar> {
   String _labelFor(int index) {
     if (index < widget.view.days.length) {
       final day = widget.view.days[index];
-      return day.isBackup ? 'Backup' : dayLabel(day);
+      return day.isBackup ? context.l10n.plannerBackup : dayLabel(day, context.l10n);
     }
     if (widget.editing && index == widget.view.days.length) {
-      return '+ Day';
+      return context.l10n.plannerAddDayShort;
     }
-    return 'Backlog';
+    return context.l10n.plannerBacklog;
   }
 
   @override
@@ -575,7 +579,7 @@ class _DaySwitcherBarState extends State<_DaySwitcherBar> {
         child: Row(
           children: [
             IconButton(
-              tooltip: 'Previous day',
+              tooltip: context.l10n.plannerPreviousDay,
               visualDensity: VisualDensity.compact,
               onPressed: canPrev ? () => widget.onSelectPage(widget.currentPage - 1) : null,
               icon: const Icon(Icons.chevron_left),
@@ -617,7 +621,7 @@ class _DaySwitcherBarState extends State<_DaySwitcherBar> {
               ),
             ),
             IconButton(
-              tooltip: 'Next day',
+              tooltip: context.l10n.plannerNextDay,
               visualDensity: VisualDensity.compact,
               onPressed: canNext ? () => widget.onSelectPage(widget.currentPage + 1) : null,
               icon: const Icon(Icons.chevron_right),
@@ -668,7 +672,7 @@ class _DropBar extends StatelessWidget {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'Drop here to move it to the backlog',
+                      context.l10n.plannerDropToBacklog,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: foreground, fontWeight: FontWeight.w600),
@@ -726,18 +730,18 @@ class _AddDayPage extends StatelessWidget {
                   key: const Key('addDayButton'),
                   onPressed: onAddDay,
                   style: FilledButton.styleFrom(backgroundColor: p.tea, foregroundColor: theme.colorScheme.surface),
-                  child: Text('Add Day ${view.datedDays.length + 1}'),
+                  child: Text(context.l10n.plannerAddDayN(view.datedDays.length + 1)),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  next == null ? 'It gets a date once the trip has a start date.' : 'It would be ${DateFormat.MMMEd().format(next)}.',
+                  next == null ? context.l10n.plannerNewDayNoDate : context.l10n.plannerNewDayDate(DateFormat.MMMEd(context.dateLocale).format(next)),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 16),
-                OutlinedButton(onPressed: onAddBackup, child: const Text('Add a backup day')),
+                OutlinedButton(onPressed: onAddBackup, child: Text(context.l10n.plannerAddBackupDay)),
                 const SizedBox(height: 20),
                 Text(
-                  'Or drop a stop here to start a new day with it.',
+                  context.l10n.plannerDropForNewDay,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
@@ -793,7 +797,7 @@ class _BacklogPage extends StatelessWidget {
                 children: [
                   Icon(Icons.inbox_outlined, size: 16, color: theme.colorScheme.onSurfaceVariant),
                   const SizedBox(width: 6),
-                  Text('BACKLOG',
+                  Text(context.l10n.plannerBacklog.toUpperCase(),
                       style: theme.textTheme.labelSmall?.copyWith(
                           letterSpacing: 1.1, fontWeight: FontWeight.w700, color: theme.colorScheme.onSurfaceVariant)),
                 ],
@@ -802,14 +806,14 @@ class _BacklogPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                view.backlog.isEmpty ? 'All planned' : '${view.backlog.length} not planned',
+                view.backlog.isEmpty ? context.l10n.plannerAllPlanned : context.l10n.plannerNotPlannedCount(view.backlog.length),
                 style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Text(
-                editing ? 'Hold a stop and drag it onto a day.' : 'Stops in this trip that are not on a day yet.',
+                editing ? context.l10n.plannerBacklogEditHint : context.l10n.plannerBacklogHint,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
@@ -840,13 +844,13 @@ class _BacklogPage extends StatelessWidget {
     final header = ListTile(
       leading: Icon(Icons.layers_outlined, color: theme.trip.tea),
       title: Text(group, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(stopCount(stops.length)),
+      subtitle: Text(stopCount(stops.length, context.l10n)),
       trailing: Icon(expanded ? Icons.expand_less : Icons.expand_more),
       onTap: () => onToggleGroup(key),
     );
     return [
       _draggable(context, BacklogGroupDrag(stopIds: [for (final s in stops) s.id], group: group), header,
-          title: group, subtitle: stopCount(stops.length)),
+          title: group, subtitle: stopCount(stops.length, context.l10n)),
       if (expanded)
         for (final s in stops)
           Padding(

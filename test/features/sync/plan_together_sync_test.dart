@@ -410,6 +410,41 @@ void main() {
       expect(local.map((a) => a.id), containsAll([refused, entries.last.id]));
       expect(engine.getTripSyncStatus('t1'), TripSyncStatus.synced);
     });
+
+    test('transient unauthenticated error during per-entry activity fallback stays retryable instead of being dropped',
+        () async {
+      await sharedTrip('t1');
+      await stop('s1', 't1', updatedAt: DateTime.now());
+      await stop('s2', 't1', updatedAt: DateTime.now());
+      cloud.trips['t1'] = {'id': 't1'};
+      final repo = DriftTripRepository(db, null, me);
+      await repo.deleteStop('s1');
+      await repo.deleteStop('s2');
+      final entries = await db.select(db.tripActivities).get();
+      expect(entries, hasLength(2));
+      final refused = entries.first.id;
+      final valid = entries.last.id;
+      cloud.refusedActivityIds.add(refused);
+
+      var transientThrown = false;
+      cloud.onBeforeCommit = () async {
+        // Attempt 1: combined batch fails on refused. Attempt 2: changeOps alone.
+        // Attempt 3: refused single fails. Attempt 4: valid single hits transient unauthenticated.
+        if (!transientThrown && cloud.commitAttemptCount == 4) {
+          transientThrown = true;
+          throw Exception('[cloud_firestore/unauthenticated] token expired');
+        }
+      };
+
+      engine.startSync();
+      await settle(2500);
+
+      expect(transientThrown, isTrue);
+      expect(cloud.tripActivity['t1']?.keys, [valid]);
+      final local = await db.select(db.tripActivities).get();
+      expect(local.map((a) => a.syncStatus), everyElement(0));
+      expect(engine.getTripSyncStatus('t1'), TripSyncStatus.synced);
+    });
   });
 
   group('tombstones purged while away', () {

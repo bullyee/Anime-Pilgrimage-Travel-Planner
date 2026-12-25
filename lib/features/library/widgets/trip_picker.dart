@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../trip/models/trip_summary.dart';
 import '../../trip/providers/trip_list_providers.dart';
 
@@ -31,31 +32,32 @@ class _TripPicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final trips = ref.watch(tripSummariesProvider);
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
         child: trips.when(
           loading: () => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
-          error: (e, _) => Padding(padding: const EdgeInsets.all(24), child: Text("Couldn't load your trips: $e")),
+          error: (e, _) => Padding(padding: const EdgeInsets.all(24), child: Text(l10n.tripPickerLoadFailed(e.toString()))),
           data: (all) => ListView(
             shrinkWrap: true,
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-                child: Text('Add to a trip', style: theme.textTheme.titleLarge),
+                child: Text(l10n.tripPickerTitle, style: theme.textTheme.titleLarge),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
-                  subtitle ?? 'It waits in the trip\'s backlog until you plan it.',
+                  subtitle ?? l10n.tripPickerDefaultSubtitle,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
               if (all.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 8, 20, 24),
-                  child: Text('You have no trips yet. Create one in My Trips.'),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                  child: Text(l10n.tripPickerEmpty),
                 ),
               for (final t in all)
                 ListTile(
@@ -63,10 +65,8 @@ class _TripPicker extends ConsumerWidget {
                   leading: const Icon(Icons.flight_takeoff),
                   title: Text(t.trip.title),
                   subtitle: Text(full.contains(t.trip.id)
-                      ? (allowRepeat ? 'Already in this trip. Pick it to add a second stop.' : 'Already in this trip')
-                      : t.stopCount == 1
-                          ? '1 stop'
-                          : '${t.stopCount} stops'),
+                      ? (allowRepeat ? l10n.tripPickerAlreadyInRepeat : l10n.tripPickerAlreadyIn)
+                      : l10n.tripPickerStopCount(t.stopCount)),
                   onTap: () => Navigator.pop(context, t),
                 ),
             ],
