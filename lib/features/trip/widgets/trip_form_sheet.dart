@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../controllers/trips_controller.dart';
 
 /// What the trip form returns: the name, the description (blank when there
@@ -69,7 +70,7 @@ class _TripFormSheetState extends State<TripFormSheet> {
       initialDate: _startDate ?? today,
       firstDate: DateTime(today.year - 5),
       lastDate: DateTime(today.year + 5, 12, 31),
-      helpText: 'First day of the trip',
+      helpText: context.l10n.tripFormFirstDayHelp,
     );
     if (picked != null) setState(() => _startDate = picked);
   }
@@ -77,7 +78,7 @@ class _TripFormSheetState extends State<TripFormSheet> {
   void _submit() {
     final title = _title.text.trim();
     if (title.isEmpty) {
-      setState(() => _titleError = 'Give the trip a name.');
+      setState(() => _titleError = context.l10n.tripErrorNeedName);
       return;
     }
     Navigator.of(context).pop(
@@ -93,6 +94,7 @@ class _TripFormSheetState extends State<TripFormSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final start = _startDate;
     final lastDay = start?.add(Duration(days: _dayCount - 1));
 
@@ -102,7 +104,7 @@ class _TripFormSheetState extends State<TripFormSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(_isNew ? 'New trip' : 'Edit trip', style: theme.textTheme.titleLarge),
+          Text(_isNew ? l10n.tripListNewTrip : l10n.tripFormEditTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 16),
           TextField(
             key: const Key('tripTitleField'),
@@ -112,8 +114,8 @@ class _TripFormSheetState extends State<TripFormSheet> {
             textInputAction: TextInputAction.done,
             maxLength: 80,
             decoration: InputDecoration(
-              labelText: 'Name',
-              hintText: 'Kyoto pilgrimage',
+              labelText: l10n.tripFormName,
+              hintText: l10n.tripFormNameHint,
               errorText: _titleError,
             ),
             onChanged: (_) {
@@ -130,14 +132,14 @@ class _TripFormSheetState extends State<TripFormSheet> {
             minLines: 1,
             maxLines: 4,
             maxLength: TripsController.maxDescriptionLength,
-            decoration: const InputDecoration(
-              labelText: 'Description (optional)',
-              hintText: 'What the trip is about',
+            decoration: InputDecoration(
+              labelText: l10n.tripFormDescription,
+              hintText: l10n.tripFormDescriptionHint,
             ),
           ),
           const SizedBox(height: 8),
           _FieldRow(
-            label: 'Start date',
+            label: l10n.tripFormStartDate,
             child: Row(
               children: [
                 Expanded(
@@ -146,13 +148,13 @@ class _TripFormSheetState extends State<TripFormSheet> {
                     onPressed: _pickDate,
                     icon: const Icon(Icons.event),
                     label: Text(
-                      start == null ? 'Decide later' : DateFormat.yMMMEd().format(start),
+                      start == null ? l10n.tripFormDecideLater : DateFormat.yMMMEd(context.dateLocale).format(start),
                     ),
                   ),
                 ),
                 if (start != null)
                   IconButton(
-                    tooltip: 'Clear the start date',
+                    tooltip: l10n.tripFormClearStartDate,
                     onPressed: () => setState(() => _startDate = null),
                     icon: const Icon(Icons.close),
                   ),
@@ -162,11 +164,11 @@ class _TripFormSheetState extends State<TripFormSheet> {
           if (_isNew) ...[
             const SizedBox(height: 12),
             _FieldRow(
-              label: 'Days',
+              label: l10n.tripFormDays,
               child: Row(
                 children: [
                   IconButton.outlined(
-                    tooltip: 'One day fewer',
+                    tooltip: l10n.tripFormOneDayFewer,
                     onPressed: _dayCount > 1 ? () => setState(() => _dayCount--) : null,
                     icon: const Icon(Icons.remove),
                   ),
@@ -180,7 +182,7 @@ class _TripFormSheetState extends State<TripFormSheet> {
                     ),
                   ),
                   IconButton.outlined(
-                    tooltip: 'One more day',
+                    tooltip: l10n.tripFormOneMoreDay,
                     onPressed: _dayCount < TripsController.maxDays
                         ? () => setState(() => _dayCount++)
                         : null,
@@ -194,9 +196,9 @@ class _TripFormSheetState extends State<TripFormSheet> {
           Text(
             _isNew
                 ? lastDay == null
-                    ? 'You can set the dates later. Days can be added or removed in the planner.'
-                    : 'Ends ${DateFormat.MMMEd().format(lastDay)}. Days can be added or removed in the planner.'
-                : 'Days are added and removed in the planner.',
+                    ? l10n.tripFormDatesLater
+                    : l10n.tripFormEnds(DateFormat.MMMEd(context.dateLocale).format(lastDay))
+                : l10n.tripFormDaysInPlanner,
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
@@ -205,13 +207,13 @@ class _TripFormSheetState extends State<TripFormSheet> {
             children: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+                child: Text(l10n.commonCancel),
               ),
               const SizedBox(width: 8),
               FilledButton(
                 key: const Key('tripFormSubmit'),
                 onPressed: _submit,
-                child: Text(_isNew ? 'Create trip' : 'Save'),
+                child: Text(_isNew ? l10n.tripFormCreate : l10n.commonSave),
               ),
             ],
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../auth/providers/auth_provider.dart' show AuthCancelledException;
 import '../providers/drive_cleanup_providers.dart';
@@ -14,24 +15,34 @@ const driveRemovalHint =
     '(Remove my frames from Google Drive) or in Settings. Deleting, unsharing or leaving the trip '
     'removes them too.';
 
+/// Formats [result] for the snack bar shown after a Drive frame cleanup.
+String formatDriveCleanupResult(DriveCleanupResult result, AppLocalizations l10n) {
+  final parts = <String>[
+    result.deleted == 0
+        ? l10n.driveCleanupNothingLeft
+        : l10n.driveCleanupRemovedItems(result.deleted),
+    if (result.framesReset > 0) l10n.driveCleanupFramesReset(result.framesReset),
+    if (result.keptInUse > 0) l10n.driveCleanupKeptInUse(result.keptInUse),
+  ];
+  return parts.join(' ');
+}
+
 /// Asks, then deletes the frames this user put on Google Drive for [trip]
 /// and sets them back to "only on this phone". Shows progress, then the outcome.
 Future<void> confirmAndRemoveTripFrames(BuildContext context, WidgetRef ref, Trip trip) async {
   final go = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Remove my frames from Google Drive?'),
-      content: Text(
-        'The frames you shared for "${trip.title}" are deleted from your Google Drive for good, '
-        'and their links stop working.\n\n'
-        'Other members lose those frames unless they downloaded them for offline. '
-        'Your own copies stay on this phone, and you can share them again with Sync via my Google Drive.',
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
-      ],
-    ),
+    builder: (context) {
+      final l10n = context.l10n;
+      return AlertDialog(
+        title: Text(l10n.driveRemoveTripTitle),
+        content: Text(l10n.driveRemoveTripBody(trip.title)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.driveRemoveButton)),
+        ],
+      );
+    },
   );
   if (go != true || !context.mounted) return;
   await _run(
@@ -50,19 +61,17 @@ Future<void> confirmAndRemoveTripFrames(BuildContext context, WidgetRef ref, Tri
 Future<void> confirmAndRemoveAllSharedFrames(BuildContext context, WidgetRef ref) async {
   final go = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Remove all my shared frames?'),
-      content: const Text(
-        'Everything Trip Planner put on your Google Drive is deleted for good: the frames you shared '
-        'for every trip and their folders. Their links stop working.\n\n'
-        'Members of your shared trips lose those frames unless they downloaded them for offline. '
-        'Your own copies stay on this phone, and you can share them again with Sync via my Google Drive.',
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove all')),
-      ],
-    ),
+    builder: (context) {
+      final l10n = context.l10n;
+      return AlertDialog(
+        title: Text(l10n.driveRemoveAllTitle),
+        content: Text(l10n.driveRemoveAllBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.driveRemoveAllButton)),
+        ],
+      );
+    },
   );
   if (go != true || !context.mounted) return;
   await _run(
@@ -81,6 +90,7 @@ Future<void> _run(
   required Future<DriveCleanupResult> Function(DriveFrameCleanup cleanup, AppDatabase db) remove,
   required Future<void> Function(DriveFrameCleanup cleanup) undoPending,
 }) async {
+  final l10n = context.l10n;
   final navigator = Navigator.of(context, rootNavigator: true);
   final messenger = ScaffoldMessenger.maybeOf(context);
   final cleanup = ref.read(driveFrameCleanupProvider);
@@ -89,14 +99,14 @@ Future<void> _run(
     context: context,
     barrierDismissible: false,
     useRootNavigator: true,
-    builder: (_) => const PopScope(
+    builder: (_) => PopScope(
       canPop: false,
       child: AlertDialog(
         content: Row(
           children: [
-            SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3)),
-            SizedBox(width: 16),
-            Expanded(child: Text('Removing frames from your Google Drive…')),
+            const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3)),
+            const SizedBox(width: 16),
+            Expanded(child: Text(l10n.driveRemovingProgress)),
           ],
         ),
       ),
@@ -106,13 +116,12 @@ Future<void> _run(
   try {
     // An upload still running would put files back; let it stop first.
     await cancelUploads();
-    message = (await remove(cleanup, db)).text;
+    message = formatDriveCleanupResult(await remove(cleanup, db), l10n);
   } on AuthCancelledException {
     await undoPending(cleanup);
-    message = 'Google sign-in was cancelled, so nothing was removed.';
+    message = l10n.driveRemoveSignInCancelled;
   } catch (e) {
-    message = "Couldn't finish removing the frames now ($e). It finishes by itself the next time "
-        'Google Drive can be reached.';
+    message = l10n.driveRemoveFailed('$e');
   }
   navigator.pop();
   messenger?.showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 6)));

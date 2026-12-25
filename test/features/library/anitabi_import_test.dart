@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trip_planner/core/database/database.dart';
+import 'package:trip_planner/core/l10n/l10n.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/features/anime/models/bangumi_subject.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
@@ -231,4 +232,74 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  for (final (label, locale, searchHint, summary, importTwo, none, importZero, withFrames, importOne) in [
+    (
+      'zh_Hant',
+      const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+      '作品名稱，例如：響け！ユーフォニアム',
+      '2 個地點 · 1 個無座標',
+      '匯入 2 個地點',
+      '無',
+      '匯入 0 個地點',
+      '有參考圖 1',
+      '匯入 1 個地點',
+    ),
+    (
+      'ja',
+      const Locale('ja'),
+      '作品名（例：響け！ユーフォニアム）',
+      'スポット 2 件 · 座標なし 1 件',
+      '2 件をインポート',
+      'なし',
+      '0 件をインポート',
+      '比較画像あり 1',
+      '1 件をインポート',
+    ),
+  ]) {
+    testWidgets('AnitabiImportScreen renders in $label', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      AnitabiImport.pendingFrames = PendingFrames.inMemory();
+      await tester.pumpWidget(ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db), currentUserIdProvider.overrideWithValue('u1')],
+        child: MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AnitabiImportScreen(
+            searchAnime: (q) async => [const BangumiSubject(id: '115908', name: '響け！ユーフォニアム', nameCn: '吹响吧！上低音号')],
+            loadWork: (id) async => AnitabiWork(title: '響け！ユーフォニアム', spots: [
+              _spot('1', '宇治橋', image: 'https://image.anitabi.cn/points/1.jpg?plan=h360'),
+              _spot('2', '朝霧橋'),
+              _spot('3', '大吉山', located: false),
+            ]),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text(searchHint), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('animeSearchField')), 'euphonium');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('響け！ユーフォニアム'));
+      await tester.pumpAndSettle();
+      expect(find.text(summary), findsOneWidget);
+      expect(find.text(importTwo), findsOneWidget);
+
+      await tester.tap(find.text(none));
+      await tester.pumpAndSettle();
+      expect(find.text(importZero), findsOneWidget);
+      await tester.tap(find.text(withFrames));
+      await tester.pumpAndSettle();
+      expect(find.text(importOne), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
 }

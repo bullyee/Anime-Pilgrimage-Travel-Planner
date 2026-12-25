@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
+
 /// Asks for a name, with [message] above the field when given. Returns it
 /// trimmed, or null when cancelled. With [allowEmpty], an empty name comes
 /// back as '' rather than keeping the dialog open. [maxLength] caps the
@@ -67,13 +69,14 @@ class _NameDialogState extends State<_NameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final field = TextField(
       key: const Key('nameDialogField'),
       controller: _name,
       autofocus: true,
       textCapitalization: TextCapitalization.words,
       maxLength: widget.maxLength,
-      decoration: const InputDecoration(labelText: 'Name'),
+      decoration: InputDecoration(labelText: l10n.placesDayName),
       onSubmitted: (_) => _submit(),
     );
     return AlertDialog(
@@ -86,7 +89,7 @@ class _NameDialogState extends State<_NameDialog> {
               children: [Text(widget.message!), const SizedBox(height: 12), field],
             ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonCancel)),
         FilledButton(onPressed: _submit, child: Text(widget.action)),
       ],
     );

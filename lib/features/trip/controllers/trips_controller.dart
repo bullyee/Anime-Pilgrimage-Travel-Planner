@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/locale_provider.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../core/utils/schedule_logic.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -27,13 +28,14 @@ class TripsController extends Notifier<AsyncValue<void>> {
     DateTime? startDate,
     required int dayCount,
   }) async {
+    final l10n = ref.read(appL10nProvider);
     final name = title.trim();
-    if (name.isEmpty) return const Failure('Give the trip a name.');
+    if (name.isEmpty) return Failure(l10n.tripErrorNeedName);
     if (dayCount < 1 || dayCount > maxDays) {
-      return const Failure('A trip has 1 to $maxDays days.');
+      return Failure(l10n.tripErrorDayCount(maxDays));
     }
     final about = _cleanDescription(description);
-    if (about != null && about.length > maxDescriptionLength) return _tooLong;
+    if (about != null && about.length > maxDescriptionLength) return _tooLong();
     return _run(() => ref.read(tripRepositoryProvider).createTrip(
           title: name,
           description: about,
@@ -52,13 +54,14 @@ class TripsController extends Notifier<AsyncValue<void>> {
     String? description,
     DateTime? startDate,
   }) async {
+    final l10n = ref.read(appL10nProvider);
     final name = title.trim();
-    if (name.isEmpty) return const Failure('Give the trip a name.');
+    if (name.isEmpty) return Failure(l10n.tripErrorNeedName);
     final about = _cleanDescription(description);
-    if (about != null && about.length > maxDescriptionLength) return _tooLong;
+    if (about != null && about.length > maxDescriptionLength) return _tooLong();
     final repo = ref.read(tripRepositoryProvider);
     final trip = await repo.getTrip(tripId);
-    if (trip == null) return const Failure('This trip no longer exists.');
+    if (trip == null) return Failure(l10n.tripErrorTripGone);
 
     if (startDate != null) {
       final days = await repo.getDaysForTrip(tripId);
@@ -76,10 +79,10 @@ class TripsController extends Notifier<AsyncValue<void>> {
       );
       final clash = blocks.where((b) => b.hasConflict).firstOrNull;
       if (clash != null) {
-        return Failure(
-          'Day ${clash.index + 1} is pinned to ${clash.block.pinnedDate == null ? 'an earlier date' : isoDate(clash.block.pinnedDate!)}, '
-          'which comes too early for this start date. Pick an earlier start date, or unpin that day first.',
-        );
+        final pinned = clash.block.pinnedDate;
+        return Failure(pinned == null
+            ? l10n.tripErrorPinnedTooEarlyNoDate(clash.index + 1)
+            : l10n.tripErrorPinnedTooEarly(clash.index + 1, isoDate(pinned)));
       }
     }
 
@@ -91,7 +94,7 @@ class TripsController extends Notifier<AsyncValue<void>> {
         )));
   }
 
-  static const _tooLong = Failure<Never>('A description can be up to $maxDescriptionLength characters.');
+  Failure<Never> _tooLong() => Failure(ref.read(appL10nProvider).tripErrorDescriptionTooLong(maxDescriptionLength));
 
   static String? _cleanDescription(String? text) {
     final t = text?.trim();

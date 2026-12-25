@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/schedule_logic.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../camera/services/anime_camera_launcher.dart';
@@ -42,7 +43,7 @@ class TodayCard extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
         child: switch (view) {
           AsyncData(:final value?) => _content(context, ref, value, today),
-          AsyncError(:final error) => Text("Couldn't load the trip: $error"),
+          AsyncError(:final error) => Text(context.l10n.homeLoadTripFailed('$error')),
           _ => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
         },
       ),
@@ -50,6 +51,7 @@ class TodayCard extends ConsumerWidget {
   }
 
   Widget _content(BuildContext context, WidgetRef ref, PlannerView view, DateTime today) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final p = theme.trip;
     final days = view.datedDays;
@@ -69,7 +71,7 @@ class TodayCard extends ConsumerWidget {
           children: [
             Expanded(
               child: Text(
-                'TODAY · ${DateFormat('EEE, MMM d').format(today).toUpperCase()}',
+                l10n.homeTodayHeader(DateFormat.MMMEd(context.dateLocale).format(today).toUpperCase()),
                 style: theme.textTheme.labelMedium?.copyWith(color: p.tea, fontWeight: FontWeight.w700, letterSpacing: 0.6),
               ),
             ),
@@ -78,7 +80,7 @@ class TodayCard extends ConsumerWidget {
                 decoration: BoxDecoration(color: p.tea.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  child: Text('Day ${day.index + 1} of ${days.length}',
+                  child: Text(l10n.homeDayOfTotal(day.index + 1, days.length),
                       style: theme.textTheme.labelMedium?.copyWith(color: p.tea, fontWeight: FontWeight.w600)),
                 ),
               ),
@@ -96,23 +98,23 @@ class TodayCard extends ConsumerWidget {
                   style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
             ),
             if (items.isNotEmpty)
-              Text('$done of ${items.length} visited',
+              Text(l10n.homeVisitedCount(done, items.length),
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ],
         ),
         const SizedBox(height: 12),
         if (items.isEmpty) ...[
-          Text(day == null ? 'No day of this trip falls on today.' : 'Nothing planned for Day ${day.index + 1}.',
+          Text(day == null ? l10n.homeNoDayToday : l10n.homeNothingPlannedDay(day.index + 1),
               style: theme.textTheme.titleMedium),
           const SizedBox(height: 2),
-          Text('Shoot works without a plan too.',
+          Text(l10n.homeShootWithoutPlan,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           const SizedBox(height: 12),
-          OutlinedButton(onPressed: plan, child: Text(day == null ? 'Open the plan' : 'Plan this day')),
+          OutlinedButton(onPressed: plan, child: Text(day == null ? l10n.homeOpenPlan : l10n.homePlanThisDay)),
         ] else ...[
           HomeMiniMap(
             key: const Key('homeTodayMap'),
-            openLabel: 'Open map',
+            openLabel: l10n.homeOpenMap,
             onOpen: openMap,
             pins: dayMapPins(items, color: p.tea, nextStopId: nextIndex < 0 ? null : items[nextIndex].stop.id),
           ),
@@ -122,7 +124,7 @@ class TodayCard extends ConsumerWidget {
               children: [
                 Icon(Icons.check_circle, color: p.tea),
                 const SizedBox(width: 8),
-                Expanded(child: Text('Every stop for today is done.', style: theme.textTheme.titleSmall)),
+                Expanded(child: Text(l10n.homeEveryStopDone, style: theme.textTheme.titleSmall)),
               ],
             )
           else
@@ -158,6 +160,7 @@ class _NextStop extends ConsumerWidget {
   });
 
   Future<void> _markDone(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final repo = ref.read(tripRepositoryProvider);
     final before = item.item.status;
     final messenger = ScaffoldMessenger.of(context);
@@ -165,10 +168,10 @@ class _NextStop extends ConsumerWidget {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('${item.stop.name} done'),
+        content: Text(l10n.homeStopDoneSnack(item.stop.name)),
         persist: false,
         action: SnackBarAction(
-          label: 'Undo',
+          label: l10n.commonUndo,
           onPressed: () => repo.updateScheduleItemStatus(itemId: item.item.id, status: before),
         ),
       ));
@@ -176,6 +179,7 @@ class _NextStop extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final p = theme.trip;
     // The frames as the stop page and the day map order them.
@@ -185,7 +189,7 @@ class _NextStop extends ConsumerWidget {
     );
     final details = [
       if (showTime) formatTimelineMinutes(item.startMinutes),
-      if (frames.isNotEmpty) frames.length == 1 ? '1 frame' : '${frames.length} frames',
+      if (frames.isNotEmpty) l10n.placeFrameCount(frames.length),
     ].join(' · ');
 
     return Column(
@@ -215,7 +219,7 @@ class _NextStop extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('$number · NEXT',
+                    Text(l10n.homeNextStopTag(number),
                         style: theme.textTheme.labelSmall
                             ?.copyWith(color: p.tea, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
                     Text(item.stop.name,
@@ -259,7 +263,7 @@ class _NextStop extends ConsumerWidget {
                           frames: frames,
                         ),
                   icon: const Icon(Icons.photo_camera),
-                  label: const Text('Take photo'),
+                  label: Text(l10n.homeTakePhoto),
                 ),
               ),
             if (animeCameraSupported && canEdit) const SizedBox(width: 8),
@@ -268,7 +272,7 @@ class _NextStop extends ConsumerWidget {
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                   onPressed: () => _markDone(context, ref),
-                  child: const Text('Mark done'),
+                  child: Text(l10n.homeMarkDone),
                 ),
               ),
           ],

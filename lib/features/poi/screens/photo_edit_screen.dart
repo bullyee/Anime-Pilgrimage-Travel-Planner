@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/platform_media.dart';
 import '../../camera/services/reinhard_match_service.dart';
 import '../../camera/widgets/capture_sheets.dart';
@@ -569,7 +570,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Match failed: $e')),
+        SnackBar(content: Text(context.l10n.photoEditMatchFailed('$e'))),
       );
     } finally {
       if (mounted) setState(() => _processing = false);
@@ -885,14 +886,14 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
     });
   }
 
-  String _editModeTitle() {
+  String _editModeTitle(AppLocalizations l10n) {
     switch (_current.tool) {
       case 'match':
-        return 'Match Color';
+        return l10n.photoEditMatchColorTitle;
       case 'brightness':
-        return 'Brightness';
+        return l10n.photoEditBrightness;
       case 'sharpness':
-        return 'Sharpness';
+        return l10n.photoEditSharpness;
       default:
         return '';
     }
@@ -955,7 +956,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
         !edited && widget.derivedFromId != null && placeKey == widget.placeKey;
     if ((placeKey == null && !toGallery) || unchangedPlacePhoto) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No changes to save.')),
+        SnackBar(content: Text(context.l10n.photoEditNoChanges)),
       );
       return;
     }
@@ -974,7 +975,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
           referenceImageId: _referenceImageId,
         );
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Saving in the background…')),
+      SnackBar(content: Text(context.l10n.photoEditSavingBackground)),
     );
     Navigator.of(context).pop();
   }
@@ -1042,37 +1043,40 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
     final fromPlace = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: Colors.grey[900],
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.collections, color: Colors.white),
-              title: Text(
-                _placeKey != null
-                    ? "This place's anime frames"
-                    : "A place's anime frames",
-                style: const TextStyle(color: Colors.white),
+      builder: (ctx) {
+        final l10n = ctx.l10n;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.collections, color: Colors.white),
+                title: Text(
+                  _placeKey != null
+                      ? l10n.photoEditThisPlaceFrames
+                      : l10n.photoEditAPlaceFrames,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                subtitle: _placeKey != null
+                    ? null
+                    : Text(
+                        l10n.photoEditPlaceFramesSubtitle,
+                        style: const TextStyle(color: Colors.white54),
+                      ),
+                onTap: () => Navigator.pop(ctx, true),
               ),
-              subtitle: _placeKey != null
-                  ? null
-                  : const Text(
-                      'The photo is also saved to that place.',
-                      style: TextStyle(color: Colors.white54),
-                    ),
-              onTap: () => Navigator.pop(ctx, true),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library, color: Colors.white),
-              title: const Text(
-                'Pick a reference from the gallery',
-                style: TextStyle(color: Colors.white),
+              ListTile(
+                leading: const Icon(Icons.photo_library, color: Colors.white),
+                title: Text(
+                  l10n.photoEditPickGalleryRef,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                onTap: () => Navigator.pop(ctx, false),
               ),
-              onTap: () => Navigator.pop(ctx, false),
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
     if (fromPlace == null || !mounted) return;
     if (fromPlace) {
@@ -1091,7 +1095,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
     } on PlatformException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not pick image: ${e.message ?? e.code}')),
+        SnackBar(content: Text(context.l10n.photoEditPickImageFailed(e.message ?? e.code))),
       );
       return;
     }
@@ -1112,7 +1116,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
     if (!mounted) return;
     if (path == null || path.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Frame not available.')),
+        SnackBar(content: Text(context.l10n.photoEditFrameUnavailable)),
       );
       return;
     }
@@ -1176,11 +1180,12 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
   /// share width with the buttons.
   Widget _buildBottomStrip(
     ThemeData theme,
+    AppLocalizations l10n,
     bool hasReference,
     String? activeTool,
   ) {
-    if (_inRotateMode) return _buildRotateStrip(theme);
-    final slider = _activeSliderForTool(activeTool, theme);
+    if (_inRotateMode) return _buildRotateStrip(theme, l10n);
+    final slider = _activeSliderForTool(activeTool, theme, l10n);
     return Container(
       color: Colors.black,
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
@@ -1220,7 +1225,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                             icon: hasReference
                                 ? Icons.photo_library
                                 : Icons.add_photo_alternate,
-                            label: 'Reference',
+                            label: l10n.photoEditReference,
                             enabled: !_processing,
                             selected: false,
                             onTap: _changeReference,
@@ -1230,10 +1235,10 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                             icon: Icons.palette,
                             // Two lines, so the label stays large enough
                             // to read instead of shrinking to fit.
-                            label: 'Match\nColor',
+                            label: l10n.photoEditMatchColorButton,
                             enabled: hasReference && !_processing,
                             disabledHint:
-                                hasReference ? null : 'No reference image',
+                                hasReference ? null : l10n.photoEditNoReferenceHint,
                             selected: activeTool == 'match',
                             applied: _appliedTools.contains('match'),
                             onTap: () => _runMatch(
@@ -1245,7 +1250,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                           _ToolButton(
                             width: width,
                             icon: Icons.brightness_6,
-                            label: 'Brightness',
+                            label: l10n.photoEditBrightness,
                             enabled: !_processing,
                             selected: activeTool == 'brightness',
                             applied: _appliedTools.contains('brightness'),
@@ -1254,7 +1259,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                           _ToolButton(
                             width: width,
                             icon: Icons.deblur,
-                            label: 'Sharpness',
+                            label: l10n.photoEditSharpness,
                             enabled: !_processing,
                             selected: activeTool == 'sharpness',
                             applied: _appliedTools.contains('sharpness'),
@@ -1263,7 +1268,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                           _ToolButton(
                             width: width,
                             icon: Icons.rotate_90_degrees_cw,
-                            label: 'Rotate',
+                            label: l10n.photoEditRotate,
                             enabled: !_processing && _baseImageSize != null,
                             selected: false,
                             applied: _isTurned,
@@ -1272,7 +1277,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                           _ToolButton(
                             width: width,
                             icon: Icons.crop,
-                            label: 'Crop',
+                            label: l10n.photoEditCrop,
                             enabled: !_processing && _baseImageSize != null,
                             selected: false,
                             applied: _cropRect != null,
@@ -1284,14 +1289,14 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                           _ToolButton(
                             width: width,
                             icon: Icons.auto_awesome_mosaic,
-                            label: 'Compose',
+                            label: l10n.photoEditCompose,
                             enabled: hasReference &&
                                 !_processing &&
                                 !_saving &&
                                 !_preparingCompose &&
                                 _chainBase != null,
                             disabledHint:
-                                hasReference ? null : 'No reference image',
+                                hasReference ? null : l10n.photoEditNoReferenceHint,
                             selected: false,
                             applied: false,
                             onTap: _openCompose,
@@ -1310,7 +1315,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
 
   /// The Rotate tool's strip: the straightening slider over the
   /// quarter-turn and flip buttons.
-  Widget _buildRotateStrip(ThemeData theme) {
+  Widget _buildRotateStrip(ThemeData theme, AppLocalizations l10n) {
     final degrees = _draftDegrees;
     return Container(
       color: Colors.black,
@@ -1320,7 +1325,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           _LabelledSlider(
-            label: 'Straighten',
+            label: l10n.photoEditStraighten,
             value: degrees,
             min: -45,
             max: 45,
@@ -1342,7 +1347,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                     _ToolButton(
                       width: width,
                       icon: Icons.rotate_left,
-                      label: '90° left',
+                      label: l10n.photoEditRotateLeft,
                       enabled: true,
                       selected: false,
                       onTap: () => _turnDraft(-1),
@@ -1350,7 +1355,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                     _ToolButton(
                       width: width,
                       icon: Icons.rotate_right,
-                      label: '90° right',
+                      label: l10n.photoEditRotateRight,
                       enabled: true,
                       selected: false,
                       onTap: () => _turnDraft(1),
@@ -1358,7 +1363,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                     _ToolButton(
                       width: width,
                       icon: Icons.flip,
-                      label: 'Flip ↔',
+                      label: l10n.photoEditFlipHorizontal,
                       enabled: true,
                       selected: false,
                       onTap: () => _flipDraft(vertical: false),
@@ -1367,7 +1372,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                       width: width,
                       icon: Icons.flip,
                       iconQuarterTurns: 1,
-                      label: 'Flip ↕',
+                      label: l10n.photoEditFlipVertical,
                       enabled: true,
                       selected: false,
                       onTap: () => _flipDraft(vertical: true),
@@ -1387,13 +1392,17 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
   /// editor isn't in edit submode (sliders only appear while the user
   /// is dialling in a tool; the dialled-in result is shown in main
   /// mode without the slider so the canvas can take the full height).
-  Widget? _activeSliderForTool(String? activeTool, ThemeData theme) {
+  Widget? _activeSliderForTool(
+    String? activeTool,
+    ThemeData theme,
+    AppLocalizations l10n,
+  ) {
     if (!_inEditMode) return null;
     switch (activeTool) {
       case 'match':
         if (_current.matchedBaseBytes == null) return null;
         return _LabelledSlider(
-          label: 'Strength',
+          label: l10n.photoEditStrength,
           value: _current.strength.clamp(0.0, 1.0),
           min: 0,
           max: 1,
@@ -1402,7 +1411,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
         );
       case 'brightness':
         return _LabelledSlider(
-          label: 'Brightness',
+          label: l10n.photoEditBrightness,
           value: _current.brightness.clamp(-0.5, 0.5),
           min: -0.5,
           max: 0.5,
@@ -1412,7 +1421,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
         );
       case 'sharpness':
         return _LabelledSlider(
-          label: 'Sharpness',
+          label: l10n.photoEditSharpness,
           value: _current.sharpness.clamp(0.0, 1.0),
           min: 0,
           max: 1,
@@ -1503,7 +1512,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
   /// being dialled in, so the user can step through edit history and
   /// commit to disk. Save is always here; Compose (which saves from its own
   /// page), the reference and rotation are tools in the bottom strip.
-  PreferredSizeWidget _buildMainAppBar(ThemeData theme) {
+  PreferredSizeWidget _buildMainAppBar(ThemeData theme, AppLocalizations l10n) {
     return AppBar(
       backgroundColor: Colors.black,
       foregroundColor: Colors.white,
@@ -1511,23 +1520,23 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
       // pushing the title.
       leadingWidth: 168,
       titleSpacing: 0,
-      title: _buildPlaceButton(),
+      title: _buildPlaceButton(l10n),
       leading: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
             icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back',
+            tooltip: l10n.photoEditBack,
             onPressed: _back,
           ),
           IconButton(
             icon: const Icon(Icons.undo),
-            tooltip: 'Undo',
+            tooltip: l10n.photoEditUndo,
             onPressed: _canUndo && !_processing ? _undo : null,
           ),
           IconButton(
             icon: const Icon(Icons.redo),
-            tooltip: 'Redo',
+            tooltip: l10n.photoEditRedo,
             onPressed: _canRedo && !_processing ? _redo : null,
           ),
         ],
@@ -1550,7 +1559,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Save'),
+                : Text(l10n.photoEditSave),
           ),
         ),
       ],
@@ -1560,11 +1569,11 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
   /// The main AppBar's place button: the place the photo is saved into, or
   /// "No place" when it only goes to the phone's gallery. Tapping it picks
   /// another ([_choosePlace]).
-  Widget _buildPlaceButton() {
+  Widget _buildPlaceButton(AppLocalizations l10n) {
     final key = _placeKey;
     final name = key == null
-        ? 'No place'
-        : ref.watch(placeDetailProvider(key)).valueOrNull?.name ?? 'Place';
+        ? l10n.photoEditNoPlace
+        : ref.watch(placeDetailProvider(key)).valueOrNull?.name ?? l10n.photoEditPlaceFallback;
     return TextButton.icon(
       onPressed: _processing ? null : _choosePlace,
       style: TextButton.styleFrom(
@@ -1587,7 +1596,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
 
   /// Rotate-tool AppBar: Cancel ✕, "Rotate", Reset (once the draft is
   /// turned, flipped or straightened), Done.
-  PreferredSizeWidget _buildRotateAppBar(ThemeData theme) {
+  PreferredSizeWidget _buildRotateAppBar(ThemeData theme, AppLocalizations l10n) {
     final changed =
         _draftMirrored || _draftQuarters != 0 || _draftDegrees != 0;
     return AppBar(
@@ -1595,16 +1604,16 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
       foregroundColor: Colors.white,
       leading: IconButton(
         icon: const Icon(Icons.close),
-        tooltip: 'Cancel rotate',
+        tooltip: l10n.photoEditCancelRotate,
         onPressed: _cancelRotate,
       ),
-      title: const Text('Rotate', style: TextStyle(fontSize: 16)),
+      title: Text(l10n.photoEditRotate, style: const TextStyle(fontSize: 16)),
       actions: [
         if (changed)
           TextButton(
             onPressed: _resetRotateDraft,
             style: TextButton.styleFrom(foregroundColor: Colors.white70),
-            child: const Text('Reset'),
+            child: Text(l10n.photoEditReset),
           ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1613,7 +1622,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
             style: TextButton.styleFrom(
               foregroundColor: theme.colorScheme.primary,
             ),
-            child: const Text('Done'),
+            child: Text(l10n.commonDone),
           ),
         ),
       ],
@@ -1625,17 +1634,17 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
   /// version" affordance disappear — the only way out of this
   /// AppBar is Cancel (discard) or Confirm (keep), matching the
   /// modal feel of Google Photos' per-tool editing.
-  PreferredSizeWidget _buildEditModeAppBar(ThemeData theme) {
+  PreferredSizeWidget _buildEditModeAppBar(ThemeData theme, AppLocalizations l10n) {
     return AppBar(
       backgroundColor: Colors.black,
       foregroundColor: Colors.white,
       leading: IconButton(
         icon: const Icon(Icons.close),
-        tooltip: 'Cancel edit',
+        tooltip: l10n.photoEditCancelEdit,
         onPressed: _processing ? null : _cancelEdit,
       ),
       title: Text(
-        _editModeTitle(),
+        _editModeTitle(l10n),
         style: const TextStyle(fontSize: 16),
       ),
       actions: [
@@ -1647,7 +1656,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
               foregroundColor: theme.colorScheme.primary,
               disabledForegroundColor: Colors.white38,
             ),
-            child: const Text('Confirm'),
+            child: Text(l10n.photoEditConfirm),
           ),
         ),
       ],
@@ -1786,6 +1795,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final hasReference = _hasReference;
     final referencePath = _referencePath;
@@ -1795,12 +1805,12 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
     if (_inCropMode) {
       return Scaffold(
         backgroundColor: Colors.black,
-        appBar: _buildCropAppBar(theme),
+        appBar: _buildCropAppBar(theme, l10n),
         body: SafeArea(
           child: Column(
             children: [
               Expanded(child: _buildCropCanvas()),
-              _buildCropStrip(theme),
+              _buildCropStrip(theme, l10n),
             ],
           ),
         ),
@@ -1810,10 +1820,10 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
     final adjust = Scaffold(
       backgroundColor: Colors.black,
       appBar: _inRotateMode
-          ? _buildRotateAppBar(theme)
+          ? _buildRotateAppBar(theme, l10n)
           : _inEditMode
-              ? _buildEditModeAppBar(theme)
-              : _buildMainAppBar(theme),
+              ? _buildEditModeAppBar(theme, l10n)
+              : _buildMainAppBar(theme, l10n),
       body: SafeArea(
         child: Column(
           children: [
@@ -1855,7 +1865,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
                 ],
               ),
             ),
-            _buildBottomStrip(theme, hasReference, activeTool),
+            _buildBottomStrip(theme, l10n, hasReference, activeTool),
           ],
         ),
       ),
@@ -1895,16 +1905,16 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
   /// Crop-submode AppBar: Cancel ✕, "Crop" title, Reset (when a crop is
   /// already committed), Done. The reference's visibility is on the
   /// overlay bar in the crop strip.
-  PreferredSizeWidget _buildCropAppBar(ThemeData theme) {
+  PreferredSizeWidget _buildCropAppBar(ThemeData theme, AppLocalizations l10n) {
     return AppBar(
       backgroundColor: Colors.black,
       foregroundColor: Colors.white,
       leading: IconButton(
         icon: const Icon(Icons.close),
-        tooltip: 'Cancel crop',
+        tooltip: l10n.photoEditCancelCrop,
         onPressed: _cancelCrop,
       ),
-      title: const Text('Crop', style: TextStyle(fontSize: 16)),
+      title: Text(l10n.photoEditCrop, style: const TextStyle(fontSize: 16)),
       actions: [
         if (_cropRect != null)
           TextButton(
@@ -1914,7 +1924,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
               _cropAspectLock = null;
             }),
             style: TextButton.styleFrom(foregroundColor: Colors.white70),
-            child: const Text('Reset'),
+            child: Text(l10n.photoEditReset),
           ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1923,7 +1933,7 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
             style: TextButton.styleFrom(
               foregroundColor: theme.colorScheme.primary,
             ),
-            child: const Text('Done'),
+            child: Text(l10n.commonDone),
           ),
         ),
       ],
@@ -1996,14 +2006,14 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
   /// image's proportions — the whole point of the feature. With a
   /// reference, the overlay bar above the chips sets how see-through it is
   /// in the crop box, or hides it.
-  Widget _buildCropStrip(ThemeData theme) {
+  Widget _buildCropStrip(ThemeData theme, AppLocalizations l10n) {
     final ref = _referenceImageSize;
     final dispAR = _displayedImageAspect;
     final chips = <Widget>[
-      _cropChip('Free', null, theme),
+      _cropChip(l10n.photoEditCropFree, null, theme),
       if (ref != null && ref.height > 0)
-        _cropChip('Match ref', ref.width / ref.height, theme),
-      if (dispAR != null) _cropChip('Original', dispAR, theme),
+        _cropChip(l10n.photoEditCropMatchRef, ref.width / ref.height, theme),
+      if (dispAR != null) _cropChip(l10n.photoEditCropOriginal, dispAR, theme),
       _cropChip('1:1', 1, theme),
       _cropChip('4:3', 4 / 3, theme),
       _cropChip('3:4', 3 / 4, theme),
@@ -2151,6 +2161,7 @@ class _FloatingOverlayBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Material(
       color: Colors.black.withValues(alpha: 0.6),
       borderRadius: BorderRadius.circular(24),
@@ -2185,7 +2196,7 @@ class _FloatingOverlayBar extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.rotate_right),
                   color: Colors.white,
-                  tooltip: 'Rotate reference 90°',
+                  tooltip: l10n.photoEditRotateRefTooltip,
                   onPressed: onRotate,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints.tightFor(
@@ -2197,7 +2208,7 @@ class _FloatingOverlayBar extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.restart_alt),
                   color: Colors.white,
-                  tooltip: 'Reset overlay',
+                  tooltip: l10n.photoEditResetOverlayTooltip,
                   onPressed: onReset,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints.tightFor(
@@ -2215,7 +2226,7 @@ class _FloatingOverlayBar extends StatelessWidget {
               ),
               color: Colors.white,
               tooltip:
-                  overlayVisible ? 'Hide reference overlay' : 'Show reference overlay',
+                  overlayVisible ? l10n.photoEditHideOverlayTooltip : l10n.photoEditShowOverlayTooltip,
               onPressed: onToggleVisibility,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints.tightFor(

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../sharing/providers/group_sharing_providers.dart';
@@ -13,13 +14,13 @@ import '../providers/plan_together_providers.dart';
 import '../providers/trip_providers.dart';
 import '../../../shared/widgets/up_button.dart';
 
-/// "Today", "Yesterday", or "Sat, May 2".
-String activityDayHeader(DateTime at, {DateTime? now}) {
+/// "Today", "Yesterday", or "Sat, May 2", in the UI language.
+String activityDayHeader(BuildContext context, DateTime at, {DateTime? now}) {
   final today = DateUtils.dateOnly(now ?? DateTime.now());
   final days = today.difference(DateUtils.dateOnly(at)).inDays;
-  if (days == 0) return 'Today';
-  if (days == 1) return 'Yesterday';
-  return DateFormat.MMMEd().format(at);
+  if (days == 0) return context.l10n.tripActivityToday;
+  if (days == 1) return context.l10n.tripActivityYesterday;
+  return DateFormat.MMMEd(context.dateLocale).format(at);
 }
 
 /// A shared trip's activity (What changed): who changed what, newest first and
@@ -65,7 +66,7 @@ class _TripActivityScreenState extends ConsumerState<TripActivityScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('What changed'),
+            Text(context.l10n.tripActivityTitle),
             if (trip != null)
               Text(trip.title,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -76,14 +77,14 @@ class _TripActivityScreenState extends ConsumerState<TripActivityScreen> {
       ),
       body: entries.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("Couldn't load the changes: $e")),
+        error: (e, _) => Center(child: Text(context.l10n.tripActivityLoadFailed('$e'))),
         data: (list) {
           if (list.isEmpty) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(
-                  'No changes in the last 30 days.\nWhen someone in the trip adds, moves or deletes something, it shows here.',
+                  context.l10n.tripActivityEmpty,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium,
                 ),
@@ -93,7 +94,7 @@ class _TripActivityScreenState extends ConsumerState<TripActivityScreen> {
           final children = <Widget>[];
           String? header;
           for (final entry in list) {
-            final h = activityDayHeader(entry.createdAt);
+            final h = activityDayHeader(context, entry.createdAt);
             if (h != header) {
               header = h;
               children.add(Padding(
@@ -132,7 +133,9 @@ class _ActivityTile extends ConsumerWidget {
         TextSpan(text: ' ${entry.summary}'),
       ])),
       subtitle: Text(
-        [DateFormat.Hm().format(entry.createdAt), if (entry.syncStatus == 1) 'Not sent yet'].join(' · '),
+        entry.syncStatus == 1
+            ? context.l10n.tripActivityNotSent(DateFormat.Hm(context.dateLocale).format(entry.createdAt))
+            : DateFormat.Hm(context.dateLocale).format(entry.createdAt),
         style: theme.textTheme.bodySmall,
       ),
       onTap: stopExists ? () => context.push('/trips/${entry.tripId}/stops/${entry.entityId}') : null,
@@ -162,7 +165,7 @@ class TripActivityButton extends ConsumerWidget {
     final unread = ref.watch(tripHasUnreadProvider(tripId));
     return IconButton(
       key: const Key('tripActivityButton'),
-      tooltip: unread ? 'What changed (new)' : 'What changed',
+      tooltip: unread ? context.l10n.tripActivityTooltipNew : context.l10n.tripActivityTitle,
       icon: Badge(isLabelVisible: unread, smallSize: 8, child: const Icon(Icons.history)),
       onPressed: () => context.push('/trips/$tripId/activity'),
     );
@@ -184,7 +187,7 @@ class TripUnreadDot extends ConsumerWidget {
     return Padding(
       padding: padding,
       child: Semantics(
-        label: 'Changed since you last looked',
+        label: context.l10n.tripActivityUnreadLabel,
         child: Container(
           key: Key('tripUnreadDot_$tripId'),
           width: 10,

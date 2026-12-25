@@ -1,5 +1,6 @@
 import '../../../core/database/database.dart';
 import '../../../core/utils/schedule_logic.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// What the trip list shows for one trip.
 class TripSummary {
@@ -65,14 +66,18 @@ class TripSummary {
 /// The sections of the trip list, in order. Their headers carry the trip's
 /// status, so the cards don't repeat it.
 enum TripSection {
-  ongoing('Ongoing'),
-  comingUp('Coming up'),
-  undated('No dates yet'),
-  finished('Finished');
+  ongoing,
+  comingUp,
+  undated,
+  finished;
 
-  final String title;
-
-  const TripSection(this.title);
+  /// The section header, in the UI language.
+  String title(AppLocalizations l10n) => switch (this) {
+        TripSection.ongoing => l10n.tripListSectionOngoing,
+        TripSection.comingUp => l10n.tripListSectionComingUp,
+        TripSection.undated => l10n.tripListSectionUndated,
+        TripSection.finished => l10n.tripListSectionFinished,
+      };
 
   static TripSection of(TripSummary t) => switch (t.status) {
         TripStatus.ongoing => TripSection.ongoing,

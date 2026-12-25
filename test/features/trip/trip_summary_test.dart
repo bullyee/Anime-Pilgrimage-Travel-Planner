@@ -1,8 +1,11 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/core/utils/schedule_logic.dart';
 import 'package:trip_planner/features/trip/models/trip_summary.dart';
 import 'package:trip_planner/features/trip/widgets/trip_card.dart';
+import 'package:trip_planner/l10n/app_localizations.dart';
 
 Trip _trip(String id, {String? start, int days = 3, DateTime? created}) => Trip(
       id: id,
@@ -113,7 +116,7 @@ void main() {
       summary('soon', start: '2027-06-01'),
     ]);
     String show(List<(TripSection, List<TripSummary>)> groups) =>
-        [for (final (section, items) in groups) '${section.title}: ${items.map((t) => t.trip.id).join(', ')}'].join(' | ');
+        [for (final (section, items) in groups) '${section.title(lookupAppLocalizations(const Locale('en')))}: ${items.map((t) => t.trip.id).join(', ')}'].join(' | ');
 
     expect(show(groupTripSummaries(sorted)), 'Ongoing: now | Coming up: soon | No dates yet: undated | Finished: past');
     expect(show(groupTripSummaries([summary('undated')])), 'No dates yet: undated');
