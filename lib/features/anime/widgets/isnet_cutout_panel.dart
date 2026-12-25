@@ -5,8 +5,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 
+import '../../../core/l10n/l10n.dart';
 import '../services/cutout_refine.dart';
 import '../services/isnet_cutout_service.dart';
+import '../services/isnet_model_store.dart';
 import 'cutout_checker.dart';
 
 /// Reusable isnet-anime cutout panel: cuts a transparent-PNG subject out of
@@ -20,10 +22,12 @@ import 'cutout_checker.dart';
 class IsnetCutoutPanel extends StatefulWidget {
   final File source;
   final ValueChanged<Uint8List?> onResult;
+  final IsnetModelStore? modelStore;
   const IsnetCutoutPanel({
     super.key,
     required this.source,
     required this.onResult,
+    this.modelStore,
   });
 
   @override
@@ -31,6 +35,8 @@ class IsnetCutoutPanel extends StatefulWidget {
 }
 
 enum _Tool { box, add, erase }
+
+enum _IsnetStatus { ready, modelReady, running, done, failed }
 
 /// A freeform brush stroke in SEG-IMAGE pixel coords.
 class _Stroke {
@@ -41,7 +47,8 @@ class _Stroke {
 }
 
 class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
-  final _service = IsnetCutoutService();
+  late final IsnetCutoutService _service =
+      IsnetCutoutService(store: widget.modelStore);
 
   img.Image? _original; // decoded source, for display + cropping
   int _origW = 0;
@@ -67,7 +74,8 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
 
   Uint8List? _resultPng;
   bool _processing = false;
-  String? _status;
+  _IsnetStatus? _status;
+  String? _statusError;
 
   // Model is fetched on first use (~176 MB), not bundled. Gate the cutout flow
   // on it being present; offer an explicit download so we never pull a large
@@ -109,14 +117,14 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
       setState(() {
         _downloading = false;
         _modelReady = true;
-        _status = 'Model ready. Optionally box the object, then "Cut out".';
+        _status = _IsnetStatus.modelReady;
+        _statusError = null;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _downloading = false;
-        _downloadError =
-            'Download failed: $e\nCheck your connection, or switch to the ML Kit engine (no download needed).';
+        _downloadError = '$e';
       });
     }
   }
@@ -148,7 +156,8 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
       _strokes.clear();
       _brush = null;
       _resultPng = null;
-      _status = 'Optionally box the object, then "Cut out".';
+      _status = _IsnetStatus.ready;
+      _statusError = null;
     });
     widget.onResult(null);
   }
@@ -172,7 +181,8 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
     if (_original == null) return;
     setState(() {
       _processing = true;
-      _status = 'Running isnet-anime…';
+      _status = _IsnetStatus.running;
+      _statusError = null;
     });
     try {
       final work = _workImage();
@@ -187,13 +197,14 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
       setState(() {
         // Flip Box → Add so the canvas shows the cutout and brush-fix is ready.
         _tool = _Tool.add;
-        _status = 'Done — refine, or Add/Erase to fix parts.';
+        _status = _IsnetStatus.done;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _processing = false;
-        _status = 'Failed: $e';
+        _status = _IsnetStatus.failed;
+        _statusError = '$e';
       });
     }
   }
@@ -271,11 +282,22 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
     }
   }
 
+  String? _statusText(AppLocalizations l10n) => switch (_status) {
+        null => null,
+        _IsnetStatus.ready => l10n.cutoutReadyHint,
+        _IsnetStatus.modelReady => l10n.cutoutModelReadyHint,
+        _IsnetStatus.running => l10n.cutoutRunningIsnet,
+        _IsnetStatus.done => l10n.cutoutDoneHint,
+        _IsnetStatus.failed => l10n.cutoutFailed(_statusError ?? ''),
+      };
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (_original == null) {
       return const Center(child: CircularProgressIndicator());
     }
+    final statusText = _statusText(l10n);
     final canvasH = MediaQuery.sizeOf(context).height * 0.34;
     return Column(
       children: [
@@ -286,17 +308,17 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
             child: Center(child: _buildCanvas(canvasH - 24)),
           ),
         ),
-        _toolBar(),
+        _toolBar(l10n),
         const Divider(height: 1),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              if (_status != null)
-                Text(_status!, style: Theme.of(context).textTheme.bodySmall),
+              if (statusText != null)
+                Text(statusText, style: Theme.of(context).textTheme.bodySmall),
               if (_mask != null) ...[
                 const SizedBox(height: 8),
-                _refineControls(),
+                _refineControls(l10n),
               ],
               if (_processing) ...[
                 const SizedBox(height: 16),
@@ -424,7 +446,7 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
 
   /// The action area shown while the Box tool is active: either the model
   /// download prompt/progress, or the normal "Cut out" button once ready.
-  Widget _boxActions() {
+  Widget _boxActions(AppLocalizations l10n) {
     if (_checkingModel) {
       return const Align(
         alignment: Alignment.centerLeft,
@@ -445,8 +467,8 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
             children: [
               Text(
                 pct == null
-                    ? 'Downloading AI model…'
-                    : 'Downloading AI model… ${(pct * 100).round()}%',
+                    ? l10n.cutoutDownloadingModel
+                    : l10n.cutoutDownloadingModelProgress((pct * 100).round()),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 6),
@@ -463,16 +485,16 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
             child: FilledButton.icon(
               onPressed: _downloadModel,
               icon: const Icon(Icons.download),
-              label: const Text('Download AI model (~176 MB)'),
+              label: Text(l10n.cutoutDownloadModelButton),
             ),
           ),
           Text(
-            'One-time download for the isnet engine. Or use the ML Kit engine — no download needed.',
+            l10n.cutoutDownloadModelNote,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           if (_downloadError != null) ...[
             const SizedBox(height: 6),
-            Text(_downloadError!,
+            Text(l10n.cutoutDownloadFailed(_downloadError!),
                 style: Theme.of(context)
                     .textTheme
                     .bodySmall
@@ -486,12 +508,12 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
       child: FilledButton.icon(
         onPressed: _processing ? null : _cutout,
         icon: const Icon(Icons.content_cut),
-        label: const Text('Cut out'),
+        label: Text(l10n.cutoutAction),
       ),
     );
   }
 
-  Widget _toolBar() {
+  Widget _toolBar(AppLocalizations l10n) {
     final hasResult = _resultPng != null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -502,19 +524,19 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
             children: [
               SegmentedButton<_Tool>(
                 showSelectedIcon: false,
-                segments: const [
+                segments: [
                   ButtonSegment(
                       value: _Tool.box,
-                      icon: Icon(Icons.crop_free),
-                      tooltip: 'Box'),
+                      icon: const Icon(Icons.crop_free),
+                      tooltip: l10n.cutoutToolBox),
                   ButtonSegment(
                       value: _Tool.add,
-                      icon: Icon(Icons.add),
-                      tooltip: 'Add'),
+                      icon: const Icon(Icons.add),
+                      tooltip: l10n.cutoutToolAdd),
                   ButtonSegment(
                       value: _Tool.erase,
-                      icon: Icon(Icons.remove),
-                      tooltip: 'Erase'),
+                      icon: const Icon(Icons.remove),
+                      tooltip: l10n.cutoutToolErase),
                 ],
                 selected: {_tool},
                 onSelectionChanged: _processing
@@ -528,11 +550,11 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
               const Spacer(),
               TextButton(
                   onPressed: _processing ? null : _onClear,
-                  child: Text(_tool == _Tool.box ? 'Clear box' : 'Clear brush')),
+                  child: Text(_tool == _Tool.box ? l10n.cutoutClearBox : l10n.cutoutClearBrush)),
             ],
           ),
           if (_tool == _Tool.box)
-            _boxActions()
+            _boxActions(l10n)
           else
             Row(
               children: [
@@ -555,13 +577,13 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
     );
   }
 
-  Widget _refineControls() {
+  Widget _refineControls(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('修毛邊 (edge refine)'),
+          title: Text(l10n.cutoutEdgeRefine),
           value: _refine,
           onChanged: _processing
               ? null
@@ -572,7 +594,7 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Guided filter (edge-snap)'),
+          title: Text(l10n.cutoutGuidedFilter),
           value: _guided,
           onChanged: (!_refine || _processing)
               ? null
@@ -581,12 +603,12 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
                   _recomposite();
                 },
         ),
-        _slider('Keep more', _gain, 1, 3, _gain.toStringAsFixed(1),
+        _slider(l10n.cutoutKeepMore, _gain, 1, 3, _gain.toStringAsFixed(1),
             (v) => setState(() => _gain = v),
             divisions: 20),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Fill holes'),
+          title: Text(l10n.cutoutFillHoles),
           value: _fillHoles,
           onChanged: (!_refine || _processing)
               ? null
@@ -595,7 +617,7 @@ class _IsnetCutoutPanelState extends State<IsnetCutoutPanel> {
                   _recomposite();
                 },
         ),
-        _slider('Feather', _feather, 0, 12, _feather.round().toString(),
+        _slider(l10n.cutoutFeather, _feather, 0, 12, _feather.round().toString(),
             (v) => setState(() => _feather = v)),
       ],
     );

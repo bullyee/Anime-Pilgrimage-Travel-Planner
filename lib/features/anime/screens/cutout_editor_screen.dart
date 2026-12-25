@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/l10n.dart';
+import '../services/isnet_model_store.dart';
 import '../widgets/isnet_cutout_panel.dart';
 import '../widgets/mlkit_cutout_panel.dart';
 
@@ -21,7 +23,8 @@ enum CutoutEngine { isnet, mlkit }
 
 class CutoutEditorScreen extends StatefulWidget {
   final String sourcePath;
-  const CutoutEditorScreen({super.key, required this.sourcePath});
+  final IsnetModelStore? modelStore;
+  const CutoutEditorScreen({super.key, required this.sourcePath, this.modelStore});
 
   @override
   State<CutoutEditorScreen> createState() => _CutoutEditorScreenState();
@@ -35,14 +38,15 @@ class _CutoutEditorScreenState extends State<CutoutEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (kIsWeb) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Cut out character')),
-        body: const Center(
+        appBar: AppBar(title: Text(l10n.cutoutTitle)),
+        body: Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: const EdgeInsets.all(24),
             child: Text(
-              'On-device AI character cutout is available in the Android, iOS, and desktop apps.',
+              l10n.cutoutWebUnavailable,
               textAlign: TextAlign.center,
             ),
           ),
@@ -52,14 +56,14 @@ class _CutoutEditorScreenState extends State<CutoutEditorScreen> {
     final source = File(widget.sourcePath);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cut out character'),
+        title: Text(l10n.cutoutTitle),
         actions: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: TextButton(
               onPressed:
                   _result == null ? null : () => Navigator.of(context).pop(_result),
-              child: const Text('Use cutout'),
+              child: Text(l10n.cutoutUseAction),
             ),
           ),
         ],
@@ -94,6 +98,7 @@ class _CutoutEditorScreenState extends State<CutoutEditorScreen> {
                 ? IsnetCutoutPanel(
                     key: const ValueKey('isnet'),
                     source: source,
+                    modelStore: widget.modelStore,
                     onResult: _onResult,
                   )
                 : MlkitCutoutPanel(

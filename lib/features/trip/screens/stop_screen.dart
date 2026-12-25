@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../core/utils/schedule_logic.dart';
 import '../../../shared/theme/app_theme.dart';
@@ -57,12 +58,12 @@ bool movesWithGroup(PlannerView view, Stop stop, StopSlot? slot) {
 }
 
 /// A stop's facts in the order its page shows them.
-List<(String, String?)> stopFacts(Stop stop) => [
-      ('Getting there', stop.accessTips),
-      ('About', stop.description),
-      ('Hours', stop.businessHours),
-      ('Contact', stop.contactInfo),
-      ('Links', stop.links),
+List<(String, String?)> stopFacts(AppLocalizations l10n, Stop stop) => [
+      (l10n.stopFactGettingThere, stop.accessTips),
+      (l10n.stopFactAbout, stop.description),
+      (l10n.stopFactHours, stop.businessHours),
+      (l10n.stopFactContact, stop.contactInfo),
+      (l10n.stopFactLinks, stop.links),
     ];
 
 /// A stop in a trip, on the same page as a library place. The trip's plan
@@ -117,7 +118,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
     final trip = ref.read(tripDetailProvider(_tripId)).valueOrNull;
     if (trip != null && trip.sharing == 'group' && currentUid == 'guest_local_user') {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please sign in to edit a shared trip.')),
+        SnackBar(content: Text(context.l10n.stopSignInToEdit)),
       );
       return;
     }
@@ -153,13 +154,14 @@ class _StopScreenState extends ConsumerState<StopScreen> {
         onUse: !canEdit
             ? null
             : (d) async {
+                final l10n = context.l10n;
                 final place = await ref.read(placeDetailProvider(stop.placeKey).future);
-                if (place == null) return 'This place is no longer in your library.';
+                if (place == null) return l10n.stopPlaceNotInLibrary;
                 try {
                   await ref.read(placeComparisonServiceProvider).applyPlaceToStop(_tripId, stop.id, place, fieldsToUpdate: [d.field]);
                   return null;
                 } catch (e) {
-                  return "Couldn't change the stop: $e";
+                  return l10n.stopChangeFailed('$e');
                 }
               },
       );
@@ -173,9 +175,9 @@ class _StopScreenState extends ConsumerState<StopScreen> {
       await ref.read(placeComparisonServiceProvider).saveStopToLibrary(stop);
       if (!mounted) return;
       ref.invalidate(tripLibraryDiffProvider(_tripId));
-      _report(const Success(null), 'Saved to your library.');
+      _report(const Success(null), context.l10n.stopSavedToLibrary);
     } catch (e) {
-      _report(Failure("Couldn't save it to your library: $e"));
+      if (mounted) _report(Failure(context.l10n.stopSaveToLibraryFailed('$e')));
     } finally {
       if (mounted) setState(() => _savingToLibrary = false);
     }
@@ -190,9 +192,9 @@ class _StopScreenState extends ConsumerState<StopScreen> {
       if (!mounted) return;
       ref.invalidate(tripLibraryDiffProvider(_tripId));
       final n = result.savedPlaceKeys.length;
-      _report(const Success(null), n == 1 ? 'Saved 1 place to your library.' : 'Saved $n places to your library.');
+      _report(const Success(null), context.l10n.stopSavedAllToLibrary(n));
     } catch (e) {
-      _report(Failure("Couldn't save them to your library: $e"));
+      if (mounted) _report(Failure(context.l10n.stopSaveAllToLibraryFailed('$e')));
     } finally {
       if (mounted) setState(() => _savingToLibrary = false);
     }
@@ -209,7 +211,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
     final draft = _draft!;
     if (!draft.changed) return _leaveEdit();
     if (draft.name.text.trim().isEmpty) {
-      setState(() => _nameError = 'Give the stop a name.');
+      setState(() => _nameError = context.l10n.stopNameRequired);
       return;
     }
     if (draft.factsChanged) {
@@ -226,7 +228,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
     }
     if (!mounted) return;
     _leaveEdit();
-    _report(const Success(null), 'Saved.');
+    _report(const Success(null), context.l10n.stopSaved);
   }
 
   Future<void> _cancel() async {
@@ -238,13 +240,14 @@ class _StopScreenState extends ConsumerState<StopScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final stopAsync = ref.watch(stopDetailProvider(widget.stopId));
     final stop = stopAsync.valueOrNull;
     if (stop == null || stop.deletedAt != null) {
       return Scaffold(
         appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/trips/$_tripId')),
         body: Center(
-          child: stopAsync.isLoading ? const CircularProgressIndicator() : const Text('This stop is no longer in the trip.'),
+          child: stopAsync.isLoading ? const CircularProgressIndicator() : Text(l10n.stopGone),
         ),
       );
     }
@@ -257,7 +260,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
         body: Center(
           child: tripAsync.isLoading
               ? const CircularProgressIndicator()
-              : const Text('This trip is not available.'),
+              : Text(l10n.stopTripUnavailable),
         ),
       );
     }
@@ -272,13 +275,13 @@ class _StopScreenState extends ConsumerState<StopScreen> {
     if (_frame >= frames.length) _frame = 0;
     final current = frames.isEmpty ? null : frames[_frame];
     final group = stopGroup(stop);
-    final where = [slot == null ? 'Not on a day yet' : dayName(slot.day), ?group].join(' · ');
+    final where = [slot == null ? l10n.stopNotOnDay : dayName(slot.day, l10n), ?group].join(' · ');
     final draft = _draft;
     // A viewer's edit mode only reaches their own note.
     final canEdit = ref.watch(canEditTripProvider(_tripId));
     final isShared = trip.sharing == 'group';
     final tripDraft = canEdit ? draft : null;
-    final facts = stopFacts(stop);
+    final facts = stopFacts(l10n, stop);
     // The user's library place of this spot says something else.
     final libraryDiff = draft == null ? ref.watch(stopLibraryDiffProvider(stop.id)).valueOrNull : null;
     final tripNote = stop.note?.trim() ?? '';
@@ -304,7 +307,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(draft == null ? stop.name : 'Editing', maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(draft == null ? stop.name : l10n.stopEditing, maxLines: 1, overflow: TextOverflow.ellipsis),
               Text(
                 '${trip.title} · $where',
                 maxLines: 1,
@@ -318,21 +321,21 @@ class _StopScreenState extends ConsumerState<StopScreen> {
               EditModeButton(editing: draft != null, onEdit: () => _edit(stop, place), onDone: () => _done(stop)),
             if (draft == null && canEdit)
               PopupMenuButton<String>(
-                tooltip: 'More',
+                tooltip: l10n.commonMore,
                 onSelected: (action) => _onMenu(action, stop, trip, view, slot),
                 itemBuilder: (_) => [
-                  if (isShared) const PopupMenuItem(value: 'frame_drive', child: Text('Upload photo via Google Drive')),
-                  if (isShared) const PopupMenuItem(value: 'frame_url', child: Text('Add frame link')),
-                  const PopupMenuItem(value: 'frame_local', child: Text('Add local frame')),
-                  const PopupMenuItem(value: 'rename', child: Text('Rename')),
+                  if (isShared) PopupMenuItem(value: 'frame_drive', child: Text(l10n.stopMenuUploadViaDrive)),
+                  if (isShared) PopupMenuItem(value: 'frame_url', child: Text(l10n.stopMenuAddFrameLink)),
+                  PopupMenuItem(value: 'frame_local', child: Text(l10n.stopMenuAddLocalFrame)),
+                  PopupMenuItem(value: 'rename', child: Text(l10n.commonRename)),
                   // A stop in its group's block moves with the group, from
                   // the plan; taken out of the group, it moves on its own.
                   if (view != null && !movesWithGroup(view, stop, slot))
-                    PopupMenuItem(value: 'day', child: Text(slot == null ? 'Add to a day' : 'Move to another day')),
+                    PopupMenuItem(value: 'day', child: Text(slot == null ? l10n.stopAddToDay : l10n.stopMoveToAnotherDay)),
                   if (slot != null && view != null && !movesWithGroup(view, stop, slot))
-                    const PopupMenuItem(value: 'backlog', child: Text('Back to the backlog')),
-                  if (stopGroup(stop) != null) const PopupMenuItem(value: 'ungroup', child: Text('Take out of the group')),
-                  const PopupMenuItem(value: 'remove', child: Text('Remove from the trip')),
+                    PopupMenuItem(value: 'backlog', child: Text(l10n.stopBackToBacklog)),
+                  if (stopGroup(stop) != null) PopupMenuItem(value: 'ungroup', child: Text(l10n.stopTakeOutOfGroup)),
+                  PopupMenuItem(value: 'remove', child: Text(l10n.stopRemoveFromTrip)),
                 ],
               ),
           ],
@@ -364,9 +367,9 @@ class _StopScreenState extends ConsumerState<StopScreen> {
                     onShoot: () => _shoot(stop, frames, _frame),
                     onFloat: current == null ? null : () => _float(current),
                     onDirections: () async {
-                      if (!await openDirections(stop.lat, stop.lng)) _report(const Failure("Couldn't open a maps app."));
+                      if (!await openDirections(stop.lat, stop.lng)) _report(Failure(l10n.stopNoMapsApp));
                     },
-                    last: (icon: Icons.view_timeline_outlined, label: 'In the plan', onTap: () => context.push('/trips/$_tripId/schedule')),
+                    last: (icon: Icons.view_timeline_outlined, label: l10n.stopInThePlan, onTap: () => context.push('/trips/$_tripId/schedule')),
                   ),
                   const SizedBox(height: 16),
                   _StopTitle(stop: stop, draft: tripDraft, nameError: _nameError),
@@ -396,24 +399,24 @@ class _StopScreenState extends ConsumerState<StopScreen> {
                     ),
                     if (tripDraft != null)
                       NoteField(
-                        title: 'Trip note',
+                        title: l10n.stopTripNote,
                         controller: tripDraft.notes['trip']!,
-                        hint: 'A note for everyone in the trip: where to meet, who has the tickets',
+                        hint: l10n.stopTripNoteHint,
                         scope: SectionScope.trip,
                         fieldKey: const Key('tripNoteField'),
                         maxLength: maxTripNoteLength,
                       )
                     else if (tripNote.isNotEmpty)
-                      NoteView(title: 'Trip note', note: tripNote, scope: SectionScope.trip),
+                      NoteView(title: l10n.stopTripNote, note: tripNote, scope: SectionScope.trip),
                     if (tripDraft != null)
                       FactsFields(
-                        title: 'About this spot',
+                        title: l10n.stopAboutThisSpot,
                         draft: tripDraft,
                         scope: SectionScope.trip,
-                        footer: 'This trip has its own copy of the facts. Edits change it for everyone in the trip, not your library.',
+                        footer: l10n.stopFactsFooter,
                       )
                     else if (anyFacts(facts))
-                      FactsCard(title: 'About this spot', facts: facts, scope: SectionScope.trip),
+                      FactsCard(title: l10n.stopAboutThisSpot, facts: facts, scope: SectionScope.trip),
                     if (place == null)
                       _SaveToLibraryCard(
                           stop: stop,
@@ -429,21 +432,21 @@ class _StopScreenState extends ConsumerState<StopScreen> {
                             : () async {
                                 final result = await _place.addVisitToday(stop.placeKey, tripId: _tripId);
                                 _report(result, switch (result) {
-                                  Success(value: false) => 'Today is on record already.',
-                                  _ => 'Added a visit for today.',
+                                  Success(value: false) => l10n.stopVisitAlreadyToday,
+                                  _ => l10n.stopVisitAddedToday,
                                 });
                               },
                       ),
                       if (draft != null)
                         NoteField(
-                          title: 'My note',
+                          title: l10n.stopMyNote,
                           controller: draft.notes['mine']!,
-                          hint: 'Notes only you can see, in every trip: angles, gear, what to try next time',
+                          hint: l10n.stopMyNoteHint,
                           scope: SectionScope.onlyYou,
                           fieldKey: const Key('placeNoteField'),
                         )
                       else if (myNote.isNotEmpty)
-                        NoteView(title: 'My note', note: myNote, scope: SectionScope.onlyYou),
+                        NoteView(title: l10n.stopMyNote, note: myNote, scope: SectionScope.onlyYou),
                       PhotosCard(
                         placeKey: stop.placeKey,
                         frames: frames,
@@ -459,7 +462,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
                           onSaveAll: () => _saveAllToLibrary(trip)),
                     ],
                     LocationCard(lat: stop.lat, lng: stop.lng),
-                    if (stop.source != null) SourceNote('${sourceLine(stop.source!)} · copied into this trip'),
+                    if (stop.source != null) SourceNote(l10n.stopSourceCopied(sourceLine(stop.source!))),
                   ]),
                 ],
               ),
@@ -474,7 +477,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
 
   Future<String?> _framePath(NewReferenceImage frame) async {
     final path = await framePath(ref, frame);
-    if (path == null) _report(const Failure("This frame isn't on this phone yet. Try again when you're online."));
+    if (path == null && mounted) _report(Failure(context.l10n.stopFrameNotOnPhone));
     return path;
   }
 
@@ -500,7 +503,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
     final currentUid = ref.read(currentUserIdProvider);
     if (trip != null && trip.sharing == 'group' && currentUid == guestUserId) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please sign in to make changes to a shared trip.')),
+        SnackBar(content: Text(context.l10n.stopSignInToChange)),
       );
       return false;
     }
@@ -530,7 +533,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
     if (count > 0 && mounted) {
       _report(
         const Success(null),
-        'Added $count ${count == 1 ? 'frame' : 'frames'} (saved on this phone only).',
+        context.l10n.stopAddedLocalFrames(count),
       );
     }
   }
@@ -541,7 +544,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
     if (count > 0 && mounted) {
       _report(
         const Success(null),
-        'Uploading $count ${count == 1 ? 'frame' : 'frames'} to Google Drive in the background.',
+        context.l10n.stopUploadingFrames(count),
       );
     }
   }
@@ -551,25 +554,27 @@ class _StopScreenState extends ConsumerState<StopScreen> {
     final input = await askFrameImageUrl(context);
     if (input == null || !mounted) return;
     final result = await _stops.addFrameFromUrl(stop.id, url: input.url, episode: input.episode);
-    _report(result, 'Added image link to this stop.');
+    if (!mounted) return;
+    _report(result, context.l10n.stopAddedFrameLink);
   }
 
   Future<void> _openFrame(Stop stop, Trip trip, bool canEdit, List<NewReferenceImage> frames, int index) async {
     final frame = frames[index];
     final path = await _framePath(frame);
     if (path == null || !mounted) return;
+    final l10n = context.l10n;
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => ImageViewer(
         path: path,
-        title: frameCaption(frame) ?? 'Anime frame',
+        title: frameCaption(frame) ?? l10n.stopAnimeFrame,
         actions: [
-          if (animeCameraSupported) ViewerAction('Take photo', () => _shoot(stop, frames, index), primary: true),
-          if (floatingReferenceSupported) ViewerAction('Float frame', () => floatReferenceImage(context, path)),
+          if (animeCameraSupported) ViewerAction(l10n.placeTakePhoto, () => _shoot(stop, frames, index), primary: true),
+          if (floatingReferenceSupported) ViewerAction(l10n.stopFloatFrame, () => floatReferenceImage(context, path)),
           if (canEdit && frame.stopId == stop.id)
-            ViewerAction('Remove from stop', () async {
+            ViewerAction(l10n.stopRemoveFromStop, () async {
               if (!_ensureSignedInForShared(trip)) return;
               Navigator.of(context).pop();
-              _report(await _stops.removeFrame(stop.id, frame), 'Removed frame from stop.');
+              _report(await _stops.removeFrame(stop.id, frame), l10n.stopRemovedFrame);
             }),
         ],
       ),
@@ -583,13 +588,13 @@ class _StopScreenState extends ConsumerState<StopScreen> {
     final trip = ref.read(tripDetailProvider(_tripId)).valueOrNull;
     if (trip != null && trip.sharing == 'group' && currentUid == 'guest_local_user') {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please sign in to make changes to a shared trip.')),
+        SnackBar(content: Text(context.l10n.stopSignInToChange)),
       );
       return;
     }
     final result = await _planner.setVisited(slot.item.item.id, visited);
     if (result is Failure || ref.read(placeDetailProvider(stop.placeKey)).valueOrNull == null) {
-      _report(result, visited ? 'Marked visited for the trip.' : 'No longer marked visited.');
+      if (mounted) _report(result, visited ? context.l10n.stopMarkedVisited : context.l10n.stopUnmarkedVisited);
       return;
     }
     if (visited) {
@@ -597,7 +602,8 @@ class _StopScreenState extends ConsumerState<StopScreen> {
     } else {
       await _place.removeVisitToday(stop.placeKey, tripId: _tripId);
     }
-    _report(result, visited ? 'Marked visited for the trip, and added to your visits.' : 'No longer marked visited.');
+    if (!mounted) return;
+    _report(result, visited ? context.l10n.stopMarkedVisitedAndAdded : context.l10n.stopUnmarkedVisited);
   }
 
   Future<void> _pickStart(StopSlot slot) async {
@@ -613,6 +619,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
   }
 
   Future<void> _onMenu(String action, Stop stop, Trip trip, PlannerView? view, StopSlot? slot) async {
+    final l10n = context.l10n;
     switch (action) {
       case 'frame_drive':
         await _addFrameViaDrive(stop, trip);
@@ -621,32 +628,32 @@ class _StopScreenState extends ConsumerState<StopScreen> {
       case 'frame_local':
         await _addLocalFrameToStop(stop);
       case 'rename':
-        final name = await askName(context, title: 'Rename this stop', action: 'Rename', initial: stop.name);
+        final name = await askName(context, title: l10n.stopRenameTitle, action: l10n.commonRename, initial: stop.name);
         if (name == null || name == stop.name) return;
-        _report(await _stops.renameStop(stop.id, name), 'Renamed to $name. Your library keeps its own name.');
+        _report(await _stops.renameStop(stop.id, name), l10n.stopRenamed(name));
       case 'day':
         await _pickDay(stop, view!, slot);
       case 'ungroup':
         final group = stopGroup(stop);
-        _report(await _stops.ungroupStops(tripId: _tripId, stopIds: [stop.id]), 'Took ${stop.name} out of $group.');
+        _report(await _stops.ungroupStops(tripId: _tripId, stopIds: [stop.id]), l10n.stopTookOutOfGroup(stop.name, group ?? ''));
       case 'backlog':
         final itemId = slot!.item.item.id;
         _report(
           await _planner.unschedule(itemId),
-          'Moved ${stop.name} to the backlog.',
-          SnackBarAction(label: 'Undo', onPressed: () => _planner.restoreItem(itemId)),
+          l10n.stopMovedToBacklog(stop.name),
+          SnackBarAction(label: l10n.commonUndo, onPressed: () => _planner.restoreItem(itemId)),
         );
       case 'remove':
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: Text('Remove “${stop.name}”?'),
+            title: Text(l10n.stopRemoveTitle(stop.name)),
             content: Text(slot == null
-                ? 'It goes for everyone in the trip. Your library is not changed.'
-                : 'It goes for everyone in the trip, and comes off ${dayName(slot.day)}. Your library is not changed.'),
+                ? l10n.stopRemoveBody
+                : l10n.stopRemoveBodyOnDay(dayName(slot.day, l10n))),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Remove')),
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l10n.commonRemove)),
             ],
           ),
         );
@@ -660,7 +667,7 @@ class _StopScreenState extends ConsumerState<StopScreen> {
             context.go('/trips/$_tripId?tab=stops');
           }
         }
-        _report(result, 'Removed ${stop.name}.');
+        _report(result, l10n.stopRemoved(stop.name));
     }
   }
 
@@ -676,24 +683,25 @@ class _StopScreenState extends ConsumerState<StopScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(slot == null ? 'Add to a day' : 'Move to another day', style: Theme.of(sheetContext).textTheme.titleLarge),
+              child: Text(slot == null ? sheetContext.l10n.stopAddToDay : sheetContext.l10n.stopMoveToAnotherDay, style: Theme.of(sheetContext).textTheme.titleLarge),
             ),
             for (final d in view.days)
               if (d != slot?.day)
                 ListTile(
                   leading: Icon(d.isBackup ? Icons.beach_access_outlined : Icons.today_outlined),
-                  title: Text(dayWithDate(d)),
+                  title: Text(dayWithDate(d, context.l10n, context.dateLocale)),
                   onTap: () => Navigator.pop(sheetContext, d),
                 ),
           ],
         ),
       ),
     );
-    if (day == null) return;
+    if (day == null || !mounted) return;
+    final l10n = context.l10n;
     final result = slot == null
         ? await _planner.scheduleStop(tripId: _tripId, stopId: stop.id, dayId: day.day.id)
         : await _planner.moveItem(itemId: slot.item.item.id, toDayId: day.day.id);
-    _report(result, '${slot == null ? 'Added' : 'Moved'} ${stop.name} to ${dayName(day)}.');
+    _report(result, slot == null ? l10n.stopAddedToDay(stop.name, dayName(day, l10n)) : l10n.stopMovedToDay(stop.name, dayName(day, l10n)));
   }
 }
 
@@ -744,7 +752,7 @@ class _StopTitle extends ConsumerWidget {
               if (editing)
                 ActionChip(
                   avatar: const Icon(Icons.add, size: 18),
-                  label: const Text('Label'),
+                  label: Text(context.l10n.stopLabel),
                   onPressed: () async {
                     final picked = await showAddLabelSheet(context, labels: allLabels, exclude: labels.map((l) => l.id).toSet());
                     if (picked != null) await controller.addStopLabel(stop.id, kind: picked.$1, name: picked.$2);
@@ -797,20 +805,21 @@ class _PlanCardState extends State<_PlanCard> {
     final theme = Theme.of(context);
     final p = theme.trip;
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final l10n = context.l10n;
     final slot = widget.slot;
     final editing = widget.editing;
     final onVisited = widget.onVisited;
     if (slot == null) {
       return PageSection(
-        title: 'Plan',
+        title: l10n.stopPlan,
         scope: SectionScope.trip,
         child: widget.loading
             ? const SizedBox(height: 48, child: Center(child: CircularProgressIndicator()))
             : Row(
                 children: [
-                  Expanded(child: Text('Not on a day yet. It waits in the backlog.', style: theme.textTheme.bodyMedium)),
+                  Expanded(child: Text(l10n.stopBacklogHint, style: theme.textTheme.bodyMedium)),
                   if (widget.onAddToDay != null)
-                    FilledButton.tonal(onPressed: widget.onAddToDay, child: const Text('Add to a day')),
+                    FilledButton.tonal(onPressed: widget.onAddToDay, child: Text(l10n.stopAddToDay)),
                 ],
               ),
       );
@@ -838,21 +847,21 @@ class _PlanCardState extends State<_PlanCard> {
     Widget stepper({required int value, required int min, required String less, required String more, required ValueChanged<int> onChanged}) => Row(
           children: [
             IconButton.outlined(tooltip: less, onPressed: value - 5 < min ? null : () => onChanged(value - 5), icon: const Icon(Icons.remove)),
-            SizedBox(width: 72, child: Text('$value min', textAlign: TextAlign.center, style: theme.textTheme.titleSmall)),
+            SizedBox(width: 72, child: Text(l10n.stopMinutes(value), textAlign: TextAlign.center, style: theme.textTheme.titleSmall)),
             IconButton.outlined(tooltip: more, onPressed: () => onChanged(value + 5), icon: const Icon(Icons.add)),
           ],
         );
     final start = Text(
-      [formatTimelineMinutes(item.startMinutes), if (item.fixed) 'fixed'].join(' · '),
+      [formatTimelineMinutes(item.startMinutes), if (item.fixed) l10n.stopFixed].join(' · '),
       style: theme.textTheme.titleSmall?.copyWith(color: item.conflict ? p.vermilion : item.fixed ? p.tea : null),
     );
     final footerParts = [
       if (showTiming) '${formatTimelineMinutes(item.startMinutes)}–${formatTimelineMinutes(item.endMinutes)}.',
-      if (onVisited != null) 'Marking it visited shows for everyone in the trip, and also adds a visit to your own history.',
+      if (onVisited != null) l10n.stopVisitedFooter,
     ];
 
     return PageSection(
-      title: 'Plan',
+      title: l10n.stopPlan,
       scope: SectionScope.trip,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -863,11 +872,13 @@ class _PlanCardState extends State<_PlanCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(dayWithDate(slot.day), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                    Text(dayWithDate(slot.day, context.l10n, context.dateLocale), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                     Text(
                       previous == null
-                          ? 'First stop of the day'
-                          : 'After ${previous.stop.name}${previous.item.transitMinutes > 0 ? ' · ${previous.item.transitMinutes} min on the way' : ''}',
+                          ? l10n.stopFirstOfDay
+                          : previous.item.transitMinutes > 0
+                              ? l10n.stopAfterWithTravel(previous.stop.name, previous.item.transitMinutes)
+                              : l10n.stopAfter(previous.stop.name),
                       style: muted,
                     ),
                   ],
@@ -876,7 +887,7 @@ class _PlanCardState extends State<_PlanCard> {
               FilterChip(
                 selected: item.done,
                 showCheckmark: true,
-                label: Text(item.done ? 'Visited' : 'Mark visited'),
+                label: Text(item.done ? l10n.stopVisited : l10n.stopMarkVisited),
                 onSelected: onVisited,
               ),
             ],
@@ -884,19 +895,19 @@ class _PlanCardState extends State<_PlanCard> {
           if (editing || showTiming) const SizedBox(height: 8),
           if (editing && !showTiming)
             row(
-              'Time',
+              l10n.stopTime,
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
                   onPressed: () => setState(() => _showTiming = true),
                   icon: const Icon(Icons.schedule, size: 18),
-                  label: const Text('Add time (optional)'),
+                  label: Text(l10n.stopAddTime),
                 ),
               ),
             )
           else if (editing && showTiming) ...[
             row(
-              'Starts',
+              l10n.stopStarts,
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -906,25 +917,25 @@ class _PlanCardState extends State<_PlanCard> {
                   OutlinedButton.icon(
                     onPressed: widget.onStartTime,
                     icon: const Icon(Icons.schedule, size: 18),
-                    label: Text(item.fixed ? 'Change time' : 'Set a time'),
+                    label: Text(item.fixed ? l10n.stopChangeTime : l10n.stopSetTime),
                   ),
-                  if (item.fixed) TextButton(onPressed: widget.onClearStart, child: const Text('Clear')),
+                  if (item.fixed) TextButton(onPressed: widget.onClearStart, child: Text(l10n.commonClear)),
                 ],
               ),
             ),
-            row('Stay', stepper(value: item.item.stayMinutes, min: 5, less: '5 minutes shorter', more: '5 minutes longer', onChanged: widget.onStay)),
+            row(l10n.stopStay, stepper(value: item.item.stayMinutes, min: 5, less: l10n.stopShorter, more: l10n.stopLonger, onChanged: widget.onStay)),
             if (!isLast)
-              row('Travel on', stepper(value: transit, min: 0, less: '5 minutes less travel', more: '5 minutes more travel', onChanged: widget.onTransit)),
+              row(l10n.stopTravelOn, stepper(value: transit, min: 0, less: l10n.stopLessTravel, more: l10n.stopMoreTravel, onChanged: widget.onTransit)),
           ] else if (showTiming) ...[
-            row('Starts', start),
-            row('Stay', Text('${item.item.stayMinutes} min', style: theme.textTheme.titleSmall)),
-            if (!isLast && transit > 0) row('Travel on', Text('$transit min', style: theme.textTheme.titleSmall)),
+            row(l10n.stopStarts, start),
+            row(l10n.stopStay, Text(l10n.stopMinutes(item.item.stayMinutes), style: theme.textTheme.titleSmall)),
+            if (!isLast && transit > 0) row(l10n.stopTravelOn, Text(l10n.stopMinutes(transit), style: theme.textTheme.titleSmall)),
           ],
           if (showTiming && item.conflict && followsAt != null)
             Padding(
               padding: const EdgeInsets.only(left: 84, bottom: 4),
               child: Text(
-                'Starts before the stop before it is done (${formatTimelineMinutes(followsAt)}).',
+                l10n.stopConflict(formatTimelineMinutes(followsAt)),
                 style: theme.textTheme.bodySmall?.copyWith(color: p.vermilion),
               ),
             ),
@@ -956,13 +967,12 @@ class _SaveToLibraryCard extends ConsumerWidget {
     final missing = ref.watch(tripLibraryDiffProvider(stop.tripId)).valueOrNull?.missingFromLibrary ?? const <Stop>[];
     final missingPlaces = {for (final s in missing) s.placeKey}.length;
     return PageSection(
-      title: 'Not in your library',
+      title: context.l10n.stopNotInLibrary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Save this spot to your library for a note, visits and photos of your own, in every trip. '
-            'The trip keeps its own copy either way.',
+            context.l10n.stopNotInLibraryBody,
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
@@ -975,13 +985,13 @@ class _SaveToLibraryCard extends ConsumerWidget {
                 TextButton(
                   key: const Key('saveAllToLibrary'),
                   onPressed: busy ? null : onSaveAll,
-                  child: Text('Save all $missingPlaces'),
+                  child: Text(context.l10n.stopSaveAll(missingPlaces)),
                 ),
               FilledButton.tonalIcon(
                 key: const Key('saveToLibrary'),
                 onPressed: busy ? null : onSave,
                 icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                label: const Text('Save to my library'),
+                label: Text(context.l10n.stopSaveToMyLibrary),
               ),
             ],
           ),
@@ -1000,19 +1010,19 @@ class _LibraryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return PageSection(
-      title: 'In your library',
+      title: context.l10n.stopInLibrary,
       child: Row(
         children: [
           Expanded(
             child: Text(
-              'Your note, visits and photos belong to your place, so they follow you to every trip.',
+              context.l10n.stopInLibraryBody,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
           const SizedBox(width: 8),
           OutlinedButton(
             onPressed: () => context.push('/library/places/${Uri.encodeComponent(placeKey)}'),
-            child: const Text('Open my place'),
+            child: Text(context.l10n.stopOpenMyPlace),
           ),
         ],
       ),

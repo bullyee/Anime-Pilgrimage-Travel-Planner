@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../sync/providers/sync_v2_providers.dart';
 import '../../sync/services/sync_engine_service_v2.dart';
 
@@ -47,13 +48,14 @@ class TripSyncIcon extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.outline;
+    final l10n = context.l10n;
     final shown = switch (ref.watch(tripSyncIconStatusProvider(tripId)).valueOrNull) {
-      TripSyncStatus.pending => (Icons.cloud_upload_outlined, muted, 'Not synced yet'),
-      TripSyncStatus.offline => (Icons.cloud_off_outlined, muted, "Offline. Changes sync once you're back online"),
+      TripSyncStatus.pending => (Icons.cloud_upload_outlined, muted, l10n.tripSyncPending),
+      TripSyncStatus.offline => (Icons.cloud_off_outlined, muted, l10n.tripSyncOffline),
       TripSyncStatus.error => (
           Icons.sync_problem,
           theme.colorScheme.error,
-          "Couldn't sync this trip. Your changes are kept on this phone",
+          l10n.tripSyncError,
         ),
       TripSyncStatus.synced || null => null,
     };

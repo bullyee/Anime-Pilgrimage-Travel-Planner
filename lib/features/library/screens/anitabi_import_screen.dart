@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../anime/models/bangumi_subject.dart';
@@ -94,7 +95,7 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
           fit: BoxFit.cover,
           cacheWidth: 192,
           headers: const {'User-Agent': AnitabiApiService.userAgent},
-          semanticLabel: 'Frame of ${spot.name}',
+          semanticLabel: context.l10n.anitabiFrameSemantic(spot.name),
           errorBuilder: (_, error, _) {
             _onImageError(error);
             return placeholder;
@@ -170,15 +171,14 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
       if (!mounted) return;
       setState(() {
         _work = work;
-        if (work == null || work.spots.isEmpty) _problem = 'Anitabi has no spots for this anime yet.';
+        if (work == null || work.spots.isEmpty) _problem = context.l10n.anitabiNoSpots;
         // Everything that can be imported starts ticked.
         _picked.addAll([for (final s in work?.spots ?? const <AnitabiSpot>[]) if (s.hasLocation) s.id]);
       });
     } on AnitabiUnavailableException catch (e) {
       if (!mounted) return;
-      setState(() => _problem = e.blocked
-          ? 'Anitabi is refusing this network for now. That usually clears within a day; trying again right away makes it last longer.'
-          : "Couldn't reach Anitabi. Check the connection and try again.");
+      final l10n = context.l10n;
+      setState(() => _problem = e.blocked ? l10n.anitabiBlocked : l10n.anitabiUnreachable);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -191,36 +191,40 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
     final destination = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.bookmarks_outlined),
-              title: const Text('Save to the library'),
-              subtitle: Text('${spots.length} spots, labelled with the anime'),
-              onTap: () => Navigator.pop(context, 'library'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.playlist_add),
-              title: const Text('Save, and add them to a trip'),
-              subtitle: const Text('They wait in the trip\'s backlog until you plan them'),
-              onTap: () => Navigator.pop(context, 'trip'),
-            ),
-          ],
-        ),
-      ),
+      builder: (context) {
+        final l10n = context.l10n;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.bookmarks_outlined),
+                title: Text(l10n.anitabiSaveToLibrary),
+                subtitle: Text(l10n.anitabiSaveToLibrarySubtitle(spots.length)),
+                onTap: () => Navigator.pop(context, 'library'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.playlist_add),
+                title: Text(l10n.anitabiSaveAndAddToTrip),
+                subtitle: Text(l10n.anitabiSaveAndAddSubtitle),
+                onTap: () => Navigator.pop(context, 'trip'),
+              ),
+            ],
+          ),
+        );
+      },
     );
     if (destination == null || !mounted) return;
+    final l10n = context.l10n;
     TripSummary? trip;
     if (destination == 'trip') {
-      trip = await pickTripToAddTo(context, full: const {}, subtitle: 'Spots already in the trip are skipped.');
+      trip = await pickTripToAddTo(context, full: const {}, subtitle: l10n.anitabiTripPickerSubtitle);
       if (trip == null || !mounted) return;
     }
 
     setState(() {
       _importing = true;
-      _importProgress = trip != null ? 'Saving spots…' : null;
+      _importProgress = trip != null ? l10n.anitabiSavingSpots : null;
     });
     final messenger = ScaffoldMessenger.of(context);
     final placesRepo = ref.read(placeRepositoryProvider);
@@ -235,18 +239,18 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
             ? null
             : (done, total) {
                 if (mounted) {
-                  setState(() => _importProgress = 'Downloading frames ($done/$total)…');
+                  setState(() => _importProgress = l10n.anitabiDownloadingFrames(done, total));
                 }
               },
       );
       var addedToTrip = 0;
       if (trip != null) {
         if (summary.framesPending > 0 && mounted) {
-          setState(() => _importProgress = 'Downloading frames (0/${summary.framesPending})…');
+          setState(() => _importProgress = l10n.anitabiDownloadingFrames(0, summary.framesPending));
         }
         await summary.frames;
         if (mounted) {
-          setState(() => _importProgress = 'Adding to ${trip!.trip.title}…');
+          setState(() => _importProgress = l10n.anitabiAddingToTrip(trip!.trip.title));
         }
         final result = await stopsController.addFromLibrary(
               tripId: trip.trip.id,
@@ -257,11 +261,10 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
       if (messenger.mounted) {
         messenger.showSnackBar(SnackBar(
           content: Text([
-            'Imported ${summary.added} new ${summary.added == 1 ? 'spot' : 'spots'}.',
-            if (summary.alreadySaved > 0) '${summary.alreadySaved} were already in your library.',
-            if (trip != null) 'Added $addedToTrip to ${trip.trip.title}.',
-            if (trip == null && summary.framesPending > 0)
-              '${summary.framesPending} anime ${summary.framesPending == 1 ? 'frame is' : 'frames are'} downloading.',
+            l10n.anitabiImportedNew(summary.added),
+            if (summary.alreadySaved > 0) l10n.anitabiAlreadyInLibrary(summary.alreadySaved),
+            if (trip != null) l10n.anitabiAddedToTripSummary(addedToTrip, trip.trip.title),
+            if (trip == null && summary.framesPending > 0) l10n.anitabiFramesDownloading(summary.framesPending),
           ].join(' ')),
           duration: const Duration(seconds: 6),
         ));
@@ -273,7 +276,7 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
         context.go('/library');
       }
     } catch (e) {
-      if (messenger.mounted) messenger.showSnackBar(SnackBar(content: Text("Couldn't import the spots: $e")));
+      if (messenger.mounted) messenger.showSnackBar(SnackBar(content: Text(l10n.anitabiImportFailed(e.toString()))));
     } finally {
       if (mounted) {
         setState(() {
@@ -298,9 +301,10 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
 
   Widget _searchView(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final results = _results;
     return Scaffold(
-      appBar: AppBar(title: const Text('Import from Anitabi')),
+      appBar: AppBar(title: Text(l10n.libraryImportAnitabi)),
       body: Column(
         children: [
           Padding(
@@ -312,7 +316,7 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
               textInputAction: TextInputAction.search,
               onSubmitted: _search,
               decoration: InputDecoration(
-                hintText: 'Anime title, e.g. 響け！ユーフォニアム',
+                hintText: l10n.anitabiSearchHint,
                 prefixIcon: _searching
                     ? const Padding(padding: EdgeInsets.all(14), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
                     : const Icon(Icons.search),
@@ -324,14 +328,13 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
                 ? Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'Find the anime, then pick which of its pilgrimage spots to save. '
-                      'Spots and frames come from Anitabi (anitabi.cn) under CC BY-NC-SA 4.0.',
+                      l10n.anitabiSearchIntro,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   )
                 : results.isEmpty
-                    ? const Center(child: Text('No anime found. Try the Japanese title.'))
+                    ? Center(child: Text(l10n.anitabiNoAnimeFound))
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
                         children: [
@@ -350,6 +353,7 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
     // Anitabi's title is the Japanese one; Bangumi's original name otherwise.
     final title = _work?.title ?? subject.name;
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final work = _work;
     final saved = {for (final p in ref.watch(placesListProvider(null)).valueOrNull ?? const <Place>[]) p.placeKey};
     final spots = work?.spots ?? const <AnitabiSpot>[];
@@ -365,10 +369,10 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: _loading
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [CircularProgressIndicator(), SizedBox(height: 12), Text('Loading the spots from Anitabi…')],
+                children: [const CircularProgressIndicator(), const SizedBox(height: 12), Text(l10n.anitabiLoadingSpots)],
               ),
             )
           : _problem != null
@@ -382,8 +386,9 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
                         children: [
                           Text(
                             [
-                              '${importable.length} spots',
-                              if (spots.length > importable.length) '${spots.length - importable.length} without a location',
+                              l10n.anitabiSpotCount(importable.length),
+                              if (spots.length > importable.length)
+                                l10n.anitabiWithoutLocation(spots.length - importable.length),
                             ].join(' · '),
                             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                           ),
@@ -394,17 +399,17 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
                             children: [
                               ActionChip(
                                 avatar: const Icon(Icons.done_all, size: 18),
-                                label: Text('All ${importable.length}'),
+                                label: Text(l10n.anitabiChipAll(importable.length)),
                                 onPressed: () => pickOnly(importable),
                               ),
                               ActionChip(
                                 avatar: const Icon(Icons.image_outlined, size: 18),
-                                label: Text('With frames ${withFrames.length}'),
+                                label: Text(l10n.anitabiChipWithFrames(withFrames.length)),
                                 onPressed: () => pickOnly(withFrames),
                               ),
                               ActionChip(
                                 avatar: const Icon(Icons.remove_done, size: 18),
-                                label: const Text('None'),
+                                label: Text(l10n.libraryNone),
                                 onPressed: () => pickOnly(const []),
                               ),
                             ],
@@ -429,8 +434,8 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
                             subtitle: Text(
                               [
                                 ?s.scene,
-                                if (inLibrary) 'in your library',
-                                if (!s.hasLocation) 'no location on Anitabi',
+                                if (inLibrary) l10n.anitabiInYourLibrary,
+                                if (!s.hasLocation) l10n.anitabiNoLocationLabel,
                               ].join(' · '),
                               style: inLibrary ? TextStyle(color: theme.trip.tea) : null,
                             ),
@@ -448,7 +453,9 @@ class _AnitabiImportScreenState extends ConsumerState<AnitabiImportScreen> {
                 child: FilledButton(
                   key: const Key('anitabiImportButton'),
                   onPressed: _picked.isEmpty || _importing ? null : _import,
-                  child: Text(_importing ? (_importProgress ?? 'Importing…') : 'Import ${_picked.length} ${_picked.length == 1 ? 'spot' : 'spots'}'),
+                  child: Text(
+                    _importing ? (_importProgress ?? l10n.anitabiImporting) : l10n.anitabiImportButton(_picked.length),
+                  ),
                 ),
               ),
             ),

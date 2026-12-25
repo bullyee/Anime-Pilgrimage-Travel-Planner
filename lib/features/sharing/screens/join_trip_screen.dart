@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/schedule_logic.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -16,6 +16,7 @@ import '../invite_links.dart';
 import '../models/trip_invite.dart';
 import '../models/trip_member.dart';
 import '../providers/group_sharing_providers.dart';
+import '../sharing_text.dart';
 import '../web_join_help.dart';
 import '../widgets/web_join_help.dart';
 import '../widgets/member_avatar.dart';
@@ -119,8 +120,9 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
 
     final entering = !_fromLink && _joinedTripId == null && !state.isJoining && invite == null &&
         state.problem != JoinTripProblem.offline;
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(entering ? 'Join a trip' : 'Invite')),
+      appBar: AppBar(title: Text(entering ? l10n.joinTripTitle : l10n.joinTripInviteTitle)),
       body: entering
           ? _entry(context, state)
           : _invite(
@@ -144,53 +146,54 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
   }) {
     final invite = state.invite;
     final p = Theme.of(context).trip;
-    final title = invite?.tripTitle ?? 'the trip';
-    final inviter = invite?.inviterName ?? 'the person who invited you';
-    final another = TextButton(onPressed: _another, child: const Text('Enter another code'));
+    final l10n = context.l10n;
+    final title = invite?.tripTitle ?? l10n.joinTripFallbackTrip;
+    final inviter = invite?.inviterName ?? l10n.joinTripFallbackInviter;
+    final another = TextButton(onPressed: _another, child: Text(l10n.joinTripEnterAnotherCode));
 
     if (_joinedTripId != null) {
       if (!_slow) {
-        return _StateView.busy(title: 'Joining $title', text: 'Getting its days and stops…');
+        return _StateView.busy(title: l10n.joinTripJoiningTitle(title), text: l10n.joinTripJoiningSubtitle);
       }
       return _StateView(
         icon: Icons.check_circle_outline,
         color: p.tea,
         background: p.teaSoft,
-        title: "You're in $title",
-        text: 'Its days and stops show up in My Trips once they have downloaded.',
-        action: FilledButton(onPressed: () => context.go('/trips'), child: const Text('Go to My Trips')),
+        title: l10n.joinTripJoinedTitle(title),
+        text: l10n.joinTripJoinedSlowSubtitle,
+        action: FilledButton(onPressed: () => context.go('/trips'), child: Text(l10n.joinTripGoToMyTrips)),
       );
     }
     if (state.isJoining) {
-      return _StateView.busy(title: 'Joining $title', text: 'Getting its days and stops…');
+      return _StateView.busy(title: l10n.joinTripJoiningTitle(title), text: l10n.joinTripJoiningSubtitle);
     }
     if (state.isLoading || state.code.isEmpty) {
-      return const _StateView.busy(title: 'Finding the trip…', text: '');
+      return _StateView.busy(title: l10n.joinTripFinding, text: '');
     }
     if (state.problem == JoinTripProblem.offline) {
       return _StateView(
         icon: Icons.cloud_off_outlined,
         color: p.wisteria,
         background: p.wisteriaSoft,
-        title: "You're offline",
-        text: 'Finding and joining a trip needs a connection. Once you’ve joined, it works offline too.',
+        title: l10n.joinTripOfflineTitle,
+        text: l10n.joinTripOfflineBody,
         action: FilledButton(
           onPressed: invite != null && invite.isValid ? _join : () => _controller.fetchPreview(),
-          child: const Text('Try again'),
+          child: Text(l10n.sharingTryAgain),
         ),
       );
     }
     if (invite != null && checkingMembership) {
-      return const _StateView.busy(title: 'Checking membership…', text: '');
+      return _StateView.busy(title: l10n.joinTripCheckingMembership, text: '');
     }
     if (invite != null && tripHere) {
       return _StateView(
         icon: Icons.check_circle_outline,
         color: p.tea,
         background: p.teaSoft,
-        title: "You're already in this trip",
-        text: '$title is in your trips.',
-        action: FilledButton(onPressed: () => _openTrip(invite.tripId), child: const Text('Open trip')),
+        title: l10n.joinTripAlreadyInTitle,
+        text: l10n.joinTripAlreadyInBody(title),
+        action: FilledButton(onPressed: () => _openTrip(invite.tripId), child: Text(l10n.joinTripOpenTrip)),
       );
     }
     switch (state.problem) {
@@ -199,8 +202,8 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
           icon: Icons.timer_off_outlined,
           color: p.vermilion,
           background: p.vermilionSoft,
-          title: 'This invite has expired',
-          text: 'Invites work for 7 days. Ask $inviter for a new one.',
+          title: l10n.joinTripExpiredTitle,
+          text: l10n.joinTripExpiredBody(inviter),
           action: another,
         );
       case JoinTripProblem.stopped:
@@ -208,8 +211,8 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
           icon: Icons.link_off,
           color: p.vermilion,
           background: p.vermilionSoft,
-          title: 'This invite was stopped',
-          text: 'Someone in the trip stopped it. Ask $inviter for a new one if you still want to join.',
+          title: l10n.joinTripStoppedTitle,
+          text: l10n.joinTripStoppedBody(inviter),
           action: another,
         );
       case JoinTripProblem.notFound:
@@ -217,27 +220,30 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
           icon: Icons.search_off,
           color: p.vermilion,
           background: p.vermilionSoft,
-          title: "Couldn't find this invite",
-          text: 'The link may be cut short. Ask for a new one, or enter its code.',
-          action: TextButton(onPressed: _another, child: const Text('Enter a code')),
+          title: l10n.joinTripNotFoundTitle,
+          text: l10n.joinTripNotFoundBody,
+          action: TextButton(onPressed: _another, child: Text(l10n.joinTripEnterCode)),
         );
       case JoinTripProblem.failed:
+        final errorDetail = state.errorMessage;
         return _StateView(
           icon: Icons.error_outline,
           color: p.vermilion,
           background: p.vermilionSoft,
-          title: invite == null ? "Couldn't load this invite" : "Couldn't join the trip",
-          text: 'Something went wrong on the way. Try again in a moment.\n\n${state.errorMessage ?? ''}'.trim(),
+          title: invite == null ? l10n.joinTripLoadFailedTitle : l10n.joinTripJoinFailedTitle,
+          text: errorDetail != null && errorDetail.isNotEmpty
+              ? '${l10n.joinTripLoadErrorBody}\n\n$errorDetail'
+              : l10n.joinTripLoadErrorBody,
           action: FilledButton(
             onPressed: invite != null && invite.isValid ? _join : () => _controller.fetchPreview(),
-            child: const Text('Try again'),
+            child: Text(l10n.sharingTryAgain),
           ),
         );
       case JoinTripProblem.offline:
       case null:
         break;
     }
-    if (invite == null) return const _StateView.busy(title: 'Finding the trip…', text: '');
+    if (invite == null) return _StateView.busy(title: l10n.joinTripFinding, text: '');
     final browser = ref.watch(webJoinBrowserProvider);
     final help = browser != null && WebJoinHelp.shows(browser, signedIn: signedIn)
         ? WebJoinHelp(browser: browser, token: invite.token, signedIn: signedIn)
@@ -248,15 +254,14 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
         icon: Icons.account_circle_outlined,
         color: p.wisteria,
         background: p.wisteriaSoft,
-        title: 'Sign in to join $title',
-        text: 'A shared trip belongs to your Google account, so the others can see who joined. '
-            'Then you come back to this invite.',
+        title: l10n.joinTripSignInTitle(title),
+        text: l10n.joinTripSignInBody,
         action: FilledButton.icon(
           onPressed: _signingIn ? null : _signIn,
           icon: _signingIn
               ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.login),
-          label: Text(_signingIn ? 'Signing in…' : 'Sign in with Google'),
+          label: Text(_signingIn ? l10n.joinTripSigningIn : l10n.authSignInWithGoogle),
         ),
       );
     }
@@ -265,10 +270,11 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
 
   Widget _entry(BuildContext context, JoinTripState state) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final muted = theme.colorScheme.onSurfaceVariant;
     final error = switch (state.problem) {
-      JoinTripProblem.notFound => 'No invite matches this code or link. Check it and try again.',
-      JoinTripProblem.failed => "Couldn't look it up. Try again in a moment.",
+      JoinTripProblem.notFound => l10n.joinTripCodeNotFoundError,
+      JoinTripProblem.failed => l10n.joinTripLookupFailedError,
       _ => null,
     };
     return Align(
@@ -280,7 +286,7 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
           children: [
             if (state.isLoading) const LinearProgressIndicator() else const SizedBox(height: 4),
             const SizedBox(height: 12),
-            Text('Enter the code from your invite.', style: theme.textTheme.bodyLarge),
+            Text(l10n.joinTripEnterCodePrompt, style: theme.textTheme.bodyLarge),
             const SizedBox(height: 20),
             TextField(
               controller: _code,
@@ -295,8 +301,8 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
               ],
               style: theme.textTheme.headlineSmall?.copyWith(letterSpacing: 6, fontWeight: FontWeight.w700),
               decoration: InputDecoration(
-                labelText: 'Invite code',
-                helperText: "6 letters and numbers. Codes leave out 0, O, 1 and I, so they can't be mixed up.",
+                labelText: l10n.joinTripCodeLabel,
+                helperText: l10n.joinTripCodeHelper,
                 helperMaxLines: 3,
                 errorText: error,
                 errorMaxLines: 3,
@@ -309,7 +315,7 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: isShortCode(state.code) && !state.isLoading ? _find : null,
-              child: const Text('Find the trip'),
+              child: Text(l10n.joinTripFindButton),
             ),
             const SizedBox(height: 20),
             Row(
@@ -317,7 +323,7 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
                 const Expanded(child: Divider()),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('or', style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+                  child: Text(l10n.joinTripOrDivider, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
                 ),
                 const Expanded(child: Divider()),
               ],
@@ -326,7 +332,7 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
             OutlinedButton.icon(
               onPressed: state.isLoading ? null : _paste,
               icon: const Icon(Icons.content_paste),
-              label: const Text('Paste an invite link'),
+              label: Text(l10n.joinTripPasteLink),
             ),
             const SizedBox(height: 28),
             Row(
@@ -336,7 +342,7 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    "Got a QR code? Scan it with your phone's camera, and the invite opens here.",
+                    l10n.joinTripQrHint,
                     style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                   ),
                 ),
@@ -350,11 +356,14 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
 
   Widget _preview(BuildContext context, TripInvite invite, {Widget? help}) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final muted = theme.colorScheme.onSurfaceVariant;
     final editing = invite.role != TripMemberRole.viewer;
     final start = invite.tripDates == null ? null : DateTime.tryParse(invite.tripDates!);
-    final dates = start == null ? 'No dates yet' : 'From ${tripDateLine(firstDate: start, lastDate: start)}';
-    final stops = switch (invite.stopCount) { 0 => 'no stops yet', 1 => '1 stop', final n => '$n stops' };
+    final dates = start == null
+        ? l10n.sharingNoDatesYet
+        : l10n.sharingFromDate(tripDateLine(firstDate: start, lastDate: start, l10n: l10n, locale: context.dateLocale));
+    final stops = l10n.sharingStopCount(invite.stopCount);
     final isJoining = ref.watch(joinTripControllerProvider.select((s) => s.isJoining));
     return Align(
       alignment: Alignment.topCenter,
@@ -373,12 +382,14 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${invite.inviterName} invited you to ${editing ? 'edit' : 'view'}',
+                        editing
+                            ? l10n.joinTripInvitedToEdit(invite.inviterName)
+                            : l10n.joinTripInvitedToView(invite.inviterName),
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'The invite works until ${DateFormat.MMMd().format(invite.expiresAt)}',
+                        l10n.joinTripWorksUntil(formatSharingMonthDay(invite.expiresAt, l10n)),
                         style: theme.textTheme.bodySmall?.copyWith(color: muted),
                       ),
                     ],
@@ -412,19 +423,17 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
             const SizedBox(height: 20),
             _Point(
               icon: editing ? Icons.edit_outlined : Icons.visibility_outlined,
-              text: editing
-                  ? 'You can add, move and remove stops, and change times and trip notes.'
-                  : 'You can see the plan as it changes, but not edit it.',
+              text: editing ? l10n.joinTripPermEdit : l10n.joinTripPermView,
             ),
-            const _Point(icon: Icons.sync, text: 'Changes reach everyone in the trip as they happen.'),
-            const _Point(icon: Icons.lock_outline, text: 'Your library, notes and photos stay private.'),
+            _Point(icon: Icons.sync, text: l10n.joinTripPermSync),
+            _Point(icon: Icons.lock_outline, text: l10n.joinTripPermPrivate),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: isJoining ? null : _join,
-              child: const Text('Join trip'),
+              child: Text(l10n.joinTripJoinButton),
             ),
             const SizedBox(height: 4),
-            TextButton(onPressed: _leave, child: const Text('Not now')),
+            TextButton(onPressed: _leave, child: Text(l10n.joinTripNotNow)),
           ],
         ),
       ),
@@ -442,7 +451,7 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
     if (!mounted) return;
     if (found == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("There's no invite link or code on the clipboard.")),
+        SnackBar(content: Text(context.l10n.joinTripClipboardEmpty)),
       );
       return;
     }
@@ -474,7 +483,9 @@ class _JoinTripScreenState extends ConsumerState<JoinTripScreen> {
       await ref.read(authControllerProvider.notifier).signInWithGoogle();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Couldn't sign in: $e")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.settingsSignInFailed(e.toString()))),
+      );
     } finally {
       if (mounted) setState(() => _signingIn = false);
     }
