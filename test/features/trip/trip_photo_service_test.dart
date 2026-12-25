@@ -972,6 +972,88 @@ void main() {
       expect(row.remoteUrl, isNull);
       expect(row.localPath, '/photos/shot_1.jpg');
     });
+
+    test('removeSharedPhoto defers Drive cleanup via journal on Firestore timeout and clears local isShared', () async {
+      final (trip, stop, _) = await seedSharedTrip();
+      final local = await insertLocalPhoto('ph_hang');
+      final shared = await service.shareLocalPhoto(
+        tripId: trip.id,
+        localPhotoId: local.id,
+        uploadedBy: 'alice',
+        stopId: stop.id,
+      );
+
+      cloud.deletePhotoCompleter = Completer<void>();
+      final boundedDriveService = GoogleDriveFrameService(
+        client: driveBackend.client,
+        getToken: ({bool interactive = true}) async => 'fake_token',
+        retryDelays: const [],
+        journal: journal,
+      );
+      final boundedService = TripPhotoService(
+        db: db,
+        firestoreSync: cloud,
+        driveService: boundedDriveService,
+        cleanupJournal: journal,
+        readFile: (path) async => fakeFiles[path],
+        cloudDeleteTimeout: const Duration(milliseconds: 50),
+      );
+
+      final result = await boundedService.removeSharedPhoto(photo: shared, currentUserId: 'alice');
+
+      expect(result.driveFileDeleted, isFalse);
+      expect(result.driveCleanupDeferred, isTrue);
+      expect(driveBackend.deletedIds, isEmpty);
+      expect((await journal.read()).files[shared.driveFileId], trip.id);
+      final row = await (db.select(db.photos)..where((p) => p.id.equals(local.id))).getSingle();
+      expect(row.isShared, isFalse);
+      expect(row.remoteUrl, isNull);
+    });
+
+    test('removeSharedPhoto by owner of another member photo clears local state on timeout without journaling Drive file', () async {
+      final (trip, _, _) = await seedSharedTrip();
+      final bobLocal = await insertLocalPhoto(
+        'ph_bob_hang',
+        tripId: trip.id,
+        isShared: true,
+        remoteUrl: TripPhoto.downloadUrlForFileId('bob_drive_file'),
+      );
+      final bobShared = TripPhoto(
+        id: bobLocal.id,
+        tripId: trip.id,
+        driveFileId: 'bob_drive_file',
+        url: TripPhoto.downloadUrlForFileId('bob_drive_file'),
+        uploadedBy: 'bob',
+        uploadedByName: 'Bob',
+        takenAt: DateTime.utc(2026, 11, 1),
+        createdAt: DateTime.utc(2026, 11, 1),
+        updatedAt: DateTime.utc(2026, 11, 1),
+      );
+      cloud.deletePhotoCompleter = Completer<void>();
+      final boundedDriveService = GoogleDriveFrameService(
+        client: driveBackend.client,
+        getToken: ({bool interactive = true}) async => 'fake_token',
+        retryDelays: const [],
+        journal: journal,
+      );
+      final boundedService = TripPhotoService(
+        db: db,
+        firestoreSync: cloud,
+        driveService: boundedDriveService,
+        cleanupJournal: journal,
+        readFile: (path) async => fakeFiles[path],
+        cloudDeleteTimeout: const Duration(milliseconds: 50),
+      );
+
+      final result = await boundedService.removeSharedPhoto(photo: bobShared, currentUserId: 'alice');
+
+      expect(result.driveFileDeleted, isFalse);
+      expect(result.driveCleanupDeferred, isFalse);
+      expect((await journal.read()).files.containsKey('bob_drive_file'), isFalse);
+      final row = await (db.select(db.photos)..where((p) => p.id.equals(bobLocal.id))).getSingle();
+      expect(row.isShared, isFalse);
+      expect(row.remoteUrl, isNull);
+    });
   });
 
   group('Trip photo Riverpod providers', () {

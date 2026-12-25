@@ -105,6 +105,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsFrameUploadQualityTitle => '比較画像のアップロード画質';
 
   @override
+  String get settingsTripPhotoUploadQualityTitle => '共有写真のアップロード画質';
+
+  @override
+  String get settingsTripPhotoUploadQualityDialogBody =>
+      'Google ドライブ経由で旅行に共有する写真に適用されます。位置情報とカメラのメタデータは常に削除されます。';
+
+  @override
+  String get settingsTripPhotoUploadQualityOriginalLabel => 'オリジナル';
+
+  @override
+  String get settingsTripPhotoUploadQualityOriginalDetail =>
+      '元の解像度のまま再圧縮せずにアップロード（EXIF・位置情報は削除）。';
+
+  @override
+  String get settingsTripPhotoUploadQualityDownscaledLabel => 'サイズ縮小（2048 px）';
+
+  @override
+  String get settingsTripPhotoUploadQualityDownscaledDetail =>
+      '長辺を 2048 px に縮小し JPEG 品質 85 で保存して容量を抑えます。';
+
+  @override
   String get settingsDriveRemoveTitle => 'Google ドライブから共有比較画像を削除';
 
   @override
