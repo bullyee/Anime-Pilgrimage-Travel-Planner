@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_planner/core/analytics/analytics_consent_store.dart';
@@ -165,10 +166,30 @@ void main() {
       expect(html, contains('data-lang="ja"'));
       expect(html, contains('drive.file'));
       expect(html, contains('AD_ID'));
+      expect(html, contains('ACCESS_ADSERVICES_AD_ID'));
       expect(html, contains('Google Analytics for Firebase'));
+      expect(html, contains('app-instance ID'));
+      expect(html, contains('app_open'));
+      expect(html, contains('first_open'));
+      expect(html, contains('session_start'));
       expect(html, contains('trip.planner.app.tw@gmail.com'));
       expect(html, isNot(contains('Cloud Storage for Firebase')));
       expect(html, isNot(contains('Personal Cloud Backup')));
+      expect(html, isNot(contains('feature usage counts')));
+      expect(html, isNot(contains('功能使用次數與畫面檢視統計')));
+    });
+  });
+
+  group('FirebaseAnalyticsBackend.isPlatformConfigured', () {
+    test('requires non-empty measurementId on Web and supports Android/iOS/macOS only', () {
+      expect(FirebaseAnalyticsBackend.isPlatformConfigured(isWeb: true, webMeasurementId: null), isFalse);
+      expect(FirebaseAnalyticsBackend.isPlatformConfigured(isWeb: true, webMeasurementId: '   '), isFalse);
+      expect(FirebaseAnalyticsBackend.isPlatformConfigured(isWeb: true, webMeasurementId: 'G-TEST12345'), isTrue);
+      expect(FirebaseAnalyticsBackend.isPlatformConfigured(isWeb: false, platform: TargetPlatform.android), isTrue);
+      expect(FirebaseAnalyticsBackend.isPlatformConfigured(isWeb: false, platform: TargetPlatform.iOS), isTrue);
+      expect(FirebaseAnalyticsBackend.isPlatformConfigured(isWeb: false, platform: TargetPlatform.macOS), isTrue);
+      expect(FirebaseAnalyticsBackend.isPlatformConfigured(isWeb: false, platform: TargetPlatform.windows), isFalse);
+      expect(FirebaseAnalyticsBackend.isPlatformConfigured(isWeb: false, platform: TargetPlatform.linux), isFalse);
     });
   });
 }

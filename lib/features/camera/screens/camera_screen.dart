@@ -11,6 +11,7 @@ import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/database/database.dart' show NewReferenceImage;
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/platform_media.dart';
 import '../../library/providers/place_providers.dart' show placeRepositoryProvider;
 import '../../library/widgets/place_page_parts.dart' show framePath, framePathOnDevice;
@@ -276,7 +277,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       if (!kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
         if (mounted) {
           ref.read(cameraProvider.notifier).setCameraError(
-                'Anime Camera is only supported on mobile and Web browsers.',
+                context.l10n.cameraDesktopUnsupported,
               );
         }
         return;
@@ -285,7 +286,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       if (!mounted || seq != _cameraInitSeq) return;
 
       if (cameras.isEmpty) {
-        ref.read(cameraProvider.notifier).setCameraError('No camera found.');
+        ref.read(cameraProvider.notifier).setCameraError(context.l10n.cameraNotFound);
         return;
       }
 
@@ -300,10 +301,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       if (!mounted || seq != _cameraInitSeq) return;
       ref
           .read(cameraProvider.notifier)
-          .setCameraError('Camera unavailable: ${e.description ?? e.code}');
+          .setCameraError(context.l10n.cameraUnavailable(e.description ?? e.code));
     } catch (e) {
       if (!mounted || seq != _cameraInitSeq) return;
-      ref.read(cameraProvider.notifier).setCameraError('Camera error: $e');
+      ref.read(cameraProvider.notifier).setCameraError(context.l10n.cameraError(e.toString()));
     }
   }
 
@@ -368,11 +369,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       if (!mounted || seq != _cameraInitSeq) return;
       ref
           .read(cameraProvider.notifier)
-          .setCameraError('Camera unavailable: ${e.description ?? e.code}');
+          .setCameraError(context.l10n.cameraUnavailable(e.description ?? e.code));
     } catch (e) {
       unawaited(_disposeControllerSerialized(controller));
       if (!mounted || seq != _cameraInitSeq) return;
-      ref.read(cameraProvider.notifier).setCameraError('Camera error: $e');
+      ref.read(cameraProvider.notifier).setCameraError(context.l10n.cameraError(e.toString()));
     }
   }
 
@@ -422,7 +423,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     } on CameraException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Capture failed: ${e.description ?? e.code}')),
+        SnackBar(content: Text(context.l10n.cameraCaptureFailed(e.description ?? e.code))),
       );
     } finally {
       if (mounted) setState(() => _isTakingPicture = false);
@@ -461,7 +462,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Screen crop failed, using original: $e')),
+          SnackBar(content: Text(context.l10n.cameraScreenCropFailed(e.toString()))),
         );
       }
       return photoFile.path;
@@ -491,7 +492,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Flash unavailable: ${e.description ?? e.code}'),
+          content: Text(context.l10n.cameraFlashUnavailable(e.description ?? e.code)),
         ),
       );
     }
@@ -510,7 +511,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     } on CameraException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Zoom unavailable: ${e.description ?? e.code}')),
+        SnackBar(content: Text(context.l10n.cameraZoomUnavailable(e.description ?? e.code))),
       );
     }
   }
@@ -520,6 +521,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     final camState = ref.watch(cameraProvider);
 
     if (camState.error != null) {
+      final l10n = context.l10n;
       return Scaffold(
         backgroundColor: Colors.black,
         body: Center(
@@ -538,15 +540,15 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                   FilledButton.icon(
                     onPressed: _captureViaSystemPicker,
                     icon: const Icon(Icons.photo_camera_outlined),
-                    label: const Text('Use browser camera / photo picker'),
+                    label: Text(l10n.cameraUseBrowserPicker),
                   ),
                   const SizedBox(height: 8),
                 ],
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text(
-                    'Go Back',
-                    style: TextStyle(color: Colors.white),
+                  child: Text(
+                    l10n.cameraGoBack,
+                    style: const TextStyle(color: Colors.white),
                   ),
                 ),
               ],
@@ -575,7 +577,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     } on PlatformException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not open picker: ${e.message ?? e.code}')),
+        SnackBar(content: Text(context.l10n.cameraPickerFailed(e.message ?? e.code))),
       );
     }
   }
@@ -685,17 +687,17 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                     camState.effectiveReferencePath!,
                     fit: BoxFit.contain,
                     cacheWidth: 1080,
-                    errorBuilder: (_, _, _) => Container(
+                    errorBuilder: (ctx, _, _) => Container(
                       padding: const EdgeInsets.all(16),
                       color: Colors.black87,
-                      child: const Column(
+                      child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.broken_image_outlined, color: Colors.white70, size: 32),
-                          SizedBox(height: 8),
+                          const Icon(Icons.broken_image_outlined, color: Colors.white70, size: 32),
+                          const SizedBox(height: 8),
                           Text(
-                            "Couldn't load reference frame",
-                            style: TextStyle(color: Colors.white70, fontSize: 12),
+                            ctx.l10n.cameraRefLoadFailed,
+                            style: const TextStyle(color: Colors.white70, fontSize: 12),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -980,12 +982,12 @@ class _FrameModeToggle extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _FrameModeButton(
-            label: 'Native',
+            label: context.l10n.cameraFrameModeNative,
             selected: mode == _CameraFrameMode.native,
             onTap: () => onChanged(_CameraFrameMode.native),
           ),
           _FrameModeButton(
-            label: 'Fill',
+            label: context.l10n.cameraFrameModeFill,
             selected: mode == _CameraFrameMode.screenFill,
             onTap: () => onChanged(_CameraFrameMode.screenFill),
           ),

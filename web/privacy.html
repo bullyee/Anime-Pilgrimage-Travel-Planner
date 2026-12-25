@@ -141,7 +141,7 @@
         <li><strong>行程與景點資料</strong>：您建立或規劃的聖地巡禮景點、每日時程、個人標籤、備註及拍照編輯紀錄。</li>
         <li><strong>相機與檔案權限</strong>：相機疊圖與照片編輯功能僅於本機端執行；除非您主動將單張照片分享至共用行程，否則個人照片絕不會自動上傳至雲端。</li>
         <li><strong>位置權限（僅於使用應用程式期間）</strong>：用於「附近景點」、「就地開拍」及每日地圖顯示您的相對位置；本應用程式絕不會在背景存取位置。</li>
-        <li><strong>匿名使用統計（選用，預設關閉）</strong>：我們使用 Google Analytics for Firebase 協助了解功能使用情形，但<strong>預設為完全關閉</strong>，僅在您於「設定」中主動開啟「分享匿名使用統計」後才會啟用。系統僅傳送匿名的功能使用次數與畫面檢視統計，<strong>絕不包含景點名稱、GPS 座標、行程標題、私人筆記、電子郵件、網址或相片路徑</strong>。我們已停用廣告識別碼（<code>AD_ID</code>）與廣告個人化訊號，絕不會將統計資料用於廣告投放。</li>
+        <li><strong>匿名使用統計（選用，預設關閉）</strong>：我們整合 Google Analytics for Firebase，但<strong>預設為完全關閉</strong>，僅在您於「設定」中主動開啟「分享匿名使用統計」後才會啟用。開啟後會傳送應用程式啟動與工作階段事件（<code>app_open</code>、<code>first_open</code>、<code>session_start</code>）；Firebase 會自動收集每個安裝的<strong>應用程式執行個體 ID（app-instance ID）</strong>以及由遮罩 IP 位址推導之<strong>粗略地區資訊</strong>。我們已透過參數過濾機制確保自訂事件<strong>絕不包含景點名稱、GPS 座標、行程標題、私人筆記、電子郵件、網址或相片路徑</strong>，並停用廣告識別碼（<code>AD_ID</code>／<code>ACCESS_ADSERVICES_AD_ID</code>）與廣告個人化訊號，絕不用於廣告投放。</li>
       </ul>
 
       <h2>二、資訊之儲存與使用方式</h2>
@@ -182,7 +182,7 @@
         <li><strong>Trips and Library Data</strong>: The pilgrimage spots, daily schedules, labels, notes, visits, and photos you create or edit.</li>
         <li><strong>Camera and Files</strong>: Reference overlay shooting and photo editing happen locally on your device. Personal photos are never uploaded automatically unless you explicitly choose to share an individual photo to a shared trip.</li>
         <li><strong>Location (while using the app only)</strong>: Used only on demand for Near You, Shoot Here, and showing your position on the day map. We never collect background location.</li>
-        <li><strong>Anonymous Usage Statistics (opt-in, OFF by default)</strong>: We include Google Analytics for Firebase strictly for anonymous, aggregated feature usage counts. It is <strong>disabled by default</strong> and only turns on if you manually enable "Share anonymous usage stats" in Settings. Events are filtered to <strong>never include place names, GPS coordinates, trip titles, notes, email addresses, URLs, or photo file paths</strong>. Advertising ID (<code>AD_ID</code>) collection and ad personalization signals are permanently disabled.</li>
+        <li><strong>Anonymous Usage Statistics (opt-in, OFF by default)</strong>: We include Google Analytics for Firebase, <strong>disabled by default</strong>, and only enabled if you manually turn on "Share anonymous usage stats" in Settings. When enabled, it sends app launch and session events (<code>app_open</code>, <code>first_open</code>, <code>session_start</code>); Firebase automatically collects a per-install <strong>app-instance ID</strong> and <strong>coarse location derived from a masked IP address</strong>. Custom event parameters are filtered to <strong>never include place names, GPS coordinates, trip titles, notes, email addresses, URLs, or photo file paths</strong>. Advertising ID (<code>AD_ID</code> / <code>ACCESS_ADSERVICES_AD_ID</code>) collection and ad personalization signals are permanently disabled.</li>
       </ul>
 
       <h2>2. How Information Is Stored and Used</h2>
@@ -223,7 +223,7 @@
         <li><strong>旅行・スポットデータ</strong>：登録した聖地スポット、日程、ラベル、メモ、訪問記録、写真編集データ。</li>
         <li><strong>カメラとファイル</strong>：比較撮影や写真編集は端末内で完結します。共有旅行へ手動で写真を共有しない限り、個人の写真が自動でアップロードされることはありません。</li>
         <li><strong>位置情報（アプリ使用中のみ）</strong>：「近くのスポット」「ここで撮影」、日程マップでの現在地表示にのみ使用し、バックグラウンドでの位置取得は行いません。</li>
-        <li><strong>匿名の利用統計（オプトイン・初期設定オフ）</strong>：機能改善のため Google Analytics for Firebase を組み込んでいますが、<strong>初期状態では完全に無効</strong>です。「設定」から「匿名の利用統計を共有」を有効にした場合のみ、匿名の利用回数や画面閲覧数を送信します。<strong>スポット名・座標・旅行タイトル・メモ・メールアドレス・URL・ファイルパスは一切含みません。</strong>広告 ID（<code>AD_ID</code>）および広告のパーソナライズ信号は無効化されています。</li>
+        <li><strong>匿名の利用統計（オプトイン・初期設定オフ）</strong>：Google Analytics for Firebase を組み込んでいますが、<strong>初期状態では完全に無効</strong>です。「設定」から「匿名の利用統計を共有」を有効にした場合のみ、起動・セッションイベント（<code>app_open</code>、<code>first_open</code>、<code>session_start</code>）を送信します。Firebase はインストールごとの<strong>アプリインスタンス ID（app-instance ID）</strong>とマスク済み IP アドレスから推定される<strong>大まかな地域</strong>を自動収集します。カスタムパラメータはフィルタリングされ、<strong>スポット名・座標・旅行タイトル・メモ・メールアドレス・URL・ファイルパスは一切含みません。</strong>広告 ID（<code>AD_ID</code> / <code>ACCESS_ADSERVICES_AD_ID</code>）および広告のパーソナライズ信号は無効化されています。</li>
       </ul>
 
       <h2>2. 情報の保存と取り扱い</h2>

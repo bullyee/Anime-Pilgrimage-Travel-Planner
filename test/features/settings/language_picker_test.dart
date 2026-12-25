@@ -109,6 +109,7 @@ void main() {
           driveUploadQualityStoreProvider.overrideWithValue(qualityStore),
           analyticsConsentStoreProvider.overrideWithValue(InMemoryAnalyticsConsentStore()),
           analyticsBackendProvider.overrideWithValue(const NoopAnalyticsBackend()),
+          analyticsAvailableProvider.overrideWithValue(true),
         ],
         child: _ShellHarness(router: router),
       ),

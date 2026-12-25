@@ -33,16 +33,27 @@ class NoopAnalyticsBackend implements AnalyticsBackend {
 class FirebaseAnalyticsBackend implements AnalyticsBackend {
   const FirebaseAnalyticsBackend();
 
-  bool get _isSupported {
-    if (Firebase.apps.isEmpty) return false;
-    if (kIsWeb) {
-      final measurementId = Firebase.app().options.measurementId;
-      return measurementId != null && measurementId.isNotEmpty;
+  /// Returns true when the current platform supports Firebase Analytics and
+  /// has the required configuration (Web requires a non-empty `measurementId`).
+  static bool isPlatformConfigured({
+    String? webMeasurementId,
+    bool isWeb = kIsWeb,
+    TargetPlatform? platform,
+  }) {
+    if (isWeb) {
+      return webMeasurementId != null && webMeasurementId.trim().isNotEmpty;
     }
-    return switch (defaultTargetPlatform) {
+    return switch (platform ?? defaultTargetPlatform) {
       TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.macOS => true,
       _ => false,
     };
+  }
+
+  bool get _isSupported {
+    if (Firebase.apps.isEmpty) return false;
+    return isPlatformConfigured(
+      webMeasurementId: kIsWeb ? Firebase.app().options.measurementId : null,
+    );
   }
 
   FirebaseAnalytics? get _instance => _isSupported ? FirebaseAnalytics.instance : null;

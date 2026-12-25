@@ -1,0 +1,7 @@
+# Copy this file to android/key.properties (gitignored) for Google Play
+# App Signing upload builds. Keep the actual keystore outside the repository
+# and back it up securely with both maintainers.
+storeFile=/path/to/upload-keystore.jks
+storePassword=CHANGE_ME
+keyAlias=upload
+keyPassword=CHANGE_ME

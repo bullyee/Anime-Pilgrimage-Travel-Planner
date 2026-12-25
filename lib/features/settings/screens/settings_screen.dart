@@ -312,14 +312,15 @@ class _DataSection extends ConsumerWidget {
               ),
             ),
         ],
-        SwitchListTile(
-          key: const Key('settingsUsageAnalytics'),
-          secondary: const Icon(Icons.analytics_outlined),
-          title: Text(l10n.settingsUsageAnalyticsTitle),
-          subtitle: Text(l10n.settingsUsageAnalyticsSubtitle),
-          value: ref.watch(analyticsOptInProvider),
-          onChanged: (value) => ref.read(analyticsOptInProvider.notifier).setOptIn(value),
-        ),
+        if (ref.watch(analyticsAvailableProvider))
+          SwitchListTile(
+            key: const Key('settingsUsageAnalytics'),
+            secondary: const Icon(Icons.analytics_outlined),
+            title: Text(l10n.settingsUsageAnalyticsTitle),
+            subtitle: Text(l10n.settingsUsageAnalyticsSubtitle),
+            value: ref.watch(analyticsOptInProvider),
+            onChanged: (value) => ref.read(analyticsOptInProvider.notifier).setOptIn(value),
+          ),
       ],
     );
   }

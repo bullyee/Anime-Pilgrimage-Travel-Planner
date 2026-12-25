@@ -3,8 +3,17 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../firebase_options.dart';
 import 'analytics_consent_store.dart';
 import 'analytics_service.dart';
+
+/// Whether Firebase Analytics is supported and configured on this platform.
+/// False on Web when `measurementId` is missing, and on Windows/Linux.
+final analyticsAvailableProvider = Provider<bool>(
+  (ref) => FirebaseAnalyticsBackend.isPlatformConfigured(
+    webMeasurementId: DefaultFirebaseOptions.web.measurementId,
+  ),
+);
 
 final analyticsConsentStoreProvider = Provider<AnalyticsConsentStore>(
   (ref) => createDefaultAnalyticsConsentStore(),

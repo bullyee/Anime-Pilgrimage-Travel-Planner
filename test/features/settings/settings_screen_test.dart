@@ -67,7 +67,7 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<void> pump(WidgetTester tester, {User? user}) async {
+  Future<void> pump(WidgetTester tester, {User? user, bool analyticsAvailable = true}) async {
     tester.view.physicalSize = const Size(1080, 6000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -80,6 +80,7 @@ void main() {
         driveUploadQualityStoreProvider.overrideWithValue(qualityStore),
         analyticsConsentStoreProvider.overrideWithValue(analyticsStore),
         analyticsBackendProvider.overrideWithValue(analyticsBackend),
+        analyticsAvailableProvider.overrideWithValue(analyticsAvailable),
         openLinkProvider.overrideWithValue((uri) async => opened.add(uri)),
         deleteCutoutModelProvider.overrideWithValue(() async {
           modelDeletes++;
@@ -198,11 +199,24 @@ void main() {
     expect(analyticsStore.value, isTrue);
     expect(analyticsBackend.enabledCalls.last, isTrue);
     expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+    expect(find.textContaining('app-instance ID'), findsOneWidget);
+    await disposeApp(tester);
+  });
+
+  testWidgets('usage analytics toggle is hidden when platform has no analytics configuration', (tester) async {
+    await pump(tester, analyticsAvailable: false);
+    expect(find.byKey(const Key('settingsUsageAnalytics')), findsNothing);
     await disposeApp(tester);
   });
 
   testWidgets('about: the version, the credits and the privacy policy', (tester) async {
     await pump(tester);
+    await tester.scrollUntilVisible(
+      find.text('Version $appVersionLabel'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Version $appVersionLabel'), findsOneWidget);
     expect(find.text('Spots and frames from Anitabi'), findsOneWidget);
     expect(find.text('Maps from OpenStreetMap'), findsOneWidget);
