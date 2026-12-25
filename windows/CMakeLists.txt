@@ -58,6 +58,13 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# Upstream firebase_auth_plugin.cpp triggers C4238 (nonstandard rvalue-as-lvalue
+# extension) under VS 18 / MSVC 14.52+, which APPLY_STANDARD_SETTINGS's /WX turns
+# into error C2220. Keep /WX strict everywhere else.
+if(MSVC AND TARGET firebase_auth_plugin)
+  target_compile_options(firebase_auth_plugin PRIVATE /wd4238)
+endif()
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can

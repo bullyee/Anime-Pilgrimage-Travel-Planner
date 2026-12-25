@@ -1034,7 +1034,7 @@ class _Hero extends StatelessWidget {
                           width: 36,
                           height: 36,
                           child: IconButton(
-                            tooltip: 'Previous frame',
+                            tooltip: l10n.placePreviousFrame,
                             padding: EdgeInsets.zero,
                             iconSize: 22,
                             color: Colors.white,
@@ -1059,7 +1059,7 @@ class _Hero extends StatelessWidget {
                           width: 36,
                           height: 36,
                           child: IconButton(
-                            tooltip: 'Next frame',
+                            tooltip: l10n.placeNextFrame,
                             padding: EdgeInsets.zero,
                             iconSize: 22,
                             color: Colors.white,

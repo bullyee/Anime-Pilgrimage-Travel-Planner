@@ -242,7 +242,7 @@
   "routeCopyLink": "複製連結",
   "routeLinkCopied": "已複製連結。",
   "routeNotFound": "找不到這條路線。",
-  "routeSpotsNotCopied": "只有機位的 frame 不會複製到行程裡。",
+  "routeSpotsNotCopied": "只有機位的參考圖不會複製到行程裡。",
   "routeNoPicture": "只有機位",
   "routeEpisode": "第 {episode} 集",
   "routeCredit": "地點與參考圖：{credit}",
@@ -1476,5 +1476,9 @@
   "photoEditRotateRefTooltip": "將參考圖旋轉 90°",
   "photoEditResetOverlayTooltip": "重設疊圖",
   "photoEditHideOverlayTooltip": "隱藏參考圖疊層",
-  "photoEditShowOverlayTooltip": "顯示參考圖疊層"
+  "photoEditShowOverlayTooltip": "顯示參考圖疊層",
+  "photoEditMissingSource": "缺少圖片來源路徑。",
+  "photoEditNotFound": "找不到這張照片。",
+  "photoEditFrameLoadFailed": "無法載入參考圖：{error}",
+  "mapClusterSemantics": "這裡有 {count} 個地點：{names}"
 }

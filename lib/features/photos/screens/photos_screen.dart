@@ -93,10 +93,12 @@ class _PhotosScreenState extends ConsumerState<PhotosScreen> {
   Widget _filters() {
     final l10n = context.l10n;
     final toEdit = ref.watch(photosToEditStreamProvider).valueOrNull?.length ?? 0;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-      child: Row(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
         children: [
           ChoiceChip(
             key: const Key('photosFilterAll'),
@@ -104,14 +106,12 @@ class _PhotosScreenState extends ConsumerState<PhotosScreen> {
             selected: _filter == PhotosFilter.all,
             onSelected: (_) => _show(PhotosFilter.all),
           ),
-          const SizedBox(width: 8),
           ChoiceChip(
             key: const Key('photosFilterToEdit'),
             label: Text(toEdit == 0 ? l10n.photosFilterToEdit : l10n.photosFilterToEditCount(toEdit)),
             selected: _filter == PhotosFilter.toEdit,
             onSelected: (_) => _show(PhotosFilter.toEdit),
           ),
-          const SizedBox(width: 8),
           ChoiceChip(
             key: const Key('photosFilterPairs'),
             label: Text(l10n.photosFilterPairs),

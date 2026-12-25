@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart' hide Path;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import 'map_pins.dart';
 
 export 'map_pins.dart';
@@ -810,7 +811,7 @@ class ClusterBubble extends StatelessWidget {
     final label = cluster.label;
     return Semantics(
       button: true,
-      label: '${cluster.count} stops here: ${cluster.pins.map((p) => p.name).take(5).join(', ')}',
+      label: context.l10n.mapClusterSemantics(cluster.count, cluster.pins.map((p) => p.name).take(5).join(', ')),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

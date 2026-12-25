@@ -1476,5 +1476,9 @@
   "photoEditRotateRefTooltip": "比較画像を 90° 回転",
   "photoEditResetOverlayTooltip": "重ね合わせをリセット",
   "photoEditHideOverlayTooltip": "比較画像の重ね合わせを隠す",
-  "photoEditShowOverlayTooltip": "比較画像の重ね合わせを表示"
+  "photoEditShowOverlayTooltip": "比較画像の重ね合わせを表示",
+  "photoEditMissingSource": "元の画像パスがありません。",
+  "photoEditNotFound": "写真が見つかりません。",
+  "photoEditFrameLoadFailed": "比較画像を読み込めませんでした：{error}",
+  "mapClusterSemantics": "ここに {count} 件のスポット：{names}"
 }
