@@ -36,6 +36,32 @@ void main() {
       expect(simplifiedToTraditional('皇后'), '皇后');
       expect(simplifiedToTraditional('Shibuya Scramble'), 'Shibuya Scramble');
     });
+
+    test('converts OpenCC characters, Taiwan variants, and Shinkansen phrases', () {
+      expect(simplifiedToTraditional('涩谷车站'), '澀谷車站');
+      expect(simplifiedToTraditional('联赛濑户电视舰楼'), '聯賽瀨戶電視艦樓');
+      expect(simplifiedToTraditional('龟石楼'), '龜石樓');
+      expect(simplifiedToTraditional('新干线'), '新幹線');
+      expect(simplifiedToTraditional('山阳干线'), '山陽幹線');
+      expect(simplifiedToTraditional('冲绳'), '沖繩');
+      expect(simplifiedToTraditional('众伪启为'), '眾偽啟為');
+    });
+
+    test('preserves Japanese place names containing excluded kanji', () {
+      expect(simplifiedToTraditional('筑波山'), '筑波山');
+      expect(simplifiedToTraditional('筑波山车站'), '筑波山車站');
+      expect(simplifiedToTraditional('本栖湖'), '本栖湖');
+      expect(simplifiedToTraditional('本栖湖展望台'), '本栖湖展望台');
+      expect(simplifiedToTraditional('余市'), '余市');
+      expect(simplifiedToTraditional('余市蒸溜所'), '余市蒸溜所');
+      expect(simplifiedToTraditional('土庄'), '土庄');
+      expect(simplifiedToTraditional('土庄港'), '土庄港');
+      expect(simplifiedToTraditional('汤涌温泉'), '湯涌溫泉');
+      expect(simplifiedToTraditional('岩手县'), '岩手縣');
+      expect(simplifiedToTraditional('淀川大桥'), '淀川大橋');
+      expect(simplifiedToTraditional('北斗市'), '北斗市');
+      expect(simplifiedToTraditional('八岳'), '八岳');
+    });
   });
 
   group('placeDisplayName & placeSecondaryName', () {
@@ -113,6 +139,22 @@ void main() {
       expect(
         normalizePlaceSearchText('ＢＯＣＣＨＩ　ＳＴＡＲＲＹ'),
         'bocchi starry',
+      );
+      expect(
+        normalizePlaceSearchText('築波山'),
+        normalizePlaceSearchText('筑波山'),
+      );
+      expect(
+        normalizePlaceSearchText('本棲湖'),
+        normalizePlaceSearchText('本栖湖'),
+      );
+      expect(
+        normalizePlaceSearchText('餘市'),
+        normalizePlaceSearchText('余市'),
+      );
+      expect(
+        normalizePlaceSearchText('土莊港'),
+        normalizePlaceSearchText('土庄港'),
       );
     });
   });

@@ -351,6 +351,7 @@ class PlaceComparisonService {
     return _placeRepo.updatePlace(PlacesCompanion(
       placeKey: Value(placeKey),
       name: pick(PlaceFieldType.name, stop.name),
+      chineseName: f.contains(PlaceFieldType.name) ? const Value(null) : const Value.absent(),
       lat: pick(PlaceFieldType.location, stop.lat),
       lng: pick(PlaceFieldType.location, stop.lng),
       description: pick(PlaceFieldType.description, stop.description),
@@ -398,6 +399,9 @@ class PlaceComparisonService {
     return _placeRepo.updatePlace(PlacesCompanion(
       placeKey: Value(placeKey),
       name: f.contains(PlaceFieldType.name) && name.isNotEmpty ? Value(name) : const Value.absent(),
+      chineseName: f.contains(PlaceFieldType.name) && name.isNotEmpty
+          ? Value(spot.chineseName)
+          : const Value.absent(),
       lat: moved ? Value(spot.lat!) : const Value.absent(),
       lng: moved ? Value(spot.lng!) : const Value.absent(),
       description: f.contains(PlaceFieldType.description) && note != null ? Value(note) : const Value.absent(),

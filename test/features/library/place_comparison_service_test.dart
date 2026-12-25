@@ -518,6 +518,50 @@ void main() {
       expect(updated.privateNote, 'My super secret note!');
     });
 
+    test('applyStopToPlace clears chineseName when applying name and keeps it otherwise', () async {
+      await placeRepo.upsertPlace(
+        PlacesCompanion.insert(
+          placeKey: 'place_cn_test',
+          name: '宇治橋',
+          chineseName: const Value('宇治桥'),
+          lat: 34.8935,
+          lng: 135.8075,
+          description: const Value('Old desc'),
+          visibility: const Value('saved'),
+        ),
+      );
+
+      final stop = Stop(
+        id: 'stop_cn_1',
+        tripId: 'trip_1',
+        placeKey: 'place_cn_test',
+        name: 'Custom Uji Bridge',
+        lat: 34.8935,
+        lng: 135.8075,
+        description: 'New desc',
+        addedBy: 'user_tester',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+        syncStatus: 0,
+      );
+
+      await comparisonService.applyStopToPlace(
+        'place_cn_test',
+        stop,
+        fieldsToUpdate: [PlaceFieldType.description],
+      );
+      expect((await placeRepo.getPlace('place_cn_test'))!.chineseName, '宇治桥');
+
+      await comparisonService.applyStopToPlace(
+        'place_cn_test',
+        stop,
+        fieldsToUpdate: [PlaceFieldType.name],
+      );
+      final after = (await placeRepo.getPlace('place_cn_test'))!;
+      expect(after.name, 'Custom Uji Bridge');
+      expect(after.chineseName, isNull);
+    });
+
     test('applyPlaceToStop updates stop with entity-scope isolation and marks dirty', () async {
       final trip = await tripRepo.createTrip(
         title: 'Trip 1',
@@ -589,6 +633,7 @@ void main() {
       const spot = AnitabiSpot(
         id: 'spot_99',
         name: 'Refined Official Name',
+        chineseName: '精修官方名称',
         lat: 34.005,
         lng: 135.005,
         note: 'Refined official description',
@@ -599,11 +644,46 @@ void main() {
 
       final updated = await placeRepo.getPlace('anitabi:spot_99');
       expect(updated!.name, 'Refined Official Name');
+      expect(updated.chineseName, '精修官方名称');
       expect(updated.lat, 34.005);
       expect(updated.description, 'Refined official description');
       expect(updated.sourceUrl, 'https://anitabi.cn/spot/99');
       // Private note unaffected
       expect(updated.privateNote, 'My personal visit note');
+    });
+
+    test('applyAnitabiToPlace preserves chineseName when name field is not updated', () async {
+      await placeRepo.upsertPlace(
+        PlacesCompanion.insert(
+          placeKey: 'anitabi:spot_99_keep',
+          name: 'Custom Name',
+          chineseName: const Value(null),
+          lat: 34.0,
+          lng: 135.0,
+          description: const Value('Old note'),
+          visibility: const Value('saved'),
+        ),
+      );
+
+      const spot = AnitabiSpot(
+        id: 'spot_99_keep',
+        name: 'Official Name',
+        chineseName: '官方名称',
+        lat: 34.0,
+        lng: 135.0,
+        note: 'New note',
+      );
+
+      await comparisonService.applyAnitabiToPlace(
+        'anitabi:spot_99_keep',
+        spot,
+        fieldsToUpdate: [PlaceFieldType.description],
+      );
+
+      final updated = await placeRepo.getPlace('anitabi:spot_99_keep');
+      expect(updated!.name, 'Custom Name');
+      expect(updated.chineseName, isNull);
+      expect(updated.description, 'New note');
     });
 
     test('a blank Anitabi note or link is no difference, and never blanks the place', () async {
