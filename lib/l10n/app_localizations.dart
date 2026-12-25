@@ -8980,6 +8980,420 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show reference overlay'**
   String get photoEditShowOverlayTooltip;
+
+  /// No description provided for @routesTabOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Official'**
+  String get routesTabOfficial;
+
+  /// No description provided for @routesTabCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get routesTabCommunity;
+
+  /// No description provided for @templatePublishMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish as template'**
+  String get templatePublishMenu;
+
+  /// No description provided for @templatePublishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish as route template'**
+  String get templatePublishTitle;
+
+  /// No description provided for @templateRepublishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage published template'**
+  String get templateRepublishTitle;
+
+  /// No description provided for @templateSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google to publish, update, or remove your route templates.'**
+  String get templateSignInRequired;
+
+  /// No description provided for @templateSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get templateSignInButton;
+
+  /// No description provided for @templateTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Route title'**
+  String get templateTitleLabel;
+
+  /// No description provided for @templateAreaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Area (optional)'**
+  String get templateAreaLabel;
+
+  /// No description provided for @templateAreaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Uji, Kyoto'**
+  String get templateAreaHint;
+
+  /// No description provided for @templateDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get templateDescriptionLabel;
+
+  /// No description provided for @templateDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips on order, transit, or best time to visit'**
+  String get templateDescriptionHint;
+
+  /// No description provided for @templateTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a route title.'**
+  String get templateTitleRequired;
+
+  /// No description provided for @templateAuthorBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {author}'**
+  String templateAuthorBy(String author);
+
+  /// No description provided for @templateAnonymousAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Pilgrim'**
+  String get templateAnonymousAuthor;
+
+  /// No description provided for @templatePrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only places, Anitabi frames, and shot spots are published. Dates, members, personal photos, and your email are never included.'**
+  String get templatePrivacyNote;
+
+  /// No description provided for @templateCreditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes Anitabi (CC BY-NC-SA 4.0) attribution automatically.'**
+  String get templateCreditNote;
+
+  /// No description provided for @templateSkippedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{unpictured} spot-only · {skipped} left out'**
+  String templateSkippedSummary(int unpictured, int skipped);
+
+  /// No description provided for @templatePublishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish template'**
+  String get templatePublishButton;
+
+  /// No description provided for @templatePublishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing…'**
+  String get templatePublishing;
+
+  /// No description provided for @templateRepublishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish update'**
+  String get templateRepublishButton;
+
+  /// No description provided for @templateUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating…'**
+  String get templateUpdating;
+
+  /// No description provided for @templatePublishedHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Template published'**
+  String get templatePublishedHeading;
+
+  /// No description provided for @templatePublishedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this code or link can view and copy your route into their own trip.'**
+  String get templatePublishedMessage;
+
+  /// No description provided for @templateUpdatedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Template updated.'**
+  String get templateUpdatedSnackbar;
+
+  /// No description provided for @templateShareCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Share code'**
+  String get templateShareCodeLabel;
+
+  /// No description provided for @templateCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get templateCopyCode;
+
+  /// No description provided for @templateCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied.'**
+  String get templateCodeCopied;
+
+  /// No description provided for @templateOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open template'**
+  String get templateOpenPage;
+
+  /// No description provided for @templateUnpublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublish'**
+  String get templateUnpublish;
+
+  /// No description provided for @templateUnpublishConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublish this template?'**
+  String get templateUnpublishConfirmTitle;
+
+  /// No description provided for @templateUnpublishConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The share code and link will stop working. Trips people have already copied won\'t be affected.'**
+  String get templateUnpublishConfirmBody;
+
+  /// No description provided for @templateUnpublishedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Template unpublished.'**
+  String get templateUnpublishedSnackbar;
+
+  /// No description provided for @templateEmptyTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one place to this trip before publishing.'**
+  String get templateEmptyTrip;
+
+  /// No description provided for @templatePublishFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t publish template: {error}'**
+  String templatePublishFailed(String error);
+
+  /// No description provided for @templateUnpublishFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t unpublish template: {error}'**
+  String templateUnpublishFailed(String error);
+
+  /// No description provided for @templateSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search anime, area, title, or code'**
+  String get templateSearchHint;
+
+  /// No description provided for @templateSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get templateSortNewest;
+
+  /// No description provided for @templateSortMostCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Most copied'**
+  String get templateSortMostCopied;
+
+  /// No description provided for @templateFilterMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get templateFilterMine;
+
+  /// No description provided for @templateOpenByCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Open by code'**
+  String get templateOpenByCode;
+
+  /// No description provided for @templateOpenByCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open template by code'**
+  String get templateOpenByCodeTitle;
+
+  /// No description provided for @templateOpenByCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6-letter code or /t/ link'**
+  String get templateOpenByCodeHint;
+
+  /// No description provided for @templateInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 6-character template code.'**
+  String get templateInvalidCode;
+
+  /// No description provided for @templateCommunityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No community templates yet. Publish one from a trip\'s menu!'**
+  String get templateCommunityEmpty;
+
+  /// No description provided for @templateNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No templates match your search.'**
+  String get templateNoMatches;
+
+  /// No description provided for @templateLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load community templates. Check the connection and try again.'**
+  String get templateLoadFailed;
+
+  /// No description provided for @templateCopyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 copy} other{{count} copies}}'**
+  String templateCopyCount(int count);
+
+  /// No description provided for @templateHiddenBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get templateHiddenBadge;
+
+  /// No description provided for @templateHiddenNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This template is hidden from public browsing by a moderator. You can still view, update, or unpublish it.'**
+  String get templateHiddenNotice;
+
+  /// No description provided for @templateReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report template'**
+  String get templateReport;
+
+  /// No description provided for @templateReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report template'**
+  String get templateReportTitle;
+
+  /// No description provided for @templateReportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or duplicate'**
+  String get templateReportReasonSpam;
+
+  /// No description provided for @templateReportReasonInaccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inaccurate spots or info'**
+  String get templateReportReasonInaccurate;
+
+  /// No description provided for @templateReportReasonCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright or attribution issue'**
+  String get templateReportReasonCopyright;
+
+  /// No description provided for @templateReportReasonInappropriate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get templateReportReasonInappropriate;
+
+  /// No description provided for @templateReportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get templateReportReasonOther;
+
+  /// No description provided for @templateReportNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get templateReportNoteLabel;
+
+  /// No description provided for @templateReportSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get templateReportSubmit;
+
+  /// No description provided for @templateReportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent. Thanks for helping keep routes reliable.'**
+  String get templateReportSent;
+
+  /// No description provided for @templateReportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send report: {error}'**
+  String templateReportFailed(String error);
+
+  /// No description provided for @templateReportSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google to report a template.'**
+  String get templateReportSignIn;
+
+  /// No description provided for @templateCoverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover frame'**
+  String get templateCoverLabel;
+
+  /// No description provided for @templatePreviewHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Route preview'**
+  String get templatePreviewHeading;
+
+  /// No description provided for @templatePreviewMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more places'**
+  String templatePreviewMore(int count);
+
+  /// No description provided for @routeWebBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan it in the Trip Planner app'**
+  String get routeWebBannerTitle;
+
+  /// No description provided for @routeWebBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this route offline, line up anime frames with the camera, and share trips with friends.'**
+  String get routeWebBannerBody;
+
+  /// No description provided for @routeWebOpenInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in app'**
+  String get routeWebOpenInApp;
+
+  /// No description provided for @routeWebGetApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the app'**
+  String get routeWebGetApp;
 }
 
 class _AppLocalizationsDelegate

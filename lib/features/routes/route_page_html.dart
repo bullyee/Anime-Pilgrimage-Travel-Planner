@@ -39,6 +39,16 @@ String routePageHtml(
   if (d != null) {
     html = html.replaceFirst(RegExp(r'<meta name="description"[^>]*>'), '<meta name="description" content="$d">');
   }
+  // Strip any default OpenGraph / Twitter / canonical tags from index.html so
+  // route-specific pages never emit duplicates.
+  html = html.replaceAll(
+    RegExp(r'[ \t]*<meta\s+(?:property="og:[^"]*"|name="twitter:[^"]*")[^>]*>[ \t]*\r?\n?'),
+    '',
+  );
+  html = html.replaceAll(
+    RegExp(r'[ \t]*<link\s+rel="canonical"[^>]*>[ \t]*\r?\n?'),
+    '',
+  );
   final head = html.indexOf('</head>');
   if (head < 0) throw const FormatException('index.html has no </head>');
   return '${html.substring(0, head)}$tags\n${html.substring(head)}';

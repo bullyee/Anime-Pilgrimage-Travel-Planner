@@ -1480,6 +1480,250 @@ def main():
                              photo_doc('ph_priv', 'tina', tripId={'stringValue': 'trip_priv_ph'}), user_id='tina')
     assert_status("Trip Photos: private trip denies photo create (403)", 403, code, resp=resp)
 
+    code, resp = api_request('POST', 'tripsV2/trip_priv_ph/photos?documentId=ph_priv',
+                             photo_doc('ph_priv', 'tina', tripId={'stringValue': 'trip_priv_ph'}), user_id='tina')
+    assert_status("Trip Photos: private trip denies photo create (403)", 403, code, resp=resp)
+
+    # ==========================================
+    # Section 6: User-Published Templates (v0.5.0)
+    # ==========================================
+    tpl_created_at = ts(0)
+
+    def template_doc(tpl_code='K7MN2P', author='alice', **overrides):
+        fields = {
+            'code': {'stringValue': tpl_code},
+            'format': {'integerValue': '1'},
+            'authorId': {'stringValue': author},
+            'authorName': {'stringValue': 'Alice'},
+            'sourceTripHash': {'stringValue': 'a' * 64},
+            'title': {'stringValue': 'Uji Pilgrimage'},
+            'description': {'stringValue': 'Walking along Uji River'},
+            'area': {'stringValue': 'Uji, Kyoto'},
+            'anime': {'arrayValue': {'values': [{'stringValue': 'Hibike! Euphonium'}]}},
+            'coverUrl': {'stringValue': 'https://image.anitabi.cn/points/42/sample.jpg'},
+            'placeCount': {'integerValue': '2'},
+            'frameCount': {'integerValue': '3'},
+            'routeJson': {'stringValue': '{"format":1,"id":"K7MN2P","title":"Uji Pilgrimage","groups":[]}'},
+            'copyCount': {'integerValue': '0'},
+            'hidden': {'booleanValue': False},
+            'createdAt': tpl_created_at,
+            'updatedAt': tpl_created_at,
+        }
+        for k, v in overrides.items():
+            if v is None:
+                fields.pop(k, None)
+            else:
+                fields[k] = v
+        return {'fields': fields}
+
+    def run_template_query(field_path=None, op='EQUAL', val=None, user_id=None):
+        q = {'structuredQuery': {'from': [{'collectionId': 'templates'}]}}
+        if field_path is not None:
+            q['structuredQuery']['where'] = {
+                'fieldFilter': {
+                    'field': {'fieldPath': field_path},
+                    'op': op,
+                    'value': val,
+                }
+            }
+        return api_request('POST', ':runQuery', q, user_id=user_id)
+
+    # Create guards
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P', template_doc(), user_id=None)
+    assert_status("Templates: unauthenticated create denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P', template_doc(),
+                             user_id='anon_1', sign_in_provider='anonymous')
+    assert_status("Templates: anonymous create denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=k7mn2p', template_doc('k7mn2p'), user_id='alice')
+    assert_status("Templates: lowercase code denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2', template_doc('K7MN2'), user_id='alice')
+    assert_status("Templates: 5-char code denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=2ABCDE', template_doc('2ABCDE'), user_id='alice')
+    assert_status("Templates: leading-digit code denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MNL2', template_doc('K7MNL2'), user_id='alice')
+    assert_status("Templates: excluded-L code denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P', template_doc('M9NP3Q'), user_id='alice')
+    assert_status("Templates: doc.id != code denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P',
+                             template_doc(copyCount={'integerValue': '5'}), user_id='alice')
+    assert_status("Templates: non-zero initial copyCount denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P',
+                             template_doc(hidden={'booleanValue': True}), user_id='alice')
+    assert_status("Templates: initial hidden=true denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P',
+                             template_doc(coverUrl={'stringValue': 'https://evil.example.com/a.jpg'}), user_id='alice')
+    assert_status("Templates: non-Anitabi coverUrl denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P',
+                             template_doc(email={'stringValue': 'alice@example.com'}), user_id='alice')
+    assert_status("Templates: unknown extra field denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P',
+                             template_doc(title={'stringValue': 'x' * 301}), user_id='alice')
+    assert_status("Templates: oversized title denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P',
+                             template_doc(description={'stringValue': 'x' * 501}), user_id='alice')
+    assert_status("Templates: oversized description denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P',
+                             template_doc(routeJson={'stringValue': 'x' * 200001}), user_id='alice')
+    assert_status("Templates: oversized routeJson denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P',
+                             template_doc(placeCount={'integerValue': '0'}), user_id='alice')
+    assert_status("Templates: placeCount==0 denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates?documentId=K7MN2P', template_doc(), user_id='alice')
+    assert_status("Templates: valid author create succeeds (200)", 200, code, resp=resp)
+
+    # Read & list queries
+    code, resp = api_request('GET', 'templates/K7MN2P', user_id=None)
+    assert_status("Templates: public get on non-hidden template succeeds (200)", 200, code, resp=resp)
+
+    code, resp = api_request('GET', 'templates/ZZZZZ9', user_id=None)
+    assert_status("Templates: public get on non-existent code returns 404 (not 403)", 404, code, resp=resp)
+
+    code, resp = run_template_query('hidden', 'EQUAL', {'booleanValue': False}, user_id=None)
+    assert_status("Templates: public list where hidden==false succeeds (200)", 200, code, resp=resp)
+
+    code, resp = run_template_query(user_id=None)
+    assert_status("Templates: unfiltered list denied (403)", 403, code, resp=resp)
+
+    code, resp = run_template_query('hidden', 'EQUAL', {'booleanValue': True}, user_id='bob')
+    assert_status("Templates: list where hidden==true denied (403)", 403, code, resp=resp)
+
+    code, resp = run_template_query('authorId', 'EQUAL', {'stringValue': 'alice'}, user_id='bob')
+    assert_status("Templates: listing another user's authorId denied (403)", 403, code, resp=resp)
+
+    code, resp = run_template_query('authorId', 'EQUAL', {'stringValue': 'alice'}, user_id='alice')
+    assert_status("Templates: author listing own authorId succeeds (200)", 200, code, resp=resp)
+
+    # Author republish & immutable field protection (including FieldValue.delete() bypass)
+    code, resp = api_request('PATCH', 'templates/K7MN2P',
+                             template_doc(title={'stringValue': 'Uji Pilgrimage v2'},
+                                          coverUrl={'stringValue': 'https://img-tc.anitabi.cn/points/42/sample.jpg'},
+                                          updatedAt=ts(0.1)),
+                             user_id='alice')
+    assert_status("Templates: author republish update succeeds (200)", 200, code, resp=resp)
+
+    code, resp = api_request('PATCH', 'templates/K7MN2P',
+                             template_doc(title={'stringValue': 'Hacked'}, updatedAt=ts(0.2)),
+                             user_id='bob')
+    assert_status("Templates: non-author update denied (403)", 403, code, resp=resp)
+
+    for protected in ['hidden', 'authorId', 'copyCount', 'createdAt']:
+        code, resp = api_request('PATCH', f'templates/K7MN2P?updateMask.fieldPaths={protected}',
+                                 {'fields': {}}, user_id='alice')
+        assert_status(f"Templates: FieldValue.delete() on {protected} denied (403)", 403, code, resp=resp)
+
+    code, resp = patch('templates/K7MN2P', {'hidden': {'booleanValue': True}, 'updatedAt': ts(0.2)}, 'alice')
+    assert_status("Templates: author cannot flip hidden flag (403)", 403, code, resp=resp)
+
+    code, resp = patch('templates/K7MN2P', {'copyCount': {'integerValue': '99'}, 'updatedAt': ts(0.2)}, 'alice')
+    assert_status("Templates: author cannot inflate copyCount in republish (403)", 403, code, resp=resp)
+
+    # copyCount atomic +1
+    code, resp = patch('templates/K7MN2P', {'copyCount': {'integerValue': '1'}}, None)
+    assert_status("Templates: unauthenticated copyCount +1 denied (403)", 403, code, resp=resp)
+
+    code, resp = patch('templates/K7MN2P', {'copyCount': {'integerValue': '1'}}, 'bob')
+    assert_status("Templates: signed-in copyCount +1 succeeds (200)", 200, code, resp=resp)
+
+    code, resp = patch('templates/K7MN2P', {'copyCount': {'integerValue': '3'}}, 'bob')
+    assert_status("Templates: copyCount +2 denied (403)", 403, code, resp=resp)
+
+    code, resp = patch('templates/K7MN2P', {'copyCount': {'integerValue': '0'}}, 'bob')
+    assert_status("Templates: copyCount -1 denied (403)", 403, code, resp=resp)
+
+    code, resp = patch('templates/K7MN2P',
+                       {'copyCount': {'integerValue': '2'}, 'title': {'stringValue': 'Tampered'}}, 'bob')
+    assert_status("Templates: copyCount +1 combined with title edit denied (403)", 403, code, resp=resp)
+
+    # Reports
+    def report_doc(tpl_code='K7MN2P', reporter='bob', reason='spam', note='Duplicate link'):
+        fields = {
+            'templateCode': {'stringValue': tpl_code},
+            'reporterId': {'stringValue': reporter},
+            'reason': {'stringValue': reason},
+            'createdAt': ts(0),
+        }
+        if note is not None:
+            fields['note'] = {'stringValue': note}
+        return {'fields': fields}
+
+    code, resp = api_request('POST', 'templates/K7MN2P/reports?documentId=bob', report_doc(), user_id='bob')
+    assert_status("Template reports: non-author create succeeds (200)", 200, code, resp=resp)
+
+    code, resp = api_request('PATCH', 'templates/K7MN2P/reports/bob',
+                             report_doc(reason='inaccurate', note='Wrong pin'), user_id='bob')
+    assert_status("Template reports: reporter update succeeds (200)", 200, code, resp=resp)
+
+    code, resp = api_request('GET', 'templates/K7MN2P/reports/bob', user_id='bob')
+    assert_status("Template reports: reporter can get own report (200)", 200, code, resp=resp)
+
+    code, resp = api_request('GET', 'templates/K7MN2P/reports/bob', user_id='alice')
+    assert_status("Template reports: author cannot read reporter's report (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', ':runQuery',
+                             {'structuredQuery': {'from': [{'collectionId': 'reports'}]}}, user_id='bob')
+    assert_status("Template reports: list reports denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates/K7MN2P/reports?documentId=alice',
+                             report_doc(reporter='alice'), user_id='alice')
+    assert_status("Template reports: author self-report denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates/K7MN2P/reports?documentId=carol',
+                             report_doc(reporter='bob'), user_id='carol')
+    assert_status("Template reports: spoofed reporterId denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates/K7MN2P/reports?documentId=carol',
+                             report_doc(tpl_code='OTHER9', reporter='carol'), user_id='carol')
+    assert_status("Template reports: mismatched templateCode denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates/K7MN2P/reports?documentId=carol',
+                             report_doc(reporter='carol', reason='not_a_reason'), user_id='carol')
+    assert_status("Template reports: invalid reason denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('POST', 'templates/K7MN2P/reports?documentId=carol',
+                             report_doc(reporter='carol', note='x' * 501), user_id='carol')
+    assert_status("Template reports: oversized note denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('DELETE', 'templates/K7MN2P/reports/bob', user_id='bob')
+    assert_status("Template reports: delete denied (403)", 403, code, resp=resp)
+
+    # Admin moderation (hidden=true) & author delete
+    code, resp = api_request('PATCH', 'templates/K7MN2P?updateMask.fieldPaths=hidden',
+                             {'fields': {'hidden': {'booleanValue': True}}}, admin=True)
+    assert_status("Templates setup: admin hides template (200)", 200, code, resp=resp)
+
+    code, resp = api_request('GET', 'templates/K7MN2P', user_id=None)
+    assert_status("Templates: public get on hidden template denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('GET', 'templates/K7MN2P', user_id='bob')
+    assert_status("Templates: other user get on hidden template denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('GET', 'templates/K7MN2P', user_id='alice')
+    assert_status("Templates: author can still get own hidden template (200)", 200, code, resp=resp)
+
+    code, resp = patch('templates/K7MN2P', {'copyCount': {'integerValue': '2'}}, 'bob')
+    assert_status("Templates: copyCount +1 on hidden template denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('DELETE', 'templates/K7MN2P', user_id='bob')
+    assert_status("Templates: non-author delete denied (403)", 403, code, resp=resp)
+
+    code, resp = api_request('DELETE', 'templates/K7MN2P', user_id='alice')
+    assert_status("Templates: author can delete own hidden template (200)", 200, code, resp=resp)
+
     print(f"\nALL {tests_passed}/{tests_total} FIRESTORE RULES TESTS PASSED!")
 
 if __name__ == '__main__':

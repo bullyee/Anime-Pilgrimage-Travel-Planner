@@ -14,6 +14,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../sharing/models/trip_member.dart';
 import '../../sharing/providers/group_sharing_providers.dart';
 import '../../sharing/widgets/invite_sheet.dart';
+import '../../templates/widgets/publish_template_sheet.dart';
 import '../controllers/trips_controller.dart';
 import '../providers/trip_providers.dart';
 import '../services/trip_route_export_service.dart';
@@ -113,6 +114,7 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
     final menu = [
       if (canEdit) PopupMenuItem(value: 'edit', child: Text(l10n.tripPlanEditTrip)),
       if (hasAccess) ...[
+        PopupMenuItem(value: 'publish_template', child: Text(l10n.templatePublishMenu)),
         PopupMenuItem(value: 'export_gpx', child: Text(l10n.tripPlanExportGpx)),
         PopupMenuItem(value: 'export_geojson', child: Text(l10n.tripPlanExportGeoJson)),
         // A developer tool for making the example routes (web/routes/).
@@ -170,6 +172,7 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
               key: const Key('tripMenu'),
               onSelected: (value) {
                 if (value == 'edit') _editTrip(context, trip);
+                if (value == 'publish_template') showPublishTemplateSheet(context, trip);
                 if (value == 'export_gpx') _exportRoute(context, trip, isGeoJson: false);
                 if (value == 'export_geojson') _exportRoute(context, trip, isGeoJson: true);
                 if (value == 'export_example') _exportExample(context, trip);

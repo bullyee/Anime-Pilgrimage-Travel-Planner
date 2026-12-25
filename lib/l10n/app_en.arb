@@ -4650,5 +4650,126 @@
   "photoEditRotateRefTooltip": "Rotate reference 90°",
   "photoEditResetOverlayTooltip": "Reset overlay",
   "photoEditHideOverlayTooltip": "Hide reference overlay",
-  "photoEditShowOverlayTooltip": "Show reference overlay"
+  "photoEditShowOverlayTooltip": "Show reference overlay",
+  "routesTabOfficial": "Official",
+  "routesTabCommunity": "Community",
+  "templatePublishMenu": "Publish as template",
+  "templatePublishTitle": "Publish as route template",
+  "templateRepublishTitle": "Manage published template",
+  "templateSignInRequired": "Sign in with Google to publish, update, or remove your route templates.",
+  "templateSignInButton": "Sign in with Google",
+  "templateTitleLabel": "Route title",
+  "templateAreaLabel": "Area (optional)",
+  "templateAreaHint": "e.g. Uji, Kyoto",
+  "templateDescriptionLabel": "Description (optional)",
+  "templateDescriptionHint": "Tips on order, transit, or best time to visit",
+  "templateTitleRequired": "Please enter a route title.",
+  "templateAuthorBy": "By {author}",
+  "@templateAuthorBy": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "templateAnonymousAuthor": "Pilgrim",
+  "templatePrivacyNote": "Only places, Anitabi frames, and shot spots are published. Dates, members, personal photos, and your email are never included.",
+  "templateCreditNote": "Includes Anitabi (CC BY-NC-SA 4.0) attribution automatically.",
+  "templateSkippedSummary": "{unpictured} spot-only · {skipped} left out",
+  "@templateSkippedSummary": {
+    "placeholders": {
+      "unpictured": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "templatePublishButton": "Publish template",
+  "templatePublishing": "Publishing…",
+  "templateRepublishButton": "Publish update",
+  "templateUpdating": "Updating…",
+  "templatePublishedHeading": "Template published",
+  "templatePublishedMessage": "Anyone with this code or link can view and copy your route into their own trip.",
+  "templateUpdatedSnackbar": "Template updated.",
+  "templateShareCodeLabel": "Share code",
+  "templateCopyCode": "Copy code",
+  "templateCodeCopied": "Code copied.",
+  "templateOpenPage": "Open template",
+  "templateUnpublish": "Unpublish",
+  "templateUnpublishConfirmTitle": "Unpublish this template?",
+  "templateUnpublishConfirmBody": "The share code and link will stop working. Trips people have already copied won't be affected.",
+  "templateUnpublishedSnackbar": "Template unpublished.",
+  "templateEmptyTrip": "Add at least one place to this trip before publishing.",
+  "templatePublishFailed": "Couldn't publish template: {error}",
+  "@templatePublishFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "templateUnpublishFailed": "Couldn't unpublish template: {error}",
+  "@templateUnpublishFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "templateSearchHint": "Search anime, area, title, or code",
+  "templateSortNewest": "Newest",
+  "templateSortMostCopied": "Most copied",
+  "templateFilterMine": "Mine",
+  "templateOpenByCode": "Open by code",
+  "templateOpenByCodeTitle": "Open template by code",
+  "templateOpenByCodeHint": "6-letter code or /t/ link",
+  "templateInvalidCode": "Enter a valid 6-character template code.",
+  "templateCommunityEmpty": "No community templates yet. Publish one from a trip's menu!",
+  "templateNoMatches": "No templates match your search.",
+  "templateLoadFailed": "Couldn't load community templates. Check the connection and try again.",
+  "templateCopyCount": "{count, plural, =1{1 copy} other{{count} copies}}",
+  "@templateCopyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templateHiddenBadge": "Hidden",
+  "templateHiddenNotice": "This template is hidden from public browsing by a moderator. You can still view, update, or unpublish it.",
+  "templateReport": "Report template",
+  "templateReportTitle": "Report template",
+  "templateReportReasonSpam": "Spam or duplicate",
+  "templateReportReasonInaccurate": "Inaccurate spots or info",
+  "templateReportReasonCopyright": "Copyright or attribution issue",
+  "templateReportReasonInappropriate": "Inappropriate content",
+  "templateReportReasonOther": "Other",
+  "templateReportNoteLabel": "Details (optional)",
+  "templateReportSubmit": "Send report",
+  "templateReportSent": "Report sent. Thanks for helping keep routes reliable.",
+  "templateReportFailed": "Couldn't send report: {error}",
+  "@templateReportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "templateReportSignIn": "Sign in with Google to report a template.",
+  "templateCoverLabel": "Cover frame",
+  "templatePreviewHeading": "Route preview",
+  "templatePreviewMore": "+{count} more places",
+  "@templatePreviewMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeWebBannerTitle": "Plan it in the Trip Planner app",
+  "routeWebBannerBody": "Copy this route offline, line up anime frames with the camera, and share trips with friends.",
+  "routeWebOpenInApp": "Open in app",
+  "routeWebGetApp": "Get the app"
 }

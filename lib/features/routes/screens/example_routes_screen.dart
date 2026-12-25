@@ -13,49 +13,80 @@ import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/up_button.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../library/widgets/place_page_parts.dart' show FrameImage;
+import '../../templates/widgets/community_templates_tab.dart';
 import '../../trip/models/trip_places_view.dart' show dayPalette;
 import '../../trip/providers/trip_providers.dart';
 import '../models/example_route.dart';
 import '../providers/example_routes_providers.dart';
 import '../services/example_route_service.dart';
+import '../widgets/web_route_app_banner.dart';
 
 /// A route frame as the app's frame widget takes it: its picture's link.
 NewReferenceImage _frameOf(String key, RouteFrame f) =>
     NewReferenceImage(id: 'route:$key', remoteUrl: f.image, episode: f.episode, note: f.shot?.note, createdAt: DateTime(2026));
 
-/// The list of example routes (`/t`): routes from our own pilgrimages, each
-/// opening its page.
+/// The list of example routes (`/t`): official routes from our own
+/// pilgrimages and community-published templates.
 class ExampleRoutesScreen extends ConsumerWidget {
-  const ExampleRoutesScreen({super.key});
+  final int initialTab;
 
+  const ExampleRoutesScreen({super.key, this.initialTab = 0});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final safeInitial = initialTab.clamp(0, 1);
+    return DefaultTabController(
+      length: 2,
+      initialIndex: safeInitial,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: UpButton.ifAlone(context, fallback: '/trips'),
+          title: Text(l10n.routesTitle),
+          bottom: TabBar(
+            tabs: [
+              Tab(key: const Key('routesTabOfficial'), text: l10n.routesTabOfficial),
+              Tab(key: const Key('routesTabCommunity'), text: l10n.routesTabCommunity),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _OfficialRoutesTab(),
+            const CommunityTemplatesTab(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OfficialRoutesTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final routes = ref.watch(exampleRouteIndexProvider);
-    return Scaffold(
-      appBar: AppBar(leading: UpButton.ifAlone(context, fallback: '/trips'), title: Text(l10n.routesTitle)),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: routes.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => _Problem(text: l10n.routesLoadFailed, onRetry: () => ref.invalidate(exampleRouteIndexProvider)),
-            data: (list) => ListView(
-              key: const Key('exampleRoutesList'),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              children: [
-                Text(l10n.routesIntro, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                const SizedBox(height: 16),
-                if (list.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 32), child: Center(child: Text(l10n.routesEmpty))),
-                for (final r in list)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _RouteCard(route: r, onTap: () => context.push('/t/${r.id}')),
-                  ),
-              ],
-            ),
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: routes.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => _Problem(text: l10n.routesLoadFailed, onRetry: () => ref.invalidate(exampleRouteIndexProvider)),
+          data: (list) => ListView(
+            key: const Key('exampleRoutesList'),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            children: [
+              Text(l10n.routesIntro, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 16),
+              if (list.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 32), child: Center(child: Text(l10n.routesEmpty))),
+              for (final r in list)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _RouteCard(route: r, onTap: () => context.push('/t/${r.id}')),
+                ),
+            ],
           ),
         ),
       ),
@@ -264,6 +295,7 @@ class _ExampleRouteScreenState extends ConsumerState<ExampleRouteScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+            WebRouteAppBanner(routeId: route.id),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Column(

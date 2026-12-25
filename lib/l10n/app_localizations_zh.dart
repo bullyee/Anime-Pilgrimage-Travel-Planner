@@ -5731,6 +5731,228 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get photoEditShowOverlayTooltip => '顯示參考圖疊層';
+
+  @override
+  String get routesTabOfficial => '官方路线';
+
+  @override
+  String get routesTabCommunity => '社区路线';
+
+  @override
+  String get templatePublishMenu => '发布为公开路线模板';
+
+  @override
+  String get templatePublishTitle => '发布为路线模板';
+
+  @override
+  String get templateRepublishTitle => '管理已发布的模板';
+
+  @override
+  String get templateSignInRequired => '请先登录 Google 账号，才能发布、更新或撤下路线模板。';
+
+  @override
+  String get templateSignInButton => '使用 Google 登录';
+
+  @override
+  String get templateTitleLabel => '路线标题';
+
+  @override
+  String get templateAreaLabel => '地区（选填）';
+
+  @override
+  String get templateAreaHint => '例：京都府宇治市';
+
+  @override
+  String get templateDescriptionLabel => '路线说明（选填）';
+
+  @override
+  String get templateDescriptionHint => '可填写建议顺序、交通方式或拍摄时段';
+
+  @override
+  String get templateTitleRequired => '请输入路线标题。';
+
+  @override
+  String templateAuthorBy(String author) {
+    return '作者：$author';
+  }
+
+  @override
+  String get templateAnonymousAuthor => '巡礼旅人';
+
+  @override
+  String get templatePrivacyNote =>
+      '只会公开地点、Anitabi 参考图与机位信息；日期、成员、个人照片与电子邮箱绝不会公开。';
+
+  @override
+  String get templateCreditNote => '会自动附上 Anitabi（CC BY-NC-SA 4.0）授权署名。';
+
+  @override
+  String templateSkippedSummary(int unpictured, int skipped) {
+    return '$unpictured 张仅机位 · $skipped 张已略过';
+  }
+
+  @override
+  String get templatePublishButton => '发布模板';
+
+  @override
+  String get templatePublishing => '发布中…';
+
+  @override
+  String get templateRepublishButton => '发布更新';
+
+  @override
+  String get templateUpdating => '更新中…';
+
+  @override
+  String get templatePublishedHeading => '已发布路线模板';
+
+  @override
+  String get templatePublishedMessage => '任何人只要有这组代码或链接，都可以浏览并复制到自己的行程。';
+
+  @override
+  String get templateUpdatedSnackbar => '模板已更新。';
+
+  @override
+  String get templateShareCodeLabel => '分享代码';
+
+  @override
+  String get templateCopyCode => '复制代码';
+
+  @override
+  String get templateCodeCopied => '已复制代码。';
+
+  @override
+  String get templateOpenPage => '打开模板页面';
+
+  @override
+  String get templateUnpublish => '撤下模板';
+
+  @override
+  String get templateUnpublishConfirmTitle => '要撤下这份模板吗？';
+
+  @override
+  String get templateUnpublishConfirmBody => '分享代码与链接将会失效，但其他人已经复制的行程不受影响。';
+
+  @override
+  String get templateUnpublishedSnackbar => '已撤下模板。';
+
+  @override
+  String get templateEmptyTrip => '请先在行程中添加至少一个地点再发布。';
+
+  @override
+  String templatePublishFailed(String error) {
+    return '无法发布模板：$error';
+  }
+
+  @override
+  String templateUnpublishFailed(String error) {
+    return '无法撤下模板：$error';
+  }
+
+  @override
+  String get templateSearchHint => '搜索作品、地区、标题或代码';
+
+  @override
+  String get templateSortNewest => '最新';
+
+  @override
+  String get templateSortMostCopied => '最多复制';
+
+  @override
+  String get templateFilterMine => '我的发布';
+
+  @override
+  String get templateOpenByCode => '输入代码打开';
+
+  @override
+  String get templateOpenByCodeTitle => '使用代码打开模板';
+
+  @override
+  String get templateOpenByCodeHint => '6 位代码或 /t/ 链接';
+
+  @override
+  String get templateInvalidCode => '请输入有效的 6 位模板代码。';
+
+  @override
+  String get templateCommunityEmpty => '目前还没有社区路线，从你的行程菜单发布第一条吧！';
+
+  @override
+  String get templateNoMatches => '找不到符合条件的模板。';
+
+  @override
+  String get templateLoadFailed => '无法加载社区路线，请检查网络后再试一次。';
+
+  @override
+  String templateCopyCount(int count) {
+    return '$count 次复制';
+  }
+
+  @override
+  String get templateHiddenBadge => '已隐藏';
+
+  @override
+  String get templateHiddenNotice => '此模板已被管理员设为不公开浏览。你仍可查看、更新或撤下它。';
+
+  @override
+  String get templateReport => '举报模板';
+
+  @override
+  String get templateReportTitle => '举报路线模板';
+
+  @override
+  String get templateReportReasonSpam => '垃圾信息或重复内容';
+
+  @override
+  String get templateReportReasonInaccurate => '地点或信息不正确';
+
+  @override
+  String get templateReportReasonCopyright => '版权或授权署名问题';
+
+  @override
+  String get templateReportReasonInappropriate => '不当内容';
+
+  @override
+  String get templateReportReasonOther => '其他';
+
+  @override
+  String get templateReportNoteLabel => '补充说明（选填）';
+
+  @override
+  String get templateReportSubmit => '提交举报';
+
+  @override
+  String get templateReportSent => '已提交举报，感谢协助维护路线质量。';
+
+  @override
+  String templateReportFailed(String error) {
+    return '无法提交举报：$error';
+  }
+
+  @override
+  String get templateReportSignIn => '请先登录 Google 账号才能举报模板。';
+
+  @override
+  String get templateCoverLabel => '封面参考图';
+
+  @override
+  String get templatePreviewHeading => '路线预览';
+
+  @override
+  String templatePreviewMore(int count) {
+    return '还有 $count 个地点';
+  }
+
+  @override
+  String get routeWebBannerTitle => '用 Trip Planner App 带这条路线出发';
+
+  @override
+  String get routeWebBannerBody => '可离线复制行程、用相机叠图重现名场面，也能与旅伴共享路线。';
+
+  @override
+  String get routeWebOpenInApp => '在 App 中打开';
+
+  @override
+  String get routeWebGetApp => '获取 App';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -11460,4 +11682,226 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get photoEditShowOverlayTooltip => '顯示參考圖疊層';
+
+  @override
+  String get routesTabOfficial => '官方路線';
+
+  @override
+  String get routesTabCommunity => '社群路線';
+
+  @override
+  String get templatePublishMenu => '發佈為公開路線模板';
+
+  @override
+  String get templatePublishTitle => '發佈為路線模板';
+
+  @override
+  String get templateRepublishTitle => '管理已發佈的模板';
+
+  @override
+  String get templateSignInRequired => '請先登入 Google 帳號，才能發佈、更新或撤下路線模板。';
+
+  @override
+  String get templateSignInButton => '使用 Google 登入';
+
+  @override
+  String get templateTitleLabel => '路線標題';
+
+  @override
+  String get templateAreaLabel => '地區（選填）';
+
+  @override
+  String get templateAreaHint => '例：京都府宇治市';
+
+  @override
+  String get templateDescriptionLabel => '路線說明（選填）';
+
+  @override
+  String get templateDescriptionHint => '可填寫建議順序、交通方式或拍攝時段';
+
+  @override
+  String get templateTitleRequired => '請輸入路線標題。';
+
+  @override
+  String templateAuthorBy(String author) {
+    return '作者：$author';
+  }
+
+  @override
+  String get templateAnonymousAuthor => '巡禮旅人';
+
+  @override
+  String get templatePrivacyNote =>
+      '只會公開地點、Anitabi 參考圖與機位資訊；日期、成員、個人照片與電子郵件絕對不會公開。';
+
+  @override
+  String get templateCreditNote => '會自動附上 Anitabi（CC BY-NC-SA 4.0）授權標示。';
+
+  @override
+  String templateSkippedSummary(int unpictured, int skipped) {
+    return '$unpictured 張只有機位 · $skipped 張已略過';
+  }
+
+  @override
+  String get templatePublishButton => '發佈模板';
+
+  @override
+  String get templatePublishing => '發佈中…';
+
+  @override
+  String get templateRepublishButton => '發佈更新';
+
+  @override
+  String get templateUpdating => '更新中…';
+
+  @override
+  String get templatePublishedHeading => '已發佈路線模板';
+
+  @override
+  String get templatePublishedMessage => '任何人只要有這組代碼或連結，都可以瀏覽並複製到自己的行程。';
+
+  @override
+  String get templateUpdatedSnackbar => '模板已更新。';
+
+  @override
+  String get templateShareCodeLabel => '分享代碼';
+
+  @override
+  String get templateCopyCode => '複製代碼';
+
+  @override
+  String get templateCodeCopied => '已複製代碼。';
+
+  @override
+  String get templateOpenPage => '開啟模板頁面';
+
+  @override
+  String get templateUnpublish => '撤下模板';
+
+  @override
+  String get templateUnpublishConfirmTitle => '要撤下這份模板嗎？';
+
+  @override
+  String get templateUnpublishConfirmBody => '分享代碼與連結將會失效，但其他人已經複製的行程不受影響。';
+
+  @override
+  String get templateUnpublishedSnackbar => '已撤下模板。';
+
+  @override
+  String get templateEmptyTrip => '請先在行程中加入至少一個地點再發佈。';
+
+  @override
+  String templatePublishFailed(String error) {
+    return '無法發佈模板：$error';
+  }
+
+  @override
+  String templateUnpublishFailed(String error) {
+    return '無法撤下模板：$error';
+  }
+
+  @override
+  String get templateSearchHint => '搜尋作品、地區、標題或代碼';
+
+  @override
+  String get templateSortNewest => '最新';
+
+  @override
+  String get templateSortMostCopied => '最多複製';
+
+  @override
+  String get templateFilterMine => '我的發佈';
+
+  @override
+  String get templateOpenByCode => '輸入代碼開啟';
+
+  @override
+  String get templateOpenByCodeTitle => '使用代碼開啟模板';
+
+  @override
+  String get templateOpenByCodeHint => '6 碼代碼或 /t/ 連結';
+
+  @override
+  String get templateInvalidCode => '請輸入有效的 6 碼模板代碼。';
+
+  @override
+  String get templateCommunityEmpty => '目前還沒有社群路線，從你的行程選單發佈第一條吧！';
+
+  @override
+  String get templateNoMatches => '找不到符合條件的模板。';
+
+  @override
+  String get templateLoadFailed => '無法載入社群路線，請檢查網路後再試一次。';
+
+  @override
+  String templateCopyCount(int count) {
+    return '$count 次複製';
+  }
+
+  @override
+  String get templateHiddenBadge => '已隱藏';
+
+  @override
+  String get templateHiddenNotice => '此模板已被管理員設為不公開瀏覽。你仍可查看、更新或撤下它。';
+
+  @override
+  String get templateReport => '檢舉模板';
+
+  @override
+  String get templateReportTitle => '檢舉路線模板';
+
+  @override
+  String get templateReportReasonSpam => '垃圾訊息或重複內容';
+
+  @override
+  String get templateReportReasonInaccurate => '地點或資訊不正確';
+
+  @override
+  String get templateReportReasonCopyright => '版權或授權標示問題';
+
+  @override
+  String get templateReportReasonInappropriate => '不當內容';
+
+  @override
+  String get templateReportReasonOther => '其他';
+
+  @override
+  String get templateReportNoteLabel => '補充說明（選填）';
+
+  @override
+  String get templateReportSubmit => '送出檢舉';
+
+  @override
+  String get templateReportSent => '已送出檢舉，感謝協助維護路線品質。';
+
+  @override
+  String templateReportFailed(String error) {
+    return '無法送出檢舉：$error';
+  }
+
+  @override
+  String get templateReportSignIn => '請先登入 Google 帳號才能檢舉模板。';
+
+  @override
+  String get templateCoverLabel => '封面參考圖';
+
+  @override
+  String get templatePreviewHeading => '路線預覽';
+
+  @override
+  String templatePreviewMore(int count) {
+    return '還有 $count 個地點';
+  }
+
+  @override
+  String get routeWebBannerTitle => '用 Trip Planner App 帶這條路線出發';
+
+  @override
+  String get routeWebBannerBody => '可離線複製行程、用相機疊圖重現名場面，也能與旅伴共享路線。';
+
+  @override
+  String get routeWebOpenInApp => '在 App 中開啟';
+
+  @override
+  String get routeWebGetApp => '取得 App';
 }

@@ -533,5 +533,111 @@ service cloud.firestore {
 
       allow delete: if isAuthenticated() && canDeleteInviteCode(resource.data.token);
     }
+
+    // ==========================================
+    // 6. User-Published Templates (v0.5.0)
+    // ==========================================
+    function isValidTemplateCode(code) {
+      return code is string && code.matches('^[A-HJ-KMNP-Z][A-HJ-KMNP-Z2-9]{5}$');
+    }
+
+    function isTemplateCoverSafe(url) {
+      return url == null
+        || (url is string
+          && url.size() <= 500
+          && url.matches('^https://(image|img-tc)\\.anitabi\\.cn/.*$'));
+    }
+
+    function isTemplateSafe(code) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'code', 'format', 'authorId', 'authorName', 'sourceTripHash',
+          'title', 'description', 'area', 'anime', 'coverUrl',
+          'placeCount', 'frameCount', 'routeJson', 'copyCount', 'hidden',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidTemplateCode(code)
+        && data.code == code
+        && data.format == 1
+        && data.authorId is string && data.authorId.size() > 0 && data.authorId.size() <= 128
+        && data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 100
+        && (!('sourceTripHash' in data) || data.sourceTripHash == null
+          || (data.sourceTripHash is string && data.sourceTripHash.matches('^[a-f0-9]{64}$')))
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 300
+        && (!('description' in data) || data.description == null
+          || (data.description is string && data.description.size() <= 500))
+        && (!('area' in data) || data.area == null
+          || (data.area is string && data.area.size() <= 120))
+        && data.anime is list && data.anime.size() <= 30
+        && (!('coverUrl' in data) || isTemplateCoverSafe(data.coverUrl))
+        && data.placeCount is int && data.placeCount >= 1 && data.placeCount <= 500
+        && data.frameCount is int && data.frameCount >= 0 && data.frameCount <= 2000
+        && data.routeJson is string && data.routeJson.size() > 0 && data.routeJson.size() <= 200000
+        && data.copyCount is int && data.copyCount >= 0
+        && data.hidden is bool
+        && data.createdAt is timestamp && data.createdAt < request.time + duration.value(1, 'd')
+        && data.updatedAt is timestamp && data.updatedAt < request.time + duration.value(2, 'd');
+    }
+
+    function isTemplateReportSafe(code, reporterUid) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['templateCode', 'reporterId', 'reason', 'note', 'createdAt'])
+        && data.templateCode == code
+        && data.reporterId == reporterUid
+        && data.reason in ['spam', 'inaccurate', 'copyright', 'inappropriate', 'other']
+        && (!('note' in data) || data.note == null
+          || (data.note is string && data.note.size() <= 500))
+        && data.createdAt is timestamp && data.createdAt < request.time + duration.value(1, 'd');
+    }
+
+    match /templates/{code} {
+      // Public lookup of non-hidden templates (and missing codes, for 404 & collision checks).
+      // Authors can always read their own templates, even if hidden by a moderator.
+      allow get: if resource == null
+        || resource.data.hidden == false
+        || (isAuthenticated() && resource.data.authorId == request.auth.uid);
+
+      // Community browse queries filter `hidden == false`; author dashboard queries filter `authorId == uid`.
+      allow list: if resource.data.hidden == false
+        || (isAuthenticated() && resource.data.authorId == request.auth.uid);
+
+      allow create: if isAuthenticated()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.hidden == false
+        && request.resource.data.copyCount == 0
+        && isTemplateSafe(code);
+
+      allow update: if isAuthenticated() && (
+        // Branch A: Author republish (immutable identity, moderation, counter, createdAt).
+        (resource.data.authorId == request.auth.uid
+          && request.resource.data.get('code', null) == resource.data.get('code', null)
+          && request.resource.data.get('authorId', null) == resource.data.get('authorId', null)
+          && request.resource.data.get('hidden', null) == resource.data.get('hidden', null)
+          && request.resource.data.get('copyCount', null) == resource.data.get('copyCount', null)
+          && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null)
+          && request.resource.data.updatedAt >= resource.data.updatedAt
+          && isTemplateSafe(code)) ||
+        // Branch B: Atomic +1 copy count increment by any signed-in user on a non-hidden template.
+        (resource.data.hidden == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['copyCount'])
+          && request.resource.data.copyCount is int
+          && request.resource.data.copyCount == resource.data.copyCount + 1)
+      );
+
+      allow delete: if isAuthenticated()
+        && resource != null
+        && resource.data.authorId == request.auth.uid;
+
+      match /reports/{reporterUid} {
+        allow get: if isAuthenticated() && request.auth.uid == reporterUid;
+        allow list: if false;
+        allow create, update: if isAuthenticated()
+          && request.auth.uid == reporterUid
+          && exists(/databases/$(database)/documents/templates/$(code))
+          && get(/databases/$(database)/documents/templates/$(code)).data.authorId != request.auth.uid
+          && isTemplateReportSafe(code, reporterUid);
+        allow delete: if false;
+      }
+    }
   }
 }
