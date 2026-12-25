@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../sync/providers/frame_transfer_providers.dart';
 import '../../sync/providers/trip_arrival_providers.dart';
@@ -21,13 +22,14 @@ class TripArrivalBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final arriving = ref.watch(tripArrivingProvider(trip.id)).valueOrNull ?? false;
     if (arriving) {
-      return const _Strip(
-        key: ValueKey('arriving'),
-        leading: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-        text: "Getting this trip's days and stops…",
-        bottom: LinearProgressIndicator(minHeight: 2),
+      return _Strip(
+        key: const ValueKey('arriving'),
+        leading: const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+        text: l10n.tripArrivalGetting,
+        bottom: const LinearProgressIndicator(minHeight: 2),
       );
     }
     if (kIsWeb) return const SizedBox.shrink();
@@ -38,15 +40,13 @@ class TripArrivalBanner extends ConsumerWidget {
     return _Strip(
       key: const ValueKey('drive'),
       leading: Icon(Icons.cloud_download_outlined, size: 20, color: theme.colorScheme.primary),
-      text: count == 1
-          ? "1 frame shared on Google Drive isn't on this phone yet. Download it?"
-          : "$count frames shared on Google Drive aren't on this phone yet. Download them?",
+      text: l10n.tripArrivalDriveFrames(count),
       actions: [
         TextButton(
           onPressed: () => ref.read(drivePromptDismissedProvider.notifier).update((s) => {...s, trip.id}),
-          child: const Text('Not now'),
+          child: Text(l10n.commonNotNow),
         ),
-        FilledButton.tonal(onPressed: () => _download(context, ref), child: const Text('Download')),
+        FilledButton.tonal(onPressed: () => _download(context, ref), child: Text(l10n.tripArrivalDownload)),
       ],
     );
   }
@@ -60,7 +60,7 @@ class TripArrivalBanner extends ConsumerWidget {
           include: isGoogleDriveUrl,
         ));
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      const SnackBar(content: Text('Downloading the frames in the background. The Members tab shows how far it is.')),
+      SnackBar(content: Text(context.l10n.tripArrivalDownloading)),
     );
   }
 }

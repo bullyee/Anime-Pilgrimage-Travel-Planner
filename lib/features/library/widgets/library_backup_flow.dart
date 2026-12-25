@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/database_provider.dart';
 import '../services/library_backup_service.dart';
 
@@ -37,11 +38,12 @@ final backupFolderProvider = Provider<Future<Directory> Function()>((ref) => () 
 
 /// Settings → Back up to a file: confirm, write the file with progress, then share it.
 Future<void> backUpLibrary(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
   if (kIsWeb) {
     await tellArchiveMessage(
       context,
-      'Not available on Web',
-      'Offline library backup files require the mobile or desktop app.',
+      l10n.backupWebUnavailableTitle,
+      l10n.backupWebBackupBody,
     );
     return;
   }
@@ -51,18 +53,22 @@ Future<void> backUpLibrary(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return;
   final go = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Back up to a file'),
-      content: Text(
-        '${describeContents(contents)}, about ${formatBytes(contents.bytes)}.\n\n'
-        'Shared trips aren\'t in the file: they come back when you sign in on the new phone. '
-        'Frames you added to them yourself are in it.',
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Back up')),
-      ],
-    ),
+    builder: (context) {
+      final dL10n = context.l10n;
+      return AlertDialog(
+        title: Text(dL10n.settingsBackupTitle),
+        content: Text(
+          dL10n.backupConfirmBody(
+            describeContents(contents, l10n: dL10n),
+            formatBytes(contents.bytes, l10n: dL10n),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(dL10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(dL10n.backupConfirmButton)),
+        ],
+      );
+    },
   );
   if (go != true || !context.mounted) return;
 
@@ -77,10 +83,11 @@ Future<void> backUpLibrary(BuildContext context, WidgetRef ref) async {
   String two(int n) => n.toString().padLeft(2, '0');
   final name = 'pilgrimage-backup-${now.year}-${two(now.month)}-${two(now.day)}.${LibraryBackupService.fileExtension}';
   if (!context.mounted) return;
+  final runL10n = context.l10n;
   final file = await runArchiveWithProgress<File>(
     context,
-    title: 'Backing up',
-    failure: "Couldn't back up",
+    title: runL10n.backupProgressTitle,
+    failure: runL10n.backupFailedTitle,
     run: (onProgress, cancel) =>
         svc.exportLibraryArchive(db, targetPath: p.join(dir.path, name), onProgress: onProgress, cancel: cancel),
   );
@@ -90,11 +97,12 @@ Future<void> backUpLibrary(BuildContext context, WidgetRef ref) async {
 
 /// Settings → Restore from a file (also on the empty library): pick, read what's in it, confirm, restore with progress.
 Future<void> restoreLibrary(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
   if (kIsWeb) {
     await tellArchiveMessage(
       context,
-      'Not available on Web',
-      'Restoring from a backup file requires the mobile or desktop app.',
+      l10n.backupWebUnavailableTitle,
+      l10n.backupWebRestoreBody,
     );
     return;
   }
@@ -105,78 +113,105 @@ Future<void> restoreLibrary(BuildContext context, WidgetRef ref) async {
   try {
     contents = await svc.readContents(File(path));
   } on BackupFormatException catch (e) {
-    if (context.mounted) await tellArchiveMessage(context, "Can't restore this file", e.message);
+    if (context.mounted) {
+      await tellArchiveMessage(context, context.l10n.backupCannotRestoreTitle, e.message);
+    }
     return;
   }
   if (!context.mounted) return;
   final when = contents.exportedAt;
   final go = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Restore from this backup?'),
-      content: Text(
-        '${when == null ? 'It has' : 'Backed up on ${MaterialLocalizations.of(context).formatMediumDate(when)}, ${when.year}:'} '
-        '${describeContents(contents)}.\n\n'
-        "Nothing on this phone is changed or removed: only what isn't here yet is added.",
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Restore')),
-      ],
-    ),
+    builder: (context) {
+      final dL10n = context.l10n;
+      final desc = describeContents(contents, l10n: dL10n);
+      final body = when == null
+          ? dL10n.backupRestoreConfirmBodyUndated(desc)
+          : dL10n.backupRestoreConfirmBodyDated(
+              '${MaterialLocalizations.of(context).formatMediumDate(when)}, ${when.year}',
+              desc,
+            );
+      return AlertDialog(
+        title: Text(dL10n.backupRestoreConfirmTitle),
+        content: Text(body),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(dL10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(dL10n.backupRestoreButton)),
+        ],
+      );
+    },
   );
   if (go != true || !context.mounted) return;
   final db = ref.read(databaseProvider);
+  final runL10n = context.l10n;
   final summary = await runArchiveWithProgress<LibraryImportSummary>(
     context,
-    title: 'Restoring',
-    failure: "Couldn't restore",
+    title: runL10n.backupRestoringTitle,
+    failure: runL10n.backupRestoreFailedTitle,
     run: (onProgress, cancel) => svc.importLibraryArchive(db, File(path), onProgress: onProgress, cancel: cancel),
   );
   if (summary == null || !context.mounted) return;
-  await tellArchiveMessage(context, 'Restored', restoreSummaryText(summary));
+  final doneL10n = context.l10n;
+  await tellArchiveMessage(context, doneL10n.backupRestoredTitle, restoreSummaryText(summary, l10n: doneL10n));
 }
 
 /// "312 places, 2 private trips, 86 photos and 2,800 frames".
-String describeContents(BackupContents c) => _list([
-      _count(c.places, 'place'),
-      if (c.privateTrips > 0) _count(c.privateTrips, 'private trip'),
-      _count(c.photos, 'photo'),
-      _count(c.frames, 'frame'),
-    ]);
+String describeContents(BackupContents c, {AppLocalizations? l10n}) => _list([
+      _countPlaces(c.places, l10n),
+      if (c.privateTrips > 0) _countPrivateTrips(c.privateTrips, l10n),
+      _countPhotos(c.photos, l10n),
+      _countFrames(c.frames, l10n),
+    ], l10n);
 
-String restoreSummaryText(LibraryImportSummary s) {
+String restoreSummaryText(LibraryImportSummary s, {AppLocalizations? l10n}) {
   final added = [
-    if (s.places > 0) _count(s.places, 'place'),
-    if (s.privateTrips > 0) _count(s.privateTrips, 'private trip'),
-    if (s.photos > 0) _count(s.photos, 'photo'),
-    if (s.frames > 0) _count(s.frames, 'frame'),
+    if (s.places > 0) _countPlaces(s.places, l10n),
+    if (s.privateTrips > 0) _countPrivateTrips(s.privateTrips, l10n),
+    if (s.photos > 0) _countPhotos(s.photos, l10n),
+    if (s.frames > 0) _countFrames(s.frames, l10n),
   ];
+  final items = _list(added, l10n);
   return [
-    added.isEmpty ? 'Nothing new to add: this phone already had everything in the backup.' : 'Added ${_list(added)}.',
+    added.isEmpty
+        ? (l10n?.backupRestoreNothingNew ?? 'Nothing new to add: this phone already had everything in the backup.')
+        : (l10n?.backupRestoreAdded(items) ?? 'Added $items.'),
     if (s.alreadyHere > 0 && added.isNotEmpty)
-      '${s.alreadyHere == 1 ? 'One place or trip was' : '${_thousands(s.alreadyHere)} places and trips were'} already here and left as ${s.alreadyHere == 1 ? 'it was' : 'they were'}.',
-    'Shared trips come back when you sign in.',
+      l10n?.backupRestoreAlreadyHere(s.alreadyHere, _thousands(s.alreadyHere)) ??
+          '${s.alreadyHere == 1 ? 'One place or trip was' : '${_thousands(s.alreadyHere)} places and trips were'} already here and left as ${s.alreadyHere == 1 ? 'it was' : 'they were'}.',
+    l10n?.backupRestoreSharedNote ?? 'Shared trips come back when you sign in.',
   ].join(' ');
 }
 
-String formatBytes(int bytes) {
-  if (bytes < 1024 * 1024) return 'under 1 MB';
+String formatBytes(int bytes, {AppLocalizations? l10n}) {
+  if (bytes < 1024 * 1024) return l10n?.backupUnder1Mb ?? 'under 1 MB';
   if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).round()} MB';
   return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
 }
 
 String _thousands(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
 String _count(int n, String noun) => '${_thousands(n)} $noun${n == 1 ? '' : 's'}';
-String _list(List<String> parts) =>
-    parts.length < 2 ? parts.join() : '${parts.sublist(0, parts.length - 1).join(', ')} and ${parts.last}';
+String _countPlaces(int n, AppLocalizations? l10n) =>
+    l10n?.backupCountPlaces(n, _thousands(n)) ?? _count(n, 'place');
+String _countPrivateTrips(int n, AppLocalizations? l10n) =>
+    l10n?.backupCountPrivateTrips(n, _thousands(n)) ?? _count(n, 'private trip');
+String _countPhotos(int n, AppLocalizations? l10n) =>
+    l10n?.backupCountPhotos(n, _thousands(n)) ?? _count(n, 'photo');
+String _countFrames(int n, AppLocalizations? l10n) =>
+    l10n?.backupCountFrames(n, _thousands(n)) ?? _count(n, 'frame');
+String _countFiles(int n, AppLocalizations? l10n) =>
+    l10n?.backupCountFiles(n, _thousands(n)) ?? _count(n, 'file');
+String _list(List<String> parts, AppLocalizations? l10n) {
+  final sep = l10n?.backupListSeparator ?? ', ';
+  final lastSep = l10n?.backupListLastSeparator ?? ' and ';
+  return parts.length < 2 ? parts.join() : '${parts.sublist(0, parts.length - 1).join(sep)}$lastSep${parts.last}';
+}
 
 Future<void> tellArchiveMessage(BuildContext context, String title, String message) => showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
         content: Text(message),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.backupOkButton))],
       ),
     );
 
@@ -238,6 +273,7 @@ class _ProgressDialogState<T> extends State<_ProgressDialog<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return PopScope(
       canPop: false,
       child: AlertDialog(
@@ -248,13 +284,17 @@ class _ProgressDialogState<T> extends State<_ProgressDialog<T>> {
           children: [
             LinearProgressIndicator(value: _total == 0 ? null : _done / _total),
             const SizedBox(height: 12),
-            Text(_total == 0 ? 'Getting ready…' : '${_thousands(_done)} of ${_count(_total, 'file')}'),
+            Text(
+              _total == 0
+                  ? l10n.backupGettingReady
+                  : l10n.backupFileProgress(_thousands(_done), _countFiles(_total, l10n)),
+            ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: _cancel.isCancelled ? null : () => setState(_cancel.cancel),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
         ],
       ),

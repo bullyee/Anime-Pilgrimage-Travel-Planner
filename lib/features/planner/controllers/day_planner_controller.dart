@@ -2,8 +2,10 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database.dart';
+import '../../../core/l10n/locale_provider.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../core/utils/fractional_index.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../trip/controllers/trips_controller.dart' show isoDate;
 import '../../trip/providers/trip_providers.dart';
 import '../../trip/repositories/trip_repository.dart';
@@ -42,6 +44,9 @@ final dayPlannerControllerProvider =
 class DayPlannerController extends Notifier<AsyncValue<void>> {
   @override
   AsyncValue<void> build() => const AsyncData(null);
+
+  /// Messages in the UI language: these failures end up in snack bars.
+  AppLocalizations get _l10n => ref.read(appL10nProvider);
 
   /// Moves a scheduled stop to [toDayId], before [beforeItemId], or to the
   /// end of that day when it's null.
@@ -136,7 +141,7 @@ class DayPlannerController extends Notifier<AsyncValue<void>> {
       });
 
   Future<AppResult<void>> setStay(String itemId, int minutes) {
-    if (minutes < 0) return Future.value(const Failure('A stay can\'t be negative.'));
+    if (minutes < 0) return Future.value(Failure(_l10n.plannerErrorNegativeStay));
     return _run(() => ref.read(tripRepositoryProvider).updateScheduleItem(
           ScheduleItemsCompanion(id: Value(itemId), stayMinutes: Value(minutes)),
         ));
@@ -146,7 +151,7 @@ class DayPlannerController extends Notifier<AsyncValue<void>> {
   /// 24:00 for the small hours), or lets it follow the stop before again
   /// when [minutes] is null.
   Future<AppResult<void>> setFixedTime(String itemId, int? minutes) {
-    if (minutes != null && minutes < 0) return Future.value(const Failure('A time can\'t be negative.'));
+    if (minutes != null && minutes < 0) return Future.value(Failure(_l10n.plannerErrorNegativeTime));
     return _run(() => ref.read(tripRepositoryProvider).updateScheduleItem(
           ScheduleItemsCompanion(id: Value(itemId), fixedTime: Value(minutes)),
         ));
@@ -154,7 +159,7 @@ class DayPlannerController extends Notifier<AsyncValue<void>> {
 
   /// Sets the travel time from a stop to the one after it.
   Future<AppResult<void>> setTransit(String itemId, int minutes) {
-    if (minutes < 0) return Future.value(const Failure('Travel time can\'t be negative.'));
+    if (minutes < 0) return Future.value(Failure(_l10n.plannerErrorNegativeTravel));
     return _run(() => ref.read(tripRepositoryProvider).updateScheduleItem(
           ScheduleItemsCompanion(id: Value(itemId), transitMinutes: Value(minutes)),
         ));
@@ -177,7 +182,7 @@ class DayPlannerController extends Notifier<AsyncValue<void>> {
   /// positions. Pinned days stay where they are, so they can't be swapped.
   Future<AppResult<void>> swapDays({required TripDay a, required TripDay b}) {
     if (a.pinnedDate != null || b.pinnedDate != null) {
-      return Future.value(const Failure('Pinned days stay in place. Unpin the day first.'));
+      return Future.value(Failure(_l10n.plannerErrorPinnedDay));
     }
     return _run(() => ref.read(tripRepositoryProvider).swapDayBlocks(a.id, b.id));
   }
@@ -210,7 +215,7 @@ class DayPlannerController extends Notifier<AsyncValue<void>> {
   /// trip gets one day shorter and the days after it move up.
   Future<AppResult<void>> moveDayToBackup(String tripId, TripDay day) {
     if (day.pinnedDate != null) {
-      return Future.value(const Failure('Pinned days stay in place. Unpin the day first.'));
+      return Future.value(Failure(_l10n.plannerErrorPinnedDay));
     }
     return _run(() async {
       final repo = ref.read(tripRepositoryProvider);

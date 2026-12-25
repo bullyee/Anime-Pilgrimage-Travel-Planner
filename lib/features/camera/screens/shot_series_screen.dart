@@ -10,6 +10,7 @@ import 'package:gal/gal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/providers/database_provider.dart';
 import '../../../core/utils/platform_media.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -271,7 +272,7 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
       );
       _shownOnce = _shownOnce || floating;
     }
-    String? error;
+    PlatformException? cameraError;
     try {
       while (mounted) {
         final path = await _openCamera();
@@ -283,7 +284,7 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
         _showCurrent();
       }
     } on PlatformException catch (e) {
-      error = 'Camera unavailable: ${e.message ?? e.code}';
+      cameraError = e;
     } finally {
       // Not awaited: nothing waits on the cancel.
       unawaited(switches?.cancel());
@@ -295,7 +296,10 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
       _shooting = false;
       _preselect();
     });
-    if (error != null) rootMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(error)));
+    if (cameraError != null) {
+      final msg = context.l10n.cameraUnavailable(cameraError.message ?? cameraError.code);
+      rootMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(msg)));
+    }
     if (series.shots.isEmpty) {
       // Backed out without a shot: nothing to pick from.
       await _discardSeries(series.id);
@@ -326,7 +330,7 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
 
   /// Applies the ticks once the shots are saved; what changed, for the
   /// message.
-  Future<String?> _applyPlan(ShotSeries series, String? placeName) async {
+  Future<String?> _applyPlan(ShotSeries series, String? placeName, AppLocalizations l10n) async {
     final plan = _plan;
     final placeKey = series.placeKey;
     // Only the people who can edit the trip change its plan.
@@ -340,16 +344,16 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
         markDone: _markDone,
         addToDay: _addToDay,
       );
-      final name = placeName ?? plan.stop?.name ?? 'it';
+      final name = placeName ?? plan.stop?.name ?? l10n.shotPlanFallbackIt;
       return switch (change) {
-        ShotPlanChange.markedDone => 'Marked $name done.',
-        ShotPlanChange.unmarked => 'Marked $name not done.',
-        ShotPlanChange.added => 'Added $name to Day ${plan.shotDayNumber}.',
-        ShotPlanChange.addedDone => 'Added $name to Day ${plan.shotDayNumber}, done.',
+        ShotPlanChange.markedDone => l10n.shotPlanMarkedDone(name),
+        ShotPlanChange.unmarked => l10n.shotPlanMarkedNotDone(name),
+        ShotPlanChange.added => l10n.shotPlanAddedToDay(name, plan.shotDayNumber!),
+        ShotPlanChange.addedDone => l10n.shotPlanAddedToDayDone(name, plan.shotDayNumber!),
         null => null,
       };
     } catch (e) {
-      return "Couldn't update ${plan.trip.title}: $e";
+      return l10n.shotPlanUpdateFailed(plan.trip.title, e.toString());
     }
   }
 
@@ -403,6 +407,7 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
   Future<void> _keep(String? placeName) async {
     final series = _latest;
     if (series == null || _kept.isEmpty || _saving || _shooting) return;
+    final l10n = context.l10n;
     setState(() => _saving = true);
     final kept = [
       for (final shot in series.shots)
@@ -419,28 +424,34 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
       // Keep the series, so nothing is lost; the user can try again.
       if (!mounted) return;
       setState(() => _saving = false);
-      final why = result.galleryError == null ? '' : ': ${result.galleryError}';
-      rootMessengerKey.currentState?.showSnackBar(
-        SnackBar(content: Text('Saved $saved of ${kept.length}$why. Try again.')),
-      );
+      final msg = result.galleryError == null
+          ? l10n.shotSeriesPartialSave(saved, kept.length)
+          : l10n.shotSeriesPartialSaveError(saved, kept.length, result.galleryError.toString());
+      rootMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(msg)));
       return;
     }
-    final planNote = await _applyPlan(series, placeName);
+    final planNote = await _applyPlan(series, placeName, l10n);
     await _discardSeries(series.id);
-    final message = _savedMessage(result, kept.length, series.placeKey == null ? null : placeName ?? 'the place');
+    final message = _savedMessage(
+      result,
+      kept.length,
+      series.placeKey == null ? null : placeName ?? l10n.shotSeriesFallbackPlace,
+      l10n,
+    );
     rootMessengerKey.currentState?.showSnackBar(
       SnackBar(content: Text(planNote == null ? message : '$message $planNote')),
     );
     if (mounted) _leave();
   }
 
-  static String _savedMessage(KeptShotsResult result, int count, String? placeName) {
-    final photos = count == 1 ? 'the photo' : '$count photos';
-    if (placeName == null) return 'Saved $photos to the gallery.';
+  static String _savedMessage(KeptShotsResult result, int count, String? placeName, AppLocalizations l10n) {
+    if (placeName == null) return l10n.shotSeriesSavedGallery(count);
     if (result.galleryError != null) {
-      return "Saved $photos to $placeName. Couldn't save to the gallery: ${result.galleryError}";
+      return l10n.shotSeriesSavedPlaceGalleryFailed(count, placeName, result.galleryError.toString());
     }
-    return result.toGallery == 0 ? 'Saved $photos to $placeName.' : 'Saved $photos to $placeName and the gallery.';
+    return result.toGallery == 0
+        ? l10n.shotSeriesSavedPlace(count, placeName)
+        : l10n.shotSeriesSavedPlaceAndGallery(count, placeName);
   }
 
   Future<void> _discard() async {
@@ -451,11 +462,11 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
       final sure = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(count == 1 ? 'Discard this shot?' : 'Discard these $count shots?'),
-          content: const Text('They are only kept here until you pick, so this deletes them.'),
+          title: Text(ctx.l10n.shotSeriesDiscardTitle(count)),
+          content: Text(ctx.l10n.shotSeriesDiscardBody),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Discard')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.l10n.commonCancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.l10n.shotSeriesDiscardButton)),
           ],
         ),
       );
@@ -475,6 +486,7 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final series = _series;
     final shots = series?.shots ?? const <SeriesShot>[];
     final placeKey = series?.placeKey ?? widget.args.placeKey;
@@ -483,8 +495,8 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
     final shotFrame = series == null || shots.isEmpty ? null : series.frameOf(shots[_current.clamp(0, shots.length - 1)]);
     final frameNumber = shotFrame == null ? -1 : series!.frames.indexOf(shotFrame);
     final frameLabel = series != null && series.frames.length > 1 && frameNumber >= 0
-        ? 'Frame ${frameNumber + 1} of ${series.frames.length}'
-        : 'Frame';
+        ? l10n.shotSeriesFrameOf(frameNumber + 1, series.frames.length)
+        : l10n.shotSeriesFrameSingle;
     final base = Theme.of(context);
     final theme = ThemeData(
       useMaterial3: true,
@@ -505,19 +517,21 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
             backgroundColor: Colors.black,
             leading: IconButton(
               icon: const Icon(Icons.close),
-              tooltip: 'Discard',
+              tooltip: l10n.shotSeriesDiscardButton,
               onPressed: busy ? null : _discard,
             ),
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(placeName ?? 'Your shots', overflow: TextOverflow.ellipsis),
+                Text(placeName ?? l10n.shotSeriesTitleFallback, overflow: TextOverflow.ellipsis),
                 Text(
                   _shooting
-                      ? (shots.isEmpty ? 'Opening the camera…' : '${_count(shots.length)} · camera reopening…')
+                      ? (shots.isEmpty
+                          ? l10n.shotSeriesOpeningCamera
+                          : l10n.shotSeriesReopeningCamera(l10n.shotSeriesShotCount(shots.length)))
                       : shots.length > 1
-                          ? '${_count(shots.length)} · tap the ones to keep'
-                          : _count(shots.length),
+                          ? l10n.shotSeriesTapToKeep(l10n.shotSeriesShotCount(shots.length))
+                          : l10n.shotSeriesShotCount(shots.length),
                   style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60),
                 ),
               ],
@@ -549,7 +563,7 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
                           itemBuilder: (context, i) {
                             final shot = shots[i];
                             return _Pane(
-                              label: 'Shot ${i + 1} of ${shots.length}',
+                              label: context.l10n.shotSeriesShotOf(i + 1, shots.length),
                               onTap: busy ? null : () => _toggle(shot),
                               trailing: _KeepMark(kept: _kept.contains(shot.path), large: true),
                               child: _Photo(path: shot.path),
@@ -574,7 +588,7 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ..._planTicks(placeName),
+                ..._planTicks(context, placeName),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: Row(
@@ -582,7 +596,7 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
                       OutlinedButton.icon(
                         onPressed: busy || series == null ? null : _shoot,
                         icon: const Icon(Icons.photo_camera_outlined),
-                        label: const Text('Take more'),
+                        label: Text(l10n.shotSeriesTakeMore),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -591,7 +605,7 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
                           icon: _saving
                               ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.check),
-                          label: Text(_kept.isEmpty ? 'Pick to keep' : 'Keep ${_kept.length}'),
+                          label: Text(_kept.isEmpty ? l10n.shotSeriesPickToKeep : l10n.shotSeriesKeepCount(_kept.length)),
                         ),
                       ),
                     ],
@@ -609,11 +623,12 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
   /// is on a day, else "Add to Day N", with "Mark it done" once ticked. Only
   /// the people who can edit the trip get them; the others see the stop's
   /// progress.
-  List<Widget> _planTicks(String? placeName) {
+  List<Widget> _planTicks(BuildContext context, String? placeName) {
     final plan = _livePlan;
     if (plan == null || _shooting || (_series?.shots.isEmpty ?? true)) return const [];
-    final name = placeName ?? plan.stop?.name ?? 'this place';
-    final progress = plan.progress;
+    final l10n = context.l10n;
+    final name = placeName ?? plan.stop?.name ?? l10n.shotPlanFallbackThisPlace;
+    final progress = plan.frames == 0 ? null : l10n.shotPlanProgress(plan.framesShot, plan.frames);
     if (!ref.watch(canEditTripProvider(plan.trip.id))) {
       if (plan.stop == null) return const [];
       return [
@@ -647,25 +662,29 @@ class _ShotSeriesScreenState extends ConsumerState<ShotSeriesScreen> {
 
     if (plan.canMarkDone) {
       final elsewhere =
-          plan.itemDay != null && plan.itemDay != plan.shotDayNumber ? 'planned for Day ${plan.itemDay}' : null;
+          plan.itemDay != null && plan.itemDay != plan.shotDayNumber ? l10n.shotPlanPlannedForDay(plan.itemDay!) : null;
       return [
-        tick('shotPlanDone', 'Mark $name done', [progress, elsewhere, plan.trip.title], _markDone, (v) => _markDoneChoice = v),
+        tick(
+          'shotPlanDone',
+          l10n.shotPlanMarkDone(name),
+          [progress, elsewhere, plan.trip.title],
+          _markDone,
+          (v) => _markDoneChoice = v,
+        ),
       ];
     }
     if (!plan.canAddToDay) return const [];
     return [
       tick(
         'shotPlanAdd',
-        'Add $name to Day ${plan.shotDayNumber}',
-        [plan.trip.title, plan.stop == null ? 'not in the trip yet' : 'not on a day yet'],
+        l10n.shotPlanAddToDay(name, plan.shotDayNumber!),
+        [plan.trip.title, plan.stop == null ? l10n.shotPlanNotInTrip : l10n.shotPlanNotOnDay],
         _addToDay,
         (v) => _addToDay = v,
       ),
-      if (_addToDay) tick('shotPlanDone', 'Mark it done', [progress], _markDone, (v) => _markDoneChoice = v),
+      if (_addToDay) tick('shotPlanDone', l10n.shotPlanMarkItDone, [progress], _markDone, (v) => _markDoneChoice = v),
     ];
   }
-
-  static String _count(int n) => n == 1 ? '1 shot' : '$n shots';
 }
 
 /// A photo fitted into its pane, decoded at about the screen's width so a
@@ -743,7 +762,7 @@ class _KeepMark extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final size = large ? 36.0 : 22.0;
     return Semantics(
-      label: kept ? 'Kept' : 'Not kept',
+      label: kept ? context.l10n.shotSeriesKept : context.l10n.shotSeriesNotKept,
       child: Container(
         width: size,
         height: size,
