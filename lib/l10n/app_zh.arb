@@ -58,6 +58,8 @@
   "settingsAboutBangumiTitle": "動畫搜尋來源：Bangumi 番組計畫",
   "settingsAboutBangumiSubtitle": "bgm.tv",
   "settingsPrivacyPolicy": "隱私權政策",
+  "settingsUsageAnalyticsTitle": "分享匿名使用統計",
+  "settingsUsageAnalyticsSubtitle": "預設關閉。開啟後會透過 Firebase Analytics 傳送啟動與工作階段事件（app_open、first_open、session_start）；Firebase 會自動收集每個安裝的應用程式執行個體 ID 與遮罩 IP 推導之粗略地區。絕不傳送景點名稱、座標、筆記或相片，並停用廣告識別碼。",
   "settingsSourceCode": "原始碼與版本發布",
   "settingsOpenSourceLicences": "開放原始碼授權條款",
   "placeTitleFallback": "地點",

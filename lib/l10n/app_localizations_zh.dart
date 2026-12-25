@@ -208,6 +208,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPrivacyPolicy => '隱私權政策';
 
   @override
+  String get settingsUsageAnalyticsTitle => '分享匿名使用統計';
+
+  @override
+  String get settingsUsageAnalyticsSubtitle =>
+      '預設關閉。開啟後會透過 Firebase Analytics 傳送啟動與工作階段事件（app_open、first_open、session_start）；Firebase 會自動收集每個安裝的應用程式執行個體 ID 與遮罩 IP 推導之粗略地區。絕不傳送景點名稱、座標、筆記或相片，並停用廣告識別碼。';
+
+  @override
   String get settingsSourceCode => '原始碼與版本發布';
 
   @override
@@ -5935,6 +5942,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPrivacyPolicy => '隱私權政策';
+
+  @override
+  String get settingsUsageAnalyticsTitle => '分享匿名使用統計';
+
+  @override
+  String get settingsUsageAnalyticsSubtitle =>
+      '預設關閉。開啟後會透過 Firebase Analytics 傳送啟動與工作階段事件（app_open、first_open、session_start）；Firebase 會自動收集每個安裝的應用程式執行個體 ID 與遮罩 IP 推導之粗略地區。絕不傳送景點名稱、座標、筆記或相片，並停用廣告識別碼。';
 
   @override
   String get settingsSourceCode => '原始碼與版本發布';

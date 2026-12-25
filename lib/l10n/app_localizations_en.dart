@@ -216,6 +216,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacyPolicy => 'Privacy policy';
 
   @override
+  String get settingsUsageAnalyticsTitle => 'Share anonymous usage stats';
+
+  @override
+  String get settingsUsageAnalyticsSubtitle =>
+      'Off by default. When enabled, sends app launch and session events (app_open, first_open, session_start) via Firebase Analytics, which automatically collects an app-instance ID and coarse IP-based region. Never sends place names, coordinates, notes, or photos; ad IDs are disabled.';
+
+  @override
   String get settingsSourceCode => 'Source code and releases';
 
   @override

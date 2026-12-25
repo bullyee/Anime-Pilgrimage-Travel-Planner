@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
+import 'core/analytics/analytics_providers.dart';
 import 'core/l10n/app_locale.dart';
 import 'core/l10n/l10n.dart';
 import 'core/l10n/locale_provider.dart';
@@ -83,6 +84,7 @@ class TripPlannerApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final goRouter = ref.watch(routerProvider);
     final appLocale = ref.watch(appLocaleProvider);
+    ref.watch(analyticsOptInProvider);
     ref.watch(syncEngineServiceV2Provider);
     // Background frame transfers on phones: offer to resume what the system
     // cut short, and fetch frames teammates put on Drive for offline.

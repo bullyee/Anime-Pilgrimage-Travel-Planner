@@ -449,6 +449,18 @@ abstract class AppLocalizations {
   /// **'Privacy policy'**
   String get settingsPrivacyPolicy;
 
+  /// No description provided for @settingsUsageAnalyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share anonymous usage stats'**
+  String get settingsUsageAnalyticsTitle;
+
+  /// No description provided for @settingsUsageAnalyticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. When enabled, sends app launch and session events (app_open, first_open, session_start) via Firebase Analytics, which automatically collects an app-instance ID and coarse IP-based region. Never sends place names, coordinates, notes, or photos; ad IDs are disabled.'**
+  String get settingsUsageAnalyticsSubtitle;
+
   /// No description provided for @settingsSourceCode.
   ///
   /// In en, this message translates to:
