@@ -12,6 +12,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/platform_media.dart';
+import '../../../shared/widgets/bounded_chip.dart';
 import '../../camera/services/reinhard_match_service.dart';
 import '../../camera/widgets/capture_sheets.dart';
 import '../../library/providers/place_providers.dart';
@@ -2055,17 +2056,19 @@ class _PhotoEditScreenState extends ConsumerState<PhotoEditScreen> {
         : lock != null && (lock - aspect).abs() < 0.001;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => _setCropAspect(aspect),
-        backgroundColor: Colors.white12,
-        selectedColor: theme.colorScheme.primary,
-        labelStyle: TextStyle(
-          color: selected ? Colors.white : Colors.white70,
+      child: BoundedChip(
+        child: ChoiceChip(
+          label: Text(label),
+          selected: selected,
+          onSelected: (_) => _setCropAspect(aspect),
+          backgroundColor: Colors.white12,
+          selectedColor: theme.colorScheme.primary,
+          labelStyle: TextStyle(
+            color: selected ? Colors.white : Colors.white70,
+          ),
+          side: BorderSide.none,
+          showCheckmark: false,
         ),
-        side: BorderSide.none,
-        showCheckmark: false,
       ),
     );
   }

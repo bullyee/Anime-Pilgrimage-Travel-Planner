@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/platform_media.dart';
 import '../../../shared/map/app_map.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/bounded_chip.dart';
 import '../../camera/services/anime_camera_launcher.dart';
 import '../../library/widgets/place_page_parts.dart' show FrameImage;
 import '../models/place_spots.dart';
@@ -462,14 +463,16 @@ class _DayFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(right: 6),
-        child: ChoiceChip(
-          avatar: color == null ? null : Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-          label: Text(label),
-          selected: selected,
-          showCheckmark: false,
-          visualDensity: VisualDensity.compact,
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          onSelected: (_) => onTap(),
+        child: BoundedChip(
+          child: ChoiceChip(
+            avatar: color == null ? null : Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            label: Text(label),
+            selected: selected,
+            showCheckmark: false,
+            visualDensity: VisualDensity.compact,
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            onSelected: (_) => onTap(),
+          ),
         ),
       );
 }

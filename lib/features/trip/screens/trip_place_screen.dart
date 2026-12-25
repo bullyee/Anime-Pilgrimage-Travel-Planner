@@ -19,6 +19,7 @@ import '../../../core/utils/app_result.dart';
 import '../../../core/utils/platform_media.dart';
 import '../../../shared/map/app_map.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/bounded_chip.dart';
 import '../../../shared/widgets/up_button.dart';
 import '../../camera/services/anime_camera_launcher.dart';
 import '../../camera/services/photo_edit_route.dart';
@@ -638,7 +639,9 @@ class _TripPlaceScreenState extends ConsumerState<TripPlaceScreen> {
 
     Widget chip(_Filter f, String label, {Key? key}) => Padding(
           padding: const EdgeInsets.only(right: 8),
-          child: ChoiceChip(key: key, label: Text(label), selected: _filter == f, onSelected: (_) => setState(() => _filter = f)),
+          child: BoundedChip(
+            child: ChoiceChip(key: key, label: Text(label), selected: _filter == f, onSelected: (_) => setState(() => _filter = f)),
+          ),
         );
 
     final spotsSection = Padding(
