@@ -1144,7 +1144,9 @@ class SyncEngineServiceV2 {
       _subcollectionChains['$tripId:days'] = Future.value();
       _subcollectionSubs['$tripId:days'] = firestoreSync.watchTripDays(tripId).listen((daysList) {
         if (_isStopped) return;
-        _subcollectionRetryAttempts.remove('$tripId:days');
+        if (daysList is! RemoteDocList || !daysList.isFromCache) {
+          _subcollectionRetryAttempts.remove('$tripId:days');
+        }
         final chain = _subcollectionChains['$tripId:days'] ?? Future.value();
         _subcollectionChains['$tripId:days'] = chain.then((_) async {
           if (_isStopped) return;
@@ -1177,7 +1179,9 @@ class SyncEngineServiceV2 {
       _subcollectionChains['$tripId:stops'] = Future.value();
       _subcollectionSubs['$tripId:stops'] = firestoreSync.watchTripStops(tripId).listen((stopsList) {
         if (_isStopped) return;
-        _subcollectionRetryAttempts.remove('$tripId:stops');
+        if (stopsList is! RemoteDocList || !stopsList.isFromCache) {
+          _subcollectionRetryAttempts.remove('$tripId:stops');
+        }
         final chain = _subcollectionChains['$tripId:stops'] ?? Future.value();
         _subcollectionChains['$tripId:stops'] = chain.then((_) async {
           if (_isStopped) return;
@@ -1210,7 +1214,9 @@ class SyncEngineServiceV2 {
       _subcollectionChains['$tripId:items'] = Future.value();
       _subcollectionSubs['$tripId:items'] = firestoreSync.watchTripScheduleItems(tripId).listen((itemsList) {
         if (_isStopped) return;
-        _subcollectionRetryAttempts.remove('$tripId:items');
+        if (itemsList is! RemoteDocList || !itemsList.isFromCache) {
+          _subcollectionRetryAttempts.remove('$tripId:items');
+        }
         final chain = _subcollectionChains['$tripId:items'] ?? Future.value();
         _subcollectionChains['$tripId:items'] = chain.then((_) async {
           if (_isStopped) return;
@@ -1242,7 +1248,9 @@ class SyncEngineServiceV2 {
       _subcollectionChains['$tripId:activity'] = Future.value();
       _subcollectionSubs['$tripId:activity'] = firestoreSync.watchTripActivity(tripId).listen((entries) {
         if (_isStopped) return;
-        _subcollectionRetryAttempts.remove('$tripId:activity');
+        if (entries is! RemoteDocList || !entries.isFromCache) {
+          _subcollectionRetryAttempts.remove('$tripId:activity');
+        }
         final chain = _subcollectionChains['$tripId:activity'] ?? Future.value();
         _subcollectionChains['$tripId:activity'] = chain.then((_) async {
           if (_isStopped) return;
@@ -1267,7 +1275,9 @@ class SyncEngineServiceV2 {
       _subcollectionChains['$tripId:photos'] = Future.value();
       _subcollectionSubs['$tripId:photos'] = firestoreSync.watchTripPhotosSnapshot(tripId).listen((photoSnapshot) {
         if (_isStopped) return;
-        _subcollectionRetryAttempts.remove('$tripId:photos');
+        if (!photoSnapshot.isFromCache) {
+          _subcollectionRetryAttempts.remove('$tripId:photos');
+        }
         final chain = _subcollectionChains['$tripId:photos'] ?? Future.value();
         _subcollectionChains['$tripId:photos'] = chain.then((_) async {
           if (_isStopped) return;

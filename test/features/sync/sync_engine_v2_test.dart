@@ -41,6 +41,9 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
   int watchDaysCalls = 0;
   int watchStopsCalls = 0;
   int watchItemsCalls = 0;
+  int watchPhotosCalls = 0;
+  Stream<List<Map<String, dynamic>>> Function(String tripId)? onWatchDays;
+  Stream<TripPhotosSnapshot> Function(String tripId)? onWatchPhotosSnapshot;
   final List<String> deletedLog = [];
   Future<void> Function()? onBeforeCommit;
 
@@ -302,6 +305,8 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
   @override
   Stream<List<Map<String, dynamic>>> watchTripDays(String tripId) {
     watchDaysCalls++;
+    final override = onWatchDays;
+    if (override != null) return override(tripId);
     return daysControllers
         .putIfAbsent(tripId, () => StreamController.broadcast())
         .stream;
@@ -371,6 +376,12 @@ class FakeFirestoreSyncV2Service implements FirestoreSyncV2Service {
 
   @override
   Stream<TripPhotosSnapshot> watchTripPhotosSnapshot(String tripId) async* {
+    watchPhotosCalls++;
+    final override = onWatchPhotosSnapshot;
+    if (override != null) {
+      yield* override(tripId);
+      return;
+    }
     final initial = (tripPhotos[tripId]?.values ?? const <TripPhoto>[]).toList()
       ..sort((a, b) => b.displayTime.compareTo(a.displayTime));
     yield TripPhotosSnapshot(photos: initial, isFromCache: false);
@@ -1687,6 +1698,126 @@ void main() {
         await Future.delayed(const Duration(milliseconds: 15));
       }
       expect(fakeFirestore.watchStopsCalls, callsAfterEarlyRecovery + 1);
+    });
+
+    test('cached days snapshot before error does not reset retry backoff, while server snapshot does', () async {
+      final engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: fakeFirestore,
+        currentUserId: currentUserId,
+        subcollectionRetryBaseDelay: const Duration(milliseconds: 25),
+      );
+      addTearDown(engine.stopSync);
+
+      var emitServerSnapshot = false;
+      StreamController<List<Map<String, dynamic>>>? activeController;
+      fakeFirestore.onWatchDays = (tripId) {
+        final ctrl = StreamController<List<Map<String, dynamic>>>.broadcast();
+        activeController = ctrl;
+        scheduleMicrotask(() {
+          if (ctrl.isClosed) return;
+          if (emitServerSnapshot) {
+            ctrl.add(RemoteDocList(const [], isFromCache: false));
+          } else {
+            ctrl.add(RemoteDocList(const [], isFromCache: true));
+            ctrl.addError(Exception('[cloud_firestore/unauthenticated] transient'));
+            ctrl.close();
+          }
+        });
+        return ctrl.stream;
+      };
+
+      engine.startSync();
+      const tripId = 'trip_days_cache_backoff';
+      final t1 = DateTime(2026, 12, 1, 10);
+      fakeFirestore.emitUserTrips([
+        {'id': tripId, 'title': 'Cache Backoff Days', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+
+      // Over 450ms with 25ms base delay:
+      // - growing backoff (25 -> 50 -> 100 -> 200 -> 400ms) yields ~5 calls
+      // - broken cache reset (25ms forever) would yield ~15+ calls
+      await Future.delayed(const Duration(milliseconds: 450));
+      expect(fakeFirestore.watchDaysCalls, greaterThanOrEqualTo(3));
+      expect(fakeFirestore.watchDaysCalls, lessThanOrEqualTo(6));
+
+      // Now deliver a server snapshot (isFromCache: false), which must reset backoff to 25ms.
+      emitServerSnapshot = true;
+      fakeFirestore.emitUserTrips([
+        {'id': tripId, 'title': 'Cache Backoff Days', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 40));
+      final callsBeforeError = fakeFirestore.watchDaysCalls;
+      expect(activeController, isNotNull);
+
+      final sw = Stopwatch()..start();
+      activeController!.addError(Exception('[cloud_firestore/unauthenticated] transient'));
+      await activeController!.close();
+      for (var i = 0; i < 40; i++) {
+        if (fakeFirestore.watchDaysCalls > callsBeforeError) break;
+        await Future.delayed(const Duration(milliseconds: 10));
+      }
+      sw.stop();
+      expect(fakeFirestore.watchDaysCalls, greaterThan(callsBeforeError));
+      expect(sw.elapsedMilliseconds, lessThan(200), reason: 'server snapshot must reset backoff to base delay');
+    });
+
+    test('cached photos snapshot before error does not reset retry backoff, while server snapshot does', () async {
+      final engine = SyncEngineServiceV2(
+        localDb: db,
+        firestoreSync: fakeFirestore,
+        currentUserId: currentUserId,
+        subcollectionRetryBaseDelay: const Duration(milliseconds: 25),
+      );
+      addTearDown(engine.stopSync);
+
+      var emitServerSnapshot = false;
+      StreamController<TripPhotosSnapshot>? activeController;
+      fakeFirestore.onWatchPhotosSnapshot = (tripId) {
+        final ctrl = StreamController<TripPhotosSnapshot>.broadcast();
+        activeController = ctrl;
+        scheduleMicrotask(() {
+          if (ctrl.isClosed) return;
+          if (emitServerSnapshot) {
+            ctrl.add(const TripPhotosSnapshot(photos: [], isFromCache: false));
+          } else {
+            ctrl.add(const TripPhotosSnapshot(photos: [], isFromCache: true));
+            ctrl.addError(Exception('[cloud_firestore/unauthenticated] transient'));
+            ctrl.close();
+          }
+        });
+        return ctrl.stream;
+      };
+
+      engine.startSync();
+      const tripId = 'trip_photos_cache_backoff';
+      final t1 = DateTime(2026, 12, 1, 10);
+      fakeFirestore.emitUserTrips([
+        {'id': tripId, 'title': 'Cache Backoff Photos', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+
+      await Future.delayed(const Duration(milliseconds: 450));
+      expect(fakeFirestore.watchPhotosCalls, greaterThanOrEqualTo(3));
+      expect(fakeFirestore.watchPhotosCalls, lessThanOrEqualTo(6));
+
+      emitServerSnapshot = true;
+      fakeFirestore.emitUserTrips([
+        {'id': tripId, 'title': 'Cache Backoff Photos', 'ownerId': 'other_user', 'sharing': 'group', 'updatedAt': t1},
+      ]);
+      await Future.delayed(const Duration(milliseconds: 40));
+      final callsBeforeError = fakeFirestore.watchPhotosCalls;
+      expect(activeController, isNotNull);
+
+      final sw = Stopwatch()..start();
+      activeController!.addError(Exception('[cloud_firestore/unauthenticated] transient'));
+      await activeController!.close();
+      for (var i = 0; i < 40; i++) {
+        if (fakeFirestore.watchPhotosCalls > callsBeforeError) break;
+        await Future.delayed(const Duration(milliseconds: 10));
+      }
+      sw.stop();
+      expect(fakeFirestore.watchPhotosCalls, greaterThan(callsBeforeError));
+      expect(sw.elapsedMilliseconds, lessThan(200), reason: 'server snapshot must reset backoff to base delay');
     });
   });
 }
