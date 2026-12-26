@@ -1003,7 +1003,7 @@ class PhotosCard extends ConsumerWidget {
   }
 }
 
-class LocationCard extends StatelessWidget {
+class LocationCard extends ConsumerWidget {
   final double lat;
   final double lng;
 
@@ -1013,8 +1013,9 @@ class LocationCard extends StatelessWidget {
   const LocationCard({super.key, required this.lat, required this.lng, this.onMovePin});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final attribution = ref.watch(mapTileConfigProvider).attribution;
     final l10n = context.l10n;
     final at = LatLng(lat, lng);
     return PageSection(
@@ -1041,7 +1042,9 @@ class LocationCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            l10n.placeMapAttribution('${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}'),
+            attribution == defaultOsmAttribution
+                ? l10n.placeMapAttribution('${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}')
+                : '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)} · $attribution',
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
