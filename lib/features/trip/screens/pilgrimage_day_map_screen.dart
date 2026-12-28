@@ -15,6 +15,7 @@ import '../../../core/utils/platform_media.dart';
 import '../../../core/utils/schedule_logic.dart';
 import '../../../shared/map/app_map.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/bounded_chip.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../camera/models/shooting_core_models.dart';
 import '../../camera/services/anime_camera_launcher.dart';
@@ -632,27 +633,29 @@ class _PilgrimageDayMapScreenState extends ConsumerState<PilgrimageDayMapScreen>
                   final day = allDays[i];
                   final isSelected = day.day.id == _selectedDayId;
                   final isToday = day.date == normalizeDateOnly(DateTime.now());
-                  return ChoiceChip(
-                    label: Text(
-                      isToday ? context.l10n.dayMapDayToday(dayName(day, context.l10n)) : dayName(day, context.l10n),
-                      style: TextStyle(
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                  return BoundedChip(
+                    child: ChoiceChip(
+                      label: Text(
+                        isToday ? context.l10n.dayMapDayToday(dayName(day, context.l10n)) : dayName(day, context.l10n),
+                        style: TextStyle(
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                        ),
                       ),
+                      selected: isSelected,
+                      selectedColor: isToday ? p.tea : theme.colorScheme.primary,
+                      backgroundColor: theme.colorScheme.surface.withValues(alpha: 0.9),
+                      elevation: isSelected ? 2 : 0,
+                      onSelected: (selected) {
+                        if (selected) {
+                          setState(() {
+                            _selectedDayId = day.day.id;
+                            _selectedStopId = null;
+                          });
+                          _fitStops(day.items);
+                        }
+                      },
                     ),
-                    selected: isSelected,
-                    selectedColor: isToday ? p.tea : theme.colorScheme.primary,
-                    backgroundColor: theme.colorScheme.surface.withValues(alpha: 0.9),
-                    elevation: isSelected ? 2 : 0,
-                    onSelected: (selected) {
-                      if (selected) {
-                        setState(() {
-                          _selectedDayId = day.day.id;
-                          _selectedStopId = null;
-                        });
-                        _fitStops(day.items);
-                      }
-                    },
                   );
                 },
               ),

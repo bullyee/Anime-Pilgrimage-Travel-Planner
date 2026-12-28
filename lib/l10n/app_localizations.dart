@@ -8980,6 +8980,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show reference overlay'**
   String get photoEditShowOverlayTooltip;
+
+  /// Shown when the photo editor route is opened without a source path.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing source path.'**
+  String get photoEditMissingSource;
+
+  /// Shown when the photo editor route cannot find the requested photo ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo not found.'**
+  String get photoEditNotFound;
+
+  /// Shown when loading a reference frame for the photo editor fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load frame: {error}'**
+  String photoEditFrameLoadFailed(String error);
+
+  /// Accessibility label for a cluster bubble on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stop here: {names}} other{{count} stops here: {names}}}'**
+  String mapClusterSemantics(int count, String names);
 }
 
 class _AppLocalizationsDelegate

@@ -6018,4 +6018,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoEditShowOverlayTooltip => 'Show reference overlay';
+
+  @override
+  String get photoEditMissingSource => 'Missing source path.';
+
+  @override
+  String get photoEditNotFound => 'Photo not found.';
+
+  @override
+  String photoEditFrameLoadFailed(String error) {
+    return 'Couldn\'t load frame: $error';
+  }
+
+  @override
+  String mapClusterSemantics(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops here: $names',
+      one: '1 stop here: $names',
+    );
+    return '$_temp0';
+  }
 }

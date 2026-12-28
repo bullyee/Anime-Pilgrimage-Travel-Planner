@@ -5,13 +5,13 @@ import '../../../core/l10n/l10n.dart';
 import '../providers/drive_upload_quality_provider.dart';
 import '../services/drive_upload_quality.dart';
 
-String _qualityLabel(DriveUploadQuality q, AppLocalizations l10n) => switch (q) {
+String driveUploadQualityLabel(DriveUploadQuality q, AppLocalizations l10n) => switch (q) {
       DriveUploadQuality.original => l10n.driveQualityOriginalLabel,
       DriveUploadQuality.smaller => l10n.driveQualitySmallerLabel,
       DriveUploadQuality.smallest => l10n.driveQualitySmallestLabel,
     };
 
-String _qualityDetail(DriveUploadQuality q, AppLocalizations l10n) => switch (q) {
+String driveUploadQualityDetail(DriveUploadQuality q, AppLocalizations l10n) => switch (q) {
       DriveUploadQuality.original => l10n.driveQualityOriginalDetail,
       DriveUploadQuality.smaller => l10n.driveQualitySmallerDetail,
       DriveUploadQuality.smallest => l10n.driveQualitySmallestDetail,
@@ -39,8 +39,8 @@ class DriveUploadQualityOptions extends ConsumerWidget {
               key: ValueKey('driveUploadQuality-${q.name}'),
               value: q,
               contentPadding: EdgeInsets.zero,
-              title: Text(_qualityLabel(q, l10n)),
-              subtitle: Text(_qualityDetail(q, l10n)),
+              title: Text(driveUploadQualityLabel(q, l10n)),
+              subtitle: Text(driveUploadQualityDetail(q, l10n)),
             ),
         ],
       ),

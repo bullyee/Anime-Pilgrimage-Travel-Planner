@@ -5778,4 +5778,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get photoEditShowOverlayTooltip => '比較画像の重ね合わせを表示';
+
+  @override
+  String get photoEditMissingSource => '元の画像パスがありません。';
+
+  @override
+  String get photoEditNotFound => '写真が見つかりません。';
+
+  @override
+  String photoEditFrameLoadFailed(String error) {
+    return '比較画像を読み込めませんでした：$error';
+  }
+
+  @override
+  String mapClusterSemantics(int count, String names) {
+    return 'ここに $count 件のスポット：$names';
+  }
 }

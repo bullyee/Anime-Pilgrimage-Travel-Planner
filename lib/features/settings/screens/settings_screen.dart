@@ -189,12 +189,13 @@ class _UploadQualityTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final quality = ref.watch(driveUploadQualityProvider);
     return ListTile(
       key: const Key('settingsUploadQuality'),
       leading: const Icon(Icons.high_quality_outlined),
-      title: Text(context.l10n.settingsFrameUploadQualityTitle),
-      subtitle: Text('${quality.label}: ${quality.detail}'),
+      title: Text(l10n.settingsFrameUploadQualityTitle),
+      subtitle: Text('${driveUploadQualityLabel(quality, l10n)}: ${driveUploadQualityDetail(quality, l10n)}'),
       onTap: () => showDriveUploadQualityPicker(context),
     );
   }

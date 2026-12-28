@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
+import '../../../shared/widgets/bounded_chip.dart';
 import '../../library/providers/place_providers.dart';
 import '../../library/widgets/spot_thumb.dart';
 import '../../planner/models/planner_view.dart';
@@ -160,17 +161,21 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
                         style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                       const SizedBox(width: 8),
-                      ChoiceChip(
-                        label: Text(l10n.libraryPickerBacklog),
-                        selected: validTargetDayId == null,
-                        onSelected: _saving ? null : (_) => setState(() => _targetDayId = null),
+                      BoundedChip(
+                        child: ChoiceChip(
+                          label: Text(l10n.libraryPickerBacklog),
+                          selected: validTargetDayId == null,
+                          onSelected: _saving ? null : (_) => setState(() => _targetDayId = null),
+                        ),
                       ),
                       for (final d in days) ...[
                         const SizedBox(width: 6),
-                        ChoiceChip(
-                          label: Text(dayName(d, context.l10n)),
-                          selected: validTargetDayId == d.day.id,
-                          onSelected: _saving ? null : (_) => setState(() => _targetDayId = d.day.id),
+                        BoundedChip(
+                          child: ChoiceChip(
+                            label: Text(dayName(d, context.l10n)),
+                            selected: validTargetDayId == d.day.id,
+                            onSelected: _saving ? null : (_) => setState(() => _targetDayId = d.day.id),
+                          ),
                         ),
                       ],
                     ],
