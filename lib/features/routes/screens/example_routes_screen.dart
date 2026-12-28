@@ -19,6 +19,15 @@ import '../models/example_route.dart';
 import '../providers/example_routes_providers.dart';
 import '../services/example_route_service.dart';
 
+/// Formats a frame's episode label: numeric values (`7`, `12`, `1.5`) use
+/// the localized episode template (`Ep. 7` / `第 7 集` / `第7話`), while
+/// non-numeric labels (`OP`, `ED`, `PV`, `OVA`) are shown as-is.
+String formatRouteEpisode(AppLocalizations l10n, String episode) {
+  final trimmed = episode.trim();
+  if (trimmed.isEmpty) return '';
+  return RegExp(r'^\d+(?:\.\d+)?$').hasMatch(trimmed) ? l10n.routeEpisode(trimmed) : trimmed;
+}
+
 /// A route frame as the app's frame widget takes it: its picture's link.
 NewReferenceImage _frameOf(String key, RouteFrame f) =>
     NewReferenceImage(id: 'route:$key', remoteUrl: f.image, episode: f.episode, note: f.shot?.note, createdAt: DateTime(2026));
@@ -417,7 +426,10 @@ class _PlaceTile extends StatelessWidget {
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, i) {
                   final f = frames[i];
-                  final caption = [?f.shot?.note, if (f.episode != null) context.l10n.routeEpisode(f.episode!)].join(' · ');
+                  final caption = [
+                    ?f.shot?.note,
+                    if (f.episode case final ep? when ep.trim().isNotEmpty) formatRouteEpisode(context.l10n, ep),
+                  ].join(' · ');
                   return SizedBox(
                     width: _thumbWidth,
                     child: Column(

@@ -941,7 +941,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routeNotFound => '找不到這條路線。';
 
   @override
-  String get routeSpotsNotCopied => '只有機位的 frame 不會複製到行程裡。';
+  String get routeSpotsNotCopied => '只有機位的參考圖不會複製到行程裡。';
 
   @override
   String get routeNoPicture => '只有機位';
@@ -5738,6 +5738,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get photoEditShowOverlayTooltip => '顯示參考圖疊層';
+
+  @override
+  String get photoEditMissingSource => '缺少圖片來源路徑。';
+
+  @override
+  String get photoEditNotFound => '找不到這張照片。';
+
+  @override
+  String photoEditFrameLoadFailed(String error) {
+    return '無法載入參考圖：$error';
+  }
+
+  @override
+  String mapClusterSemantics(int count, String names) {
+    return '這裡有 $count 個地點：$names';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6677,7 +6693,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get routeNotFound => '找不到這條路線。';
 
   @override
-  String get routeSpotsNotCopied => '只有機位的 frame 不會複製到行程裡。';
+  String get routeSpotsNotCopied => '只有機位的參考圖不會複製到行程裡。';
 
   @override
   String get routeNoPicture => '只有機位';
@@ -11474,4 +11490,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get photoEditShowOverlayTooltip => '顯示參考圖疊層';
+
+  @override
+  String get photoEditMissingSource => '缺少圖片來源路徑。';
+
+  @override
+  String get photoEditNotFound => '找不到這張照片。';
+
+  @override
+  String photoEditFrameLoadFailed(String error) {
+    return '無法載入參考圖：$error';
+  }
+
+  @override
+  String mapClusterSemantics(int count, String names) {
+    return '這裡有 $count 個地點：$names';
+  }
 }

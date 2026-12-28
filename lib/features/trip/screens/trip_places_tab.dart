@@ -8,6 +8,7 @@ import '../../../core/database/database.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/app_result.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/bounded_chip.dart';
 import '../../home/providers/home_providers.dart' show homeClockProvider;
 import '../../planner/controllers/day_planner_controller.dart';
 import '../../planner/providers/planner_providers.dart';
@@ -520,22 +521,26 @@ class _TripPlacesTabState extends ConsumerState<TripPlacesTab> {
                       if (filtering)
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: ActionChip(
-                            key: const Key('tagsClear'),
-                            avatar: const Icon(Icons.close, size: 18),
-                            label: Text(l10n.placesClearTags),
-                            onPressed: () => setState(_picked.clear),
+                          child: BoundedChip(
+                            child: ActionChip(
+                              key: const Key('tagsClear'),
+                              avatar: const Icon(Icons.close, size: 18),
+                              label: Text(l10n.placesClearTags),
+                              onPressed: () => setState(_picked.clear),
+                            ),
                           ),
                         ),
                       for (final o in options)
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: FilterChip(
-                            key: ValueKey('tag-${o.label.kind}-${o.label.name}'),
-                            avatar: Icon(_labelIcon(o.label.kind), size: 18),
-                            label: Text('${o.label.name}  ${o.count}'),
-                            selected: _picked.contains(o.label),
-                            onSelected: (v) => setState(() => v ? _picked.add(o.label) : _picked.remove(o.label)),
+                          child: BoundedChip(
+                            child: FilterChip(
+                              key: ValueKey('tag-${o.label.kind}-${o.label.name}'),
+                              avatar: Icon(_labelIcon(o.label.kind), size: 18),
+                              label: Text('${o.label.name}  ${o.count}'),
+                              selected: _picked.contains(o.label),
+                              onSelected: (v) => setState(() => v ? _picked.add(o.label) : _picked.remove(o.label)),
+                            ),
                           ),
                         ),
                     ],

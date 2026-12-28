@@ -11,6 +11,7 @@ import 'package:trip_planner/core/analytics/analytics_providers.dart';
 import 'package:trip_planner/core/analytics/analytics_service.dart';
 import 'package:trip_planner/core/app_version.dart';
 import 'package:trip_planner/core/database/database.dart';
+import 'package:trip_planner/core/l10n/l10n.dart';
 import 'package:trip_planner/core/providers/database_provider.dart';
 import 'package:trip_planner/features/auth/providers/auth_provider.dart';
 import 'package:trip_planner/features/settings/screens/settings_screen.dart';
@@ -67,7 +68,12 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<void> pump(WidgetTester tester, {User? user, bool analyticsAvailable = true}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    User? user,
+    Locale? locale,
+    bool analyticsAvailable = true,
+  }) async {
     tester.view.physicalSize = const Size(1080, 6000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -87,7 +93,12 @@ void main() {
           usage = StorageUsage(total: usage.total - usage.cutoutModel, mapTiles: usage.mapTiles, cutoutModel: 0);
         }),
       ],
-      child: const MaterialApp(home: SettingsScreen()),
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const SettingsScreen(),
+      ),
     ));
     await tester.pumpAndSettle();
   }
@@ -134,6 +145,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(qualityStore.value, DriveUploadQuality.smallest);
     expect(find.textContaining('Smallest: 1280 px'), findsOneWidget);
+    await disposeApp(tester);
+  });
+
+  testWidgets('Frame upload quality subtitle is localized in zh_Hant and ja', (tester) async {
+    await pump(
+      tester,
+      user: _FakeUser(displayName: 'Mika', email: 'mika@example.com'),
+      locale: const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+    );
+    expect(find.textContaining('原始畫質'), findsOneWidget);
+    expect(find.textContaining('最高畫質'), findsOneWidget);
+    expect(find.textContaining('Best quality'), findsNothing);
+    await disposeApp(tester);
+
+    await pump(
+      tester,
+      user: _FakeUser(displayName: 'Mika', email: 'mika@example.com'),
+      locale: const Locale('ja'),
+    );
+    expect(find.textContaining('オリジナル'), findsOneWidget);
+    expect(find.textContaining('最高画質'), findsOneWidget);
+    expect(find.textContaining('Best quality'), findsNothing);
     await disposeApp(tester);
   });
 

@@ -36,6 +36,7 @@ import '../../features/trip/screens/trip_screen.dart';
 import '../../features/trip/screens/trip_trash_screen.dart';
 
 import '../database/database.dart';
+import '../l10n/l10n.dart';
 import '../providers/database_provider.dart';
 import 'app_frame.dart';
 
@@ -228,7 +229,7 @@ GoRouter router(RouterRef ref) {
       GoRoute(
         // The photo editor, for a place or for none yet: see PhotoEditArgs.
         path: '/photo-edit',
-        builder: (context, state) => _photoEditScreen(state),
+        builder: (context, state) => _photoEditScreen(context, state),
       ),
       GoRoute(
         // The photos kept on the spot, waiting to be edited at home: now a
@@ -265,11 +266,11 @@ GoRouter router(RouterRef ref) {
 }
 
 /// The photo editor, from the query ([PhotoEditArgs]).
-Widget _photoEditScreen(GoRouterState state) {
+Widget _photoEditScreen(BuildContext context, GoRouterState state) {
   final args = PhotoEditArgs.fromQuery(state.uri.queryParameters);
   if (args == null) {
-    return const Scaffold(
-      body: Center(child: Text('Missing source path.')),
+    return Scaffold(
+      body: Center(child: Text(context.l10n.photoEditMissingSource)),
     );
   }
   if (args.path.isEmpty && args.photoId != null) {
@@ -299,10 +300,10 @@ class _PhotoEditFromDb extends ConsumerWidget {
     final entry = ref.watch(photoEntryProvider(args.photoId!));
     return entry.when(
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(body: Center(child: Text("Couldn't load photo: $e"))),
+      error: (e, _) => Scaffold(body: Center(child: Text(context.l10n.photoLoadFailed('$e')))),
       data: (data) {
         if (data == null) {
-          return const Scaffold(body: Center(child: Text('Photo not found.')));
+          return Scaffold(body: Center(child: Text(context.l10n.photoEditNotFound)));
         }
         final refPath = args.referencePath ??
             ((data.frame?.localPath?.isNotEmpty ?? false)
@@ -337,7 +338,7 @@ class _PhotoEditWithFrameLookup extends ConsumerWidget {
     final frameAsync = ref.watch(frameLookupProvider(args.referenceImageId!));
     return frameAsync.when(
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(body: Center(child: Text("Couldn't load frame: $e"))),
+      error: (e, _) => Scaffold(body: Center(child: Text(context.l10n.photoEditFrameLoadFailed('$e')))),
       data: (frame) {
         final refPath = args.referencePath ??
             (frame == null
