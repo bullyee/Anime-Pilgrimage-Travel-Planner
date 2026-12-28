@@ -557,6 +557,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripTabMembers => 'Members';
 
   @override
+  String get tripTabPhotos => 'Photos';
+
+  @override
+  String get photoShareToTrip => 'Share to a trip';
+
+  @override
+  String photoShareToNamedTrip(String trip) {
+    return 'Share to “$trip”';
+  }
+
+  @override
+  String get photoShareBody =>
+      'The photo goes to your own Google Drive, and everyone in the trip can see it. Anyone with its link can open it. Location and camera details in the file are removed first.';
+
+  @override
+  String get photoShareCaption => 'Caption (optional)';
+
+  @override
+  String get photoShareAction => 'Share';
+
+  @override
+  String get photoSharingNow => 'Sharing…';
+
+  @override
+  String get photoRemovingNow => 'Removing…';
+
+  @override
+  String photoSharedTo(String trip) {
+    return 'Shared to “$trip”';
+  }
+
+  @override
+  String photoShareFailed(String error) {
+    return 'Couldn\'t share the photo: $error';
+  }
+
+  @override
+  String get sharedPhotoRemoveTitle => 'Remove this photo from the trip?';
+
+  @override
+  String get sharedPhotoRemoveBodyMine =>
+      'Nobody in the trip will see it any more, and the copy in your Google Drive is deleted. Your original photo isn\'t touched.';
+
+  @override
+  String sharedPhotoRemoveBodyOther(String name) {
+    return 'Nobody in the trip will see it any more. The file stays in $name\'s Google Drive.';
+  }
+
+  @override
+  String get sharedPhotoRemoved => 'Removed from the trip.';
+
+  @override
+  String get sharedPhotoRemovedLater =>
+      'Removed from the trip. The file in your Google Drive will be deleted once it can be reached.';
+
+  @override
+  String sharedPhotoRemoveFailed(String error) {
+    return 'Couldn\'t remove the photo: $error';
+  }
+
+  @override
+  String get sharedPhotoOpenOriginal => 'Open the original';
+
+  @override
+  String get sharedPhotosHeading => 'Shared photos';
+
+  @override
+  String sharedPhotosLoadFailed(String error) {
+    return 'Couldn\'t load the shared photos: $error';
+  }
+
+  @override
+  String get sharedPhotosEmptyTitle => 'No shared photos yet';
+
+  @override
+  String get sharedPhotosEmptyBody =>
+      'Open one of your own photos and share it to this trip. Everyone in the trip will see it here.';
+
+  @override
+  String get sharedPhotosEmptyViewer =>
+      'Photos shared by the people who plan the trip show up here.';
+
+  @override
+  String get sharedPhotosChoose => 'Choose a photo';
+
+  @override
+  String get sharedPhotosElsewhere => 'Other places';
+
+  @override
   String get tripSchedule => 'Schedule';
 
   @override
@@ -2545,6 +2634,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripMembersSharedTripNotes => 'Trip notes';
 
   @override
+  String get tripMembersSharedPhotos => 'Photos people choose to share';
+
+  @override
   String get tripMembersSharedSpotFacts => 'Spot facts';
 
   @override
@@ -2557,7 +2649,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripMembersPrivateNotes => 'My notes';
 
   @override
-  String get tripMembersPrivatePhotos => 'Photos, visits & gallery frames';
+  String get tripMembersPrivatePhotos =>
+      'Your other photos, visits & gallery frames';
 
   @override
   String tripMembersPeopleCount(int count) {

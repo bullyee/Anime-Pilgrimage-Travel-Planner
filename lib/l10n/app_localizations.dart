@@ -929,6 +929,150 @@ abstract class AppLocalizations {
   /// **'Members'**
   String get tripTabMembers;
 
+  /// No description provided for @tripTabPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get tripTabPhotos;
+
+  /// No description provided for @photoShareToTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Share to a trip'**
+  String get photoShareToTrip;
+
+  /// No description provided for @photoShareToNamedTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Share to “{trip}”'**
+  String photoShareToNamedTrip(String trip);
+
+  /// No description provided for @photoShareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo goes to your own Google Drive, and everyone in the trip can see it. Anyone with its link can open it. Location and camera details in the file are removed first.'**
+  String get photoShareBody;
+
+  /// No description provided for @photoShareCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption (optional)'**
+  String get photoShareCaption;
+
+  /// No description provided for @photoShareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get photoShareAction;
+
+  /// No description provided for @photoSharingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing…'**
+  String get photoSharingNow;
+
+  /// No description provided for @photoRemovingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing…'**
+  String get photoRemovingNow;
+
+  /// No description provided for @photoSharedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared to “{trip}”'**
+  String photoSharedTo(String trip);
+
+  /// No description provided for @photoShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t share the photo: {error}'**
+  String photoShareFailed(String error);
+
+  /// No description provided for @sharedPhotoRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this photo from the trip?'**
+  String get sharedPhotoRemoveTitle;
+
+  /// No description provided for @sharedPhotoRemoveBodyMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody in the trip will see it any more, and the copy in your Google Drive is deleted. Your original photo isn\'t touched.'**
+  String get sharedPhotoRemoveBodyMine;
+
+  /// No description provided for @sharedPhotoRemoveBodyOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody in the trip will see it any more. The file stays in {name}\'s Google Drive.'**
+  String sharedPhotoRemoveBodyOther(String name);
+
+  /// No description provided for @sharedPhotoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the trip.'**
+  String get sharedPhotoRemoved;
+
+  /// No description provided for @sharedPhotoRemovedLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the trip. The file in your Google Drive will be deleted once it can be reached.'**
+  String get sharedPhotoRemovedLater;
+
+  /// No description provided for @sharedPhotoRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove the photo: {error}'**
+  String sharedPhotoRemoveFailed(String error);
+
+  /// No description provided for @sharedPhotoOpenOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the original'**
+  String get sharedPhotoOpenOriginal;
+
+  /// No description provided for @sharedPhotosHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared photos'**
+  String get sharedPhotosHeading;
+
+  /// No description provided for @sharedPhotosLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the shared photos: {error}'**
+  String sharedPhotosLoadFailed(String error);
+
+  /// No description provided for @sharedPhotosEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared photos yet'**
+  String get sharedPhotosEmptyTitle;
+
+  /// No description provided for @sharedPhotosEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open one of your own photos and share it to this trip. Everyone in the trip will see it here.'**
+  String get sharedPhotosEmptyBody;
+
+  /// No description provided for @sharedPhotosEmptyViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos shared by the people who plan the trip show up here.'**
+  String get sharedPhotosEmptyViewer;
+
+  /// No description provided for @sharedPhotosChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get sharedPhotosChoose;
+
+  /// No description provided for @sharedPhotosElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Other places'**
+  String get sharedPhotosElsewhere;
+
   /// No description provided for @tripSchedule.
   ///
   /// In en, this message translates to:
@@ -3826,6 +3970,12 @@ abstract class AppLocalizations {
   /// **'Trip notes'**
   String get tripMembersSharedTripNotes;
 
+  /// No description provided for @tripMembersSharedPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos people choose to share'**
+  String get tripMembersSharedPhotos;
+
   /// No description provided for @tripMembersSharedSpotFacts.
   ///
   /// In en, this message translates to:
@@ -3853,7 +4003,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripMembersPrivatePhotos.
   ///
   /// In en, this message translates to:
-  /// **'Photos, visits & gallery frames'**
+  /// **'Your other photos, visits & gallery frames'**
   String get tripMembersPrivatePhotos;
 
   /// No description provided for @tripMembersPeopleCount.

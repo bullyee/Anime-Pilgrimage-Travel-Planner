@@ -37,6 +37,7 @@ import '../providers/trip_place_providers.dart';
 import '../providers/trip_providers.dart';
 import '../providers/trip_stop_providers.dart';
 import '../widgets/position_follower.dart';
+import '../widgets/shared_photos.dart';
 
 /// How near a spot is to count as Nearby, in metres.
 const nearbyMetres = 60.0;
@@ -47,7 +48,8 @@ const nearbyMetres = 60.0;
 /// note on it. Start shooting goes through the frames not shot yet, nearest
 /// spot first. People who can edit the trip move it to another day, name and
 /// place its spots and write the note; viewers see the same without the
-/// controls.
+/// controls. On a shared trip, the photos its members shared of the place
+/// come under the spots.
 ///
 /// A group of stops not folded into one yet shows as one place too, each
 /// stop's frames as its spots. Reached by any of its stops, and a stop
@@ -451,6 +453,7 @@ class _TripPlaceScreenState extends ConsumerState<TripPlaceScreen> {
     );
     final place = index.place(stops, group: group);
     final canEdit = ref.watch(canEditTripProvider(widget.tripId));
+    final shared = ref.watch(tripDetailProvider(widget.tripId)).valueOrNull?.sharing == 'group';
     final planner = ref.watch(plannerViewProvider(widget.tripId)).valueOrNull;
     final view = planner == null ? null : buildTripPlacesView(planner);
     final section = view?.sectionOf(anchor.id);
@@ -780,7 +783,13 @@ class _TripPlaceScreenState extends ConsumerState<TripPlaceScreen> {
             child: ListView(
               key: const Key('placePage'),
               padding: const EdgeInsets.only(bottom: 32),
-              children: [hero, header, spotsSection, notes],
+              children: [
+                hero,
+                header,
+                spotsSection,
+                if (shared) SharedPhotosOfPlace(tripId: widget.tripId, stopIds: {for (final s in stops) s.id}, placeName: title),
+                notes,
+              ],
             ),
           ),
         ),

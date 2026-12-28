@@ -156,6 +156,7 @@ class _WhatIsShared extends StatelessWidget {
                 l10n.tripMembersSharedTimes,
                 l10n.tripMembersSharedTripNotes,
                 l10n.tripMembersSharedSpotFacts,
+                l10n.tripMembersSharedPhotos,
               ],
             ),
           ),

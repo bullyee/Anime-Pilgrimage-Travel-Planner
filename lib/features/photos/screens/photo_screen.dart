@@ -10,10 +10,12 @@ import '../../camera/services/photo_edit_route.dart';
 import '../../library/widgets/place_page_parts.dart' show FrameImage, framePath;
 import '../../trip/providers/trip_providers.dart';
 import '../providers/photos_providers.dart';
+import '../widgets/photo_share_bar.dart';
 
 /// One photo next to the frame it was taken against (Photos tab, v0.4.0):
 /// side by side when there's room, one above the other on a phone held
-/// upright. **Edit** opens the editor on it; the place's name opens the place.
+/// upright. **Edit** opens the editor on it; the place's name opens the place;
+/// **Share to a trip** shows it to the people in a shared trip.
 class PhotoScreen extends ConsumerWidget {
   final String photoId;
 
@@ -132,6 +134,7 @@ class PhotoScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             Text(details, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: 12),
+            PhotoShareBar(photo: photo),
             Row(
               children: [
                 if (entry.place != null)
