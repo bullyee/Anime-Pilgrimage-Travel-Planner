@@ -11,6 +11,7 @@ import '../../library/models/frames.dart';
 import '../../library/models/library_entry.dart';
 import '../../library/providers/library_providers.dart';
 import '../../library/providers/place_providers.dart';
+import '../../library/services/place_display_name.dart';
 import '../../library/widgets/place_page_parts.dart' show framePathOnDevice;
 import '../../trip/providers/trip_list_providers.dart';
 import '../../trip/providers/trip_providers.dart' show tripRepositoryProvider;
@@ -204,7 +205,8 @@ class _PlaceSheetState extends ConsumerState<_PlaceSheet> {
                 ),
         ),
       ),
-      title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white)),
+      title: Text(placeDisplayName(place, localeForContext(context)),
+          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white)),
       subtitle: about.isEmpty
           ? null
           : Text(about, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54)),

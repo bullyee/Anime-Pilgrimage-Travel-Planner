@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../camera/services/anime_camera_launcher.dart';
 import '../../library/providers/library_providers.dart';
+import '../../library/services/place_display_name.dart';
 import '../../library/widgets/spot_thumb.dart';
 import '../providers/home_providers.dart';
 
@@ -89,7 +90,8 @@ class NearYou extends ConsumerWidget {
                   child: Icon(Icons.place_outlined, color: p.wisteria),
                 ),
               ),
-              title: Text(n.entry.place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              title: Text(placeDisplayName(n.entry.place, localeForContext(context)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(
                 [formatMeters(n.meters), ...n.entry.labelsOf('anime').take(1).map((l) => l.name)].join(' · '),
                 maxLines: 1,

@@ -271,7 +271,9 @@ class AnitabiImport {
       } else {
         alreadySaved++;
         if (existing.visibility != 'saved') await places.setPlaceVisibility(spot.placeKey, 'saved');
-        if (existing.chineseName == null && spot.chineseName != null) {
+        if (existing.chineseName == null &&
+            spot.chineseName != null &&
+            existing.name.trim() == spot.name.trim()) {
           await places.updatePlace(PlacesCompanion(
             placeKey: Value(spot.placeKey),
             chineseName: Value(spot.chineseName),

@@ -109,6 +109,49 @@ void main() {
       expect(frame.animeLabelId, anime.id);
     });
 
+    test('re-import fills chineseName only when the place has not been renamed', () async {
+      await db.into(db.places).insert(PlacesCompanion.insert(
+            placeKey: 'anitabi:same',
+            name: '宇治橋',
+            lat: 34.8935,
+            lng: 135.8075,
+            visibility: const Value('saved'),
+          ));
+      await db.into(db.places).insert(PlacesCompanion.insert(
+            placeKey: 'anitabi:renamed',
+            name: 'My Uji Bridge',
+            lat: 34.8935,
+            lng: 135.8075,
+            visibility: const Value('saved'),
+          ));
+
+      await AnitabiImport.importSpots(
+        places: places,
+        bangumiId: '115908',
+        animeName: '響け！ユーフォニアム',
+        spots: const [
+          AnitabiSpot(
+            id: 'same',
+            name: '宇治橋',
+            chineseName: '宇治桥',
+            lat: 34.8935,
+            lng: 135.8075,
+          ),
+          AnitabiSpot(
+            id: 'renamed',
+            name: '宇治橋',
+            chineseName: '宇治桥',
+            lat: 34.8935,
+            lng: 135.8075,
+          ),
+        ],
+        download: (_) async => null,
+      );
+
+      expect((await places.getPlace('anitabi:same'))!.chineseName, '宇治桥');
+      expect((await places.getPlace('anitabi:renamed'))!.chineseName, isNull);
+    });
+
     test('importing again fetches the frames whose download the app closing cut short, and only those', () async {
       final pending = PendingFrames.inMemory();
       final spots = [
