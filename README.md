@@ -50,7 +50,7 @@ The bar at the bottom of every main screen has **Home**, **Trips**, **Shoot** *(
 
 There's no sign-in on the home screen. Sharing, inviting and joining a trip ask you to sign in with Google.
 
-**Settings** (the gear at the top of Home, or the account button in My Trips once you're signed in) has your account and **Sign out**, **Language** (English, Traditional Chinese or Japanese, or the phone's; only part of the app is translated so far), **Back up to a file** and **Restore from a file**, how much space the app takes with **Clear map tiles**, and About: the version, the credits, the privacy policy and the open-source licences.
+**Settings** (the gear at the top of Home, or the account button in My Trips once you're signed in) has your account and **Sign out**, **Language** (English, Traditional Chinese, Simplified Chinese, Japanese, or the phone's), **Back up to a file** and **Restore from a file**, how much space the app takes with **Clear map tiles**, and About: the version, the credits, the privacy policy and the open-source licences.
 
 ---
 
