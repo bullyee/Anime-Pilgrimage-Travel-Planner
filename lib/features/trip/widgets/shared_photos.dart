@@ -283,7 +283,7 @@ Future<bool> removeSharedPhotoFlow(
       ],
     ),
   );
-  if (ok != true) return false;
+  if (ok != true || sharing.isBusy(photo.id)) return false;
   final result = await sharing.remove(photo);
   messenger.showSnackBar(SnackBar(
     content: Text(switch (result) {

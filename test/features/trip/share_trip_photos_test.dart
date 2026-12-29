@@ -387,6 +387,53 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('a photo of no trip: a trip where its place was folded into a stop since deleted isn\'t offered', (tester) async {
+      final id = (await tester.runAsync(() async {
+        final t = await seedTrip();
+        final other = await trips.createTripOnlySpot(tripId: t.trip.id, name: '三の間', lat: 34.8921, lng: 135.8075, addedBy: 'me');
+        await (db.update(db.stops)..where((s) => s.id.equals(t.stop.id)))
+            .write(StopsCompanion(deletedAt: Value(DateTime(2026, 12)), mergedInto: Value(other.id)));
+        await seedPhoto('p1');
+        return (trip: t.trip.id, other: other.id);
+      }))!;
+      final members = {
+        id.trip: [member(id.trip, 'me', TripMemberRole.owner, 'Mika')],
+      };
+      await open(tester, '/photo/p1', members: members);
+      expect(shareButton, findsOneWidget, reason: 'its place lives on in the other stop');
+      await tester.runAsync(() => (db.update(db.stops)..where((s) => s.id.equals(id.other)))
+          .write(StopsCompanion(deletedAt: Value(DateTime(2026, 12, 2)))));
+      await tester.pumpAndSettle();
+      expect(shareButton, findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('confirming the same share twice uploads once', (tester) async {
+      final t = (await tester.runAsync(() async {
+        final t = await seedTrip();
+        await seedPhoto('p1', tripId: t.trip.id);
+        return t;
+      }))!;
+      drive.hold = Completer<void>();
+      await open(tester, '/photo/p1', members: {
+        t.trip.id: [member(t.trip.id, 'me', TripMemberRole.owner, 'Mika')],
+      });
+      // Two taps before the sheet is up open two sheets.
+      final tap = tester.widget<FilledButton>(shareButton).onPressed!;
+      tap();
+      tap();
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byKey(const Key('photoShareConfirm')).last);
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      drive.hold!.complete();
+      await tester.pumpAndSettle();
+      expect(drive.uploads, hasLength(1));
+      expect(find.textContaining("Couldn't share"), findsNothing);
+      await close(tester);
+    });
+
     testWidgets('fits a narrow phone with large text, in Chinese', (tester) async {
       final t = (await tester.runAsync(() async {
         final t = await seedTrip(title: '關西聖地巡禮之旅二〇二六年秋天');
@@ -485,7 +532,7 @@ void main() {
       expect(find.text('Open the place'), findsOneWidget);
       await tester.tap(find.byKey(const Key('sharedPhotoRemove')));
       await tester.pumpAndSettle();
-      expect(find.textContaining("stays in Ken's Google Drive"), findsOneWidget);
+      expect(find.textContaining("Ken's app deletes the copy in their Google Drive"), findsOneWidget);
       await tester.tap(find.byKey(const Key('sharedPhotoRemoveConfirm')));
       await tester.pumpAndSettle();
       expect(cloud.tripPhotos[id]!.keys, ['b', 'c']);

@@ -583,7 +583,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String sharedPhotoRemoveBodyOther(String name) {
-    return '行程裡的人就看不到了。檔案會留在 $name 的 Google 雲端硬碟。';
+    return '行程裡的人就看不到了。$name 的 App 下次同步時，會刪除對方 Google 雲端硬碟裡的那份，原本的相片不受影響。';
   }
 
   @override
@@ -3540,7 +3540,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inviteSheetFirstInviteNote =>
-      '這是這趟行程的第一個邀請，因此它的天數、停留點與行程筆記現在會上傳至雲端。你的地點庫、個人筆記、照片與圖庫參考圖仍只保留在這支手機上（如需分享自訂參考圖，請在「成員」分頁使用「分享本機參考圖」）。';
+      '這是這趟行程的第一個邀請，因此它的天數、停留點與行程筆記現在會上傳至雲端。你的地點庫、個人筆記、照片與圖庫參考圖仍只保留在這支手機上，除非你把照片分享到行程，或在「成員」分頁用「分享本機參考圖」傳送自訂參考圖。';
 
   @override
   String get inviteSheetCreateButton => '建立邀請';
@@ -6422,7 +6422,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String sharedPhotoRemoveBodyOther(String name) {
-    return '行程裡的人就看不到了。檔案會留在 $name 的 Google 雲端硬碟。';
+    return '行程裡的人就看不到了。$name 的 App 下次同步時，會刪除對方 Google 雲端硬碟裡的那份，原本的相片不受影響。';
   }
 
   @override
@@ -9379,7 +9379,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get inviteSheetFirstInviteNote =>
-      '這是這趟行程的第一個邀請，因此它的天數、停留點與行程筆記現在會上傳至雲端。你的地點庫、個人筆記、照片與圖庫參考圖仍只保留在這支手機上（如需分享自訂參考圖，請在「成員」分頁使用「分享本機參考圖」）。';
+      '這是這趟行程的第一個邀請，因此它的天數、停留點與行程筆記現在會上傳至雲端。你的地點庫、個人筆記、照片與圖庫參考圖仍只保留在這支手機上，除非你把照片分享到行程，或在「成員」分頁用「分享本機參考圖」傳送自訂參考圖。';
 
   @override
   String get inviteSheetCreateButton => '建立邀請';

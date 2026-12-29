@@ -586,7 +586,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String sharedPhotoRemoveBodyOther(String name) {
-    return '旅行のメンバーには表示されなくなります。ファイルは $name さんの Google ドライブに残ります。';
+    return '旅行のメンバーには表示されなくなります。$name さんのアプリが次に同期したとき、Google ドライブ内のコピーも削除されます。元の写真はそのまま残ります。';
   }
 
   @override
@@ -3568,7 +3568,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inviteSheetFirstInviteNote =>
-      'この旅で初めての招待のため、日程・スポット・旅メモがクラウドに同期されます。あなたのライブラリ、個人メモ、写真、ギャラリーの参考カットはこの端末に残ります（カスタム参考カットを送るには「メンバー」タブの共有機能を使ってください）。';
+      'この旅で初めての招待のため、日程・スポット・旅メモがクラウドに同期されます。あなたのライブラリ、個人メモ、写真、ギャラリーの参考カットはこの端末に残ります。ただし、写真を旅行に共有した場合や、「メンバー」タブの共有機能でカスタム参考カットを送った場合を除きます。';
 
   @override
   String get inviteSheetCreateButton => '招待を作成';

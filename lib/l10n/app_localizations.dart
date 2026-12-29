@@ -1004,7 +1004,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedPhotoRemoveBodyOther.
   ///
   /// In en, this message translates to:
-  /// **'Nobody in the trip will see it any more. The file stays in {name}\'s Google Drive.'**
+  /// **'Nobody in the trip will see it any more. {name}\'s app deletes the copy in their Google Drive the next time it syncs. Their original photo isn\'t touched.'**
   String sharedPhotoRemoveBodyOther(String name);
 
   /// No description provided for @sharedPhotoRemoved.
@@ -5604,7 +5604,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteSheetFirstInviteNote.
   ///
   /// In en, this message translates to:
-  /// **'This is the trip\'s first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone (use Share local frames in the Members tab to send custom frames).'**
+  /// **'This is the trip\'s first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone, unless you share a photo to the trip or send custom frames with Share local frames in the Members tab.'**
   String get inviteSheetFirstInviteNote;
 
   /// No description provided for @inviteSheetCreateButton.

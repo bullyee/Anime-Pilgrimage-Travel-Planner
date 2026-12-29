@@ -79,19 +79,25 @@ final ownTripPhotoPathsProvider = Provider.autoDispose.family<Map<String, String
 });
 
 /// The shared trips a photo can go to: the trip it's filed under, or, for a
-/// photo filed under none, those that have its place. Only the ones the user
+/// photo filed under none, those that have its place, also when its stop was
+/// folded into another one. Only the ones the user
 /// can edit take it; [canEditTripProvider] tells which.
 final photoShareTripsProvider = StreamProvider.autoDispose.family<List<Trip>, String>((ref, photoId) {
   final db = ref.watch(databaseProvider);
   return db
       .customSelect(
         '''
+        WITH RECURSIVE here(id) AS (
+          SELECT s.id FROM stops s JOIN photos p ON p.place_key = s.place_key WHERE p.id = ?1
+          UNION
+          SELECT s.merged_into FROM stops s JOIN here ON s.id = here.id
+          WHERE s.deleted_at IS NOT NULL AND s.merged_into IS NOT NULL
+        )
         SELECT t.* FROM trips t JOIN photos p ON p.id = ?1
         WHERE t.sharing = 'group' AND t.deleted_at IS NULL AND (
           t.id = p.trip_id OR (p.trip_id IS NULL AND EXISTS (
-            SELECT 1 FROM stops s
-            WHERE s.trip_id = t.id AND s.place_key = p.place_key
-              AND (s.deleted_at IS NULL OR s.merged_into IS NOT NULL)
+            SELECT 1 FROM stops s JOIN here ON s.id = here.id
+            WHERE s.trip_id = t.id AND s.deleted_at IS NULL
           ))
         )
         ORDER BY t.start_date DESC, t.title
@@ -115,6 +121,9 @@ final photoSharingProvider =
 class PhotoSharingController extends Notifier<Map<String, PhotoSharingStep>> {
   @override
   Map<String, PhotoSharingStep> build() => const {};
+
+  /// The photo is on its way: a second tap does nothing.
+  bool isBusy(String photoId) => state.containsKey(photoId);
 
   Future<AppResult<T>> _run<T>(String photoId, PhotoSharingStep step, Future<T> Function() work) async {
     state = {...state, photoId: step};

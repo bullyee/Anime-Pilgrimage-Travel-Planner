@@ -421,7 +421,7 @@
   },
   "sharedPhotoRemoveTitle": "Remove this photo from the trip?",
   "sharedPhotoRemoveBodyMine": "Nobody in the trip will see it any more, and the copy in your Google Drive is deleted. Your original photo isn't touched.",
-  "sharedPhotoRemoveBodyOther": "Nobody in the trip will see it any more. The file stays in {name}'s Google Drive.",
+  "sharedPhotoRemoveBodyOther": "Nobody in the trip will see it any more. {name}'s app deletes the copy in their Google Drive the next time it syncs. Their original photo isn't touched.",
   "@sharedPhotoRemoveBodyOther": {
     "placeholders": {
       "name": {
@@ -2919,7 +2919,7 @@
   "inviteSheetRoleEditSubtitle": "Add, move and remove stops, and change times and trip notes.",
   "inviteSheetRoleViewOnly": "View only",
   "inviteSheetRoleViewOnlySubtitle": "See the plan as it changes, without editing it.",
-  "inviteSheetFirstInviteNote": "This is the trip's first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone (use Share local frames in the Members tab to send custom frames).",
+  "inviteSheetFirstInviteNote": "This is the trip's first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone, unless you share a photo to the trip or send custom frames with Share local frames in the Members tab.",
   "inviteSheetCreateButton": "Create invite",
   "inviteSheetExpiryHint": "An invite works for 7 days, for anyone who has its link or code. You can stop it any time.",
   "inviteSheetWorksUntil": "Works until {date}",

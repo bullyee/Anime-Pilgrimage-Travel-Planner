@@ -31,7 +31,7 @@ class PhotoShareBar extends ConsumerWidget {
       isScrollControlled: true,
       builder: (_) => _ShareSheet(trips: trips),
     );
-    if (choice == null) return;
+    if (choice == null || sharing.isBusy(photo.id)) return;
     final result = await sharing.share(photoId: photo.id, tripId: choice.trip.id, caption: choice.caption);
     messenger.showSnackBar(SnackBar(
       content: Text(switch (result) {

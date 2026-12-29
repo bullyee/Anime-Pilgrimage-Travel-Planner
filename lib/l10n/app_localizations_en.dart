@@ -602,7 +602,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sharedPhotoRemoveBodyOther(String name) {
-    return 'Nobody in the trip will see it any more. The file stays in $name\'s Google Drive.';
+    return 'Nobody in the trip will see it any more. $name\'s app deletes the copy in their Google Drive the next time it syncs. Their original photo isn\'t touched.';
   }
 
   @override
@@ -3733,7 +3733,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteSheetFirstInviteNote =>
-      'This is the trip\'s first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone (use Share local frames in the Members tab to send custom frames).';
+      'This is the trip\'s first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone, unless you share a photo to the trip or send custom frames with Share local frames in the Members tab.';
 
   @override
   String get inviteSheetCreateButton => 'Create invite';
