@@ -107,6 +107,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFrameUploadQualityTitle => 'Frame upload quality';
 
   @override
+  String get settingsTripPhotoUploadQualityTitle =>
+      'Shared photo upload quality';
+
+  @override
+  String get settingsTripPhotoUploadQualityDialogBody =>
+      'For photos you share to a trip through your Google Drive. Location and camera metadata are always removed.';
+
+  @override
+  String get settingsTripPhotoUploadQualityOriginalLabel => 'Original';
+
+  @override
+  String get settingsTripPhotoUploadQualityOriginalDetail =>
+      'Full resolution without re-encoding (EXIF/GPS stripped).';
+
+  @override
+  String get settingsTripPhotoUploadQualityDownscaledLabel =>
+      'Smaller (2048 px)';
+
+  @override
+  String get settingsTripPhotoUploadQualityDownscaledDetail =>
+      'Resized to 2048 px JPEG (quality 85) for smaller Drive uploads.';
+
+  @override
   String get settingsDriveRemoveTitle =>
       'Remove shared frames from my Google Drive';
 

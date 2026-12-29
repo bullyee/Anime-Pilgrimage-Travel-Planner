@@ -281,6 +281,42 @@ abstract class AppLocalizations {
   /// **'Frame upload quality'**
   String get settingsFrameUploadQualityTitle;
 
+  /// No description provided for @settingsTripPhotoUploadQualityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared photo upload quality'**
+  String get settingsTripPhotoUploadQualityTitle;
+
+  /// No description provided for @settingsTripPhotoUploadQualityDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For photos you share to a trip through your Google Drive. Location and camera metadata are always removed.'**
+  String get settingsTripPhotoUploadQualityDialogBody;
+
+  /// No description provided for @settingsTripPhotoUploadQualityOriginalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get settingsTripPhotoUploadQualityOriginalLabel;
+
+  /// No description provided for @settingsTripPhotoUploadQualityOriginalDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Full resolution without re-encoding (EXIF/GPS stripped).'**
+  String get settingsTripPhotoUploadQualityOriginalDetail;
+
+  /// No description provided for @settingsTripPhotoUploadQualityDownscaledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller (2048 px)'**
+  String get settingsTripPhotoUploadQualityDownscaledLabel;
+
+  /// No description provided for @settingsTripPhotoUploadQualityDownscaledDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Resized to 2048 px JPEG (quality 85) for smaller Drive uploads.'**
+  String get settingsTripPhotoUploadQualityDownscaledDetail;
+
   /// No description provided for @settingsDriveRemoveTitle.
   ///
   /// In en, this message translates to:

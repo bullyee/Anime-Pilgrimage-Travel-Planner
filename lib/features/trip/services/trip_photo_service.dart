@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -37,6 +38,7 @@ class TripPhotoService {
   static const int maxCaptionLength = 500;
   static const int maxUploadedByNameLength = 100;
   static const int maxPlaceKeyLength = 200;
+  static const Duration defaultCloudDeleteTimeout = Duration(seconds: 10);
 
   final AppDatabase _db;
   final FirestoreSyncV2Service _firestoreSync;
@@ -44,6 +46,7 @@ class TripPhotoService {
   final DriveCleanupJournal? _cleanupJournal;
   final TripActivityLog _activityLog;
   final DriveFileReader _readFile;
+  final Duration _cloudDeleteTimeout;
   final Map<String, Future<TripPhoto>> _inFlightShares = {};
 
   TripPhotoService({
@@ -53,13 +56,15 @@ class TripPhotoService {
     DriveCleanupJournal? cleanupJournal,
     TripActivityLog? activityLog,
     DriveFileReader? readFile,
+    Duration cloudDeleteTimeout = defaultCloudDeleteTimeout,
     Uuid? uuid,
   })  : _db = db,
         _firestoreSync = firestoreSync,
         _driveService = driveService,
         _cleanupJournal = cleanupJournal,
         _activityLog = activityLog ?? TripActivityLog(db, uuid),
-        _readFile = readFile ?? _defaultReadFile;
+        _readFile = readFile ?? _defaultReadFile,
+        _cloudDeleteTimeout = cloudDeleteTimeout;
 
   static Future<Uint8List?> _defaultReadFile(String path) async {
     try {
@@ -303,7 +308,18 @@ class TripPhotoService {
       throw StateError('Only the sharer or trip owner can remove this shared photo.');
     }
 
-    await _firestoreSync.deleteTripPhoto(tripId: photo.tripId, photoId: photo.id);
+    var timedOut = false;
+    try {
+      await _firestoreSync
+          .deleteTripPhoto(tripId: photo.tripId, photoId: photo.id)
+          .timeout(_cloudDeleteTimeout);
+    } on TimeoutException {
+      // Firestore keeps the offline delete queued and sends it once online.
+      // Clear local state and defer Drive deletion via cleanup journal so the
+      // photo is not left publicly accessible with no retry path.
+      debugPrint('[TripPhotoService] Firestore delete timed out for ${photo.id}; deferring Drive cleanup');
+      timedOut = true;
+    }
 
     await (_db.update(_db.photos)
           ..where((p) =>
@@ -316,14 +332,19 @@ class TripPhotoService {
     var driveDeferred = false;
 
     if (isSharer && photo.driveFileId.isNotEmpty) {
-      try {
-        final outcome = await _driveService.deleteDriveFile(photo.driveFileId, interactive: interactive);
-        driveDeleted = outcome == DriveDeleteOutcome.deleted;
-        await _cleanupJournal?.forget([photo.driveFileId]);
-      } catch (e) {
-        debugPrint('[TripPhotoService] Deferred Drive cleanup for ${photo.driveFileId}: $e');
+      if (timedOut) {
         await _cleanupJournal?.recordPhotoFile(photo.driveFileId, photo.tripId);
         driveDeferred = true;
+      } else {
+        try {
+          final outcome = await _driveService.deleteDriveFile(photo.driveFileId, interactive: interactive);
+          driveDeleted = outcome == DriveDeleteOutcome.deleted;
+          await _cleanupJournal?.forget([photo.driveFileId]);
+        } catch (e) {
+          debugPrint('[TripPhotoService] Deferred Drive cleanup for ${photo.driveFileId}: $e');
+          await _cleanupJournal?.recordPhotoFile(photo.driveFileId, photo.tripId);
+          driveDeferred = true;
+        }
       }
     }
 
