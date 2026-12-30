@@ -25,7 +25,7 @@ WHAT YOU CAN DO
 • Floating reference window: Optionally display a translucent reference frame over your phone's own camera app so you can keep full native HDR and zoom quality.
 • Photo comparison & cutout tools: Compare your shot side-by-side with the scene or create anime cutout composites right on your device.
 • Day planner & pilgrimage map: Group stops by day or backup day, see today's plan and progress, and view stops on an interactive map with compass heading.
-• Share trips with friends (optional): Sign in with Google only when you want to collaborate on a group trip, invite editors or viewers via short code or link, and sync custom gallery frames via your own Google Drive (with EXIF GPS metadata automatically stripped).
+• Share trips with friends (optional): Sign in with Google only when you want to collaborate on a group trip, invite editors or viewers via short code or link, sync custom gallery frames, and optionally share individual trip photos via your own Google Drive (with EXIF GPS metadata automatically stripped).
 • Example routes: Browse curated example pilgrimage routes and copy one into your own private trip.
 • Portable `.pilgrimage` backups: Export and import your entire library, photos, and frames into one file when changing phones.
 
