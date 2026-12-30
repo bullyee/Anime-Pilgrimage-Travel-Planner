@@ -25,8 +25,8 @@ WHAT YOU CAN DO
 • Floating reference window: Optionally display a translucent reference frame over your phone's own camera app so you can keep full native HDR and zoom quality.
 • Photo comparison & cutout tools: Compare your shot side-by-side with the scene or create anime cutout composites right on your device.
 • Day planner & pilgrimage map: Group stops by day or backup day, see today's plan and progress, and view stops on an interactive map with compass heading.
-• Share trips with friends (optional): Sign in with Google only when you want to collaborate on a group trip, invite editors or viewers via short code or link, and optionally share individual photos via your own Google Drive (with EXIF GPS metadata automatically stripped).
-• Route templates: Explore official example routes and community-published templates, copy a route into your private trip, or publish your own sanitized route (no dates, members, personal photos, or email included).
+• Share trips with friends (optional): Sign in with Google only when you want to collaborate on a group trip, invite editors or viewers via short code or link, sync custom gallery frames, and optionally share individual trip photos via your own Google Drive (with EXIF GPS metadata automatically stripped).
+• Example routes: Browse curated example pilgrimage routes and copy one into your own private trip.
 • Portable `.pilgrimage` backups: Export and import your entire library, photos, and frames into one file when changing phones.
 
 PRIVACY & LICENSING
@@ -41,7 +41,7 @@ PRIVACY & LICENSING
 First Google Play release!
 • Offline-first pilgrimage library, day planner, and interactive map
 • Shoot here GPS lookup, camera overlay, and floating reference window
-• Optional Google sign-in for group trip sharing & community route templates
+• Optional Google sign-in for group trip sharing & curated example routes
 • `.pilgrimage` library export/import to move data from the GitHub APK
 • Full English, Traditional Chinese, and Japanese UI
 ```
@@ -65,5 +65,5 @@ First Google Play release!
 4. **Interactive Day Map** — Numbered route pins, day color palette, compass heading cone (using OSM attribution visible).
 5. **Library & Area Search** — Saved spots list with anime & area filter chips (no copyrighted frames).
 6. **Camera Alignment Mode** — Original photo scene with simple translucent line-art / grid overlay demonstrating alignment.
-7. **Community Route Templates** — Public route card grid with share code (`K7MN2P`), spot count, copy count, and Anitabi CC BY-NC-SA credit.
+7. **Example Routes** — Curated route card list with spot count and Anitabi CC BY-NC-SA credit.
 8. **Settings & Privacy** — Language switcher (`English / 繁體中文 / 日本語`), `.pilgrimage` backup/restore, and opt-in analytics toggle turned off.

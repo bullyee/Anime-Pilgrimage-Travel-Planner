@@ -1,6 +1,6 @@
 # Google Play Launch Checklist & Runbook
 
-This runbook tracks the non-code and release-engineering steps required to publish Trip Planner on Google Play (per `docs/roadmap.md` Launch track).
+This runbook tracks the non-code and release-engineering steps required to publish Trip Planner on Google Play.
 
 ## 1. Open Decisions (Before First Upload)
 - [ ] **Launch track owner**: Confirm who owns the Play Console account, store listing, and closed-test recruitment (`@bullyee` / `@ck10800766`).
@@ -8,7 +8,7 @@ This runbook tracks the non-code and release-engineering steps required to publi
   - *Personal* (one-time US\$25 fee): Requires **12+ testers opted in for 14 consecutive days** in a closed test before production access.
   - *Organization*: Skips the 14-day closed test requirement, but requires a D-U-N-S number.
 - [ ] **Final App Name & `applicationId`**: Play rejects `com.example.*`, and `applicationId` cannot be changed after the first upload.
-- [ ] **Template report moderation SLA**: Decide who monitors `templates/{code}/reports/*` in Firebase Console (recommended: hide questionable templates quickly via `hidden: true`, review later).
+- [ ] **Template report moderation SLA** *(deferred with PR #224)*: Decide who monitors `templates/{code}/reports/*` in Firebase Console before enabling user-published route templates (recommended: hide questionable templates quickly via `hidden: true`, review later).
 - [ ] **Crashlytics**: Confirm whether to keep out of v1.0 or bundle opt-in with Analytics.
 - [ ] **Firebase Blaze plan**: Decide timing for Cloud Storage trip photos (if staying on Google Drive `drive.file`, Spark plan remains sufficient).
 

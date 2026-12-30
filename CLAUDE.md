@@ -47,7 +47,7 @@ Source of truth: `lib/core/database/tables_v10.dart`; migrations live in `lib/co
 - Cloud: Firebase Auth (Google Sign-In), Firestore (`firestore.rules`), Hosting (`build/web`: the web app, App Links for `/join`, privacy policy, terms). Unused `firebase_storage` has been removed on Spark (`storage.rules` stays deny-all); custom frames (`GoogleDriveFrameService`) and opt-in shared trip photos (`tripsV2/{tripId}/photos`, `TripPhotoService`) upload via `drive.file` to the uploader's Google Drive, while custom frames also support external URLs or offline `.pilgrimage-frames` packs (#152).
 - Camera: the phone's camera app via `image_picker` + a native floating reference window (Android); Flutter camera package (iOS)
 - Navigation: Go Router
-- Localization: `flutter_localizations` and `flutter gen-l10n` (`l10n.yaml`; ARB files in `lib/l10n/`: `app_en.arb` is the template, plus `zh_Hant`, `zh` and `ja`), read with `context.l10n`; the language choice and its store are in `lib/core/l10n/` (#185). Most screens still have English strings in the code, moving over one feature at a time.
+- Localization: `flutter_localizations` and `flutter gen-l10n` (`l10n.yaml`; ARB files in `lib/l10n/`: `app_en.arb` is the template, plus `zh_Hant`, `zh` and `ja`), read with `context.l10n`; the language choice and its store are in `lib/core/l10n/` (#185). All app screens are localized across the four ARB files (#226, #228).
 
 ## Conventions
 - Feature-first folder structure under lib/
