@@ -118,13 +118,17 @@ void main() {
   });
 
   testWidgets('Frame upload quality subtitle is localized in zh_Hant and ja', (tester) async {
+    // Shared photos have a quality row of their own, so look in this one only.
+    Finder inFrameRow(String text) =>
+        find.descendant(of: find.byKey(const Key('settingsUploadQuality')), matching: find.textContaining(text));
+
     await pump(
       tester,
       user: _FakeUser(displayName: 'Mika', email: 'mika@example.com'),
       locale: const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
     );
-    expect(find.textContaining('原始畫質'), findsOneWidget);
-    expect(find.textContaining('最高畫質'), findsOneWidget);
+    expect(inFrameRow('原始畫質'), findsOneWidget);
+    expect(inFrameRow('最高畫質'), findsOneWidget);
     expect(find.textContaining('Best quality'), findsNothing);
     await disposeApp(tester);
 
@@ -133,8 +137,8 @@ void main() {
       user: _FakeUser(displayName: 'Mika', email: 'mika@example.com'),
       locale: const Locale('ja'),
     );
-    expect(find.textContaining('オリジナル'), findsOneWidget);
-    expect(find.textContaining('最高画質'), findsOneWidget);
+    expect(inFrameRow('オリジナル'), findsOneWidget);
+    expect(inFrameRow('最高画質'), findsOneWidget);
     expect(find.textContaining('Best quality'), findsNothing);
     await disposeApp(tester);
   });
