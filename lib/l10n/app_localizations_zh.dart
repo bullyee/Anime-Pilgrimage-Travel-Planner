@@ -538,6 +538,92 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tripTabMembers => '成員';
 
   @override
+  String get tripTabPhotos => '相片';
+
+  @override
+  String get photoShareToTrip => '分享到行程';
+
+  @override
+  String photoShareToNamedTrip(String trip) {
+    return '分享到「$trip」';
+  }
+
+  @override
+  String get photoShareBody =>
+      '相片會存到你自己的 Google 雲端硬碟，行程裡的每個人都看得到，拿到連結的人也能打開。上傳前會先移除檔案裡的定位和相機資訊。';
+
+  @override
+  String get photoShareCaption => '說明（選填）';
+
+  @override
+  String get photoShareAction => '分享';
+
+  @override
+  String get photoSharingNow => '分享中…';
+
+  @override
+  String get photoRemovingNow => '移除中…';
+
+  @override
+  String photoSharedTo(String trip) {
+    return '已分享到「$trip」';
+  }
+
+  @override
+  String photoShareFailed(String error) {
+    return '無法分享這張相片：$error';
+  }
+
+  @override
+  String get sharedPhotoRemoveTitle => '要把這張相片從行程移除嗎？';
+
+  @override
+  String get sharedPhotoRemoveBodyMine =>
+      '行程裡的人就看不到了，你 Google 雲端硬碟裡的那份也會刪除。原本的相片不受影響。';
+
+  @override
+  String sharedPhotoRemoveBodyOther(String name) {
+    return '行程裡的人就看不到了。$name 的 App 下次同步時，會刪除對方 Google 雲端硬碟裡的那份，原本的相片不受影響。';
+  }
+
+  @override
+  String get sharedPhotoRemoved => '已從行程移除。';
+
+  @override
+  String get sharedPhotoRemovedLater => '已從行程移除。你 Google 雲端硬碟裡的檔案，會在連得上時刪除。';
+
+  @override
+  String sharedPhotoRemoveFailed(String error) {
+    return '無法移除這張相片：$error';
+  }
+
+  @override
+  String get sharedPhotoOpenOriginal => '開啟原檔';
+
+  @override
+  String get sharedPhotosHeading => '大家分享的相片';
+
+  @override
+  String sharedPhotosLoadFailed(String error) {
+    return '無法載入大家分享的相片：$error';
+  }
+
+  @override
+  String get sharedPhotosEmptyTitle => '還沒有人分享相片';
+
+  @override
+  String get sharedPhotosEmptyBody => '打開一張自己的相片，分享到這個行程，大家就會在這裡看到。';
+
+  @override
+  String get sharedPhotosEmptyViewer => '可以編輯行程的人分享相片後，會出現在這裡。';
+
+  @override
+  String get sharedPhotosChoose => '挑一張相片';
+
+  @override
+  String get sharedPhotosElsewhere => '其他地點';
+
+  @override
   String get tripSchedule => '時間表';
 
   @override
@@ -2413,6 +2499,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tripMembersSharedTripNotes => '行程筆記';
 
   @override
+  String get tripMembersSharedPhotos => '大家選擇分享的相片';
+
+  @override
   String get tripMembersSharedSpotFacts => '地點資訊';
 
   @override
@@ -2425,7 +2514,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tripMembersPrivateNotes => '我的筆記';
 
   @override
-  String get tripMembersPrivatePhotos => '相片、造訪紀錄與相簿參考圖';
+  String get tripMembersPrivatePhotos => '其他相片、造訪紀錄與相簿參考圖';
 
   @override
   String tripMembersPeopleCount(int count) {
@@ -3451,7 +3540,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inviteSheetFirstInviteNote =>
-      '這是這趟行程的第一個邀請，因此它的天數、停留點與行程筆記現在會上傳至雲端。你的地點庫、個人筆記、照片與圖庫參考圖仍只保留在這支手機上（如需分享自訂參考圖，請在「成員」分頁使用「分享本機參考圖」）。';
+      '這是這趟行程的第一個邀請，因此它的天數、停留點與行程筆記現在會上傳至雲端。你的地點庫、個人筆記、照片與圖庫參考圖仍只保留在這支手機上，除非你把照片分享到行程，或在「成員」分頁用「分享本機參考圖」傳送自訂參考圖。';
 
   @override
   String get inviteSheetCreateButton => '建立邀請';
@@ -6304,6 +6393,92 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tripTabMembers => '成員';
 
   @override
+  String get tripTabPhotos => '相片';
+
+  @override
+  String get photoShareToTrip => '分享到行程';
+
+  @override
+  String photoShareToNamedTrip(String trip) {
+    return '分享到「$trip」';
+  }
+
+  @override
+  String get photoShareBody =>
+      '相片會存到你自己的 Google 雲端硬碟，行程裡的每個人都看得到，拿到連結的人也能打開。上傳前會先移除檔案裡的定位和相機資訊。';
+
+  @override
+  String get photoShareCaption => '說明（選填）';
+
+  @override
+  String get photoShareAction => '分享';
+
+  @override
+  String get photoSharingNow => '分享中…';
+
+  @override
+  String get photoRemovingNow => '移除中…';
+
+  @override
+  String photoSharedTo(String trip) {
+    return '已分享到「$trip」';
+  }
+
+  @override
+  String photoShareFailed(String error) {
+    return '無法分享這張相片：$error';
+  }
+
+  @override
+  String get sharedPhotoRemoveTitle => '要把這張相片從行程移除嗎？';
+
+  @override
+  String get sharedPhotoRemoveBodyMine =>
+      '行程裡的人就看不到了，你 Google 雲端硬碟裡的那份也會刪除。原本的相片不受影響。';
+
+  @override
+  String sharedPhotoRemoveBodyOther(String name) {
+    return '行程裡的人就看不到了。$name 的 App 下次同步時，會刪除對方 Google 雲端硬碟裡的那份，原本的相片不受影響。';
+  }
+
+  @override
+  String get sharedPhotoRemoved => '已從行程移除。';
+
+  @override
+  String get sharedPhotoRemovedLater => '已從行程移除。你 Google 雲端硬碟裡的檔案，會在連得上時刪除。';
+
+  @override
+  String sharedPhotoRemoveFailed(String error) {
+    return '無法移除這張相片：$error';
+  }
+
+  @override
+  String get sharedPhotoOpenOriginal => '開啟原檔';
+
+  @override
+  String get sharedPhotosHeading => '大家分享的相片';
+
+  @override
+  String sharedPhotosLoadFailed(String error) {
+    return '無法載入大家分享的相片：$error';
+  }
+
+  @override
+  String get sharedPhotosEmptyTitle => '還沒有人分享相片';
+
+  @override
+  String get sharedPhotosEmptyBody => '打開一張自己的相片，分享到這個行程，大家就會在這裡看到。';
+
+  @override
+  String get sharedPhotosEmptyViewer => '可以編輯行程的人分享相片後，會出現在這裡。';
+
+  @override
+  String get sharedPhotosChoose => '挑一張相片';
+
+  @override
+  String get sharedPhotosElsewhere => '其他地點';
+
+  @override
   String get tripSchedule => '時間表';
 
   @override
@@ -8179,6 +8354,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tripMembersSharedTripNotes => '行程筆記';
 
   @override
+  String get tripMembersSharedPhotos => '大家選擇分享的相片';
+
+  @override
   String get tripMembersSharedSpotFacts => '地點資訊';
 
   @override
@@ -8191,7 +8369,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tripMembersPrivateNotes => '我的筆記';
 
   @override
-  String get tripMembersPrivatePhotos => '相片、造訪紀錄與相簿參考圖';
+  String get tripMembersPrivatePhotos => '其他相片、造訪紀錄與相簿參考圖';
 
   @override
   String tripMembersPeopleCount(int count) {
@@ -9217,7 +9395,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get inviteSheetFirstInviteNote =>
-      '這是這趟行程的第一個邀請，因此它的天數、停留點與行程筆記現在會上傳至雲端。你的地點庫、個人筆記、照片與圖庫參考圖仍只保留在這支手機上（如需分享自訂參考圖，請在「成員」分頁使用「分享本機參考圖」）。';
+      '這是這趟行程的第一個邀請，因此它的天數、停留點與行程筆記現在會上傳至雲端。你的地點庫、個人筆記、照片與圖庫參考圖仍只保留在這支手機上，除非你把照片分享到行程，或在「成員」分頁用「分享本機參考圖」傳送自訂參考圖。';
 
   @override
   String get inviteSheetCreateButton => '建立邀請';

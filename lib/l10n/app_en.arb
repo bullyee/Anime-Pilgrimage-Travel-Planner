@@ -388,6 +388,72 @@
   "placeCancel": "Cancel",
   "tripTabPlaces": "Places",
   "tripTabMembers": "Members",
+  "tripTabPhotos": "Photos",
+  "photoShareToTrip": "Share to a trip",
+  "photoShareToNamedTrip": "Share to “{trip}”",
+  "@photoShareToNamedTrip": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "photoShareBody": "The photo goes to your own Google Drive, and everyone in the trip can see it. Anyone with its link can open it. Location and camera details in the file are removed first.",
+  "photoShareCaption": "Caption (optional)",
+  "photoShareAction": "Share",
+  "photoSharingNow": "Sharing…",
+  "photoRemovingNow": "Removing…",
+  "photoSharedTo": "Shared to “{trip}”",
+  "@photoSharedTo": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "photoShareFailed": "Couldn't share the photo: {error}",
+  "@photoShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedPhotoRemoveTitle": "Remove this photo from the trip?",
+  "sharedPhotoRemoveBodyMine": "Nobody in the trip will see it any more, and the copy in your Google Drive is deleted. Your original photo isn't touched.",
+  "sharedPhotoRemoveBodyOther": "Nobody in the trip will see it any more. {name}'s app deletes the copy in their Google Drive the next time it syncs. Their original photo isn't touched.",
+  "@sharedPhotoRemoveBodyOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedPhotoRemoved": "Removed from the trip.",
+  "sharedPhotoRemovedLater": "Removed from the trip. The file in your Google Drive will be deleted once it can be reached.",
+  "sharedPhotoRemoveFailed": "Couldn't remove the photo: {error}",
+  "@sharedPhotoRemoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedPhotoOpenOriginal": "Open the original",
+  "sharedPhotosHeading": "Shared photos",
+  "sharedPhotosLoadFailed": "Couldn't load the shared photos: {error}",
+  "@sharedPhotosLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedPhotosEmptyTitle": "No shared photos yet",
+  "sharedPhotosEmptyBody": "Open one of your own photos and share it to this trip. Everyone in the trip will see it here.",
+  "sharedPhotosEmptyViewer": "Photos shared by the people who plan the trip show up here.",
+  "sharedPhotosChoose": "Choose a photo",
+  "sharedPhotosElsewhere": "Other places",
   "tripSchedule": "Schedule",
   "scheduleShowOneDay": "Show one day at a time",
   "scheduleShowAllDays": "Show all days",
@@ -1903,11 +1969,12 @@
   "tripMembersSharedDaysStops": "Days and stops",
   "tripMembersSharedTimes": "Times and travel",
   "tripMembersSharedTripNotes": "Trip notes",
+  "tripMembersSharedPhotos": "Photos people choose to share",
   "tripMembersSharedSpotFacts": "Spot facts",
   "tripMembersOnlyYou": "Only you",
   "tripMembersPrivateLibrary": "Your library",
   "tripMembersPrivateNotes": "My notes",
-  "tripMembersPrivatePhotos": "Photos, visits & gallery frames",
+  "tripMembersPrivatePhotos": "Your other photos, visits & gallery frames",
   "tripMembersPeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
   "@tripMembersPeopleCount": {
     "placeholders": {
@@ -2852,7 +2919,7 @@
   "inviteSheetRoleEditSubtitle": "Add, move and remove stops, and change times and trip notes.",
   "inviteSheetRoleViewOnly": "View only",
   "inviteSheetRoleViewOnlySubtitle": "See the plan as it changes, without editing it.",
-  "inviteSheetFirstInviteNote": "This is the trip's first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone (use Share local frames in the Members tab to send custom frames).",
+  "inviteSheetFirstInviteNote": "This is the trip's first invite, so its days, stops and trip notes go to the cloud now. Your library, notes, photos and gallery frames stay on this phone, unless you share a photo to the trip or send custom frames with Share local frames in the Members tab.",
   "inviteSheetCreateButton": "Create invite",
   "inviteSheetExpiryHint": "An invite works for 7 days, for anyone who has its link or code. You can stop it any time.",
   "inviteSheetWorksUntil": "Works until {date}",

@@ -12,6 +12,7 @@ import '../../sharing/providers/group_sharing_providers.dart';
 import '../../sharing/widgets/member_avatar.dart';
 import '../providers/plan_together_providers.dart';
 import '../providers/trip_providers.dart';
+import '../services/trip_activity_log.dart';
 import '../../../shared/widgets/up_button.dart';
 
 /// "Today", "Yesterday", or "Sat, May 2", in the UI language.
@@ -25,7 +26,8 @@ String activityDayHeader(BuildContext context, DateTime at, {DateTime? now}) {
 
 /// A shared trip's activity (What changed): who changed what, newest first and
 /// grouped by day, for the last 30 days. Opening it clears the trip's dot.
-/// Tapping an entry about a stop opens the stop.
+/// Tapping an entry about a stop opens the stop, and one about a shared photo
+/// the trip's photos.
 class TripActivityScreen extends ConsumerStatefulWidget {
   final String tripId;
 
@@ -138,7 +140,11 @@ class _ActivityTile extends ConsumerWidget {
             : DateFormat.Hm(context.dateLocale).format(entry.createdAt),
         style: theme.textTheme.bodySmall,
       ),
-      onTap: stopExists ? () => context.push('/trips/${entry.tripId}/stops/${entry.entityId}') : null,
+      onTap: stopExists
+          ? () => context.push('/trips/${entry.tripId}/stops/${entry.entityId}')
+          : entry.action == TripActivityAction.sharePhoto.value
+              ? () => context.push('/trips/${entry.tripId}?tab=photos')
+              : null,
     );
   }
 }

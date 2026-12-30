@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,21 +25,30 @@ import '../widgets/trip_form_sheet.dart';
 import '../widgets/trip_sync_icon.dart';
 import 'trip_activity_screen.dart';
 import 'trip_members_tab.dart';
+import 'trip_photos_tab.dart';
 import 'trip_places_tab.dart';
 import '../../../shared/widgets/up_button.dart';
 import '../../sharing/widgets/signed_out_trip_notice.dart';
 
 enum TripTab {
   places,
+
+  /// Shared trips only.
+  photos,
   members;
 
   /// The tab a `?tab=` link names. Anything else, such as the old `plan`,
   /// `stops` or `overview`, opens the places.
-  static TripTab fromQuery(String? name) => name == 'members' ? members : places;
+  static TripTab fromQuery(String? name) => switch (name) {
+        'members' => members,
+        'photos' => photos,
+        _ => places,
+      };
 }
 
-/// One trip, in two tabs: its places, by day, and who it's shared with. The
-/// schedule, with times, opens from the app bar.
+/// One trip, in tabs: its places, by day, the photos its members shared (when
+/// it's a shared trip), and who it's shared with. The schedule, with times,
+/// opens from the app bar.
 class TripScreen extends ConsumerStatefulWidget {
   final String tripId;
   final TripTab initialTab;
@@ -49,30 +59,48 @@ class TripScreen extends ConsumerStatefulWidget {
   ConsumerState<TripScreen> createState() => _TripScreenState();
 }
 
-class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tabs =
-      TabController(length: TripTab.values.length, vsync: this, initialIndex: widget.initialTab.index);
+class _TripScreenState extends ConsumerState<TripScreen> with TickerProviderStateMixin {
+  TabController? _tabs;
+
+  /// The tabs there are now, in order.
+  List<TripTab> _shown = const [];
 
   /// The Places tab shows the trip map.
   bool _placesMap = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _tabs.addListener(_onTabChanged);
+  /// The controller for the tabs a shared or private trip has. When sharing
+  /// or unsharing changes them, the open tab stays open if it's still there.
+  TabController _tabsFor({required bool shared}) {
+    final shown = [
+      for (final t in TripTab.values)
+        if (shared || t != TripTab.photos) t,
+    ];
+    final old = _tabs;
+    if (old != null && listEquals(shown, _shown)) return old;
+    final open = old == null ? widget.initialTab : _shown[old.index];
+    final tabs = TabController(length: shown.length, vsync: this, initialIndex: math.max(0, shown.indexOf(open)))
+      ..addListener(_onTabChanged);
+    if (old != null) {
+      old.removeListener(_onTabChanged);
+      // The tab bar and pages still hold it until this build is done.
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+    _shown = shown;
+    return _tabs = tabs;
   }
 
   @override
   void dispose() {
-    _tabs.removeListener(_onTabChanged);
-    _tabs.dispose();
+    _tabs?.removeListener(_onTabChanged);
+    _tabs?.dispose();
     super.dispose();
   }
 
   void _onTabChanged() {
+    final tabs = _tabs!;
     // Leaving Places disposes it, so it comes back as the list.
-    if (_tabs.index != TripTab.places.index) _placesMap = false;
-    if (!_tabs.indexIsChanging) setState(() {});
+    if (_shown[tabs.index] != TripTab.places) _placesMap = false;
+    if (!tabs.indexIsChanging) setState(() {});
   }
 
   @override
@@ -101,7 +129,6 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
         : dayCount == 0
             ? ''
             : l10n.tripPlanDayCount(dayCount);
-    final tab = TripTab.values[_tabs.index];
     final role = ref.watch(myTripRoleProvider(trip.id));
     final subline = [
       if (subtitle.isNotEmpty) subtitle,
@@ -109,6 +136,8 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
     ].join(' · ');
     final canEdit = ref.watch(canEditTripProvider(trip.id));
     final shared = trip.sharing == 'group';
+    final tabs = _tabsFor(shared: shared);
+    final tab = _shown[tabs.index];
     final hasAccess = !shared || role != null;
     final menu = [
       if (canEdit) PopupMenuItem(value: 'edit', child: Text(l10n.tripPlanEditTrip)),
@@ -181,8 +210,17 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
             ),
         ],
         bottom: TabBar(
-          controller: _tabs,
-          tabs: [Tab(text: context.l10n.tripTabPlaces), Tab(text: context.l10n.tripTabMembers)],
+          controller: tabs,
+          tabs: [
+            for (final t in _shown)
+              Tab(
+                text: switch (t) {
+                  TripTab.places => l10n.tripTabPlaces,
+                  TripTab.photos => l10n.tripTabPhotos,
+                  TripTab.members => l10n.tripTabMembers,
+                },
+              ),
+          ],
         ),
       ),
       body: Column(
@@ -192,12 +230,16 @@ class _TripScreenState extends ConsumerState<TripScreen> with SingleTickerProvid
           PlaceFoldBanner(trip: trip),
           Expanded(
             child: TabBarView(
-              controller: _tabs,
+              controller: tabs,
               // The trip map pans sideways, so it doesn't swipe to Members.
               physics: _placesMap ? const NeverScrollableScrollPhysics() : null,
               children: [
-                TripPlacesTab(tripId: trip.id, onMapChanged: (map) => setState(() => _placesMap = map)),
-                TripMembersTab(trip: trip),
+                for (final t in _shown)
+                  switch (t) {
+                    TripTab.places => TripPlacesTab(tripId: trip.id, onMapChanged: (map) => setState(() => _placesMap = map)),
+                    TripTab.photos => TripPhotosTab(tripId: trip.id),
+                    TripTab.members => TripMembersTab(trip: trip),
+                  },
               ],
             ),
           ),

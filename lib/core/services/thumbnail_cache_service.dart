@@ -67,7 +67,26 @@ class ThumbnailCacheService {
   /// If already downloaded, returns local path immediately.
   /// If not, downloads and caches the file, then returns the path.
   /// Returns null if offline, blocked (403/429), or download fails.
-  Future<String?> getOrFetchThumbnail(String url) async {
+  Future<String?> getOrFetchThumbnail(String url) => _getOrFetch(url, _imageCandidates(url));
+
+  /// Like [getOrFetchThumbnail], for an image on Google Drive shown small: a
+  /// copy at most [width] px wide, which Google scales, so a grid of photos
+  /// doesn't download every original. The original only when Google has no
+  /// scaled copy. Each width is cached on its own.
+  Future<String?> getOrFetchDriveImage(String url, {required int width}) {
+    final scaled = scaledDriveImageUrl(url, width: width);
+    if (scaled == null) return getOrFetchThumbnail(url);
+    return _getOrFetch(scaled, [scaled, _imageCandidates(url).first]);
+  }
+
+  /// The link to a copy of a Google Drive image at most [width] px wide, or
+  /// null when [url] isn't a Drive link.
+  static String? scaledDriveImageUrl(String url, {required int width}) {
+    final id = extractGoogleDriveFileId(url);
+    return id == null ? null : 'https://lh3.googleusercontent.com/d/$id=w$width';
+  }
+
+  Future<String?> _getOrFetch(String url, List<String> candidates) async {
     if (url.trim().isEmpty) return null;
     if (kIsWeb && _overrideCacheDir == null) return null;
 
@@ -87,7 +106,7 @@ class ThumbnailCacheService {
       return _inFlightFetches[url];
     }
 
-    final fetchFuture = _downloadAndSave(url, targetFile);
+    final fetchFuture = _downloadAndSave(candidates, targetFile);
     _inFlightFetches[url] = fetchFuture;
 
     try {
@@ -98,8 +117,8 @@ class ThumbnailCacheService {
     }
   }
 
-  Future<String?> _downloadAndSave(String url, File targetFile) async {
-    for (final candidate in _imageCandidates(url)) {
+  Future<String?> _downloadAndSave(List<String> candidates, File targetFile) async {
+    for (final candidate in candidates) {
       final isAnitabi = candidate.contains('anitabi.cn');
       if (isAnitabi && _isRateLimitedOrBlocked) return null;
       try {

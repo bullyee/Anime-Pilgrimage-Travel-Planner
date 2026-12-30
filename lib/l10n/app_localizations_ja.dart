@@ -541,6 +541,93 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tripTabMembers => 'メンバー';
 
   @override
+  String get tripTabPhotos => '写真';
+
+  @override
+  String get photoShareToTrip => '旅行に共有';
+
+  @override
+  String photoShareToNamedTrip(String trip) {
+    return '「$trip」に共有';
+  }
+
+  @override
+  String get photoShareBody =>
+      '写真は自分の Google ドライブに保存され、旅行のメンバー全員が見られます。リンクを知っている人も開けます。ファイル内の位置情報とカメラ情報はアップロード前に削除されます。';
+
+  @override
+  String get photoShareCaption => 'キャプション（任意）';
+
+  @override
+  String get photoShareAction => '共有';
+
+  @override
+  String get photoSharingNow => '共有中…';
+
+  @override
+  String get photoRemovingNow => '削除中…';
+
+  @override
+  String photoSharedTo(String trip) {
+    return '「$trip」に共有済み';
+  }
+
+  @override
+  String photoShareFailed(String error) {
+    return '写真を共有できませんでした：$error';
+  }
+
+  @override
+  String get sharedPhotoRemoveTitle => 'この写真を旅行から削除しますか？';
+
+  @override
+  String get sharedPhotoRemoveBodyMine =>
+      '旅行のメンバーには表示されなくなり、自分の Google ドライブ内のコピーも削除されます。元の写真はそのまま残ります。';
+
+  @override
+  String sharedPhotoRemoveBodyOther(String name) {
+    return '旅行のメンバーには表示されなくなります。$name さんのアプリが次に同期したとき、Google ドライブ内のコピーも削除されます。元の写真はそのまま残ります。';
+  }
+
+  @override
+  String get sharedPhotoRemoved => '旅行から削除しました。';
+
+  @override
+  String get sharedPhotoRemovedLater =>
+      '旅行から削除しました。Google ドライブのファイルは、接続でき次第削除されます。';
+
+  @override
+  String sharedPhotoRemoveFailed(String error) {
+    return '写真を削除できませんでした：$error';
+  }
+
+  @override
+  String get sharedPhotoOpenOriginal => '元のファイルを開く';
+
+  @override
+  String get sharedPhotosHeading => 'みんなの写真';
+
+  @override
+  String sharedPhotosLoadFailed(String error) {
+    return '共有された写真を読み込めませんでした：$error';
+  }
+
+  @override
+  String get sharedPhotosEmptyTitle => '共有された写真はまだありません';
+
+  @override
+  String get sharedPhotosEmptyBody => '自分の写真を開いてこの旅行に共有すると、メンバー全員がここで見られます。';
+
+  @override
+  String get sharedPhotosEmptyViewer => '旅行を編集できるメンバーが共有した写真がここに表示されます。';
+
+  @override
+  String get sharedPhotosChoose => '写真を選ぶ';
+
+  @override
+  String get sharedPhotosElsewhere => 'その他の場所';
+
+  @override
   String get tripSchedule => 'スケジュール';
 
   @override
@@ -2433,6 +2520,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tripMembersSharedTripNotes => '旅程のメモ';
 
   @override
+  String get tripMembersSharedPhotos => '各自が共有した写真';
+
+  @override
   String get tripMembersSharedSpotFacts => 'スポット情報';
 
   @override
@@ -2445,7 +2535,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tripMembersPrivateNotes => '自分のメモ';
 
   @override
-  String get tripMembersPrivatePhotos => '写真・訪問記録・ギャラリーの比較画像';
+  String get tripMembersPrivatePhotos => 'その他の写真・訪問記録・ギャラリーの比較画像';
 
   @override
   String tripMembersPeopleCount(int count) {
@@ -3478,7 +3568,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inviteSheetFirstInviteNote =>
-      'この旅で初めての招待のため、日程・スポット・旅メモがクラウドに同期されます。あなたのライブラリ、個人メモ、写真、ギャラリーの参考カットはこの端末に残ります（カスタム参考カットを送るには「メンバー」タブの共有機能を使ってください）。';
+      'この旅で初めての招待のため、日程・スポット・旅メモがクラウドに同期されます。あなたのライブラリ、個人メモ、写真、ギャラリーの参考カットはこの端末に残ります。ただし、写真を旅行に共有した場合や、「メンバー」タブの共有機能でカスタム参考カットを送った場合を除きます。';
 
   @override
   String get inviteSheetCreateButton => '招待を作成';
