@@ -107,8 +107,10 @@ void main() {
     await open(tester);
 
     expect(listed(tester), ['b', 'a', 'old']);
-    expect(find.text('Sun, Nov 8 · Kyoto'), findsOneWidget);
-    expect(find.text('Sat, Nov 7'), findsOneWidget);
+    // A day from an earlier year is shown with its year.
+    final year = DateTime.now().year == 2026 ? '' : ', 2026';
+    expect(find.text('Sun, Nov 8$year · Kyoto'), findsOneWidget);
+    expect(find.text('Sat, Nov 7$year'), findsOneWidget);
     expect(find.text('10:00 · with its frame'), findsOneWidget);
 
     await tester.tap(find.text('10:00 · with its frame'));
