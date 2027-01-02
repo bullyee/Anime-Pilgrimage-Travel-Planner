@@ -99,12 +99,10 @@ class CompositePilgrimageCatalog implements PilgrimageCatalogSource {
     if (sources.isEmpty) return const [];
     Object? firstError;
     StackTrace? firstStackTrace;
-    var anySucceeded = false;
 
     for (final source in sources) {
       try {
         final spots = await source.getWorkSpots(workId);
-        anySucceeded = true;
         if (spots.isNotEmpty) return spots;
       } catch (err, st) {
         if (firstError == null) {
@@ -114,7 +112,9 @@ class CompositePilgrimageCatalog implements PilgrimageCatalogSource {
       }
     }
 
-    if (!anySucceeded && firstError != null) {
+    // If no source carried spots for [workId] and at least one source failed,
+    // surface the error rather than misreporting an outage as "0 spots".
+    if (firstError != null) {
       Error.throwWithStackTrace(firstError, firstStackTrace!);
     }
     return const [];

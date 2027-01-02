@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -114,6 +115,33 @@ void main() {
       );
       expect(results, isEmpty);
       expect(called, isFalse);
+    });
+
+    test('rethrows HTTP, format, and network errors when throwOnError is true', () async {
+      await expectLater(
+        BangumiSearchService.searchByName(
+          'k-on',
+          throwOnError: true,
+          client: MockClient((_) async => http.Response('err', 503)),
+        ),
+        throwsA(isA<HttpException>()),
+      );
+      await expectLater(
+        BangumiSearchService.searchByName(
+          'k-on',
+          throwOnError: true,
+          client: MockClient((_) async => http.Response('[]', 200)),
+        ),
+        throwsA(isA<FormatException>()),
+      );
+      await expectLater(
+        BangumiSearchService.searchByName(
+          'k-on',
+          throwOnError: true,
+          client: MockClient((_) async => throw const SocketException('offline')),
+        ),
+        throwsA(isA<SocketException>()),
+      );
     });
   });
 }

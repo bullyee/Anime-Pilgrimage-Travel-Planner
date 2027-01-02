@@ -234,6 +234,41 @@ void main() {
       expect(spots.single.seconds, 125);
       expect(spots.single.mark, '入口前');
     });
+
+    test('default Bangumi search failure triggers offline g.json fallback and caches unchanged index', () async {
+      final gJsonFile = File(p.join(cacheDir.path, 'g.json'))
+        ..writeAsStringSync(buildCompactIndex());
+      final failClient = MockClient((_) async => http.Response('error', 503));
+
+      final source = AnitabiCatalogSource(
+        staticData: AnitabiStaticData(
+          client: failClient,
+          cacheDir: () async => cacheDir,
+        ),
+        client: failClient,
+      );
+
+      final hits = await source.searchWorks('上低音号');
+      expect(hits, hasLength(1));
+      expect(hits.single.workId, '115908');
+
+      // Subsequent query with unchanged g.json reuses parsed spatial cache.
+      final nearby1 = await source.queryNearby(
+        lat: 34.8904,
+        lng: 135.8007,
+        radiusMeters: 2000,
+      );
+      expect(nearby1, hasLength(1));
+
+      // Updating g.json on disk invalidates the cached index identity.
+      gJsonFile.writeAsStringSync(jsonEncode([[], 1, 'v2027']));
+      final nearby2 = await source.queryNearby(
+        lat: 34.8904,
+        lng: 135.8007,
+        radiusMeters: 2000,
+      );
+      expect(nearby2, isEmpty);
+    });
   });
 
   group('CuratedRoutesCatalogSource', () {
@@ -523,6 +558,28 @@ void main() {
       await expectLater(
         broken.getWorkSpots('1'),
         throwsA(isA<SocketException>()),
+      );
+    });
+
+    test('getWorkSpots surfaces outage when unrelated source returns empty', () async {
+      final curatedEmpty = _StubSource(
+        kind: CatalogSourceKind.curatedRoutes,
+        onSearch: (_) async => const [],
+        onNearby: () async => const [],
+        onSpots: (_) async => const [],
+      );
+      final anitabiOutage = _StubSource(
+        kind: CatalogSourceKind.anitabi,
+        onSearch: (_) async => const [],
+        onNearby: () async => const [],
+        onSpots: (_) async =>
+            throw const AnitabiStaticDataUnavailableException(blocked: true),
+      );
+      final composite = CompositePilgrimageCatalog([curatedEmpty, anitabiOutage]);
+      await expectLater(
+        composite.getWorkSpots('115908'),
+        throwsA(isA<AnitabiStaticDataUnavailableException>()
+            .having((e) => e.blocked, 'blocked', isTrue)),
       );
     });
   });

@@ -147,18 +147,12 @@ class IsnetModelStore {
   /// Whether a usable model is already cached (no network).
   Future<bool> isReady() async => (await existing()) != null;
 
-  static int _attemptSeq = 0;
   static final Map<String, _InFlightModelDownload> _inFlight = {};
-
-  static String _nextAttemptTag() {
-    _attemptSeq++;
-    return '${DateTime.now().microsecondsSinceEpoch}_$_attemptSeq';
-  }
 
   /// Returns the cached model, trying each URL in [modelUrls] in order if
   /// absent. Streams progress via [onProgress] (`received`, `total`) and
   /// computes MD5 / SHA-256 digests on the fly before atomically renaming the
-  /// unique `.part` file into place. Concurrent calls targeting the same file
+  /// `.part` file into place. Concurrent calls targeting the same file
   /// coalesce onto the active download.
   Future<File> ensure({
     void Function(int received, int? total)? onProgress,
@@ -202,7 +196,8 @@ class IsnetModelStore {
     File target,
     _InFlightModelDownload flight,
   ) async {
-    final tmp = File('${target.path}.${_nextAttemptTag()}.part');
+    final tmp = File('${target.path}.part');
+    await _cleanStalePartFiles(target);
     final client = _client ?? http.Client();
     final errors = <Object>[];
 
@@ -320,14 +315,10 @@ class IsnetModelStore {
     }
   }
 
-  /// Removes the cached model (and any stale `.part` files) to reclaim space or
-  /// force a re-fetch.
-  Future<void> delete() async {
-    final f = await _resolveFile();
-    await _safeDelete(f);
-    await _safeDelete(File('${f.path}.part'));
+  static Future<void> _cleanStalePartFiles(File target) async {
+    await _safeDelete(File('${target.path}.part'));
     try {
-      final parent = f.parent;
+      final parent = target.parent;
       if (await parent.exists()) {
         await for (final entry in parent.list()) {
           if (entry is File &&
@@ -340,6 +331,14 @@ class IsnetModelStore {
     } catch (_) {
       // Best-effort cleanup of stale partial files.
     }
+  }
+
+  /// Removes the cached model (and any stale `.part` files) to reclaim space or
+  /// force a re-fetch.
+  Future<void> delete() async {
+    final f = await _resolveFile();
+    await _safeDelete(f);
+    await _cleanStalePartFiles(f);
   }
 }
 

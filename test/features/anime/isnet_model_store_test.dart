@@ -70,7 +70,11 @@ void main() {
 
       expect(await file.exists(), isTrue);
       expect(await file.readAsBytes(), payload);
-      expect(await File('${file.path}.part').exists(), isFalse);
+      final modelsDir = Directory(p.join(tempDir.path, 'models'));
+      expect(
+        modelsDir.listSync().where((e) => e.path.endsWith('.part')).toList(),
+        isEmpty,
+      );
       expect(await store.isReady(), isTrue);
       expect(progressEvents.last, (payload.length, payload.length));
 
@@ -121,7 +125,37 @@ void main() {
         'mirror3.example',
       ]);
       expect(await file.readAsBytes(), goodPayload);
-      expect(await File('${file.path}.part').exists(), isFalse);
+      final modelsDir = Directory(p.join(tempDir.path, 'models'));
+      expect(
+        modelsDir.listSync().where((e) => e.path.endsWith('.part')).toList(),
+        isEmpty,
+      );
+    });
+
+    test('cleans up stale .part files left by interrupted downloads on ensure()', () async {
+      final modelsDir = Directory(p.join(tempDir.path, 'models'))..createSync();
+      final legacyTagPart = File(p.join(modelsDir.path, 'isnet-anime.onnx.1234_1.part'))
+        ..writeAsStringSync('half-written');
+      final singlePart = File(p.join(modelsDir.path, 'isnet-anime.onnx.part'))
+        ..writeAsStringSync('half-written');
+
+      final payload = utf8.encode('clean-model-weights-' * 20);
+      final store = IsnetModelStore(
+        modelUrls: ['https://mirror.example/model.onnx'],
+        expectedMd5: md5.convert(payload).toString(),
+        minValidBytes: 64,
+        client: MockClient((_) async => http.Response.bytes(payload, 200)),
+        supportDir: () async => tempDir,
+      );
+
+      final file = await store.ensure();
+      expect(await file.readAsBytes(), payload);
+      expect(await legacyTagPart.exists(), isFalse);
+      expect(await singlePart.exists(), isFalse);
+      expect(
+        modelsDir.listSync().where((e) => e.path.endsWith('.part')).toList(),
+        isEmpty,
+      );
     });
 
     test('rejects HTML/truncated or wrong-SHA256 payloads and cleans .part', () async {

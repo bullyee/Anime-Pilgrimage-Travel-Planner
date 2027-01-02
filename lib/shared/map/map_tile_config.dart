@@ -6,17 +6,16 @@ const defaultOsmTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 /// Application identifier sent to tile servers in `User-Agent`.
 ///
-/// Must stay non-`com.example.*` because OpenStreetMap's tile usage policy
-/// blocks generic placeholder packages.
-const defaultMapUserAgentPackage = 'app.tripplanner.pilgrimage';
+/// Kept in sync with `android/app/build.gradle.kts` (`applicationId`) until
+/// the final package ID is chosen.
+const defaultMapUserAgentPackage = 'com.example.trip_planner';
 
 /// Default attribution string required by OpenStreetMap / ODbL.
 const defaultOsmAttribution = '© OpenStreetMap contributors';
 
 /// Pluggable tile source configuration for [AppTileLayer].
 ///
-/// Defaults to OpenStreetMap with a compliant app package identifier and
-/// supports build-time overrides (`--dart-define=MAP_TILE_URL=...`,
+/// Defaults to OpenStreetMap with [defaultMapUserAgentPackage] and supports build-time overrides (`--dart-define=MAP_TILE_URL=...`,
 /// `MAP_TILE_ATTRIBUTION`, `MAP_TILE_USER_AGENT_PACKAGE` /
 /// `MAP_USER_AGENT_PACKAGE`, and `MAP_TILE_API_KEY`) as well as Riverpod
 /// overrides in [mapTileConfigProvider] for custom or commercial tile hosts.

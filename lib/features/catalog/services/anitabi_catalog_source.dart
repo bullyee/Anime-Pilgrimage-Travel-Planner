@@ -22,8 +22,7 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
   final BangumiSearchFn _bangumiSearch;
 
   _ParsedSpatialIndex? _spatialCache;
-  int? _cachedBodyLength;
-  int? _cachedBodyHash;
+  String? _cachedIndexIdentity;
 
   AnitabiCatalogSource({
     required this.staticData,
@@ -37,6 +36,7 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
                   q,
                   limit: limit,
                   client: client ?? owned,
+                  throwOnError: true,
                 );
               } finally {
                 owned?.close();
@@ -49,28 +49,24 @@ class AnitabiCatalogSource implements PilgrimageCatalogSource {
   @visibleForTesting
   void clearSpatialCache() {
     _spatialCache = null;
-    _cachedBodyLength = null;
-    _cachedBodyHash = null;
+    _cachedIndexIdentity = null;
   }
 
   Future<_ParsedSpatialIndex?> _loadSpatialIndex({
     required bool allowNetwork,
   }) async {
-    final body =
-        await staticData.readIndexBody(allowNetwork: allowNetwork);
-    if (body == null) return null;
-    final len = body.length;
-    final hash = body.hashCode;
+    final result = await staticData.readIndexIfChanged(
+      _spatialCache != null ? _cachedIndexIdentity : null,
+      allowNetwork: allowNetwork,
+    );
+    if (result == null) return null;
     final cached = _spatialCache;
-    if (cached != null &&
-        _cachedBodyLength == len &&
-        _cachedBodyHash == hash) {
+    if (result.body == null && cached != null) {
       return cached;
     }
-    final parsed = await compute(_parseSpatialIndex, body);
+    final parsed = await compute(_parseSpatialIndex, result.body!);
     _spatialCache = parsed;
-    _cachedBodyLength = len;
-    _cachedBodyHash = hash;
+    _cachedIndexIdentity = result.identity;
     return parsed;
   }
 

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
@@ -11,9 +12,9 @@ class BangumiSearchService {
   /// Search Bangumi for anime matching [keyword].
   ///
   /// Filters to `type=2` (anime) and orders by `match` so the first results
-  /// are the most relevant. Returns an empty list on any HTTP, parsing, or
-  /// network failure; the screen treats "no results" and "search failed"
-  /// the same way visually.
+  /// are the most relevant. By default returns an empty list on any HTTP,
+  /// parsing, or network failure; pass [throwOnError] `true` when callers need
+  /// to distinguish failure from no matches (for example to fall back offline).
   ///
   /// The optional [client] parameter exists so tests can inject a
   /// `MockClient`; production callers should leave it as the default.
@@ -21,6 +22,7 @@ class BangumiSearchService {
     String keyword, {
     int limit = 20,
     http.Client? client,
+    bool throwOnError = false,
   }) async {
     final trimmed = keyword.trim();
     if (trimmed.isEmpty) return const [];
@@ -49,13 +51,31 @@ class BangumiSearchService {
           )
           .timeout(const Duration(seconds: 5));
 
-      if (response.statusCode != 200) return const [];
+      if (response.statusCode != 200) {
+        if (throwOnError) {
+          throw HttpException(
+            'Bangumi search failed: HTTP ${response.statusCode}',
+            uri: uri,
+          );
+        }
+        return const [];
+      }
 
       final body = jsonDecode(utf8.decode(response.bodyBytes));
-      if (body is! Map<String, dynamic>) return const [];
+      if (body is! Map<String, dynamic>) {
+        if (throwOnError) {
+          throw const FormatException('Unexpected Bangumi search response');
+        }
+        return const [];
+      }
 
       final data = body['data'];
-      if (data is! List) return const [];
+      if (data is! List) {
+        if (throwOnError) {
+          throw const FormatException('Missing Bangumi search data list');
+        }
+        return const [];
+      }
 
       final results = <BangumiSubject>[];
       for (final raw in data) {
@@ -65,6 +85,7 @@ class BangumiSearchService {
       }
       return results;
     } catch (_) {
+      if (throwOnError) rethrow;
       return const [];
     } finally {
       if (ownsClient) httpClient.close();

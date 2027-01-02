@@ -10,17 +10,17 @@ import 'package:trip_planner/shared/theme/app_theme.dart';
 
 void main() {
   group('MapTileConfig', () {
-    test('defaults to non-com.example package identifier and OSM URL', () {
+    test('defaults to defaultMapUserAgentPackage and OSM URL', () {
       const cfg = MapTileConfig();
       expect(cfg.urlTemplate, defaultOsmTileUrl);
       expect(cfg.userAgentPackageName, defaultMapUserAgentPackage);
-      expect(cfg.userAgentPackageName.startsWith('com.example'), isFalse);
+      expect(cfg.userAgentPackageName, 'com.example.trip_planner');
       expect(cfg.attribution, defaultOsmAttribution);
       expect(cfg.additionalOptions, isEmpty);
       expect(cfg.maxNativeZoom, 19);
       expect(cfg.usesDefaultOsm, isTrue);
 
-      // Backward-compatible top-level constants track the compliant defaults.
+      // Backward-compatible top-level constants track the defaults.
       expect(osmTileUrl, defaultOsmTileUrl);
       expect(mapUserAgentPackage, defaultMapUserAgentPackage);
     });
@@ -106,10 +106,6 @@ void main() {
       expect(
         layer.tileProvider.headers['User-Agent'],
         'flutter_map ($defaultMapUserAgentPackage)',
-      );
-      expect(
-        layer.tileProvider.headers['User-Agent'],
-        isNot(contains('com.example')),
       );
     });
 
