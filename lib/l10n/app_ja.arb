@@ -64,6 +64,8 @@
   "settingsAboutBangumiTitle": "アニメ検索：Bangumi 番組計画",
   "settingsAboutBangumiSubtitle": "bgm.tv",
   "settingsPrivacyPolicy": "プライバシーポリシー",
+  "settingsUsageAnalyticsTitle": "匿名の利用統計を共有",
+  "settingsUsageAnalyticsSubtitle": "デフォルトでオフです。有効にすると Firebase Analytics が起動・セッション・画面表示・アプリ更新（Android では削除・データ消去を含む）を自動記録し、アプリバージョン・画面クラス名・アプリインスタンス ID・マスク済み IP からの大まかな地域を収集します。スポット名・座標・メモ・写真は送信せず、広告 ID も無効です。",
   "settingsSourceCode": "ソースコードとリリース",
   "settingsOpenSourceLicences": "オープンソースライセンス",
   "placeTitleFallback": "場所",

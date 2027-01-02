@@ -7,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
+import 'package:trip_planner/core/analytics/analytics_consent_store.dart';
+import 'package:trip_planner/core/analytics/analytics_providers.dart';
+import 'package:trip_planner/core/analytics/analytics_service.dart';
 import 'package:trip_planner/core/database/database.dart';
 import 'package:trip_planner/core/l10n/app_locale.dart';
 import 'package:trip_planner/core/l10n/l10n.dart';
@@ -104,6 +107,9 @@ void main() {
           storageUsageProvider.overrideWith((ref) async => const StorageUsage(total: 0, mapTiles: 0, cutoutModel: 0)),
           driveRemovalsWaitingProvider.overrideWith((ref) => Stream.value(0)),
           driveUploadQualityStoreProvider.overrideWithValue(qualityStore),
+          analyticsConsentStoreProvider.overrideWithValue(InMemoryAnalyticsConsentStore()),
+          analyticsBackendProvider.overrideWithValue(const NoopAnalyticsBackend()),
+          analyticsAvailableProvider.overrideWithValue(true),
         ],
         child: _ShellHarness(router: router),
       ),
@@ -122,10 +128,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('settingsLanguage')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settingsLanguage')));
-    await tester.pumpAndSettle();
+    Future<void> openLanguagePicker() async {
+      final langTile = find.byKey(const Key('settingsLanguage'));
+      await tester.scrollUntilVisible(
+        langTile,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(langTile);
+      await tester.pumpAndSettle();
+    }
+
+    await openLanguagePicker();
     final dialog = find.byType(AlertDialog);
     expect(find.descendant(of: dialog, matching: find.text('System default')), findsOneWidget);
     expect(find.descendant(of: dialog, matching: find.text('English')), findsOneWidget);
@@ -153,10 +168,7 @@ void main() {
     // Re-open Settings and switch to Japanese.
     await tester.tap(find.text('Open Settings'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('settingsLanguage')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settingsLanguage')));
-    await tester.pumpAndSettle();
+    await openLanguagePicker();
 
     await tester.tap(find.byKey(const Key('appLocale-ja')));
     await tester.pumpAndSettle();
@@ -178,10 +190,7 @@ void main() {
     // Switch back to English cleanly.
     await tester.tap(find.text('Open Settings'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('settingsLanguage')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settingsLanguage')));
-    await tester.pumpAndSettle();
+    await openLanguagePicker();
 
     await tester.tap(find.byKey(const Key('appLocale-en')));
     await tester.pumpAndSettle();
