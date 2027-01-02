@@ -63,6 +63,7 @@ class AnitabiStaticData {
   // In-memory cache used on Web where local filesystem caching is unavailable.
   static ({DateTime at, String body})? _memIndex;
   static final Map<String, String> _memPages = {};
+  static final Map<String, Future<String>> _inFlightIndex = {};
 
   final http.Client client;
   final Future<Directory> Function() cacheDir;
@@ -81,6 +82,7 @@ class AnitabiStaticData {
     _preferredBase = 0;
     _memIndex = null;
     _memPages.clear();
+    _inFlightIndex.clear();
     _cachedWorks.clear();
   }
 
@@ -204,38 +206,117 @@ class AnitabiStaticData {
       if (cached != null && _now().difference(cached.at) < indexMaxAge) {
         return cached.body;
       }
-      final webCachedBody = await AnitabiWebCache.get('g.json');
-      final webCachedAt = await AnitabiWebCache.timestamp('g.json');
-      if (webCachedBody != null && webCachedAt != null && _now().difference(webCachedAt) < indexMaxAge) {
-        _memIndex = (at: webCachedAt, body: webCachedBody);
-        return webCachedBody;
-      }
-      try {
-        final body = await _download('g.json');
-        final now = _now();
-        _memIndex = (at: now, body: body);
-        await AnitabiWebCache.put('g.json', body, now);
-        return body;
-      } on AnitabiStaticDataUnavailableException {
-        if (cached != null) return cached.body;
-        if (webCachedBody != null) return webCachedBody;
-        rethrow;
-      }
+      final pending = _inFlightIndex['web'];
+      if (pending != null) return pending;
+      final future = () async {
+        final webCachedBody = await AnitabiWebCache.get('g.json');
+        final webCachedAt = await AnitabiWebCache.timestamp('g.json');
+        if (webCachedBody != null &&
+            webCachedAt != null &&
+            _now().difference(webCachedAt) < indexMaxAge) {
+          _memIndex = (at: webCachedAt, body: webCachedBody);
+          return webCachedBody;
+        }
+        try {
+          final body = await _download('g.json');
+          final now = _now();
+          _memIndex = (at: now, body: body);
+          await AnitabiWebCache.put('g.json', body, now);
+          return body;
+        } on AnitabiStaticDataUnavailableException {
+          if (cached != null) return cached.body;
+          if (webCachedBody != null) return webCachedBody;
+          rethrow;
+        }
+      }();
+      _inFlightIndex['web'] = future;
+      return future.whenComplete(() {
+        if (identical(_inFlightIndex['web'], future)) {
+          _inFlightIndex.remove('web');
+        }
+      });
     }
     final file = File(p.join(dir.path, 'g.json'));
     if (await file.exists() &&
         _now().difference(await file.lastModified()) < indexMaxAge) {
       return file.readAsString();
     }
-    try {
-      final body = await _download('g.json');
-      await file.writeAsString(body, flush: true);
-      return body;
-    } on AnitabiStaticDataUnavailableException {
-      // A day-old index beats no import at all.
-      if (await file.exists()) return file.readAsString();
-      rethrow;
+    final pending = _inFlightIndex[file.path];
+    if (pending != null) return pending;
+    final future = () async {
+      try {
+        final body = await _download('g.json');
+        await file.writeAsString(body, flush: true);
+        return body;
+      } on AnitabiStaticDataUnavailableException {
+        // A day-old index beats no import at all.
+        if (await file.exists()) return file.readAsString();
+        rethrow;
+      }
+    }();
+    _inFlightIndex[file.path] = future;
+    return future.whenComplete(() {
+      if (identical(_inFlightIndex[file.path], future)) {
+        _inFlightIndex.remove(file.path);
+      }
+    });
+  }
+
+  /// Returns the raw `g.json` index payload for catalog search and offline
+  /// spatial indexing. When [allowNetwork] is false, reads strictly from the
+  /// cached copy (at any age) without triggering network requests, returning
+  /// null if none is cached.
+  Future<String?> readIndexBody({bool allowNetwork = true}) async {
+    final dir = kIsWeb ? null : await cacheDir();
+    if (allowNetwork) return await _index(dir);
+    if (dir == null) {
+      return _memIndex?.body ?? await AnitabiWebCache.get('g.json');
     }
+    final file = File(p.join(dir.path, 'g.json'));
+    if (!await file.exists()) return null;
+    return file.readAsString();
+  }
+
+  /// Like [readIndexBody], but checks the cached file's metadata (`path`,
+  /// `mtime`, `size`) before reading the ~2 MB payload into memory. When the
+  /// on-disk identity matches [knownIdentity], `body` is returned as `null` so
+  /// callers can keep their already-parsed in-memory index.
+  Future<({String identity, String? body})?> readIndexIfChanged(
+    String? knownIdentity, {
+    bool allowNetwork = true,
+  }) async {
+    final dir = kIsWeb ? null : await cacheDir();
+    if (dir == null) {
+      final body = await readIndexBody(allowNetwork: allowNetwork);
+      if (body == null) return null;
+      final identity = 'web:${body.length}:${body.hashCode}';
+      if (identity == knownIdentity) return (identity: identity, body: null);
+      return (identity: identity, body: body);
+    }
+    final file = File(p.join(dir.path, 'g.json'));
+    if (!allowNetwork) {
+      if (!await file.exists()) return null;
+      final stat = await file.stat();
+      final identity =
+          '${file.path}:${stat.modified.millisecondsSinceEpoch}:${stat.size}';
+      if (identity == knownIdentity) return (identity: identity, body: null);
+      return (identity: identity, body: await file.readAsString());
+    }
+    if (await file.exists()) {
+      final stat = await file.stat();
+      if (_now().difference(stat.modified) < indexMaxAge) {
+        final identity =
+            '${file.path}:${stat.modified.millisecondsSinceEpoch}:${stat.size}';
+        if (identity == knownIdentity) return (identity: identity, body: null);
+        return (identity: identity, body: await file.readAsString());
+      }
+    }
+    final body = await _index(dir);
+    final stat = await file.stat();
+    final identity =
+        '${file.path}:${stat.modified.millisecondsSinceEpoch}:${stat.size}';
+    if (identity == knownIdentity) return (identity: identity, body: null);
+    return (identity: identity, body: body);
   }
 
   /// Detail pages are cached per index version (`g1.<version>.json`), so a

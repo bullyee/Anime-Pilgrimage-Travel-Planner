@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -173,6 +174,29 @@ void main() {
             .having((e) => e.blocked, 'blocked', isTrue)),
       );
       expect(requests, hasLength(AnitabiStaticData.defaultBaseUrls.length));
+    });
+
+    test('coalesces concurrent g.json downloads into a single HTTP request', () async {
+      final gate = Completer<void>();
+      var indexHits = 0;
+      final client = MockClient((request) async {
+        requests.add(request);
+        if (request.url.path.endsWith('/g.json')) {
+          indexHits++;
+          await gate.future;
+          return _ok(_index([kOn]));
+        }
+        return http.Response('not found', 404);
+      });
+
+      final f1 = data(client).readIndexBody();
+      final f2 = data(client).readIndexBody();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      gate.complete();
+
+      final bodies = await Future.wait([f1, f2]);
+      expect(indexHits, 1);
+      expect(bodies[0], bodies[1]);
     });
   });
 
