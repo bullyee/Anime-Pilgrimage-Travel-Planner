@@ -2,6 +2,56 @@
 
 Notable changes to Trip Planner. Builds are published as Android pre-releases on [GitHub Releases](https://github.com/bullyee/trip_planner/releases). Versions follow [Semantic Versioning](https://semver.org); before 1.0, minor versions may change behavior.
 
+## [0.5.0] - 2027-01-01
+
+A trip is now led by its places, and each frame knows where it's shot from. Copy one of our own pilgrimage routes to start from, share photos with the people you travel with, and use the whole app in Traditional Chinese or Japanese.
+
+### Added
+- **A trip opens on its places** ([#192](https://github.com/bullyee/trip_planner/pull/192), [#196](https://github.com/bullyee/trip_planner/pull/196)). The new **Places** tab lists them by day, with how many spots and frames each has and how many you've shot. A day can be a date, a name such as "Rainy day", or both; places on no day wait under **Unsorted**. Search by name, spot note, frame or tag, sort by **Nearest**, or switch to the map, where a place parts into its spots as you zoom in.
+- **Spots: where each frame is shot from** ([#192](https://github.com/bullyee/trip_planner/pull/192)). A place's page groups its frames by the position they're shot from, on a small map. Give a spot a note ("north side of the 3rd pillar") or set its position; everyone in a shared trip gets it. **Start shooting** goes through the frames you haven't shot yet, nearest spot first. **Pick from gallery** files a photo you already have as your shot of a frame.
+- **Example routes** ([#197](https://github.com/bullyee/trip_planner/pull/197), [#199](https://github.com/bullyee/trip_planner/pull/199)): seven routes from our own trips to Uji, Shiga and Nishinomiya, in **My Trips → Example routes** or at [trip-planner-2775c.web.app/t](https://trip-planner-2775c.web.app/t). See a route's places and frames on a map, share its link, or **Copy this route** into a private trip of your own. No account needed.
+- **Share photos with the trip** ([#203](https://github.com/bullyee/trip_planner/pull/203), [#213](https://github.com/bullyee/trip_planner/pull/213), [#231](https://github.com/bullyee/trip_planner/pull/231)). Open one of your photos and tap **Share to "…"**, with a caption if you like. Everyone in the trip sees it on the trip's new **Photos** tab, by day or by place, and on the place's page. It goes to your own Google Drive, with its location and camera details removed. **Anyone with its link can open it.** Nothing is shared by itself, and private trips never upload.
+  - **Taking it back:** **Remove** takes it out of the trip and deletes the copy in your Drive; your original stays. The trip's owner can remove anyone's.
+  - **Shared photo upload quality** in Settings is **Original** by default, or **Smaller (2048 px)**.
+- **Traditional Chinese and Japanese everywhere** ([#226](https://github.com/bullyee/trip_planner/pull/226), [#228](https://github.com/bullyee/trip_planner/pull/228)). In v0.4.0 only the bottom bar and Settings were translated.
+- **Pairs and a share image** ([#192](https://github.com/bullyee/trip_planner/pull/192)). **Photos → Pairs** shows each frame with your photo of it. **Share image** puts up to 8 pairs in one picture.
+
+### Changed
+- **The day-by-day plan with times moved to its own page** ([#192](https://github.com/bullyee/trip_planner/pull/192)): the **Schedule** button (the clock) at the top of a trip.
+- **Groups of stops become places** ([#192](https://github.com/bullyee/trip_planner/pull/192)). In your private trips this happens by itself the first time you open this version. In a shared trip, someone who can edit it taps **Turn into places**, since everyone's trip changes. No frame is lost: each keeps where it was shot from. **Merge another place into this one** is in a place's ⋮ menu.
+- **The floating frame opens in the top-left corner** every time, and goes back there when you turn the phone ([#200](https://github.com/bullyee/trip_planner/pull/200)).
+- **What you delete from a shared trip leaves the cloud after 30 days** ([#201](https://github.com/bullyee/trip_planner/pull/201)): the owner's app deletes it. Until now it was only hidden.
+- **The character cutout on 64-bit Android phones** uses a newer ONNX Runtime, which Android's 16 KB memory pages need ([#205](https://github.com/bullyee/trip_planner/pull/205)). The APK is about 16 MB bigger, mostly for this.
+
+### Fixed
+- **Frames you uploaded to Google Drive could carry the place and camera of the photo they came from.** They're removed before uploading now ([#207](https://github.com/bullyee/trip_planner/pull/207)). Frames already in your Drive keep them: to replace those, use **Members → Remove my frames from Google Drive**, then **Sync via my Google Drive**.
+- **A shared trip keeps syncing after a passing error**, such as a sign-in being renewed, instead of stopping until the app restarts ([#209](https://github.com/bullyee/trip_planner/pull/209), [#227](https://github.com/bullyee/trip_planner/pull/227)).
+- **Two accounts on one phone** no longer send each other's trips, and an old deletion can't undo a trip you restored ([#204](https://github.com/bullyee/trip_planner/pull/204)).
+- **Opening an invite to a trip you're already in** no longer flashes **Join trip** first ([#209](https://github.com/bullyee/trip_planner/pull/209)).
+- **The in-app camera on the web** no longer freezes when you switch to **Fill** ([#198](https://github.com/bullyee/trip_planner/pull/198)), and filter buttons no longer cut off Chinese and Japanese text ([#228](https://github.com/bullyee/trip_planner/pull/228)).
+- **An import stops asking Anitabi for frames once it refuses**, and gets the rest the next time you import the same anime ([#205](https://github.com/bullyee/trip_planner/pull/205)).
+- **Narrow phones and large text**: the Places toolbar and the photo pairs fit ([#196](https://github.com/bullyee/trip_planner/pull/196)).
+
+### Security
+- Tighter Firestore rules: someone who can edit a trip can't add or remove other people or change who owns it, an invite that was stopped stays stopped, and nobody can join a deleted trip ([#204](https://github.com/bullyee/trip_planner/pull/204)).
+
+### Known issues
+- **Everyone in a shared trip should update.** Older versions don't show shared photos or where frames are shot from.
+- **Sharing a photo from the web app**, and **the owner removing someone else's photo**, haven't been tried with a real Google Drive yet.
+- On a narrow phone (360 dp), the buttons at the top of a shared trip leave little room for its name.
+- On a phone two people sign in to, the trip's owner signing back in can overwrite the copy another account kept ([#206](https://github.com/bullyee/trip_planner/issues/206)).
+- Spot names are still as Anitabi's contributors wrote them, often in Japanese or Simplified Chinese.
+- The web app keeps its data in the browser: see v0.4.0.
+
+### Developer
+- Schema 16 ([#192](https://github.com/bullyee/trip_planner/pull/192)): `v10_reference_images` gains `lat`, `lng`, `note` and `heading`, synced as the stop's `frameShots` map, and `stops` gains `merged_into`. `PlaceFoldService` folds each stop group into one stop, the same one on every phone. Migration tests cover 15 → 16 and a file left half way ([#196](https://github.com/bullyee/trip_planner/pull/196)).
+- The trip page's tabs are Places, Photos (shared trips) and Members; the planner is at `/trips/:tripId/schedule`, a place at `/trips/:tripId/places/:stopId` ([#192](https://github.com/bullyee/trip_planner/pull/192), [#231](https://github.com/bullyee/trip_planner/pull/231)).
+- Example routes are JSON files in `web/routes/`, served by Hosting. `tool/route_pages.dart` writes their link-preview pages after the web build. A debug build exports one from a trip ([#197](https://github.com/bullyee/trip_planner/pull/197)).
+- Shared photos: `tripsV2/{id}/photos`, `TripPhotoService`, `PhotoSharingController`, `lib/features/trip/widgets/shared_photos.dart`; `firebase_storage` is gone ([#203](https://github.com/bullyee/trip_planner/pull/203), [#231](https://github.com/bullyee/trip_planner/pull/231)). Lossless EXIF stripping for JPEG, PNG and WebP ([#203](https://github.com/bullyee/trip_planner/pull/203), [#207](https://github.com/bullyee/trip_planner/pull/207)).
+- `firestore.rules`: trip photos, purging expired rows, `mergedInto`, and the checks under Security ([#196](https://github.com/bullyee/trip_planner/pull/196), [#201](https://github.com/bullyee/trip_planner/pull/201), [#203](https://github.com/bullyee/trip_planner/pull/203), [#204](https://github.com/bullyee/trip_planner/pull/204)).
+- CI also runs `flutter analyze`, the rules tests and the `--wasm` web build ([#202](https://github.com/bullyee/trip_planner/pull/202), [#205](https://github.com/bullyee/trip_planner/pull/205)). `tool/check_elf_16kb.py` checks 16 KB alignment, a release key can be set in `android/key.properties`, and the manifest removes the advertising ID permission in case a library adds it ([#225](https://github.com/bullyee/trip_planner/pull/225)).
+- Every string is in the ARB files; only the debug-only route export is English ([#226](https://github.com/bullyee/trip_planner/pull/226), [#228](https://github.com/bullyee/trip_planner/pull/228)).
+
 ## [0.4.0] - 2026-11-25
 
 Planning a trip together now keeps track: see who changed what, bring back what was deleted, and compare a place with Anitabi and your library. Frames you add yourself reach everyone in a shared trip through your own Google Drive, and uploads and downloads run in the background. The app gets a bottom bar with a Photos tab, Settings with a language choice, maps that group and cluster, optional dates and times in the plan, and a route export. And it runs in a browser at [trip-planner-2775c.web.app](https://trip-planner-2775c.web.app), where invite links now open. v0.3.1 was never released; its changes are part of this version.
@@ -322,6 +372,7 @@ First Android demo build.
 ### Known issues
 - Photo re-edit overwrites the source (#17), camera crash on background/resume (#16), wrong trailing days in the calendar (#20), leaked dialog controllers (#19).
 
+[0.5.0]: https://github.com/bullyee/trip_planner/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/bullyee/trip_planner/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/bullyee/trip_planner/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/bullyee/trip_planner/compare/v0.1.3...v0.2.0
