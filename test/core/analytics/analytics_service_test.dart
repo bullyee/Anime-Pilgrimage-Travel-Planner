@@ -169,9 +169,9 @@ void main() {
       expect(html, contains('ACCESS_ADSERVICES_AD_ID'));
       expect(html, contains('Google Analytics for Firebase'));
       expect(html, contains('app-instance ID'));
-      expect(html, contains('app_open'));
-      expect(html, contains('first_open'));
-      expect(html, contains('session_start'));
+      expect(html, contains('screen views'));
+      expect(html, contains('app updates'));
+      expect(html, contains('screen class name'));
       expect(html, contains('trip.planner.app.tw@gmail.com'));
       expect(html, isNot(contains('Cloud Storage for Firebase')));
       expect(html, isNot(contains('Personal Cloud Backup')));

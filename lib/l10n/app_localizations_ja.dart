@@ -215,7 +215,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsUsageAnalyticsSubtitle =>
-      'デフォルトでオフです。有効にすると Firebase Analytics 経由で起動・セッションイベント（app_open、first_open、session_start）を送信します。Firebase はインストールごとのアプリインスタンス ID とマスク済み IP からの大まかな地域を自動収集します。スポット名・座標・メモ・写真は送信せず、広告 ID も無効です。';
+      'デフォルトでオフです。有効にすると Firebase Analytics が起動・セッション・画面表示・アプリ更新（Android では削除・データ消去を含む）を自動記録し、アプリバージョン・画面クラス名・アプリインスタンス ID・マスク済み IP からの大まかな地域を収集します。スポット名・座標・メモ・写真は送信せず、広告 ID も無効です。';
 
   @override
   String get settingsSourceCode => 'ソースコードとリリース';

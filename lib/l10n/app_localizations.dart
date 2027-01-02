@@ -458,7 +458,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUsageAnalyticsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Off by default. When enabled, sends app launch and session events (app_open, first_open, session_start) via Firebase Analytics, which automatically collects an app-instance ID and coarse IP-based region. Never sends place names, coordinates, notes, or photos; ad IDs are disabled.'**
+  /// **'Off by default. When enabled, Firebase Analytics automatically logs app launches, sessions, screen views, and app updates (plus app removal/data clears on Android), along with app version, screen class name, an app-instance ID, and coarse IP-based region. Never sends place names, coordinates, notes, or photos; ad IDs are disabled.'**
   String get settingsUsageAnalyticsSubtitle;
 
   /// No description provided for @settingsSourceCode.
