@@ -28,7 +28,7 @@ class GeminiApiKeyNotifier extends AsyncNotifier<String?> {
 }
 
 /// Provides a [GeminiVlmService] and closes its HTTP client on dispose.
-final geminiVlmServiceProvider = Provider.autoDispose<GeminiVlmService>((ref) {
+final geminiVlmServiceProvider = Provider<GeminiVlmService>((ref) {
   final service = GeminiVlmService();
   ref.onDispose(service.close);
   return service;

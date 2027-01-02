@@ -38,12 +38,17 @@ Uint8List prepareVlmImageBytes(
   final longest = math.max(oriented.width, oriented.height);
   if (longest > maxEdge) {
     if (oriented.width >= oriented.height) {
-      oriented = img.copyResize(oriented, width: maxEdge);
+      oriented = img.copyResize(oriented, width: maxEdge, interpolation: img.Interpolation.average);
     } else {
-      oriented = img.copyResize(oriented, height: maxEdge);
+      oriented = img.copyResize(oriented, height: maxEdge, interpolation: img.Interpolation.average);
     }
   }
 
+  // `image` carries EXIF (including GPS) across `bakeOrientation`/`copyResize`
+  // into `encodeJpg`, so clear all metadata explicitly before encoding.
+  oriented.exif = img.ExifData();
+  oriented.iccProfile = null;
+  oriented.textData = null;
   return Uint8List.fromList(img.encodeJpg(oriented, quality: jpegQuality));
 }
 

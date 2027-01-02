@@ -97,6 +97,13 @@ void main() {
       );
       expect(const VlmPoiExtraction().isEmpty, isTrue);
     });
+
+    test('falls back to low confidence instead of throwing when confidence is non-string', () {
+      for (final raw in [0.9, 1, true, ['high']]) {
+        final parsed = VlmPoiExtraction.fromJson({'spotName': '宇治橋', 'confidence': raw});
+        expect(parsed.confidence, VlmConfidence.low);
+      }
+    });
   });
 
   group('matchExtractionToLibrary', () {

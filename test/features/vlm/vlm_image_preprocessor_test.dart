@@ -31,6 +31,49 @@ void main() {
     expect(String.fromCharCodes(out), isNot(contains('MOTION_PHOTO_GPS_SECRET_PAYLOAD')));
   });
 
+  test('strips EXIF GPS coordinates and camera metadata for both resized and small JPEGs', () {
+    Uint8List makeGpsJpeg(int width, int height) {
+      final image = img.Image(width: width, height: height);
+      img.fill(image, color: img.ColorRgb8(60, 140, 200));
+      image.exif.imageIfd['Make'] = 'TestCam';
+      image.exif.gpsIfd.gpsLatitude = 34.8921;
+      image.exif.gpsIfd.gpsLatitudeRef = 'N';
+      image.exif.gpsIfd.gpsLongitude = 135.8075;
+      image.exif.gpsIfd.gpsLongitudeRef = 'E';
+      final encoded = Uint8List.fromList(img.encodeJpg(image, quality: 90));
+      // Sanity check the input actually carries EXIF GPS tags.
+      final inputExif = img.decodeJpgExif(encoded)!;
+      expect(inputExif.imageIfd['Make'].toString(), 'TestCam');
+      expect(inputExif.gpsIfd.isEmpty, isFalse);
+      return encoded;
+    }
+
+    bool hasApp1Exif(Uint8List bytes) {
+      for (var i = 0; i + 7 < bytes.length; i++) {
+        if (bytes[i] == 0xFF &&
+            bytes[i + 1] == 0xE1 &&
+            bytes[i + 4] == 0x45 && // E
+            bytes[i + 5] == 0x78 && // x
+            bytes[i + 6] == 0x69 && // i
+            bytes[i + 7] == 0x66) { // f
+          return true;
+        }
+      }
+      return false;
+    }
+
+    for (final (w, h, expectW) in [(400, 300, 400), (1600, 1200, 1280)]) {
+      final out = prepareVlmImageBytes(makeGpsJpeg(w, h), maxEdge: 1280, jpegQuality: 85);
+      final decoded = img.decodeJpg(out)!;
+      final outExif = img.decodeJpgExif(out);
+      expect(decoded.width, expectW);
+      expect(outExif == null || outExif.imageIfd['Make'] == null, isTrue);
+      expect(outExif == null || outExif.gpsIfd.isEmpty, isTrue);
+      expect(hasApp1Exif(out), isFalse);
+      expect(String.fromCharCodes(out), isNot(contains('TestCam')));
+    }
+  });
+
   test('rejects empty, corrupt, and oversized inputs with VlmErrorKind.invalidImage', () {
     expect(
       () => prepareVlmImageBytes(Uint8List(0)),

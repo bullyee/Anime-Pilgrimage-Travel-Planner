@@ -164,7 +164,9 @@ class VlmPoiExtraction {
       lat: lat,
       lng: lng,
       searchQueries: List.unmodifiable(queries),
-      confidence: VlmConfidence.fromString(json['confidence'] as String?),
+      confidence: VlmConfidence.fromString(
+        json['confidence'] is String ? json['confidence'] as String : null,
+      ),
     );
   }
 }
